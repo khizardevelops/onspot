@@ -1,6 +1,11 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 
 <script lang="ts">
+	/**
+	 * Settings → Text-to-speech: the chosen voice reading the language's sample
+	 * sentence. It is one more block of the step's panel (no box of its own):
+	 * its state in the meta face, the sentence as written text, and the keys.
+	 */
 	import { onDestroy } from 'svelte';
 	import { getLanguage } from '#lib/languages/index.js';
 	import { appSettings } from '#lib/stores/settings.js';
@@ -14,17 +19,16 @@
 		toggleVoicePreviewLoop,
 		ttsPreview
 	} from '#lib/stores/ttsPreview.js';
-	import { NeoButton } from '@dvcol/neo-svelte/buttons';
-	import { NeoDialog } from '@dvcol/neo-svelte/floating/dialog';
-	import { quickDialog } from '#lib/neo.js';
-	import { closeOnBack } from '#lib/platform/backButton.svelte.js';
-	import { NeoPill } from '@dvcol/neo-svelte/pill';
-	import { NeoProgressBar } from '@dvcol/neo-svelte/progress';
+	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
+	import ToggleButton from '#lib/components/ui/ToggleButton.svelte';
+	import Progress from '#lib/components/ui/Progress.svelte';
 	import { AlertTriangle, Loader2, Pause, Play, Repeat, RotateCcw } from '@lucide/svelte';
 
 	const language = $derived(getLanguage($appSettings.targetLanguage));
 	const loading = $derived($ttsPreview.status === 'loading');
 	const playing = $derived($ttsPreview.playing);
+	const failed = $derived($ttsPreview.status === 'error');
 	const local = $derived($appSettings.ttsMode === 'local');
 	const provider = $derived($appSettings.ttsCloudProvider);
 	const apiBase = $derived(
@@ -47,47 +51,38 @@
 	);
 	const unavailableHint = $derived(
 		provider === 'elevenlabs'
-			? 'Add an ElevenLabs API key to preview the cloud voice.'
+			? 'Add an ElevenLabs API key to preview the cloud voice'
 			: apiNeedsKey
-				? 'Add an OpenAI API key to preview cloud voices.'
-				: 'Start the local speech server and set its model and voice to preview it.'
+				? 'Add an OpenAI API key to preview cloud voices'
+				: 'Start the local speech server and set its model and voice to preview it'
 	);
+
+	/** Where the preview is, in a word: a figure while it is made, then its state. */
+	const previewState = $derived.by(() => {
+		if (loading) return `${Math.round($ttsPreview.progress)}%`;
+		if (failed) return 'Failed';
+		if (playing) return local ? 'Playing live' : 'Playing';
+		if ($ttsPreview.status === 'ready') return $ttsPreview.fromCache ? 'Cached' : 'Generated';
+		return 'Not generated';
+	});
+
 	let regenerateOpen = $state(false);
-	closeOnBack(() => regenerateOpen, () => (regenerateOpen = false));
 
 	// The preview owns its own audio graph; never leave it running off-page.
 	onDestroy(stopVoicePreview);
 </script>
 
-<div class="voice-preview rounded-2xl border bg-[var(--surface-2)]/40 p-4 sm:p-5">
-	<div class="flex items-center justify-between gap-3">
-		<p class="text-sm font-semibold">Voice preview</p>
-		{#if loading}
-			<NeoPill size="small" rounded elevation={0}>{Math.round($ttsPreview.progress)}%</NeoPill>
-		{:else if $ttsPreview.status === 'error'}
-			<NeoPill size="small" rounded elevation={0} color="error" tinted>Failed</NeoPill>
-		{:else if playing}
-			<NeoPill size="small" rounded elevation={0} color="success" tinted>{local ? 'Playing live' : 'Playing'}</NeoPill>
-		{:else if $ttsPreview.status === 'ready'}
-			<NeoPill size="small" rounded elevation={0} color="success" tinted>
-				{$ttsPreview.fromCache ? 'Cached' : 'Generated'}
-			</NeoPill>
-		{:else}
-			<NeoPill size="small" rounded elevation={0} borderless={false}>Not generated</NeoPill>
-		{/if}
+<div class="voice-preview">
+	<div class="flex items-baseline justify-between gap-3">
+		<p class="text-sm leading-5 font-medium">Preview</p>
+		<p class="meta" class:preview-failed={failed}>{previewState}</p>
 	</div>
 
-	<p class="mt-3 font-serif text-[0.9375rem] leading-relaxed italic" dir="auto">“{language?.preview}”</p>
-	<p class="mt-2 text-xs leading-relaxed text-muted-foreground">
-		Generated once and cached on this device, so replaying is free.
-		{#if local}Equalizer changes are heard live while it plays; turn on Loop to keep listening.{/if}
-		{#if !available}{unavailableHint}{/if}
-	</p>
+	<!-- Target-language text, set as the attempt card sets it: upright serif, in the text's own direction. -->
+	<p class="preview-sample" dir="auto" lang={language?.locale}>{language?.preview}</p>
 
-	<div class="mt-4 flex flex-wrap items-center gap-2">
-		<NeoButton
-			rounded
-			color="primary"
+	<div class="mt-3 flex flex-wrap items-center gap-2">
+		<Button
 			disabled={loading || !available}
 			onclick={() => (playing ? pauseVoicePreview() : void playVoicePreview())}
 		>
@@ -101,20 +96,13 @@
 				{/if}
 			{/snippet}
 			{loading ? 'Generating…' : playing ? 'Pause' : 'Play preview'}
-		</NeoButton>
-		<NeoButton
-			rounded
-			toggle
-			class="loop-toggle {$ttsPreview.loop && playing ? 'pulsing' : ''}"
-			aria-pressed={$ttsPreview.loop}
-			bind:checked={() => $ttsPreview.loop, () => toggleVoicePreviewLoop()}
-		>
+		</Button>
+		<ToggleButton bind:pressed={() => $ttsPreview.loop, () => toggleVoicePreviewLoop()}>
 			{#snippet icon()}<Repeat class="size-4" />{/snippet}
 			Loop
-		</NeoButton>
-		<NeoButton
-			rounded
-			text
+		</ToggleButton>
+		<Button
+			variant="text"
 			class="ml-auto text-muted-foreground"
 			aria-label="Regenerate voice preview"
 			title="Regenerate preview"
@@ -122,18 +110,11 @@
 			onclick={() => (regenerateOpen = true)}
 		>
 			{#snippet icon()}<RotateCcw class="size-4" />{/snippet}
-		</NeoButton>
+		</Button>
 	</div>
 
 	{#if loading}
-		<NeoProgressBar
-			value={$ttsPreview.progress}
-			class="mt-3"
-			rounded
-			height="6px"
-			color="var(--brand)"
-			aria-label="Voice preview progress"
-		/>
+		<Progress value={$ttsPreview.progress} class="mt-3" aria-label="Voice preview progress" />
 		{#if $ttsPreview.statusText}
 			<p class="mt-1.5 text-xs text-muted-foreground">{$ttsPreview.statusText}</p>
 		{/if}
@@ -144,71 +125,33 @@
 			<span class="break-words">{$ttsPreview.error}</span>
 		</p>
 	{/if}
+	<p class="mt-2 text-xs leading-4 text-muted-foreground">
+		{available ? 'Made once, then cached on this device' : unavailableHint}
+	</p>
 </div>
 
-<!-- neo-svelte 1.2.0 does not export NeoDialogConfirm, so the confirm is composed from NeoDialog. -->
-<!-- Portaled: the frosted settings card's backdrop-filter would otherwise contain the fixed dialog. -->
-<NeoDialog
-	{...quickDialog}
+<ConfirmDialog
 	bind:open={regenerateOpen}
-	portal
-	rounded
-	backdrop
-	filled
-	elevation={3}
-	aria-labelledby="regenerate-preview-title"
-	aria-describedby="regenerate-preview-description"
-	width="min(28rem, calc(var(--ui-vw) - 2rem))"
-	padding="1.25rem 1.5rem"
->
-	<div class="flex flex-col gap-3">
-		<span class="grid size-10 place-items-center rounded-full bg-[var(--warn-soft)] text-[var(--warn)]"><RotateCcw class="size-5" /></span>
-		<h2 id="regenerate-preview-title" class="dialog-title text-base font-semibold">Regenerate the voice preview?</h2>
-		<p id="regenerate-preview-description" class="text-sm leading-relaxed text-muted-foreground">
-			This reruns the voice model and replaces the cached preview. It can take a few seconds,
-			and cloud voices use an API request. Play the cached preview first if you are not sure.
-		</p>
-		<div class="mt-2 flex flex-wrap justify-end gap-2">
-			<NeoButton rounded onclick={() => (regenerateOpen = false)}>Keep cached preview</NeoButton>
-			<NeoButton
-				rounded
-				color="primary"
-				onclick={() => {
-					regenerateOpen = false;
-					void regenerateVoicePreview();
-				}}>Regenerate</NeoButton
-			>
-		</div>
-	</div>
-</NeoDialog>
+	title="Regenerate preview?"
+	description="Replaces the cached preview. Cloud voices make one API request."
+	confirmLabel="Regenerate"
+	onconfirm={() => {
+		regenerateOpen = false;
+		void regenerateVoicePreview();
+	}}
+/>
 
 <style>
-	h2.dialog-title {
-		margin-bottom: 0;
-		font-size: 1rem;
-		line-height: 1.5rem;
-		font-weight: 600;
-	}
 	.voice-preview {
-		border-color: var(--border);
+		padding: 0.75rem 0;
 	}
-	:global(.neo-button.loop-toggle.pulsing) {
-		animation: loop-pulse 2s infinite;
+	.preview-failed {
+		color: var(--error);
 	}
-	@keyframes loop-pulse {
-		0% {
-			box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 40%, transparent);
-		}
-		70% {
-			box-shadow: 0 0 0 10px transparent;
-		}
-		100% {
-			box-shadow: 0 0 0 0 transparent;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		:global(.neo-button.loop-toggle.pulsing) {
-			animation: none;
-		}
+	.preview-sample {
+		margin-top: 0.5rem;
+		font-family: var(--font-serif);
+		font-size: 0.9375rem;
+		line-height: 1.5rem;
 	}
 </style>

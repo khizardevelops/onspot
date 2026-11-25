@@ -9,16 +9,17 @@
 		languageData
 	} from '#lib/stores/languageData.js';
 	import { processingRequirements, type ProcessingTarget } from '#lib/stores/processing.js';
-	import { defaultVoiceOf, getLanguage, getVoice } from '#lib/languages/index.js';
+	import { defaultVoiceOf, getInstructionLanguage, getLanguage, getVoice } from '#lib/languages/index.js';
 	import { getProvider } from '#lib/adapters/llm/index.js';
 	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
 	import CapabilityRow from '#lib/components/settings/CapabilityRow.svelte';
 	import TranscriptionSettings from '#lib/components/settings/TranscriptionSettings.svelte';
 	import CorrectionSettings from '#lib/components/settings/CorrectionSettings.svelte';
 	import ReadbackSettings from '#lib/components/settings/ReadbackSettings.svelte';
-	import { NeoButton } from '@dvcol/neo-svelte/buttons';
+	import Button from '#lib/components/ui/Button.svelte';
 	import { formatBytes } from '#lib/utils/bytes.js';
-	import { NeoProgressBar } from '@dvcol/neo-svelte/progress';
+	import { countLabel } from '#lib/utils/plural.js';
+	import Progress from '#lib/components/ui/Progress.svelte';
 	import { AlertTriangle, Check, Download } from '@lucide/svelte';
 
 	interface Props {
@@ -47,6 +48,8 @@
 			($appSettings.ttsMode === 'local' && language?.local.tts !== false && !$languageData.installed.voice) ||
 			($appSettings.ttsMode === 'local' && language?.local.tts !== false && !$languageData.installed.explanationVoice)
 	);
+	/** The language explanations are in; its voice is the one optional download once practice is ready. */
+	const instructionName = $derived(getInstructionLanguage($appSettings.instructionLanguage).name);
 	const firstSetup = $derived(
 		missing.find((requirement) => !requirement.id.endsWith('-download')) ?? null
 	);
@@ -112,66 +115,64 @@
 		return requirements.find((requirement) => requirement.target === target);
 	}
 
+	/** A step's state in a word or two. It names a state, never an action (the row is not a button for it). */
 	function statusFor(target: ProcessingTarget): string {
 		if (checking) return 'Checking…';
 		const requirement = requirementFor(target);
 		if (requirement?.met) return 'Ready';
-		return requirement?.id.endsWith('-download') ? 'Install' : 'Set up';
+		return requirement?.id.endsWith('-download') ? 'Not installed' : 'Not set up';
 	}
 
+	/** What a step does, then what does it with the current choice. */
 	function hintFor(target: ProcessingTarget): string {
 		if (target === 'speech-to-text') {
-			if (language?.local.stt === false) {
-				return 'Cloud only for this language: Groq Whisper, no download.';
-			}
-			return `Turn your recording into text. ${
-				$appSettings.sttMode === 'local'
-					? 'Whisper small on this device.'
-					: 'Groq Whisper in the cloud, no download.'
-			}`;
+			const engine =
+				language?.local.stt === false
+					? 'cloud only for this language: Groq Whisper'
+					: $appSettings.sttMode === 'local'
+						? 'Whisper small on this device'
+						: 'Groq Whisper in the cloud';
+			return `Turns your recording into text · ${engine}`;
 		}
 
 		if (target === 'llm') {
-			if (language?.local.correction === false) {
-				return 'Cloud only for this language: use a configured cloud provider.';
-			}
-			return `Correct and explain what you said. ${
-				$appSettings.correctionMode === 'local'
-					? 'Your own OpenAI-compatible server.'
-					: `${getProvider($appSettings.llmProvider).name} in the cloud.`
-			}`;
+			const engine =
+				language?.local.correction === false
+					? 'cloud only for this language'
+					: $appSettings.correctionMode === 'local'
+						? 'your own OpenAI-compatible server'
+						: `${getProvider($appSettings.llmProvider).name} in the cloud`;
+			return `Corrects and explains what you said · ${engine}`;
 		}
 
-		if (language?.local.tts === false) {
-			return 'Cloud only for this language: use a cloud voice for read-back.';
-		}
-		return `Speak the corrected sentence back to you. ${
-			$appSettings.ttsMode === 'local'
-				? `${voice?.name ?? 'Piper'} on this device.`
-				: $appSettings.ttsCloudProvider === 'elevenlabs'
-					? 'ElevenLabs in the cloud.'
-					: 'An OpenAI-compatible speech API.'
-		}`;
+		const voiceEngine =
+			language?.local.tts === false
+				? 'cloud only for this language'
+				: $appSettings.ttsMode === 'local'
+					? `${voice?.name ?? 'Piper'} on this device`
+					: $appSettings.ttsCloudProvider === 'elevenlabs'
+						? 'ElevenLabs in the cloud'
+						: 'an OpenAI-compatible speech API';
+		return `Reads the corrected sentence back to you · ${voiceEngine}`;
 	}
 
 </script>
 
-{#snippet installButton()}
-	<NeoButton
-		rounded
-		color="primary"
+<!-- The card's one filled action while practice still needs the download; an optional extra once it does not. -->
+{#snippet installButton(what: string, primary: boolean)}
+	<Button
+		variant={primary ? 'primary' : 'key'}
 		disabled={downloading || checking || downloadBytes === 0}
 		onclick={() => void downloadLanguageData(language?.id)}
 	>
 		{#snippet icon()}<Download class="size-4" />{/snippet}
-		Install{downloadBytes > 0 ? ` ${formatBytes(downloadBytes)}` : ''}
-	</NeoButton>
+		Install {what}{downloadBytes > 0 ? ` · ${formatBytes(downloadBytes)}` : ''}
+	</Button>
 {/snippet}
 
 <SettingsSection id="processing" title="Processing">
-	<p class="mb-1 px-1 text-xs leading-relaxed text-muted-foreground">
-		Choose Local or Cloud for each step. They are independent, so you can change one without
-		touching the others.
+	<p class="processing-intro text-xs leading-4 text-muted-foreground">
+		Each step runs on this device or in the cloud, on its own. Keys stay on this device and never sync.
 	</p>
 
 	<div class="capabilities">
@@ -228,56 +229,50 @@
 			<div class="flex flex-wrap items-center justify-between gap-3">
 				<p class="flex items-center gap-1.5 text-sm font-medium text-[var(--good)]">
 					<Check class="size-4" />
-					Ready to practise.
+					Ready to practise
 				</p>
 				<!-- Practice does not wait for the explanation voice; installing it is still offered. -->
-				{#if localMissing}{@render installButton()}{/if}
+				{#if localMissing}{@render installButton(`${instructionName} voice`, false)}{/if}
 			</div>
+			{#if localMissing}
+				<p class="mt-1 text-xs leading-4 text-muted-foreground">
+					Optional: the {instructionName} voice reads explanations aloud on this device
+				</p>
+			{/if}
 		{:else}
 			<div class="flex flex-wrap items-center justify-between gap-3">
 				<div class="min-w-0">
-					<p class="text-sm font-medium">
-						{missing.length} step{missing.length === 1 ? '' : 's'} left
-					</p>
-					<p class="mt-0.5 max-w-md text-xs leading-normal text-muted-foreground">
+					<p class="text-sm leading-5 font-medium">{countLabel(missing.length, 'step')} left</p>
+					<p class="max-w-md text-xs leading-4 text-muted-foreground">
 						{missing.map((requirement) => requirement.title).join(' · ')}
 					</p>
 				</div>
 				<div class="flex flex-wrap gap-2">
 					{#if firstSetup}
-						<NeoButton rounded onclick={() => void focusRow(firstSetup.target)}>
+						<Button onclick={() => void focusRow(firstSetup.target)}>
 							Set up {firstSetup.title}
-						</NeoButton>
+						</Button>
 					{/if}
-					{#if localMissing}{@render installButton()}{/if}
+					{#if localMissing}{@render installButton('voices and models', true)}{/if}
 				</div>
 			</div>
 		{/if}
 
+		<!-- Where the learner's words go, endpoint by endpoint: a plain record, in the meta face. -->
 		{#if cloudFlow.length > 0}
-			<p class="mt-3 text-xs leading-normal text-muted-foreground">
-				Leaves this device: {cloudFlow.join(' · ')}.
-			</p>
+			<p class="meta mt-3">Leaves this device: {cloudFlow.join(' · ')}</p>
 		{:else if ready}
-			<p class="mt-3 text-xs leading-normal text-muted-foreground">No cloud API calls.</p>
+			<p class="meta mt-3">No cloud API calls</p>
 		{/if}
 
 		{#if downloading}
 			<div class="mt-3 flex flex-col gap-2">
-				<NeoProgressBar
-					value={$languageData.progress}
-					rounded
-					height="6px"
-					color="var(--brand)"
-					aria-label="Language data download progress"
-				/>
+				<Progress value={$languageData.progress} aria-label="Language data download progress" />
 				<div class="flex items-center justify-between gap-3">
 					<p class="min-w-0 truncate text-xs text-muted-foreground">
 						{$languageData.statusText || 'Fetching model files…'}
 					</p>
-					<NeoButton rounded class="small-button" onclick={cancelLanguageDownload}>
-						Cancel
-					</NeoButton>
+					<Button class="small-button" onclick={cancelLanguageDownload}>Cancel</Button>
 				</div>
 			</div>
 		{/if}
@@ -292,6 +287,11 @@
 </SettingsSection>
 
 <style>
+	/* The intro and the steps are rows of the sheet, on the same hairlines and rhythm as every other row. */
+	.processing-intro {
+		padding: 0.75rem 0;
+		border-bottom: 1px solid var(--border);
+	}
 	.capabilities {
 		display: flex;
 		flex-direction: column;
@@ -300,7 +300,7 @@
 		border-top: 1px solid var(--border);
 	}
 	.processing-footer {
-		padding-top: 1rem;
+		padding: 0.75rem 0;
 		border-top: 1px solid var(--border);
 	}
 </style>

@@ -14,7 +14,7 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use onspot_app::providers::{is_chat_model, model_label, url_host};
+use onspot_app::providers::{failure_message, is_chat_model, model_label, provider_said, url_host};
 use onspot_app::{
     CallReport, CompletedUsage, PacingRequest, RefusalOutcome, RefusalReport, RequestPacer,
     DEFAULT_PATIENCE_MS,
@@ -32,10 +32,7 @@ use crate::prompt::ChatMessage;
 use crate::prompt_topic::{
     build_prompt_messages, parse_prompt_topic, validate_prompt_topic, PROMPT_TOPIC_TOKENS,
 };
-
-/// Provider error bodies are shown to the learner, so give them room. A
-/// 300-character cut once truncated the actionable part of Groq's messages.
-const MAX_ERROR_CHARS: usize = 2_000;
+use crate::typography::with_plain_hyphens;
 
 /// Retries for a reply rejected as invalid JSON that cannot be repaired: the
 /// model rarely repeats the slip.
@@ -195,7 +192,7 @@ impl OpenAiEvaluator {
                         now,
                     );
                     if let Some(repaired) = repair_json(&rejected) {
-                        return Ok(repaired);
+                        return Ok(with_plain_hyphens(&repaired));
                     }
                     if invalid_json_replies < INVALID_JSON_RETRIES {
                         invalid_json_replies += 1;
@@ -221,7 +218,7 @@ impl OpenAiEvaluator {
                 }
                 return Err(CoreError::new(
                     "llm.request_failed",
-                    failure_message(&plan.model, response.status, &response.body),
+                    failure_message(&model_label(&plan.model), response.status, &response.body),
                 ));
             }
 
@@ -247,7 +244,7 @@ impl OpenAiEvaluator {
                 ..CallReport::default()
             };
             self.pacer.ledger().record_call(&report, now).await;
-            return Ok(reply_text(&data));
+            return Ok(with_plain_hyphens(&reply_text(&data)));
         }
     }
 
@@ -276,7 +273,7 @@ impl OpenAiEvaluator {
         };
         let response = self.http.send(&request, token).await?;
         if !is_success(response.status) {
-            let detail: String = response.body.chars().take(MAX_ERROR_CHARS).collect();
+            let detail = provider_said(&response.body);
             let said = if detail.is_empty() {
                 String::new()
             } else {
@@ -381,7 +378,7 @@ impl LlmProvider for OpenAiEvaluator {
 
     async fn gloss(
         &self,
-        text: &str,
+        section: onspot_ports::GlossSection<'_>,
         endpoint: &LlmEndpoint,
         language: &str,
         translation_target: &str,
@@ -390,7 +387,7 @@ impl LlmProvider for OpenAiEvaluator {
     ) -> Result<onspot_domain::TextGlosses, CoreError> {
         OpenAiEvaluator::gloss(
             self,
-            text,
+            section,
             endpoint,
             language,
             translation_target,
@@ -562,39 +559,4 @@ fn rejected_json_reply(body: &str) -> Option<String> {
         .then(|| error.get("failed_generation").and_then(Value::as_str))
         .flatten()
         .map(str::to_owned)
-}
-
-/// The readable part of a provider's error body: its `error.message` when the
-/// body is the usual JSON, otherwise the body itself.
-fn provider_message(body: &str) -> String {
-    serde_json::from_str::<Value>(body)
-        .ok()
-        .and_then(|value| {
-            let message = value
-                .get("error")?
-                .get("message")?
-                .as_str()?
-                .trim()
-                .to_owned();
-            (!message.is_empty()).then_some(message)
-        })
-        .unwrap_or_else(|| body.trim().to_owned())
-}
-
-/// A failed request's message for the learner: which model, what went wrong,
-/// and what the provider said.
-fn failure_message(model: &str, status: u16, body: &str) -> String {
-    let said: String = provider_message(body)
-        .chars()
-        .take(MAX_ERROR_CHARS)
-        .collect();
-    let name = model_label(model);
-    match (status, said.is_empty()) {
-        (401, true) => format!("{name}: the provider rejected the API key. Check it in Settings."),
-        (401, false) => {
-            format!("{name}: the provider rejected the API key. Check it in Settings. ({said})")
-        }
-        (_, true) => format!("{name} request failed (HTTP {status})"),
-        (_, false) => format!("{name} request failed (HTTP {status}): {said}"),
-    }
 }

@@ -7,7 +7,10 @@ use onspot_app::{CoreConfig, EventSink, HostAdapters, UiEvent};
 use serde_json::{json, Value};
 
 use crate::commands::dispatch;
-use crate::practice::{PRACTICE_CONFIGURE, PRACTICE_NEXT_PROMPT, PRACTICE_SNAPSHOT};
+use crate::practice::{
+    PRACTICE_CONFIGURE, PRACTICE_NEXT_PROMPT, PRACTICE_OPEN_SESSION, PRACTICE_SNAPSHOT,
+};
+use crate::storage::{HISTORY_DELETE, HISTORY_RENAME};
 use crate::Core;
 
 struct HostReplies(Mutex<Vec<UiEvent>>);
@@ -255,4 +258,71 @@ fn an_unrecorded_session_setup_is_inferred_in_the_core() {
     ))
     .expect("parse setup");
     assert_eq!(stored["setup"]["targetLanguage"], "ja");
+}
+
+/// Restores one legacy session with one take and opens it on Practice.
+fn open_legacy_session(core: &Core) {
+    futures::executor::block_on(dispatch(core, PRACTICE_CONFIGURE, config())).expect("configure");
+    futures::executor::block_on(dispatch(
+        core,
+        crate::portability::RESTORE_LEGACY_JSON,
+        json!({
+            "json": r#"{
+                "app": "onspot",
+                "format": 1,
+                "sessions": [{ "id": "s-open", "title": "Festival", "mode": "exam",
+                    "startedAt": "2026-01-01T00:00:00.000Z" }],
+                "attempts": [{ "id": "a-open", "sessionId": "s-open",
+                    "transcript": "Bonjour", "durationSec": 2.0, "wordCount": 1 }]
+            }"#,
+            "now": "2026-11-15T00:00:00.000Z"
+        }),
+    ))
+    .expect("legacy restore");
+    futures::executor::block_on(dispatch(
+        core,
+        PRACTICE_OPEN_SESSION,
+        json!({ "sessionId": "s-open" }),
+    ))
+    .expect("open");
+}
+
+#[test]
+fn deleting_the_open_session_in_history_closes_it_on_practice() {
+    let (core, _) = core();
+    open_legacy_session(&core);
+
+    let deleted = futures::executor::block_on(dispatch(
+        &core,
+        HISTORY_DELETE,
+        json!({ "sessionId": "s-open" }),
+    ))
+    .expect("delete");
+    assert_eq!(deleted["changed"], true);
+
+    let snapshot = futures::executor::block_on(dispatch(&core, PRACTICE_SNAPSHOT, Value::Null))
+        .expect("snapshot");
+    assert_ne!(snapshot["snapshot"]["sessionId"], "s-open");
+    assert_eq!(
+        snapshot["snapshot"]["attempts"].as_array().map(Vec::len),
+        Some(0)
+    );
+}
+
+#[test]
+fn renaming_the_open_session_in_history_renames_it_on_practice() {
+    let (core, _) = core();
+    open_legacy_session(&core);
+
+    futures::executor::block_on(dispatch(
+        &core,
+        HISTORY_RENAME,
+        json!({ "sessionId": "s-open", "title": "Lyon festival" }),
+    ))
+    .expect("rename");
+
+    let snapshot = futures::executor::block_on(dispatch(&core, PRACTICE_SNAPSHOT, Value::Null))
+        .expect("snapshot");
+    assert_eq!(snapshot["snapshot"]["sessionId"], "s-open");
+    assert_eq!(snapshot["snapshot"]["prompt"]["title"], "Lyon festival");
 }

@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 
 <script lang="ts">
-	import { quickCollapse } from '#lib/neo.js';
+	import { wholeSeconds } from '#lib/utils/clock.js';
+	import { tick } from 'svelte';
 	import { fade, fly, slide } from 'svelte/transition';
 	import type { AttemptTrackKind, AttemptView } from '#lib/stores/practice.js';
 	import {
@@ -33,14 +34,11 @@
 	import AttemptTrack from './AttemptTrack.svelte';
 	import ExplanationText from './ExplanationText.svelte';
 	import AudioBar from './AudioBar.svelte';
-	import { NeoButton } from '@dvcol/neo-svelte/buttons';
-	import { NeoCard } from '@dvcol/neo-svelte/cards';
-	import { NeoCollapse } from '@dvcol/neo-svelte/collapse';
-	import { NeoDivider } from '@dvcol/neo-svelte/divider';
-	import type { NeoMenuItem } from '@dvcol/neo-svelte/floating/menu';
-	import PopMenu from '#lib/components/PopMenu.svelte';
-	import { NeoPill } from '@dvcol/neo-svelte/pill';
+	import Button from '#lib/components/ui/Button.svelte';
+	import Collapsible from '#lib/components/ui/Collapsible.svelte';
+	import Menu, { type MenuItem } from '#lib/components/ui/Menu.svelte';
 	import {
+		AudioLines,
 		Check,
 		ChevronDown,
 		ChevronLeft,
@@ -70,7 +68,18 @@
 	 * be sized, and does no real work: no audio, no provider, no saving; its
 	 * words are plain text, without meanings to look up.
 	 */
-	const live = practiceSession().live;
+	const session = practiceSession();
+	const live = session.live;
+	const sessionState = session.state;
+
+	/*
+	 * New prompt keeps the session and its takes, and the bar shows the new
+	 * prompt; a take that answered an earlier one says which, so a festival
+	 * take under "Describe a recent achievement" is not a puzzle.
+	 */
+	const answeredEarlierPrompt = $derived(
+		attempt.promptText.trim() !== '' && attempt.promptText.trim() !== $sessionState.prompt.text.trim()
+	);
 	const showsEveryText = !live;
 	type TranslationView = 'off' | 'idiomatic' | 'literal' | 'wordForWord' | 'all';
 
@@ -151,6 +160,7 @@
 	let generatingTranslations = $state(false);
 	let translationError = $state<string | null>(null);
 	let showWordBreakdown = $state(showsEveryText);
+	const wordBreakdownId = $props.id();
 	/** Which idiomatic variant is on screen; variants are pages, the primary translation first. */
 	let idiomaticPageIndex = $state(0);
 	/** Off until the learner picks a translation: nothing is translated (or paid for) unasked. */
@@ -205,7 +215,7 @@
 		if (!live) return {};
 		return {
 			glosses: wordGlossesFor(attempt, text, $appSettings.instructionLanguage),
-			requestGlosses: () => ensureWordGlosses(attempt.id, text),
+			requestGlosses: (wordIndex: number) => ensureWordGlosses(attempt.id, text, wordIndex),
 			requestPhrase: (start: number, end: number, phrase: string) => ensurePhraseMeaning(attempt.id, text, start, end, phrase),
 			// With POS on, old saved meanings get their labels on the next hover.
 			showPos: $appSettings.showWordPos,
@@ -214,12 +224,18 @@
 	}
 
 	const explanationUnavailableReason = $derived($explanationAudioUnavailable);
-	const TRANSLATION_OPTIONS = $derived<{ id: TranslationView; label: string; detail: string }[]>([
+	/*
+	 * The translation styles. Only the three that could be mistaken for one
+	 * another carry a line saying what they are; "Compare all three" and
+	 * "Hide translation" say it themselves, and a shorter menu leaves more of
+	 * the take in view on a phone.
+	 */
+	const TRANSLATION_OPTIONS = $derived<{ id: TranslationView; label: string; detail?: string }[]>([
 		{ id: 'idiomatic', label: 'Idiomatic', detail: `Natural ${instructionName} with the same meaning` },
 		{ id: 'literal', label: 'Literal', detail: `${instructionName} that follows the ${languageName} structure` },
 		{ id: 'wordForWord', label: 'Word-for-word', detail: 'Each word in the original order' },
-		{ id: 'all', label: 'Compare all three', detail: 'See the differences side by side' },
-		{ id: 'off', label: 'Hide translation', detail: `Keep the focus on your ${languageName}` }
+		{ id: 'all', label: 'Compare all three' },
+		{ id: 'off', label: 'Hide translation' }
 	]);
 
 	/*
@@ -291,7 +307,7 @@
 	const selectedVoice = $derived(attempt.ttsVoice ?? $appSettings.ttsVoice);
 
 	/* Menu values are namespaced so one onSelect can route every action. */
-	const translationItems = $derived<NeoMenuItem[]>([
+	const translationItems = $derived<MenuItem[]>([
 		{
 			value: 'translation-style',
 			label: 'Translation style',
@@ -301,31 +317,75 @@
 				value: `view:${option.id}`,
 				label: option.label,
 				description: option.detail,
-				after: optionCheck
+				after: optionCheck,
+				type: 'radio',
+				checked: option.id === translationView
 			}))
 		},
 		{ value: 'regenerate', label: 'Regenerate saved translations', before: menuIcon }
 	]);
 
 	/*
-	 * The voices are sections of the menu itself, one per model, not a hover
-	 * submenu: with a dozen voices the submenu was pushed to the far edge of the
+	 * The take's voice is one row of the "…" menu, naming the voice in use; it
+	 * opens the voices in place, one section per model, and the menu stays open
+	 * for the choice. Listed outright, a language's voices (14 for French) made
+	 * the menu taller than a phone's screen. They are not a hover submenu
+	 * either: with a dozen voices the submenu was pushed to the far edge of the
 	 * screen, and the pointer left it on the way there, so it closed.
 	 */
-	const voiceSections = $derived<NeoMenuItem[]>(
-		voiceGroups.map((group, groupIndex) => ({
+	let actionMenuOpen = $state(false);
+	let voiceListOpen = $state(false);
+
+	// Opened again, the menu starts short.
+	$effect(() => {
+		if (!actionMenuOpen) voiceListOpen = false;
+	});
+
+	const selectedVoiceName = $derived(
+		voiceGroups.flatMap((group) => group.voices).find((voice) => voice.id === selectedVoice)?.name ?? 'Default voice'
+	);
+
+	const voiceRow = $derived<MenuItem>({
+		value: 'voices',
+		label: 'Voice',
+		description: selectedVoiceName,
+		before: menuIcon,
+		after: voiceListToggle,
+		keepOpenOnSelect: true,
+		divider: { top: true },
+		expanded: voiceListOpen
+	});
+
+	const voiceSections = $derived<MenuItem[]>(
+		voiceGroups.map((group) => ({
 			value: `voice-model:${group.engine}`,
-			label: `Voice · ${group.model.name}`,
+			label: group.model.name,
 			section: true,
-			divider: { top: groupIndex === 0 },
-			items: group.voices.map((voice) => ({ value: `voice:${voice.id}`, label: voice.name, after: optionCheck }))
+			items: group.voices.map((voice) => ({
+				value: `voice:${voice.id}`,
+				label: voice.name,
+				after: optionCheck,
+				type: 'radio',
+				checked: voice.id === selectedVoice
+			}))
 		}))
 	);
 
-	const actionItems = $derived<NeoMenuItem[]>([
-		{ value: 'replay', label: 'Replay your recording', before: menuIcon },
-		{ value: 'segments', label: 'Sentence playback', before: menuIcon, after: optionCheck },
-		...($appSettings.ttsMode === 'local' ? voiceSections : [])
+	const voiceItems = $derived<MenuItem[]>(
+		$appSettings.ttsMode === 'local' && voiceGroups.length > 0 ? [voiceRow, ...(voiceListOpen ? voiceSections : [])] : []
+	);
+
+	const actionItems = $derived<MenuItem[]>([
+		...(attempt.hasRecording ? [{ value: 'replay', label: 'Replay your recording', before: menuIcon }] : []),
+		{
+			value: 'segments',
+			label: 'Sentence playback',
+			before: menuIcon,
+			after: optionCheck,
+			type: 'checkbox',
+			checked: showSegments
+		},
+		...voiceItems
 	]);
 
 	function isChecked(value: unknown): boolean {
@@ -336,13 +396,14 @@
 		return false;
 	}
 
-	function onMenuSelect(item: NeoMenuItem): void {
+	function onMenuSelect(item: MenuItem): void {
 		const key = String(item.value);
 		if (key === 'regenerate') void regenerateTranslations();
 		else if (key === 'replay') {
 			if (live) void playRecording(attempt.id);
 		}
 		else if (key === 'segments') showSegments = !showSegments;
+		else if (key === 'voices') voiceListOpen = !voiceListOpen;
 		else if (key.startsWith('view:')) void chooseTranslation(key.slice(5));
 		else if (key.startsWith('voice:')) void rerender(key.slice(6));
 	}
@@ -369,12 +430,29 @@
 		}
 	}
 
+	/** The translation note, while one is shown. */
+	let translationNote = $state<HTMLElement | null>(null);
+
 	async function chooseTranslation(value: string): Promise<void> {
 		const view = value as TranslationView;
 		const previous = translationView;
 		translationView = view;
 		translationError = null;
-		if (needsGeneration(view) && !(await requestTranslations(false))) translationView = previous;
+		if (needsGeneration(view) && !(await requestTranslations(false))) {
+			translationView = previous;
+			return;
+		}
+		if (view !== 'off') await bringTranslationIntoView();
+	}
+
+	/**
+	 * The note sits at the foot of the card, which on a phone is usually below
+	 * the fold (behind the prompt bar): choosing a translation showed nothing
+	 * where the learner was looking. It glides up just far enough to be seen.
+	 */
+	async function bringTranslationIntoView(): Promise<void> {
+		await tick();
+		translationNote?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 	}
 
 	async function regenerateTranslations(): Promise<void> {
@@ -439,7 +517,12 @@
 </script>
 
 {#snippet menuIcon({ item }: { item: { value: unknown } })}
-	{#if item.value === 'segments'}<ListMusic size={16} />{:else}<RotateCcw size={16} />{/if}
+	{#if item.value === 'segments'}<ListMusic size={16} />{:else if item.value === 'voices'}<AudioLines size={16} />{:else}<RotateCcw size={16} />{/if}
+{/snippet}
+
+<!-- The voice row's fold: down while the voices are put away, up while they show. -->
+{#snippet voiceListToggle()}
+	<ChevronDown size={14} class="shrink-0 text-muted-foreground {voiceListOpen ? 'rotate-180' : ''}" aria-hidden="true" />
 {/snippet}
 
 {#snippet optionCheck({ item }: { item: { value: unknown } })}
@@ -455,77 +538,71 @@
 {#snippet translationToggle(translation: { kind: string })}
 	{#if translation.kind === 'idiomatic' && idiomaticPages.length > 1}
 		<div class="variant-controls" role="group" aria-label="Translation variants">
-			<NeoButton
-				text
-				rounded
+			<Button
+				variant="text"
 				class="variant-step"
 				aria-label="Previous translation variant"
 				title="Previous translation variant"
 				onclick={() => stepIdiomaticPage(-1)}
 			>
 				{#snippet icon()}<ChevronLeft size={14} />{/snippet}
-			</NeoButton>
+			</Button>
 			<span class="variant-count">{idiomaticPageIndex + 1} / {idiomaticPages.length}</span>
-			<NeoButton
-				text
-				rounded
+			<Button
+				variant="text"
 				class="variant-step"
 				aria-label="Next translation variant"
 				title="Next translation variant"
 				onclick={() => stepIdiomaticPage(1)}
 			>
 				{#snippet icon()}<ChevronRight size={14} />{/snippet}
-			</NeoButton>
+			</Button>
 		</div>
 	{:else if translation.kind === 'wordForWord'}
-		<button type="button" class="pencil-link" aria-expanded={showWordBreakdown} onclick={() => void toggleWordBreakdown(!showWordBreakdown)}>
+		<button type="button" class="pencil-link" aria-expanded={showWordBreakdown} aria-controls={wordBreakdownId} onclick={() => void toggleWordBreakdown(!showWordBreakdown)}>
 			{showWordBreakdown ? 'Hide each word' : 'Each word'}
 		</button>
 	{/if}
 {/snippet}
 
 <!-- An index card: its paper, rules and edges are styled below; the pile adds tape and shadow. -->
-<NeoCard
-	data-card-surface
-	data-take-length={takeLength}
-	class="attempt-card relative w-full min-w-0"
-	spacing="0"
-	width="100%"
-	elevation={0}
-	hover={0}
-	borderless
->
+<div data-card-surface data-take-length={takeLength} class="attempt-card relative w-full min-w-0">
 	<div class="index-card-header flex items-center justify-between gap-2 px-4 pt-3 pb-2 sm:px-5 sm:pt-3.5">
 		<div class="flex min-w-0 items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground">
-			<NeoPill size="small" rounded elevation={active ? -1 : 1} color={active ? 'primary' : undefined} class="take-pill">Take {index}</NeoPill>
+			<span class="take-pill" data-active={active || undefined}>Take {index}</span>
 			<span class="text-faint">·</span>
-			<span>{attempt.durationSec.toFixed(0)} sec</span>
+			<span>{wholeSeconds(attempt.durationSec)} sec</span>
 			<span class="text-faint">·</span>
 			<span>{attempt.wordCount} words</span>
 		</div>
 
 		<div class="flex shrink-0 items-center gap-1">
-			<PopMenu items={translationItems} placement="bottom-end" onSelect={onMenuSelect} rounded>
-				<NeoButton
-					text={translationView === 'off'}
-					rounded
-					color={translationView !== 'off' ? 'primary' : undefined}
+			<Menu items={translationItems} placement="bottom-end" onSelect={onMenuSelect}>
+				{#snippet trigger(props)}<Button
+					{...props}
+					variant={translationView === 'off' ? 'text' : 'key'}
 					class="translate-trigger {translationView !== 'off' ? 'on is-selected' : ''}"
 					aria-label="Translation options"
 				>
 					{#snippet icon()}{#if generatingTranslations}<Loader2 size={14} class="animate-spin" />{:else}<Languages size={14} />{/if}{/snippet}
 					<span class="hidden sm:inline">{generatingTranslations ? 'Working…' : translationLabel}</span>
 					<ChevronDown size={12} />
-				</NeoButton>
-			</PopMenu>
+				</Button>{/snippet}
+			</Menu>
 
-			<PopMenu items={actionItems} placement="bottom-end" onSelect={onMenuSelect} rounded>
-				<NeoButton text rounded class="card-icon-button" aria-label="More attempt actions">
+			<Menu items={actionItems} bind:open={actionMenuOpen} placement="bottom-end" onSelect={onMenuSelect}>
+				{#snippet trigger(props)}<Button {...props} variant="text" class="card-icon-button" aria-label="More attempt actions">
 					{#snippet icon()}<Ellipsis size={16} />{/snippet}
-				</NeoButton>
-			</PopMenu>
+				</Button>{/snippet}
+			</Menu>
 		</div>
 	</div>
+
+	{#if answeredEarlierPrompt}
+		<p class="answered-prompt px-4 pt-2 font-serif text-xs text-muted-foreground sm:px-5" dir="auto">
+			<span class="text-faint">Answered:</span> {attempt.promptText}
+		</p>
+	{/if}
 
 	<div class="index-card-lines px-4 pt-3 pb-3.5 sm:px-5 sm:pb-4">
 		<!-- Measured here, always on screen: a hidden "You said" must not reset the shared text size. -->
@@ -541,7 +618,7 @@
 			>
 				{#snippet badge()}
 					{#if saidCorrectly}
-						<NeoPill size="small" rounded elevation={0} tinted color="success" class="correct-pill"><Check size={11} /> Correct</NeoPill>
+						<span class="correct-pill"><Check size={11} /> Correct</span>
 					{/if}
 				{/snippet}
 				<div data-text-section="said" style:font-size={`calc(${transcriptSize}px * var(--text-scale-said, 1))`} style:line-height={transcriptFit.lineHeight}>
@@ -652,19 +729,19 @@
 		{#if translationError}
 			<div class="mt-3 flex items-center justify-between gap-3 rounded-xl bg-[var(--error-soft)] px-3 py-2" role="alert" in:fly={{ y: 6, duration: 240 }} out:fade={{ duration: 120 }}>
 				<p class="text-sm text-[var(--error)]">{translationError}</p>
-				<NeoButton rounded class="retry-button" onclick={() => void requestTranslations(true)}>Retry</NeoButton>
+				<Button class="retry-button" onclick={() => void requestTranslations(true)}>Retry</Button>
 			</div>
 		{/if}
 
 		{#if translationView !== 'off'}
 			<!-- A sticky note stuck on the card: clearly not the take's own text. -->
-			<section class="card-translation mt-4 min-w-0" aria-label="Translation" aria-live="polite" in:slide={{ duration: 170 }} out:fade={{ duration: 140 }}>
+			<section bind:this={translationNote} class="card-translation mt-4 min-w-0" aria-label="Translation" aria-live="polite" in:slide={{ duration: 170 }} out:fade={{ duration: 140 }}>
 				<div class="translation-heading">
 					<!-- Takes the note off again; the style menu above still brings it back. It leads the
 					     header so the variant's own control can sit at the card's far right. -->
-					<NeoButton text rounded class="card-icon-button note-close" aria-label="Hide translation" title="Hide translation" onclick={() => void chooseTranslation('off')}>
+					<Button variant="text" class="card-icon-button note-close" aria-label="Hide translation" title="Hide translation" onclick={() => void chooseTranslation('off')}>
 						{#snippet icon()}<X size={15} />{/snippet}
-					</NeoButton>
+					</Button>
 					<span class="translation-mark grid size-7 shrink-0 place-items-center" aria-hidden="true"><Languages size={14} /></span>
 					<p class="eyebrow">Translation</p>
 					<!-- One variant: its tag and disclosure share this line, above the text. -->
@@ -698,7 +775,7 @@
 								</div>
 								{#if translation.kind === 'wordForWord'}
 									<div class="vocab-span">
-										<NeoCollapse transition={quickCollapse} open={showWordBreakdown}>
+										<Collapsible open={showWordBreakdown} id={wordBreakdownId}>
 											{#if vocabulary.length > 0}
 												<!-- Each pair is a column: the source word above, its meaning below, joined by a rule. -->
 												<ol class="vocab-list" data-text-section="words" dir="auto">
@@ -711,7 +788,7 @@
 													{/each}
 												</ol>
 											{/if}
-										</NeoCollapse>
+										</Collapsible>
 									</div>
 								{/if}
 							</li>
@@ -723,14 +800,14 @@
 
 		{#if showSegments && segments.length > 1}
 			<div class="mt-3" in:slide={{ duration: 170 }} out:fade={{ duration: 140 }}>
-				<NeoDivider style="margin: 0 0 0.625rem" /><!-- neo folds a multi-value `margin` prop into its height calc() -->
+				<hr class="segment-rule" />
 				<p class="eyebrow mb-2"><ListMusic class="size-3.5" /> Sentence playback</p>
 				<div class="space-y-1">
 					{#each segments as segment, position (position)}
 						<div class="flex min-w-0 items-start gap-2 rounded-xl px-1.5 py-1.5 transition-colors hover:bg-[var(--surface-2)]">
-							<NeoButton text rounded class="card-icon-button segment-button mt-0.5 shrink-0" aria-label={`${segmentPlaying(position) ? 'Pause' : 'Play'} sentence ${position + 1}`} onclick={() => toggleSegment(position, segment)}>
+							<Button variant="text" class="card-icon-button segment-button mt-0.5 shrink-0" aria-label={`${segmentPlaying(position) ? 'Pause' : 'Play'} sentence ${position + 1}`} onclick={() => toggleSegment(position, segment)}>
 								{#snippet icon()}{#if segmentPlaying(position)}<Pause size={14} />{:else}<Play size={14} />{/if}{/snippet}
-							</NeoButton>
+							</Button>
 							<p class="min-w-0 font-serif text-sm leading-relaxed break-words">{segment}</p>
 						</div>
 					{/each}
@@ -742,7 +819,7 @@
 			<p class="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground" aria-live="polite"><Loader2 class="size-3.5 animate-spin" /> Preparing the new voice…</p>
 		{/if}
 	</div>
-</NeoCard>
+</div>
 
 <style>
 	/*
@@ -751,18 +828,31 @@
 	 * lines below it, and edges a little darker with age. The lines are on the
 	 * card's body, so they scroll with the text of a long take.
 	 */
-	:global(.neo-card.attempt-card) {
+	.attempt-card {
 		--index-card: #fffdf7;
 		--index-hairline: rgb(120 100 70 / 0.14);
 		--index-edge: rgb(139 100 50 / 0.07);
 		--index-rule: rgb(110 140 185 / 0.17);
 		--index-red-rule: rgb(214 88 80 / 0.5);
 		--index-highlight: transparent;
-		--neo-card-border-radius: var(--attempt-radius, 6px);
+		display: flex;
+		flex-direction: column;
+		box-sizing: border-box;
+		/* A clear 1px margin round the paper, inside the card's box. */
+		border: 1px solid transparent;
 		border-radius: var(--attempt-radius, 6px);
+		background-color: var(--index-card);
+		background-image: var(--paper-key, none);
+		background-size: cover;
+		background-blend-mode: var(--key-blend);
+		background-clip: padding-box;
+		box-shadow:
+			inset 0 1px 0 var(--index-highlight),
+			inset 0 0 0 1px var(--index-hairline),
+			inset 0 0 36px var(--index-edge);
 		overflow: visible;
 	}
-	:global([data-theme='dark'] .neo-card.attempt-card) {
+	:global([data-theme='dark']) .attempt-card {
 		/* Clearly above the dark paper, with a lit top edge where a shadow cannot show. */
 		--index-card: #2b2721;
 		--index-hairline: rgb(255 240 215 / 0.13);
@@ -771,18 +861,6 @@
 		--index-red-rule: rgb(232 120 108 / 0.55);
 		--index-highlight: rgb(255 245 225 / 0.1);
 	}
-	/* Out-ranks neo's own card surface and shadow rules. */
-	:global(html[neo-theme-root] .neo-card.neo-card.attempt-card) {
-		background-color: var(--index-card);
-		background-image: var(--paper-key, none);
-		background-size: cover;
-		background-blend-mode: var(--key-blend);
-		box-shadow:
-			inset 0 1px 0 var(--index-highlight),
-			inset 0 0 0 1px var(--index-hairline),
-			inset 0 0 36px var(--index-edge);
-	}
-	:global(.neo-card.attempt-card .neo-card-content) { overflow: visible; }
 	.index-card-header {
 		border-bottom: 1.5px solid var(--index-red-rule);
 	}
@@ -794,39 +872,71 @@
 			var(--index-rule) calc(var(--rule-gap) - 1px) var(--rule-gap)
 		);
 	}
-	:global(.neo-card.attempt-card .neo-pill.take-pill) {
+	/* The take's number: a small round tag, raised, and pressed into the card while it is the active take. */
+	.take-pill {
+		display: inline-flex;
+		align-items: center;
+		box-sizing: border-box;
+		min-width: 1.25rem;
 		height: 20px;
 		padding: 0 8px;
+		border: 1px solid transparent;
+		border-radius: 2rem;
+		background-clip: padding-box;
+		box-shadow: var(--relief-raised-1);
 		font-size: 10px;
+		line-height: 1rem;
 		letter-spacing: 0.04em;
 		text-transform: uppercase;
 	}
-	:global(.neo-card.attempt-card .neo-button.card-icon-button) {
+	.take-pill[data-active] {
+		box-shadow: var(--relief-inset-1);
+		color: var(--primary);
+	}
+	.attempt-card :global(.ui-button.card-icon-button) {
 		width: 32px;
 		height: 32px;
 		padding: 0;
-		justify-content: center;
 		color: var(--muted-foreground);
 	}
-	:global(.neo-card.attempt-card .neo-button.segment-button) { color: var(--brand); }
-	:global(.neo-card.attempt-card .neo-pill.correct-pill) {
+	.attempt-card :global(.ui-button.segment-button) { color: var(--brand); }
+	/* "Correct" beside what was said: a flat tag tinted with the good ink. */
+	.correct-pill {
+		display: inline-flex;
+		align-items: center;
+		box-sizing: border-box;
+		min-width: 1.25rem;
 		height: 18px;
 		gap: 3px;
 		padding: 0 7px;
+		border: 1px solid oklch(from currentcolor l c h / 20%);
+		border-radius: 2rem;
+		background-color: color-mix(in srgb, var(--background), currentcolor 2%);
+		background-clip: padding-box;
+		color: var(--good);
 		font-size: 10px;
 		font-weight: 600;
+		line-height: 1rem;
 		letter-spacing: 0.04em;
 		text-transform: uppercase;
 	}
-	:global(.neo-card.attempt-card .neo-button.translate-trigger) {
+	.attempt-card :global(.ui-button.translate-trigger) {
 		height: 32px;
 		padding: 0 10px;
-		gap: 6px;
 		font-size: 0.75rem;
 		font-weight: 500;
 	}
-	:global(.neo-card.attempt-card .neo-button.translate-trigger:not(.on)) { color: var(--muted-foreground); }
-	:global(.neo-card.attempt-card .neo-button.retry-button) { height: 28px; padding: 0 10px; font-size: 0.75rem; }
+	.attempt-card :global(.ui-button.translate-trigger:not(.on)) { color: var(--muted-foreground); }
+	.attempt-card :global(.ui-button.translate-trigger.on) { color: var(--primary); }
+	.attempt-card :global(.ui-button.retry-button) { height: 28px; padding: 0 10px; font-size: 0.75rem; }
+	/* Above the sentences' playback: a hairline in the card's ink. */
+	.segment-rule {
+		height: 1px;
+		margin: 0 0 0.625rem;
+		border: 0;
+		border-radius: 2rem;
+		background-color: oklch(from currentcolor l c h / 20%);
+	}
 	/* Two pencil links side by side must read as two, not one phrase. */
 	.view-toggle + .view-toggle {
 		margin-left: 0.5rem;
@@ -837,7 +947,6 @@
 			min-height: var(--touch-target);
 		}
 	}
-	:global(.menu-check) { color: var(--primary); flex-shrink: 0; }
 	/*
 	 * The translation is a sticky note stuck on the card: pastel paper, a strip
 	 * of washi tape, a folded corner and a slight tilt. Its header is a tool
@@ -872,6 +981,8 @@
 			0 12px 24px -10px var(--note-shadow),
 			inset -4px -4px 12px rgb(0 0 0 / 0.03);
 		transform: rotate(-0.4deg);
+		/* Brought into view clear of the phone's prompt bar, which floats over the card's foot. */
+		scroll-margin-block: 1rem 6rem;
 	}
 	:global([data-theme='dark']) .card-translation {
 		--note-paper: #3a3322;
@@ -884,8 +995,9 @@
 		--note-rule: rgb(217 184 101 / 0.22);
 		--note-stitch: #e08a7a;
 		--note-link: #9bc2ff;
-		--note-tape: rgb(220 205 175 / 0.18);
-		--note-tape-line: rgb(255 245 225 / 0.12);
+		/* Denser and warmer than on light paper: at 18 % grey it read as a smudge, not as tape. */
+		--note-tape: rgb(226 208 164 / 0.34);
+		--note-tape-line: rgb(255 240 210 / 0.24);
 		--note-shadow: rgb(0 0 0 / 0.55);
 	}
 	/* A strip of washi tape holding the note to the take. */
@@ -920,11 +1032,11 @@
 		color: var(--note-label);
 	}
 	/* Leads the note's toolbar, clear of the variant control at the far right. */
-	:global(.neo-card.attempt-card .neo-button.card-icon-button.note-close) {
+	.attempt-card :global(.ui-button.card-icon-button.note-close) {
 		color: var(--note-label);
 	}
 	@media (pointer: coarse) {
-		:global(.neo-card.attempt-card .neo-button.card-icon-button.note-close) {
+		.attempt-card :global(.ui-button.card-icon-button.note-close) {
 			width: var(--touch-target);
 			height: var(--touch-target);
 		}
@@ -1003,6 +1115,13 @@
 	.vocab-span {
 		min-width: 0;
 	}
+	/* The breakdown's frame: a pixel all round and a line's room above and below the words, the spacing the note was drawn with. */
+	.vocab-span :global(.ui-collapsible) {
+		border: 1px solid transparent;
+	}
+	.vocab-span :global(.ui-collapsible-content) {
+		padding-block: 0.625rem;
+	}
 	.translation-body {
 		margin-top: 0.3rem;
 	}
@@ -1030,15 +1149,14 @@
 		font-size: 0.6875rem;
 		font-variant-numeric: tabular-nums;
 	}
-	:global(.neo-card.attempt-card .neo-button.variant-step) {
+	.attempt-card :global(.ui-button.variant-step) {
 		width: 24px;
 		height: 24px;
 		padding: 0;
-		justify-content: center;
 		color: var(--note-link);
 	}
 	@media (pointer: coarse) {
-		:global(.neo-card.attempt-card .neo-button.variant-step) {
+		.attempt-card :global(.ui-button.variant-step) {
 			width: var(--touch-target);
 			height: var(--touch-target);
 		}

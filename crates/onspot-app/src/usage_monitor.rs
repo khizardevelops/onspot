@@ -548,11 +548,7 @@ fn groq_label(model: &str, labels: &BTreeMap<String, String>) -> String {
             "whisper-large-v3-turbo" => Some(String::from("Whisper Large v3 Turbo")),
             _ => None,
         })
-        .unwrap_or_else(|| model.rsplit('/').next().unwrap_or(model).to_owned())
-}
-
-fn is_chat_model(model: &str) -> bool {
-    !model.starts_with("whisper-") && !model.starts_with("canopylabs/")
+        .unwrap_or_else(|| crate::providers::readable_model_name(model))
 }
 
 struct GroqContext<'a> {
@@ -743,19 +739,19 @@ fn groq_chat_service(input: &UsageInput) -> ServiceUsage {
     };
     let mut models: Vec<String> = Vec::new();
     for model in &input.groq_models {
-        if is_chat_model(model) && !models.contains(model) {
+        if crate::providers::is_chat_model(model) && !models.contains(model) {
             models.push(model.clone());
         }
     }
     for model in GROQ_PUBLISHED_MODELS {
-        if is_chat_model(model) && !models.contains(&String::from(*model)) {
+        if crate::providers::is_chat_model(model) && !models.contains(&String::from(*model)) {
             models.push(String::from(*model));
         }
     }
     for call in &input.ledger.calls {
         if call.host == GROQ_HOST
             && call.key_id == input.groq_key_id
-            && is_chat_model(&call.model)
+            && crate::providers::is_chat_model(&call.model)
             && !models.contains(&call.model)
         {
             models.push(call.model.clone());

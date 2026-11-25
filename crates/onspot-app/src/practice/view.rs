@@ -7,6 +7,8 @@
 //! internal until the bridge generates its wire mirror.
 
 use onspot_domain::{Attempt, Correction, Prompt};
+
+use super::correction_title::correction_title;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -52,7 +54,37 @@ impl From<&Prompt> for PromptView {
 #[serde(rename_all = "camelCase")]
 pub struct AttemptView {
     pub attempt: Attempt,
-    pub corrections: Vec<Correction>,
+    pub corrections: Vec<CorrectionView>,
+}
+
+impl AttemptView {
+    /// The view of a stored take and its stored corrections.
+    pub fn new(attempt: Attempt, corrections: Vec<Correction>) -> Self {
+        Self {
+            attempt,
+            corrections: corrections.into_iter().map(CorrectionView::from).collect(),
+        }
+    }
+}
+
+/// One correction as its Feedback card shows it: the stored row and the
+/// heading the core works out for it.
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct CorrectionView {
+    #[serde(flatten)]
+    #[ts(flatten)]
+    pub correction: Correction,
+    /// The card heading (see [`correction_title`]).
+    pub title: String,
+}
+
+impl From<Correction> for CorrectionView {
+    fn from(correction: Correction) -> Self {
+        let title = correction_title(&correction);
+        Self { correction, title }
+    }
 }
 
 /// A learner-facing error with its stable code.

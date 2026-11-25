@@ -241,12 +241,60 @@ Cross-Origin-Embedder-Policy: credentialless
   `XDG_CACHE_HOME` (otherwise it uses the real desktop database). Session capability
   `webkitgtk:browserOptions: { binary: src-tauri/target/release/onspot, args: [] }`, then
   `execute/async`. End leftover `Xvfb`/`WebKitWebDriver` by PID (`pkill -f` matches its own shell).
+- **Linux smoothness and visuals (GPU, 60 Hz, invisible)** — used for the 2026-11-21 audit; the
+  scripts lived in `/mnt/data/not_synced/dev-cache/onspot-linux-test/bin/`. Xvfb reports 0 Hz and
+  renders with llvmpipe, so WebKit runs at 30 fps there: fine for layout, useless for jank.
+  - Compositor: `dbus-run-session --config-file=<bus config with no servicedirs> -- mutter
+    --wayland --headless --virtual-monitor 1920x1080@60 --wayland-display=onspot-qa` with a
+    private `XDG_RUNTIME_DIR`. X11 is then `:2` with `XAUTHORITY=$XDG_RUNTIME_DIR/.mutter-Xwaylandauth*`.
+    A bus that can start services lets Xwayland's XTest open the remote-desktop portal, which
+    stacks "Remote Desktop Not Available" dialogs that swallow clicks.
+  - AppImage: `--appimage-extract`, run `AppRun` with `APPDIR`/`APPIMAGE` set. It bundles
+    WebKitGTK 2.50.4, so drive it with Ubuntu 22.04's `webkit2gtk-driver_2.50.4-0ubuntu0.22.04.1`
+    (`pool/universe/w/webkit2gtk/`), with the AppImage's `usr/lib` on `LD_LIBRARY_PATH` for the
+    driver only (not for `dbus-run-session`). The system 2.54 driver fails with
+    "`Automation.resolveBrowsingContext` was not found".
+  - Flatpak: `flatpak run --user --no-documents-portal --nosocket=pulseaudio --nosocket=x11
+    --socket=wayland --filesystem=<profile> --env=XDG_CONFIG_HOME=… (DATA/CACHE/STATE too)
+    --env=TAURI_WEBVIEW_AUTOMATION=true --command=WebKitWebDriver app.onspot.desktop --port=N`,
+    binary `/app/bin/onspot`. Data under `~/.var/app` is the user's: always override the XDG dirs.
+  - Isolation: start `dbus-run-session` *after* setting the throwaway XDG dirs, `DISPLAY=:2` and a
+    private `XDG_RUNTIME_DIR`, or the portals it starts inherit the real display and runtime dir.
+    Silence: `PULSE_SERVER=unix:/nonexistent`, `PIPEWIRE_REMOTE=/nonexistent`, an ALSA config whose
+    default is `type null`, `GST_PLUGIN_FEATURE_RANK=fakeaudiosink:MAX,pulsesink:NONE,alsasink:NONE,pipewiresink:NONE`.
+  - Power profile: WebKitGTK drops to 30 fps when GLib reports power-saver. Measure at 60 with
+    `DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent`; keep the real bus to see what the user sees.
+  - Driving: `xdotool mousemove --window <id> x y click 1` (page coordinates = window
+    coordinates, no title bar); pick the main window by `_NET_WM_WINDOW_TYPE_NORMAL` (GTK
+    tooltips are windows named "onspot" too). Screenshots `import -window <id>`, video `ffmpeg -f
+    x11grab -window_id <id> -framerate 60`. Frame pacing from a `requestAnimationFrame` loop in
+    the page; script vs render cost by dispatching the click from script and timing the next two
+    frames. Seed data with `invoke('core_command', { cmd: 'restore.legacy_json', … })`.
+  - Fast loop with live reload: a second dev server (`ONSPOT_VITE_CACHE_DIR=node_modules/.vite-checks
+    bun run dev --host 127.0.0.1 --port 5199 --strictPort`, never :5173) and a debug desktop build
+    pointed at it: `TAURI_CONFIG='{"build":{"devUrl":"http://127.0.0.1:5199"}}' cargo build -p onspot`
+    (~1 min), driven by the system WebKitWebDriver with binary `target/debug/onspot`. `/dev/long-takes/`
+    seeds the two long takes there. Svelte dev mode is several times slower than a release build:
+    compare before/after in it, quote absolute numbers from a release build.
+  - The web build cannot run in WebKitGTK's MiniBrowser ("OPFS is unavailable in this browser").
+  - Pitfalls: under automation `window.prompt`/`confirm` are invisible and block the page (restart
+    the app); the fake microphone must patch `MediaDevices.prototype.getUserMedia`. Cleanup by
+    environment (`XDG_RUNTIME_DIR` under the test folder), never by process name: `pgrep -x
+    Xwayland` also returns the desktop session's own Xwayland. Remove stale `/tmp/.X11-unix/X2/X3`
+    only when the PID in `/tmp/.X<n>-lock` is dead.
 - **Android emulator:** `bun run android:emulator-apk` (debug, x86_64, WebView debuggable), boot
   `emulator -avd dev_api36 -no-window -no-audio -memory 2048 -gpu swiftshader_indirect`, install,
   `adb forward tcp:9333 localabstract:webview_devtools_remote_<pid>`, then raw CDP
   (`/json` → page `webSocketDebuggerUrl` → `Runtime.evaluate` with `awaitPromise`). Playwright's
   `connectOverCDP` refuses WebViews. The host is `10.0.2.2` from the emulator. Stop Gradle/Kotlin
   daemons first on this 11 GB machine.
+- **Real phone (USB):** helpers in `/mnt/data/not_synced/dev-cache/onspot-phone-test/bin/`
+  (`ph.sh`: tap/swipe by CSS position or text, screenshots, gfxinfo, screenrecord reels;
+  `cdp.mjs`: keep/eval/evalfile; `page-shims.js`: mute every media element and Web Audio, fake
+  getUserMedia). Use `adb shell -n` (plain `adb shell` eats a heredoc's stdin), record to
+  `/data/local/tmp` then pull and delete, set `ANDROID_SERIAL`. Never use the real microphone,
+  never sign in to cloud sync, never restore over the maintainer's data, use their Groq key
+  sparingly, and stop at once when they need the phone.
 - Built bundles hash their chunks: find a module by fetching the page's scripts and matching a
   string it contains, then `import()` that URL (same instance as the app's).
 

@@ -3,11 +3,12 @@
 <script lang="ts">
 	/**
 	 * One limit of one service: what is left, a gauge that empties as it is
-	 * used, and where the figures came from.
+	 * used, and where the figures came from. The gauge is a pencil line; it
+	 * only takes a status colour once the limit runs low.
 	 */
 	import type { UsageMeter } from '#lib/usage/types.js';
-	import { formatAgo, formatPortion, formatReset } from '#lib/usage/format.js';
-	import { NeoProgressBar } from '@dvcol/neo-svelte/progress';
+	import { formatAgo, formatAmount, formatReset } from '#lib/usage/format.js';
+	import Progress from '#lib/components/ui/Progress.svelte';
 
 	interface Props {
 		meter: UsageMeter;
@@ -18,18 +19,25 @@
 
 	let { meter, provider, now }: Props = $props();
 
-	/** Below these shares left, the gauge turns amber, then red. */
+	/** Below these shares left, the gauge and its figure turn amber, then red. */
 	const LOW_SHARE = 0.25;
 	const CRITICAL_SHARE = 0.1;
 
+	const GAUGE_COLOR = {
+		plenty: 'var(--muted-foreground)',
+		low: 'var(--warn)',
+		critical: 'var(--error)'
+	} as const;
+
 	const remaining = $derived(Math.max(0, meter.limit - meter.used));
 	const remainingShare = $derived(meter.limit > 0 ? remaining / meter.limit : 0);
-	const portion = $derived(formatPortion(remaining, meter.limit, meter.unit));
+	const remainingText = $derived(formatAmount(remaining, meter.unit));
+	const limitText = $derived(formatAmount(meter.limit, meter.unit));
 
-	const gaugeColor = $derived.by(() => {
-		if (remainingShare < CRITICAL_SHARE) return 'var(--error)';
-		if (remainingShare < LOW_SHARE) return 'var(--warn)';
-		return 'var(--good)';
+	const level = $derived.by(() => {
+		if (remainingShare < CRITICAL_SHARE) return 'critical';
+		if (remainingShare < LOW_SHARE) return 'low';
+		return 'plenty';
 	});
 
 	/**
@@ -46,38 +54,74 @@
 	});
 
 	const timing = $derived(
-		meter.resetsAt && meter.used > 0 ? `refills ${formatReset(meter.resetsAt, now)}` : meter.span
+		meter.resetsAt && meter.used > 0 ? `Refills ${formatReset(meter.resetsAt, now)}` : meter.span
 	);
-	const detail = $derived(provenance ? `${provenance} · ${timing}` : timing);
+	const caption = $derived(provenance ? `${provenance} · ${timing}` : timing);
 </script>
 
-<div class="usage-meter">
-	<div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-		<p class="text-sm font-medium">{meter.label}</p>
-		<p class="text-sm text-muted-foreground tabular-nums">
-			<span class="font-semibold text-foreground">{portion.part}</span>
-			{portion.ofWhole} left
-		</p>
-	</div>
-	<NeoProgressBar
+<div class="usage-meter" data-level={level}>
+	<p class="meter-label">{meter.label}</p>
+	<p class="meter-figures">
+		<span class="meter-remaining">{remainingText}</span> of {limitText} left
+	</p>
+	<Progress
+		class="meter-gauge"
 		value={remainingShare * 100}
-		rounded
-		height="6px"
-		color={gaugeColor}
-		aria-label={`${meter.label}: ${portion.part} ${portion.ofWhole} left`}
+		height="4px"
+		color={GAUGE_COLOR[level]}
+		aria-label={`${meter.label}: ${remainingText} of ${limitText} left`}
 	/>
-	<p class="usage-provenance">{detail}</p>
+	<p class="meter-caption">{caption}</p>
 </div>
 
 <style>
+	/* Label and figures share a line; the figures keep to the right edge, so each meter's numbers line up. */
 	.usage-meter {
 		display: grid;
-		gap: 0.375rem;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: baseline;
+		column-gap: 0.75rem;
 	}
-	/* Small secondary text on the frosted card: the darker mix keeps it above 4.5:1 (see decisions.md). */
-	.usage-provenance {
+
+	.meter-label {
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+		font-weight: 500;
+	}
+
+	.meter-figures {
+		color: var(--muted-foreground);
+		font-family: var(--font-mono);
 		font-size: 0.75rem;
-		line-height: 1.4;
-		color: color-mix(in srgb, var(--foreground) 62%, var(--muted-foreground));
+		line-height: 1rem;
+		font-variant-numeric: tabular-nums;
+		text-align: right;
+	}
+	.meter-remaining {
+		color: var(--foreground);
+		font-size: 0.8125rem;
+		font-weight: 500;
+	}
+	.usage-meter[data-level='low'] .meter-remaining {
+		color: var(--warn);
+	}
+	.usage-meter[data-level='critical'] .meter-remaining {
+		color: var(--error);
+	}
+
+	.usage-meter > :global(.meter-gauge) {
+		grid-column: 1 / -1;
+		margin-top: 0.375rem;
+	}
+
+	.meter-caption {
+		grid-column: 1 / -1;
+		margin-top: 0.25rem;
+		color: var(--muted-foreground);
+		font-size: 0.75rem;
+		line-height: 1rem;
+	}
+	.meter-caption::first-letter {
+		text-transform: uppercase;
 	}
 </style>

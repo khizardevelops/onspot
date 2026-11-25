@@ -63,6 +63,7 @@ pub const PHRASES_ENSURE: &str = "phrases.ensure";
 pub const USAGE_SNAPSHOT: &str = "usage.snapshot";
 pub const USAGE_RECORD_CALL: &str = "usage.record_call";
 pub const USAGE_RECORD_REFUSAL: &str = "usage.record_refusal";
+pub const PROVIDERS_FAILURE_MESSAGE: &str = "providers.failure_message";
 pub const LLM_LIST_MODELS: &str = "llm.list_models";
 pub const EXPORT_SESSION_MARKDOWN: &str = "export.session_markdown";
 pub const SYNC_DECIDE: &str = "sync.decide";
@@ -258,6 +259,7 @@ pub async fn dispatch(
         USAGE_SNAPSHOT => usage_snapshot(core, payload).await.and_then(serialize),
         USAGE_RECORD_CALL => record_call(core, payload).await.and_then(serialize),
         USAGE_RECORD_REFUSAL => record_refusal(core, payload).await.and_then(serialize),
+        PROVIDERS_FAILURE_MESSAGE => provider_failure_message(payload).and_then(serialize),
         LLM_LIST_MODELS => list_models(core, payload).await.and_then(serialize),
         EXPORT_SESSION_MARKDOWN => export_session_markdown(core, payload)
             .await
@@ -880,6 +882,37 @@ async fn record_refusal(core: &Core, payload: Value) -> Result<Value, BridgeErro
     Ok(json!({}))
 }
 
+/// `providers.failure_message` arguments: a cloud request a host engine made
+/// itself (speech-to-text in the webview) that the provider refused.
+#[derive(Debug, Clone, Deserialize, TS)]
+#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct FailureMessageRequest {
+    /// What failed, as the learner knows it ("Groq speech-to-text").
+    pub service: String,
+    /// The response's HTTP status.
+    pub status: u16,
+    /// The response's body, as the provider sent it.
+    pub body: String,
+}
+
+/// What `providers.failure_message` returns.
+#[derive(Debug, Clone, Serialize, TS)]
+#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[serde(rename_all = "camelCase")]
+pub struct FailureMessageResponse {
+    /// The learner-facing message: the provider's own words, never its raw JSON.
+    pub message: String,
+}
+
+/// Words a refused request the way the core's own LLM requests are worded.
+fn provider_failure_message(payload: Value) -> Result<FailureMessageResponse, BridgeError> {
+    let request: FailureMessageRequest = parse(PROVIDERS_FAILURE_MESSAGE, payload)?;
+    let message =
+        onspot_app::providers::failure_message(&request.service, request.status, &request.body);
+    Ok(FailureMessageResponse { message })
+}
+
 /// `llm.list_models` arguments.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -909,10 +942,19 @@ async fn list_models(core: &Core, payload: Value) -> Result<ListModelsResponse, 
 #[serde(rename_all = "camelCase")]
 pub struct GlossesRequest {
     pub attempt_id: String,
-    /// The transcript or the correct version. The whole text is glossed in
-    /// one request: a take is at most a minute long, about two of the
-    /// paragraph-sized sections the web driver once fetched separately.
+    /// The transcript or the correct version.
     pub text: String,
+    /// The word the learner pointed at; the core fetches the section of whole
+    /// sentences it belongs to. Omitted, the whole text is glossed in one
+    /// request, as older callers did.
+    #[serde(default)]
+    pub word_index: Option<usize>,
+    /// The text's words as the page cut them, as `[start, end)` offsets in
+    /// UTF-16 code units, for a script written without spaces (Japanese,
+    /// Chinese): the page uses the platform's dictionary segmenter, which the
+    /// core has no data for. Omitted for spaced scripts.
+    #[serde(default)]
+    pub word_spans: Option<Vec<[usize; 2]>>,
     #[serde(default)]
     pub with_pos: bool,
 }
@@ -953,7 +995,14 @@ async fn ensure_glosses(core: &Core, payload: Value) -> Result<GlossesResponse, 
     let now = now_rfc3339(SystemClock.now_ms());
 
     let (key, glosses) = EnrichTake::new(records.as_ref(), evaluator.as_ref(), &config)
-        .glosses(&request.attempt_id, &request.text, request.with_pos, &now)
+        .glosses(
+            &request.attempt_id,
+            &request.text,
+            request.word_index,
+            request.word_spans.as_deref(),
+            request.with_pos,
+            &now,
+        )
         .await
         .map_err(core_error)?;
     core.emit(UiEvent::GlossesReady {

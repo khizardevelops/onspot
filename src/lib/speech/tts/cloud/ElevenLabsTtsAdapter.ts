@@ -7,6 +7,7 @@ import { recordCloudCall } from '#lib/core-client/usage.js';
 import { OPUS_MIME_TYPE } from '#lib/speech/audioFormat.js';
 import { DEFAULT_ELEVENLABS_VOICE_ID } from './elevenLabsVoices';
 import { decodeSpeech } from './speechAudio';
+import { providerFailureMessage } from '#lib/core-client/providers.js';
 
 const ELEVENLABS_BASE_URL = 'https://api.elevenlabs.io/v1';
 const DEFAULT_MODEL = 'eleven_multilingual_v2';
@@ -166,9 +167,7 @@ export class ElevenLabsTtsAdapter extends BaseTTSAdapter {
 		if (!response.ok) {
 			const detail = await response.text().catch(() => '');
 			if (needsPaidPlan(response.status, detail)) throw new PaidPlanVoiceError();
-			throw new Error(
-				`ElevenLabs speech failed (HTTP ${response.status})${detail ? `: ${detail.slice(0, 300)}` : ''}`
-			);
+			throw new Error(await providerFailureMessage('ElevenLabs speech', response.status, detail));
 		}
 
 		// ElevenLabs bills the characters of the text; the account total comes from its API.

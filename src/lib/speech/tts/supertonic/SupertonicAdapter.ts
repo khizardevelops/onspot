@@ -50,7 +50,8 @@ export class SupertonicAdapter extends BaseTTSAdapter {
 
 		try {
 			this.setStatus('loading');
-			this.updateProgress('Preparing the Supertonic voices...', 1);
+			// 0%: the download that follows reports 0–95%, and a bar must never step back.
+			this.updateProgress('Preparing the Supertonic voices…', 0);
 
 			this.model = await holdSupertonicModel((loadedBytes, totalBytes) => {
 				const loadedMegabytes = (loadedBytes / 1e6).toFixed(0);

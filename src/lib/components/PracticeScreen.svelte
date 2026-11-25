@@ -14,6 +14,8 @@
 	 * scrolling the takes, folding their parts and Feedback work as usual.
 	 */
 	import { pageHref } from '#lib/pages.js';
+	import { formatClock } from '#lib/utils/clock.js';
+	import { OPEN_SIDEBAR_BY_DEFAULT_QUERY, SIDEBAR_LAYOUT_QUERY } from '#lib/practice/layout.js';
 
 	import { flushSync, onMount, untrack } from 'svelte';
 	import { fade, fly } from 'svelte/transition';
@@ -34,25 +36,26 @@
 	import { pacingWait } from '#lib/core-client/llm.js';
 	import { toast } from '#lib/stores/toast.js';
 	import { MAX_RECORDING_SEC } from '#lib/config.js';
+	import { asPracticeMode, PRACTICE_MODE_LABEL, PRACTICE_MODE_ORDER } from '#lib/practice/modes.js';
+	import { countLabel } from '#lib/utils/plural.js';
 	import AppHeader from '#lib/components/AppHeader.svelte';
 	import AttemptStream from '#lib/components/AttemptStream.svelte';
+	import { slowDrift } from '#lib/components/slowDrift.js';
+	import { glideOnShift } from '#lib/components/glideOnShift.js';
 	import FeedbackPanel from '#lib/components/FeedbackPanel.svelte';
+	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import { closeOnBack } from '#lib/platform/backButton.svelte.js';
 	import { SwipeToOpen } from '#lib/gestures/swipeToOpen.js';
-	import PaperSegmentedControl from '#lib/components/PaperSegmentedControl.svelte';
-	import { NeoButton } from '@dvcol/neo-svelte/buttons';
-	import { NeoDialog } from '@dvcol/neo-svelte/floating/dialog';
-	import { quickDialog } from '#lib/neo.js';
-	import type { NeoMenuItem } from '@dvcol/neo-svelte/floating/menu';
-	import PopMenu from '#lib/components/PopMenu.svelte';
-	import { NeoInput } from '@dvcol/neo-svelte/inputs';
-	import { NeoProgressBar } from '@dvcol/neo-svelte/progress';
+	import SegmentedControl from '#lib/components/ui/SegmentedControl.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
+	import Menu, { type MenuItem } from '#lib/components/ui/Menu.svelte';
+	import TextField from '#lib/components/ui/TextField.svelte';
+	import Progress from '#lib/components/ui/Progress.svelte';
 	import {
 		AlertTriangle,
 		Bell,
 		Check,
 		Download,
-		KeyRound,
 		Layers,
 		Loader2,
 		MessageSquareText,
@@ -72,7 +75,7 @@
 
 	let { session = LEARNER_SESSION }: Props = $props();
 	// A screen shows one session for its whole life.
-	const { state: practice, live } = untrack(() => session);
+	const { state: practice, micLevel, live } = untrack(() => session);
 	providePracticeSession(untrack(() => session));
 
 	/** The bar's real work, done only in a live session; a sample session's keys look the same and do nothing. */
@@ -82,6 +85,33 @@
 		};
 	}
 	const cancelRecording = whenLive(learnerSession.cancelRecording);
+
+	/**
+	 * A take shorter than this is thrown away at once: nothing worth keeping was
+	 * said yet. A longer one asks first, since the × sits next to the timer and
+	 * one stray tap lost up to a minute of speech with no way back.
+	 */
+	const DISCARD_WITHOUT_ASKING_SEC = 3;
+
+	/** Discard's ×: at once for a take just started, otherwise after asking. */
+	function askToDiscard(): void {
+		if ($practice.elapsed < DISCARD_WITHOUT_ASKING_SEC) {
+			void cancelRecording();
+			return;
+		}
+		discardOpen = true;
+	}
+
+	// A take that reaches its time limit while the question is open goes on to be analysed.
+	$effect(() => {
+		if ($practice.phase !== 'recording') discardOpen = false;
+	});
+
+	/** The take was still recording while the question was open; it goes now. */
+	function confirmDiscard(): void {
+		discardOpen = false;
+		void cancelRecording();
+	}
 	const clearError = whenLive(learnerSession.clearError);
 	const newSession = whenLive(learnerSession.newSession);
 	const nextPrompt = whenLive(learnerSession.nextPrompt);
@@ -90,11 +120,24 @@
 	const stopAndAnalyze = whenLive(learnerSession.stopAndAnalyze);
 
 	const BAR_COUNT = 36;
-	const MODE_OPTIONS = [
-		{ value: 'exam', label: 'Exam', tone: 'error' as const },
-		{ value: 'casual', label: 'Casual', tone: 'brand' as const },
-		{ value: 'freeflow', label: 'Free Flow', tone: 'brand' as const }
-	];
+	/** The mode switch's options: one name per mode (see `practice/modes.ts`); Exam's selected key is red. */
+	const MODE_OPTIONS = PRACTICE_MODE_ORDER.map((mode) => ({
+		value: mode,
+		label: PRACTICE_MODE_LABEL[mode],
+		tone: mode === 'exam' ? ('error' as const) : ('brand' as const)
+	}));
+	/** Why a session with takes shows its mode but offers no switch. */
+	const MODE_LOCKED_HINT = 'The mode is fixed once a session has takes. Start a new session to switch.';
+
+	/** Switches a new session's mode from the switch or the phone's menu. */
+	function chooseMode(value: string): void {
+		const mode = asPracticeMode(value);
+		if (mode) setSessionMode(mode);
+	}
+
+	/** Joins what is left to set up as a sentence does: "A, B and C". */
+	const SPOKEN_LIST = new Intl.ListFormat('en-GB', { type: 'conjunction' });
+
 	const language = $derived(getLanguage($appSettings.targetLanguage));
 	const instructionLanguage = $derived(getInstructionLanguage($appSettings.instructionLanguage));
 	const checkingData = $derived($languageData.status === 'checking');
@@ -104,20 +147,18 @@
 	const missingRequirements = $derived(
 		$processingRequirements.filter((requirement) => !requirement.met)
 	);
-	const setupHash = $derived(
-		firstMissing?.target === 'speech-to-text'
-			? `${pageHref('/settings')}#speech-to-text`
-			: firstMissing?.target === 'llm'
-				? pageHref('/welcome')
-				: `${pageHref('/settings')}#text-to-speech`
+	/*
+	 * Until setup is done, the bar's main action is the one way to it, and it
+	 * names where it goes: the LLM is set up on the guided Welcome page ("Set
+	 * up onspot"), speech-to-text and read-aloud in their Settings sections.
+	 */
+	const setupDestination = $derived(
+		firstMissing?.target === 'llm'
+			? { href: pageHref('/welcome'), label: 'Set up onspot' }
+			: { href: `${pageHref('/settings')}#${firstMissing?.target ?? 'text-to-speech'}`, label: 'Open Settings' }
 	);
-	const setupLabel = $derived(
-		firstMissing?.id.endsWith('-download')
-			? 'Install data'
-			: firstMissing
-				? `Set up ${firstMissing.title}`
-				: 'Finish setup'
-	);
+	/** "Speech-to-text, LLM and Text-to-speech": what is left to set up, in pipeline order. */
+	const missingList = $derived(SPOKEN_LIST.format(missingRequirements.map((requirement) => requirement.title)));
 	const active = $derived(
 		$practice.attempts.find((attempt) => attempt.id === $practice.activeAttemptId) ?? null
 	);
@@ -142,7 +183,26 @@
 	let activeCorrectionId = $state<string | null>(null);
 	let lastAttemptId: string | null = null;
 	let deleteOpen = $state(false);
+	/** Asking whether to throw away a take that is still recording. */
+	let discardOpen = $state(false);
 	let coachOpen = $state(true);
+	/** Sidebar layout (wide screens, and phones on their side): Feedback is a column that slides. */
+	let desktopLayout = $state(false);
+	/*
+	 * Desktop: the Feedback column and the panel's slide follow `coachOpen` one
+	 * after the other. Giving the column to the takes, or taking it back,
+	 * reflows every card (a few hundred ms on long takes in WebKitGTK); done in
+	 * the frame the slide started, it swallowed the 180 ms slide and the panel
+	 * seemed to vanish. Closing slides the panel out, then gives its column to
+	 * the takes; opening takes the column back, then slides the panel in once
+	 * the takes have reflowed. Elsewhere both follow `coachOpen` at once.
+	 */
+	/** The panel is slid in (and the bookmark tucked under it). */
+	let coachShown = $state(true);
+	/** The grid keeps the Feedback column's room. */
+	let coachColumnOpen = $state(true);
+	/** `--feedback-slide-duration` below. */
+	const FEEDBACK_SLIDE_MS = 180;
 	/** How narrow the Feedback sidebar can be without its toolbar or cards laying out differently (desktop only). */
 	let feedbackContentWidth = $state<number | null>(null);
 	/** That width as the `--feedback-content-width` the grid and the bookmark are sized by (none: the maximum). */
@@ -153,8 +213,7 @@
 	let timelineOpen = $state(false);
 	/** Phone layout: Feedback and the timeline open from the top bar, and the mode moves into the session menu. */
 	let phone = $state(false);
-	// Android Back: close the delete dialog, the timeline, or the Feedback sheet on phones (where it covers the page).
-	closeOnBack(() => deleteOpen, () => (deleteOpen = false));
+	// Android Back: close the timeline, or the Feedback sheet on phones (where it covers the page). The dialogs close themselves.
 	closeOnBack(() => timelineOpen, () => (timelineOpen = false));
 	closeOnBack(
 		() => coachOpen && phone,
@@ -195,6 +254,30 @@
 	});
 
 	$effect(() => {
+		const open = coachOpen;
+		if (!desktopLayout) {
+			coachShown = open;
+			coachColumnOpen = open;
+			return;
+		}
+
+		let cancelled = false;
+		if (open) {
+			coachColumnOpen = true;
+			// Two frames: the first lays the takes out in the narrower stage, the second starts the slide.
+			requestAnimationFrame(() => requestAnimationFrame(() => {
+				if (!cancelled) coachShown = true;
+			}));
+			return () => (cancelled = true);
+		}
+
+		coachShown = false;
+		const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const timer = setTimeout(() => (coachColumnOpen = false), reducedMotion ? 0 : FEEDBACK_SLIDE_MS);
+		return () => clearTimeout(timer);
+	});
+
+	$effect(() => {
 		if ($practice.activeAttemptId !== lastAttemptId) {
 			lastAttemptId = $practice.activeAttemptId;
 			activeCorrectionId = null;
@@ -208,11 +291,16 @@
 	onMount(() => {
 		// The transcript and recording controls deserve the first screenful on a
 		// phone. Desktop keeps its review pane open until the user closes it.
-		const desktop = matchMedia('(min-width: 1024px)');
-		coachOpen = desktop.matches;
+		const desktop = matchMedia(SIDEBAR_LAYOUT_QUERY);
+		const opensByDefault = () => matchMedia(OPEN_SIDEBAR_BY_DEFAULT_QUERY).matches;
+		desktopLayout = desktop.matches;
+		coachOpen = desktop.matches && opensByDefault();
 		// Crossing the breakpoint resets the pane, or a desktop-open review pane
 		// would arrive on a phone as a sheet covering the recording controls.
-		const sync = (event: MediaQueryListEvent) => (coachOpen = event.matches);
+		const sync = (event: MediaQueryListEvent) => {
+			desktopLayout = event.matches;
+			coachOpen = event.matches && opensByDefault();
+		};
 		desktop.addEventListener('change', sync);
 
 		const phoneQuery = matchMedia('(max-width: 640px)');
@@ -226,9 +314,11 @@
 		};
 	});
 
-	/** The take on top has this many corrections; the phone's Feedback button shows the count. */
-	const correctionCount = $derived(active?.corrections.length ?? 0);
-	/** Its errors, shown on the bookmark that reopens a collapsed Feedback panel. */
+	/*
+	 * The take on top's errors (not its warnings or suggestions): the count on
+	 * the desktop bookmark that reopens Feedback, and beside the phone's
+	 * Feedback key. One number with one meaning on both.
+	 */
 	const errorCount = $derived(active?.corrections.filter((correction) => correction.severity === 'error').length ?? 0);
 
 	function selectCorrection(attemptId: string, correctionId: string): void {
@@ -278,53 +368,65 @@
 		toast('Session deleted');
 	}
 
-	function fmtTime(seconds: number): string {
-		const mins = Math.floor(seconds / 60);
-		const secs = Math.floor(seconds % 60);
-		return `${mins}:${String(secs).padStart(2, '0')}`;
-	}
 
-	/** Deterministic profile: only one CSS transform changes per bar update. */
-	function waveScale(index: number): number {
+	/**
+	 * The waveform's fixed shape: tallest in the middle, with a deterministic
+	 * texture, so the bars never change on their own.
+	 */
+	const WAVE_PROFILE = Array.from({ length: BAR_COUNT }, (_, index) => {
 		const middle = (BAR_COUNT - 1) / 2;
 		const envelope = 1 - Math.abs(index - middle) / middle;
 		const texture = 0.58 + Math.abs(Math.sin(index * 1.73)) * 0.42;
-		return Math.max(0.1, (0.2 + envelope * texture) * (0.35 + $practice.level * 1.8));
-	}
+		return 0.2 + envelope * texture;
+	});
+
+	/** How tall the whole waveform stands for the microphone's level (quiet still shows a shape). */
+	const QUIET_WAVE_SCALE = 0.35;
+	const LEVEL_WAVE_GAIN = 1.8;
+	const waveScale = $derived(QUIET_WAVE_SCALE + $micLevel * LEVEL_WAVE_GAIN);
 
 	/*
-	 * The session menu. On phones the Exam / Casual switch does not fit the top
-	 * bar, so a session that can still change mode offers it here instead.
+	 * The session menu. A session with takes can be exported, renamed or
+	 * deleted (one divider keeps Delete apart). A new one has nothing to act on
+	 * yet; on phones, where the Exam / Casual switch does not fit the bar, its
+	 * menu offers the mode instead.
 	 */
-	const sessionActions = $derived<NeoMenuItem[]>(
-		locked
-			? [
-					{ value: 'export', label: 'Export transcript', before: sessionActionIcon, divider: { bottom: true } },
-					{ value: 'rename', label: 'Rename session', before: sessionActionIcon, divider: { bottom: true } },
-					{ value: 'delete', label: 'Delete session', before: sessionActionIcon, color: 'error' }
-				]
-			: [
-					{
-						value: 'mode',
-						label: 'Practice mode',
-						section: true,
-						items: MODE_OPTIONS.map((option) => ({
-							value: `mode:${option.value}`,
-							label: option.value === 'exam' ? 'Exam focus' : option.value === 'freeflow' ? 'Free Flow' : 'Conversation',
-							after: modeCheck
-						}))
-					}
-				]
+	const SESSION_ACTIONS: MenuItem[] = [
+		{ value: 'export', label: 'Export transcript', before: sessionActionIcon },
+		{ value: 'rename', label: 'Rename session', before: sessionActionIcon },
+		{ value: 'delete', label: 'Delete session', before: sessionActionIcon, color: 'error', divider: { top: true } }
+	];
+	const modeMenu = $derived<MenuItem[]>([
+		{
+			value: 'mode',
+			label: 'Practice mode',
+			section: true,
+			items: MODE_OPTIONS.map((option) => ({
+				value: `mode:${option.value}`,
+				label: option.label,
+				after: modeCheck,
+				type: 'radio' as const,
+				checked: option.value === $practice.mode
+			}))
+		}
+	]);
+	/** Phones have no session line, so there the actions sit under the session's language, level and mode. */
+	const sessionSummary = $derived(
+		[language?.name ?? 'Language', $appSettings.level, PRACTICE_MODE_LABEL[$practice.mode]].join(' · ')
 	);
+	const lockedSessionMenu = $derived<MenuItem[]>(
+		phone ? [{ value: 'session', label: sessionSummary, section: true, items: SESSION_ACTIONS }] : SESSION_ACTIONS
+	);
+	const sessionActions = $derived(locked ? lockedSessionMenu : modeMenu);
 	/** Desktop shows the session menu once there is a session to rename; phones always need it for the mode. */
 	const showSessionMenu = $derived((locked || phone) && !busy && !recording);
 
-	function onSessionAction(item: NeoMenuItem): void {
+	function onSessionAction(item: MenuItem): void {
 		const key = String(item.value);
 		if (key === 'export') void exportCurrentTranscript();
 		else if (key === 'rename') beginRename();
 		else if (key === 'delete') deleteOpen = true;
-		else if (key.startsWith('mode:')) setSessionMode(key.slice(5) as 'exam' | 'casual' | 'freeflow');
+		else if (key.startsWith('mode:')) chooseMode(key.slice('mode:'.length));
 	}
 
 	async function exportCurrentTranscript(): Promise<void> {
@@ -355,41 +457,38 @@
 	{#if item.value === 'export'}<Download size={16} />{:else if item.value === 'rename'}<Pencil size={16} />{:else}<Trash2 size={16} />{/if}
 {/snippet}
 
+<!-- Title, language, level and mode; CSS draws the dots between them, so a short line never starts with one. -->
 {#snippet sessionLine()}
-	<span class="truncate">{$practice.prompt.title || 'New session'}</span><span class="text-faint">·</span>
-	<span class="shrink-0">{language?.name ?? 'Language'}</span><span class="text-faint">·</span>
-	<span class="shrink-0">{$appSettings.level}</span><span class="text-faint">·</span>
-	<span class="shrink-0 {$practice.mode === 'exam' ? 'text-[var(--error)]' : 'text-[var(--brand)]'}">
-		{$practice.mode === 'exam' ? 'Exam focus' : $practice.mode === 'freeflow' ? 'Free Flow' : 'Conversation'}
-	</span>
+	<span class="session-title" title={$practice.prompt.title || undefined}>{$practice.prompt.title || 'New session'}</span>
+	<span>{language?.name ?? 'Language'}</span>
+	<span>{$appSettings.level}</span>
+	<span title={locked ? MODE_LOCKED_HINT : undefined}>{PRACTICE_MODE_LABEL[$practice.mode]}</span>
 {/snippet}
 
 <!--
-	The bar's main action: start speaking (or finish setup first), stop and
-	analyse, or cancel the work in progress. Phones show it as a round icon.
+	The bar's main action, the one filled key: start speaking (or open setup
+	first), finish the take, or cancel the work in progress. Phones show it as
+	a round icon.
 -->
 {#snippet mainAction()}
 	{#if busy}
 		<!-- A slow provider must not hold the learner hostage until its timeout. -->
-		<NeoButton text rounded class="bar-action" onclick={cancelRecording}>Cancel</NeoButton>
+		<Button variant="text" class="bar-action" onclick={cancelRecording}>Cancel</Button>
 	{:else if recording}
-		<NeoButton color="error" rounded class="bar-action main-action" aria-label="Stop and analyze" onclick={() => stopAndAnalyze()}>
+		<Button variant="primary" shape={phone ? 'round' : 'rect'} class="bar-action main-action" aria-label="Finish take" onclick={() => stopAndAnalyze()}>
 			{#snippet icon()}<Square size={14} />{/snippet}
-			<!-- Phones: icon only, so it sits centred in the round button (neo spaces any label). -->
-			{#if !phone}<span>Stop & analyze</span>{/if}
-		</NeoButton>
+			<!-- Phones: icon only, a round key. -->
+			{#if !phone}<span>Finish take</span>{/if}
+		</Button>
 	{:else if sessionReady}
-		<NeoButton rounded class="bar-action main-action record-button solid-action" aria-label="Start speaking" inert={!live} onclick={() => startRecording()}>
+		<Button variant="primary" shape={phone ? 'round' : 'rect'} class="bar-action main-action" aria-label="Start speaking" inert={!live} onclick={() => startRecording()}>
 			{#snippet icon()}<Mic size={16} />{/snippet}
 			{#if !phone}<span>Start speaking</span>{/if}
-		</NeoButton>
+		</Button>
 	{:else}
-		<NeoButton rounded color="primary" class="bar-action" onclick={() => goto(setupHash)}>
-			{#snippet icon()}
-				{#if firstMissing?.id.endsWith('-download')}<Download size={16} />{:else}<KeyRound size={16} />{/if}
-			{/snippet}
-			{setupLabel}
-		</NeoButton>
+		<Button variant="primary" class="bar-action" onclick={() => goto(setupDestination.href)}>
+			{setupDestination.label}
+		</Button>
 	{/if}
 {/snippet}
 
@@ -402,23 +501,22 @@
 {#snippet phoneRow()}
 	{#if recording}
 		{@render recordingLevel()}
-		<NeoButton text rounded class="icon-button bar-button" aria-label="Discard this take" onclick={cancelRecording}>
+		<Button variant="text" class="icon-button bar-button" aria-label="Discard this take" onclick={askToDiscard}>
 			{#snippet icon()}<X size={16} />{/snippet}
-		</NeoButton>
+		</Button>
 	{:else if busy}
 		{@render workInProgress()}
 	{:else}
 		<span class="min-w-0 flex-1" aria-hidden="true"></span>
 	{/if}
 	{#if !recording && !busy}
-		<NeoButton text rounded class="icon-button bar-button" aria-label="New prompt" inert={!live} onclick={() => nextPrompt()}>
-			{#snippet icon()}<SkipForward size={15} />{/snippet}
-		</NeoButton>
+		<Button variant="text" class="icon-button bar-button" aria-label="New prompt" inert={!live} onclick={() => nextPrompt()}>
+			{#snippet icon()}<SkipForward size={16} />{/snippet}
+		</Button>
 	{/if}
 	{#if $practice.attempts.length > 0}
-		<NeoButton
-			text
-			rounded
+		<Button
+			variant="text"
 			class="icon-button bar-button"
 			aria-label="Takes in this session"
 			aria-controls="paper-timeline"
@@ -427,29 +525,24 @@
 			onclick={() => (timelineOpen = !timelineOpen)}
 		>
 			{#snippet icon()}<Layers size={16} />{/snippet}
-		</NeoButton>
+		</Button>
 	{/if}
-	<NeoButton
-		text
-		rounded
-		class="icon-button bar-button"
-		aria-label={correctionCount ? `Feedback, ${correctionCount} correction${correctionCount === 1 ? '' : 's'}` : 'Feedback'}
+	<Button
+		variant="text"
+		class="icon-button bar-button {errorCount > 0 ? 'with-count' : ''}"
+		aria-label={errorCount > 0 ? `Feedback, ${countLabel(errorCount, 'error')}` : 'Feedback'}
 		aria-expanded={coachOpen}
 		onclick={() => (coachOpen = !coachOpen)}
 	>
-		{#snippet icon()}
-			<span class="relative grid place-items-center">
-				<MessageSquareText size={16} />
-				{#if correctionCount > 0}<span class="bar-badge">{correctionCount}</span>{/if}
-			</span>
-		{/snippet}
-	</NeoButton>
+		{#snippet icon()}<MessageSquareText size={16} />{/snippet}
+		{#if errorCount > 0}<span class="bar-count" aria-hidden="true">{errorCount}</span>{/if}
+	</Button>
 	{#if showSessionMenu}
-		<PopMenu items={sessionActions} placement="top-end" onSelect={onSessionAction} rounded>
-			<NeoButton text rounded class="icon-button bar-button" aria-label="Session actions" inert={!live}>
+		<Menu items={sessionActions} placement="top-end" onSelect={onSessionAction}>
+			{#snippet trigger(props)}<Button {...props} variant="text" class="icon-button bar-button" aria-label="Session actions" inert={!live}>
 				{#snippet icon()}<MoreHorizontal size={16} />{/snippet}
-			</NeoButton>
-		</PopMenu>
+			</Button>{/snippet}
+		</Menu>
 	{/if}
 	{@render mainAction()}
 {/snippet}
@@ -460,67 +553,76 @@
 		{@render workInProgress()}
 	{:else if recording}
 		{@render recordingLevel()}
-		<NeoButton text rounded class="icon-button" aria-label="Discard this take" title="Discard this take" onclick={cancelRecording}>
+		<Button variant="text" class="icon-button" aria-label="Discard this take" title="Discard this take" onclick={askToDiscard}>
 			{#snippet icon()}<X size={16} />{/snippet}
-		</NeoButton>
+		</Button>
 	{:else}
-		<NeoButton text rounded class="icon-button" aria-label="New prompt" title="New prompt" inert={!live} onclick={() => nextPrompt()}>
+		<Button variant="text" class="icon-button" aria-label="New prompt" title="New prompt" inert={!live} onclick={() => nextPrompt()}>
 			{#snippet icon()}<SkipForward size={16} />{/snippet}
-		</NeoButton>
+		</Button>
 	{/if}
 	{@render mainAction()}
 
-	<!-- The mode is fixed while a take is recorded or processed, so the switch makes room then. -->
-	{#if !recording && !busy}
-		<span class="bar-divider" aria-hidden="true"></span>
-		<PaperSegmentedControl
-			value={$practice.mode}
-			options={MODE_OPTIONS}
-			ariaLabel="Practice mode"
-			disabled={locked}
-			lockedHint="The mode is fixed once a session has takes. Start a new session to switch."
-			onValueChange={(value) => setSessionMode(value as 'exam' | 'casual' | 'freeflow')}
-			size="sm"
-			class="practice-mode-control"
-		/>
-		<!-- Renaming or deleting mid-take would race the take being saved into this session. -->
-		{#if showSessionMenu}
-			<PopMenu items={sessionActions} placement="bottom-end" onSelect={onSessionAction} rounded>
-				<NeoButton text rounded class="icon-button" aria-label="Session actions" inert={!live}>
-					{#snippet icon()}<MoreHorizontal size={16} />{/snippet}
-				</NeoButton>
-			</PopMenu>
-		{/if}
+	<!--
+		The mode switch is offered only where it can be used: a new session,
+		before its first take (the session line names the mode after that).
+		While that take is recorded or processed it makes room, but stays
+		mounted: mounted again, its tabs came back one at a time ("Exam" alone
+		for a frame).
+	-->
+	{#if !locked}
+		<div class="bar-mode" class:making-room={recording || busy}>
+			<span class="bar-divider" aria-hidden="true"></span>
+			<SegmentedControl
+				value={$practice.mode}
+				options={MODE_OPTIONS}
+				ariaLabel="Practice mode"
+				onValueChange={chooseMode}
+				size="sm"
+				class="practice-mode-control"
+			/>
+		</div>
+	{/if}
+	<!-- Renaming or deleting mid-take would race the take being saved into this session. -->
+	{#if showSessionMenu}
+		<Menu items={sessionActions} placement="bottom-end" onSelect={onSessionAction}>
+			{#snippet trigger(props)}<Button {...props} variant="text" class="icon-button" aria-label="Session actions" inert={!live}>
+				{#snippet icon()}<MoreHorizontal size={16} />{/snippet}
+			</Button>{/snippet}
+		</Menu>
 	{/if}
 {/snippet}
 
 <!-- The live level and the timer while recording. -->
 {#snippet recordingLevel()}
 	<div class="bar-recording" in:fade={{ duration: 160 }}>
+		<!-- The level scales the whole waveform at once: one transform per update, not one per bar. -->
 		<div class="waveform" aria-hidden="true">
-			{#each Array(BAR_COUNT) as _, index (index)}
-				<span style={`transform: scaleY(${waveScale(index)})`}></span>
-			{/each}
+			<div class="wave-bars" style:transform={`scaleY(${waveScale})`}>
+				{#each WAVE_PROFILE as height, index (index)}
+					<span style:transform={`scaleY(${height})`}></span>
+				{/each}
+			</div>
 		</div>
-		<span class="bar-timer"><span class="text-foreground">{fmtTime($practice.elapsed)}</span><span class="max-sm:hidden"> / {fmtTime(MAX_RECORDING_SEC)}</span></span>
+		<span class="bar-timer"><span class="text-foreground">{formatClock($practice.elapsed)}</span><span class="max-sm:hidden">{' / '}{formatClock(MAX_RECORDING_SEC)}</span></span>
 	</div>
 {/snippet}
 
-<!-- Transcribing or evaluating: what is happening and how far along. -->
+<!-- Transcribing or evaluating: what is happening and how far along (phones keep the percentage for the bar alone). -->
 {#snippet workInProgress()}
 	<div class="bar-busy" aria-live="polite" in:fade={{ duration: 160 }}>
-		<Loader2 class="size-4 shrink-0 animate-spin text-[var(--brand)]" />
+		<Loader2 class="size-4 shrink-0 animate-spin text-muted-foreground" />
 		<div class="min-w-0 flex-1">
 			<div class="flex items-center justify-between gap-2 text-[12px]">
 				<span class="truncate font-medium">{waitingText ?? ($practice.statusText || 'Working…')}</span>
-				{#if $practice.progress}<span class="shrink-0 font-mono text-[11px] text-muted-foreground">{$practice.progress.progress}%</span>{/if}
+				{#if $practice.progress}<span class="meta shrink-0 max-sm:hidden">{$practice.progress.progress}%</span>{/if}
 			</div>
-			<NeoProgressBar
-				class="bar-progress mt-1"
+			<Progress
+				class="mt-1"
 				value={$practice.progress?.progress ?? ($practice.phase === 'evaluating' ? 92 : 8)}
-				color="linear-gradient(90deg, var(--brand), var(--brand-2))"
-				elevation={-1}
-				rounded
+				color="var(--foreground)"
+				height="4px"
+				aria-label="Progress of this take"
 			/>
 		</div>
 	</div>
@@ -533,14 +635,18 @@
 <div
 	class="practice-grid relative grid h-full grid-cols-1"
 	data-glare={glareTone}
-	class:coach-closed={!coachOpen}
+	class:coach-closed={!coachShown}
+	class:column-closed={!coachColumnOpen}
 	class:pulled-open={pulledOpen}
 	style:--feedback-content-width={feedbackContentWidthStyle}
 >
-	<section class="practice-stage relative flex min-h-0 min-w-0 flex-col overflow-hidden">
-		<div class="ambient ambient-one" aria-hidden="true"></div>
-		<div class="ambient ambient-two" aria-hidden="true"></div>
-		<div class="ambient ambient-three" aria-hidden="true"></div>
+	<section class="practice-stage relative flex min-h-0 min-w-0 flex-col overflow-clip">
+		<!-- The mode's glare, clipped to the stage: its blobs reach past the edge, and the page must never pan sideways. -->
+		<div class="ambience" aria-hidden="true">
+			<div class="ambient ambient-one" use:slowDrift></div>
+			<div class="ambient ambient-two" use:slowDrift></div>
+			<div class="ambient ambient-three" use:slowDrift></div>
+		</div>
 
 		<!--
 			One bar for the whole page: navigation, the prompt (or the recording, or
@@ -551,31 +657,37 @@
 		<AppHeader below={phone ? phoneRow : undefined} actions={phone ? undefined : desktopActions} preview={!live} bind:element={bar}>
 			{#snippet heading()}
 				{#if renaming}
-					<form class="flex max-w-md items-center gap-1" onsubmit={(event) => { event.preventDefault(); void commitRename(); }} in:fly={{ y: -5, duration: 220 }} out:fade={{ duration: 120 }}>
-						<NeoInput
+					<form class="rename-form" onsubmit={(event) => { event.preventDefault(); void commitRename(); }} in:fly={{ y: -5, duration: 160 }} out:fade={{ duration: 120 }}>
+						<TextField
 							bind:value={renameValue}
 							aria-label="Session name"
-							containerProps={{ class: 'rename-input' }}
-							elevation={-2}
-							rounded
+							class="rename-input"
 							onkeydown={(event) => {
 								if (event.key === 'Escape') renaming = false;
 							}}
 						/>
-						<NeoButton type="submit" color="primary" rounded>Save</NeoButton>
-						<NeoButton text rounded aria-label="Cancel rename" onclick={() => (renaming = false)}>
+						<Button type="submit" variant="primary">Save</Button>
+						<Button variant="text" class="icon-button" aria-label="Cancel rename" onclick={() => (renaming = false)}>
 							{#snippet icon()}<X size={16} />{/snippet}
-						</NeoButton>
+						</Button>
 					</form>
 				{:else}
 					<!-- The prompt is the page's heading in every phase (it is what the learner talks about); the session is the line under it. -->
 					<div class="bar-prompt" in:fade={{ duration: 200 }}>
 						{#if $practice.mode === 'freeflow'}
 							<h1 class="prompt-text freeflow-prompt" data-text-section="prompt" dir="auto">
-								Speak freely — say anything you like
+								Talk about anything you like
 							</h1>
 						{:else}
-							<h1 class="prompt-text" data-text-section="prompt" dir="auto" title={$practice.prompt.text}>{$practice.prompt.text}</h1>
+							<h1
+								class="prompt-text"
+								class:with-note={$practice.promptEnglishFallback}
+								data-text-section="prompt"
+								dir="auto"
+								title={$practice.prompt.text}
+							>
+								{$practice.prompt.text}
+							</h1>
 							{#if $practice.promptEnglishFallback}
 								<p class="prompt-language-note" role="status">
 									Shown in English: no prompt could be written in {instructionLanguage.name} yet.
@@ -590,82 +702,74 @@
 
 		<!-- Setup, usage, reminders and errors: a slim strip under the bar, only when there is something to say (and never for a sample session). -->
 		{#if live && ($practice.error || (!busy && !recording && (!sessionReady || usageWarning || ($reminders.ready && $reminders.due && sessionReady))))}
-			<div class="bar-notices" in:fly={{ y: -6, duration: 220 }} out:fade={{ duration: 140 }}>
+			<div class="bar-notices" in:fly={{ y: -6, duration: 160 }} out:fade={{ duration: 140 }}>
 				{#if $practice.error}
 					<div class="bar-notice" data-tone="error" role="alert">
-						<AlertTriangle class="mt-0.5 size-4 shrink-0" />
+						<AlertTriangle class="notice-icon size-4 shrink-0" />
 						<div class="min-w-0 flex-1">
 							<p class="max-h-24 overflow-y-auto break-words whitespace-pre-wrap">{$practice.error}</p>
-							<a class="text-xs font-medium text-[var(--brand)] underline underline-offset-4" href={pageHref('/settings')}>Open settings</a>
+							<a class="ink-link" href={pageHref('/settings')}>Open Settings</a>
 						</div>
-						<NeoButton text rounded class="icon-button" aria-label="Dismiss error" onclick={clearError}>
+						<Button variant="text" class="icon-button" aria-label="Dismiss error" onclick={clearError}>
 							{#snippet icon()}<X size={16} />{/snippet}
-						</NeoButton>
+						</Button>
 					</div>
 				{/if}
 				{#if !busy && !recording && !sessionReady}
-					<div class="bar-notice" data-tone="warn" role="status">
-						<AlertTriangle class="mt-0.5 size-4 shrink-0" />
+					<!-- What is left to set up; the bar's main action is the way there, so the line carries no link of its own. -->
+					<div class="bar-notice" data-tone="note" role="status">
 						<p class="min-w-0">
 							{#if checkingData}
 								Checking {language?.name ?? 'language'} data…
-							{:else if firstMissing}
-								<span class="sm:hidden">{firstMissing.title} is not ready.</span>
-								<span class="hidden sm:inline">
-									Before you start, finish setup:
-									{#if missingRequirements.length === 1}
-										{firstMissing.detail}
-									{:else}
-										{missingRequirements.map((requirement) => requirement.title).join(' · ')}.
-									{/if}
-								</span>
-								<a class="font-medium text-[var(--brand)] underline underline-offset-4" href={setupHash}>Open Settings</a>
+							{:else if missingRequirements.length === 1 && firstMissing}
+								{firstMissing.detail}
+							{:else if missingRequirements.length > 1}
+								Set up {missingList} first.
 							{:else}
-								Finish setup in Settings before you start speaking.
+								Finish setup before you start speaking.
 							{/if}
 						</p>
 					</div>
 				{:else if !busy && !recording && usageWarning}
 					{@const tone = usageWarning.level === 'error' ? 'error' : 'warn'}
 					<div class="bar-notice usage-notice" data-tone={tone} role="status">
-						<AlertTriangle class="mt-0.5 size-4 shrink-0" />
+						<AlertTriangle class="notice-icon size-4 shrink-0" />
 						<p class="min-w-0">
 							{usageWarning.message}
 							{#if otherUsageWarnings > 0}<span class="text-muted-foreground"> (+{otherUsageWarnings} more)</span>{/if}
-							<a class="font-medium text-[var(--brand)] underline underline-offset-4" href={`${pageHref('/settings')}#usage`}>See usage</a>
+							<a class="ink-link" href={`${pageHref('/settings')}#usage`}>See usage</a>
 						</p>
 					</div>
 				{/if}
 				{#if !busy && !recording && sessionReady && $reminders.ready && $reminders.due}
 					<div class="bar-notice reminder-notice" data-tone="note" role="status">
-						<Bell class="mt-0.5 size-4 shrink-0" />
+						<Bell class="notice-icon size-4 shrink-0" />
 						<p class="min-w-0 flex-1">
 							A short take now keeps {language?.name ?? 'your language'} fresh.
 						</p>
-						<NeoButton rounded class="reminder-start" onclick={() => startRecording()}>Start speaking</NeoButton>
-						<NeoButton
-							text
-							rounded
+						<Button class="reminder-start" onclick={() => startRecording()}>Start speaking</Button>
+						<Button
+							variant="text"
 							class="icon-button"
 							aria-label="Dismiss reminder"
 							title="Not now"
 							onclick={snoozeReminders}
 						>
 							{#snippet icon()}<X size={16} />{/snippet}
-						</NeoButton>
+						</Button>
 					</div>
 				{/if}
 			</div>
 		{/if}
 
-		<div class="relative z-10 min-h-0 flex-1">
+		<!-- The bar's notices come and go around every take: the stack glides to its new place instead of jumping. -->
+		<div class="relative z-10 min-h-0 flex-1" use:glideOnShift>
 			<AttemptStream {activeCorrectionId} onSelectCorrection={selectCorrection} bind:timelineOpen />
 			{#if $practice.attempts.length === 0}
-				<div class="pointer-events-none absolute inset-0 grid place-items-center px-8 pb-12" in:fade={{ duration: 420 }}>
+				<div class="empty-stage pointer-events-none absolute inset-0 grid place-items-center px-8 pb-12" in:fade={{ duration: 420 }} out:fade={{ duration: 160 }}>
 					<div class="max-w-sm text-center">
-						<div class="empty-orb mx-auto grid size-16 place-items-center rounded-[22px] text-white shadow-xl"><Mic class="size-7" /></div>
-						<p class="mt-5 text-lg font-semibold tracking-tight">Your speaking timeline starts here</p>
-						<p class="mt-1.5 text-sm leading-relaxed text-muted-foreground">Each take will glide into place, with corrections linked directly to your words.</p>
+						<p class="empty-title">Answer the prompt out loud</p>
+						<p class="empty-line">Each take lands here, with its corrections marked in your words.</p>
 					</div>
 				</div>
 			{/if}
@@ -707,33 +811,42 @@
 			style:--feedback-content-width={feedbackContentWidthStyle}
 			class:tucked={coachOpen}
 			class:clean={errorCount === 0}
-			aria-label={`Open feedback: ${errorCount} error${errorCount === 1 ? '' : 's'}`}
+			aria-label={`Open feedback: ${countLabel(errorCount, 'error')}`}
 			title="Open feedback"
 			inert={coachOpen}
 			onclick={() => (coachOpen = true)}
 		>
 			<span class="tab-paper">
-				<MessageSquareText size={12} strokeWidth={2.2} />
+				<MessageSquareText size={12} />
 				<span class="tab-count">{errorCount}</span>
 			</span>
 		</button>
 	{/if}
 </div>
 
-<!-- neo-svelte 1.2.0 does not export NeoDialogConfirm, so the confirm is composed from NeoDialog. -->
-<NeoDialog {...quickDialog} bind:open={deleteOpen} portal rounded filled elevation={3} aria-labelledby="delete-session-title" aria-describedby="delete-session-body">
-	<div class="confirm-dialog">
-		<span class="grid size-10 place-items-center rounded-xl bg-[var(--error-soft)] text-[var(--error)]"><Trash2 size={18} /></span>
-		<p id="delete-session-title" class="mt-3 text-base font-semibold">Delete this session?</p>
-		<p id="delete-session-body" class="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-			Every attempt, correction, and saved recording in this session will be removed. This cannot be undone.
-		</p>
-		<div class="mt-5 flex justify-end gap-2">
-			<NeoButton rounded onclick={() => (deleteOpen = false)}>Keep session</NeoButton>
-			<NeoButton rounded color="error" onclick={() => { deleteOpen = false; void deleteCurrent(); }}>Delete session</NeoButton>
-		</div>
-	</div>
-</NeoDialog>
+<ConfirmDialog
+	bind:open={discardOpen}
+	title="Discard this take?"
+	description={`${formatClock($practice.elapsed)} recorded so far. A discarded take is not checked or saved.`}
+	cancelLabel="Keep recording"
+	confirmLabel="Discard take"
+	tone="destructive"
+	onconfirm={confirmDiscard}
+/>
+
+<!-- Worded as History's delete, so the same question reads the same wherever it is asked. -->
+<ConfirmDialog
+	bind:open={deleteOpen}
+	title="Delete this session?"
+	description={`“${$practice.prompt.title || 'New session'}” and all its takes, corrections and recordings will be removed. This cannot be undone.`}
+	cancelLabel="Keep session"
+	confirmLabel="Delete session"
+	tone="destructive"
+	onconfirm={() => {
+		deleteOpen = false;
+		void deleteCurrent();
+	}}
+/>
 
 <style>
 	/* Set per element, never inherited: see the desktop layout below. */
@@ -743,9 +856,6 @@
 	}
 
 	.practice-grid {
-		/* Neo components reserve a shadow margin by default; this layout spaces them itself. */
-		--neo-shadow-margin: 0;
-		--neo-shadow-margin-lg: 0;
 		/* Transparent so the app's paper texture shows behind the practice stage. */
 		background: transparent;
 		/* How long the Feedback sidebar takes to slide in or out (desktop). */
@@ -792,47 +902,87 @@
 		/* The app's paper shows through; only the faint mode glow sits on it. */
 		background: radial-gradient(circle at 8% 4%, color-mix(in srgb, var(--glare-soft) var(--glare-strength-soft), transparent), transparent 28%);
 	}
+	/*
+	 * The glare's layer, the size of the stage and clipped to it. Its blobs
+	 * reach past the stage's edges (26rem wide on a 390px phone); unclipped, they
+	 * made the stage wider than the screen, and tapping a word panned the whole
+	 * take sideways.
+	 */
+	.ambience {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		overflow: clip;
+		pointer-events: none;
+	}
 	/* ------------------------------------------------------------------ The bar's prompt and controls */
 
 	.bar-prompt {
 		min-width: 0;
 	}
-	/* The prompt, as the page's heading: the serif of the takes, up to two lines. */
+	/*
+	 * The prompt, as the page's heading: the serif of the takes, up to two
+	 * lines. Two 18px lines and the 12px session line fill the bar's 48px row
+	 * exactly, so a long prompt never makes the bar taller.
+	 */
 	.prompt-text {
 		display: -webkit-box;
 		overflow: hidden;
 		font-family: var(--font-serif);
 		font-size: calc(0.9375rem * var(--text-scale-prompt, 1));
 		font-weight: 600;
-		line-height: 1.3;
+		line-height: 1.2;
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 2;
 		line-clamp: 2;
 	}
+	/* With the note under it, the prompt keeps to one line so the row still fits. */
+	.prompt-text.with-note {
+		-webkit-line-clamp: 1;
+		line-clamp: 1;
+	}
 	.freeflow-prompt {
 		color: var(--muted-foreground);
-		font-style: italic;
 		font-weight: 500;
 	}
 	/* Says why the prompt is in English, in one quiet line that never takes a third line on phones. */
 	.prompt-language-note {
 		overflow: hidden;
-		color: var(--faint);
-		font-size: 11px;
-		line-height: 1.35;
+		color: var(--muted-foreground);
+		font-size: 12px;
+		line-height: 14px;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
+	/*
+	 * Title · language · level · mode. The title gives way first, but never
+	 * to nothing: a bare "· French" read as a broken line. Its line box is
+	 * 12px tall (see the prompt); the letters' tails may hang below it, so it
+	 * clips only sideways.
+	 */
 	.session-line {
 		display: flex;
-		align-items: center;
-		gap: 0.375rem;
+		align-items: baseline;
 		min-width: 0;
-		overflow: hidden;
+		overflow-x: clip;
 		color: var(--muted-foreground);
-		font-size: 11px;
-		line-height: 1.35;
+		font-size: 12px;
+		line-height: 12px;
 		white-space: nowrap;
+	}
+	.session-line > span {
+		flex-shrink: 0;
+	}
+	.session-line > span + span::before {
+		content: '·';
+		margin-inline: 6px;
+		color: var(--faint);
+	}
+	.session-line > .session-title {
+		flex-shrink: 1;
+		min-width: 6ch;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 	/* Beside the prompt on desktop; in the second row on phones. */
 	.bar-recording {
@@ -843,24 +993,32 @@
 		width: 9rem;
 		min-width: 0;
 	}
+	/* Clips the bars to the bar's height when a loud level scales them past it. */
 	.waveform {
 		display: flex;
 		flex: 1;
 		align-items: center;
 		justify-content: center;
-		gap: 3px;
 		min-width: 0;
 		height: 2rem;
 		overflow: hidden;
 	}
+	.wave-bars {
+		display: flex;
+		align-items: center;
+		gap: 3px;
+		height: 100%;
+		transform-origin: center;
+		transition: transform 75ms;
+	}
+	/* Pencil-grey strokes: the record key beside them carries the accent. */
 	.waveform span {
 		flex-shrink: 0;
 		width: 3px;
 		height: 1.75rem;
 		border-radius: 999px;
-		background: linear-gradient(180deg, var(--brand-2), var(--brand));
+		background: var(--muted-foreground);
 		transform-origin: center;
-		transition: transform 75ms;
 	}
 	.bar-timer {
 		flex-shrink: 0;
@@ -877,49 +1035,45 @@
 		width: 12rem;
 		min-width: 0;
 	}
-	.bar-busy :global(.bar-progress) {
-		height: 4px;
-	}
-	.practice-grid :global(.neo-button.bar-action) {
+	.practice-grid :global(.ui-button.bar-action) {
 		height: 32px;
 		padding-inline: 12px;
 		gap: 6px;
 		font-weight: 500;
 	}
-	.practice-grid :global(.neo-button.record-button) {
-		background: linear-gradient(120deg, var(--brand), var(--brand-2));
-		color: var(--primary-foreground);
-		font-weight: 600;
+	.bar-mode {
+		display: contents;
 	}
-	/* Pointers that hover only: a tapped key would keep the look until the next tap. */
-	@media (hover: hover) {
-		.practice-grid :global(.neo-button.record-button:hover) {
-			filter: brightness(1.07);
-		}
+	.bar-mode.making-room {
+		display: none;
 	}
 	.bar-divider {
 		width: 1px;
-		height: 22px;
+		height: 20px;
 		margin-inline: 0.25rem;
 		background: var(--border);
 	}
 
-	/* Setup, usage and error notices: a slim strip under the bar. */
+	/*
+	 * Setup, usage, reminder and error notices: a slim strip under the bar.
+	 * Only a problem is tinted (ochre for a limit near, brick for a failure);
+	 * a to-do or a reminder is plain card stock.
+	 */
 	.bar-notices {
 		position: relative;
 		z-index: 15;
 		display: grid;
-		gap: 0.375rem;
-		padding: 0.375rem var(--page-gutter) 0;
+		gap: 0.5rem;
+		padding: 0.5rem var(--page-gutter) 0;
 	}
 	.bar-notice {
 		--tone: var(--warn);
 		display: flex;
 		align-items: flex-start;
 		gap: 0.5rem;
-		padding: 0.4rem 0.625rem;
+		padding: 0.5rem 0.75rem;
 		border: 1px solid color-mix(in srgb, var(--tone) 30%, transparent);
-		border-radius: 0.625rem;
+		border-radius: var(--radius);
 		background: color-mix(in srgb, var(--tone) 9%, var(--card));
 		color: var(--foreground);
 		font-size: 0.8125rem;
@@ -929,7 +1083,11 @@
 		--tone: var(--error);
 	}
 	.bar-notice[data-tone='note'] {
-		--tone: var(--brand);
+		border-color: var(--sheet-line);
+		background: var(--card);
+	}
+	.bar-notice[data-tone='note'] :global(.notice-icon) {
+		color: var(--muted-foreground);
 	}
 	.reminder-notice {
 		flex-wrap: wrap;
@@ -938,19 +1096,42 @@
 	.reminder-notice p {
 		flex: 1 1 10rem;
 	}
-	.bar-notice :global(.neo-button.reminder-start) {
+	.bar-notice :global(.ui-button.reminder-start) {
 		height: 28px;
 		padding-inline: 0.625rem;
 		font-size: 0.75rem;
 	}
-	.bar-notice > :global(svg:first-child) {
+	.bar-notice :global(.notice-icon) {
+		margin-top: 0.125rem;
 		color: var(--tone);
 	}
 
-	.practice-grid :global(.neo-button.icon-button) { width: 32px; height: 32px; padding: 0; justify-content: center; color: var(--muted-foreground); }
+	.practice-grid :global(.ui-button.icon-button) { width: 32px; height: 32px; padding: 0; color: var(--muted-foreground); }
+
+	/* The rename field takes the heading's room (the heading slot itself flexes; the form must too, or it collapsed to "Lo…"). */
+	.rename-form {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		gap: 0.25rem;
+		min-width: 16rem;
+		max-width: 28rem;
+	}
 	:global(.rename-input) { min-width: 0; flex: 1; }
-	.confirm-dialog { max-width: 24rem; padding: 0.5rem; }
-	.empty-orb { background: linear-gradient(145deg, var(--brand), var(--brand-2) 60%, var(--brand-3)); }
+
+	/* A new session's empty stage: what to do, in a line, where the first take will land. */
+	.empty-title {
+		font-size: 0.9375rem;
+		font-weight: 500;
+		line-height: 1.4;
+	}
+	.empty-line {
+		margin-top: 0.25rem;
+		color: var(--muted-foreground);
+		font-size: 0.875rem;
+		line-height: 1.45;
+		text-wrap: pretty;
+	}
 	/*
 	 * The mode's glow: two large soft colours that drift slowly out of phase,
 	 * the way Apple's tinted backgrounds move. The animation is transform-only,
@@ -1006,19 +1187,16 @@
 		100% { transform: translate3d(7%, 4%, 0) scale(0.94); }
 	}
 	/*
-	 * The drift has the whole window redrawn every frame: 23 ms frames against
-	 * 16.7 with it paused (measured 2026-11-08), which stuttered every other
-	 * animation on this page, and only this page. So it holds still while a
-	 * tooltip, menu or list is up, or the phone's Feedback sheet is open. At a
-	 * 40-second drift the pause does not show.
+	 * Running, the drift had the whole window redrawn every frame (23 ms frames
+	 * against 16.7 paused, 2026-11-08; half a core at idle in WebKitGTK,
+	 * 2026-11-21) and stuttered everything else on this page. So its animations
+	 * stay paused and `slowDrift` moves their clocks on twice a second, in
+	 * steps of about a pixel: nothing is redrawn in between.
 	 */
-	:global(html:has(.neo-tooltip:not([hidden]))) .ambient {
+	.ambient-one,
+	.ambient-two,
+	.ambient-three {
 		animation-play-state: paused;
-	}
-	@media (max-width: 640px) {
-		.practice-grid:not(.coach-closed) .ambient {
-			animation-play-state: paused;
-		}
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.ambient {
@@ -1028,7 +1206,7 @@
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.practice-grid { --feedback-slide-duration: 1ms; --feedback-sheet-rise: 1ms; --feedback-sheet-drop: 1ms; }
-		.waveform span { transition-duration: 1ms !important; }
+		.wave-bars { transition-duration: 1ms !important; }
 	}
 	/*
 	 * Desktop: the sidebar lies over the right of the page and slides in and
@@ -1049,7 +1227,8 @@
 	 * grid an inherited variable restyled every word of every card whenever it
 	 * changed (57 ms on the long takes), which happens as each take is shown.
 	 */
-	@media (min-width: 1024px) {
+	/* SIDEBAR_LAYOUT condition, as in src/lib/practice/layout.ts */
+	@media (min-width: 1024px) or ((min-width: 700px) and (max-height: 520px)) {
 		.practice-grid {
 			--feedback-min-width: 330px;
 			--feedback-max-width: clamp(var(--feedback-min-width), 31vw, 440px);
@@ -1059,7 +1238,7 @@
 				var(--feedback-max-width)
 			);
 		}
-		.practice-grid.coach-closed { grid-template-columns: minmax(0, 1fr) 0px; }
+		.practice-grid.column-closed { grid-template-columns: minmax(0, 1fr) 0px; }
 		.practice-grid :global(aside.feedback-shell),
 		.feedback-bookmark {
 			--feedback-open-width: clamp(
@@ -1085,19 +1264,22 @@
 				box-shadow 0s linear var(--feedback-slide-duration);
 		}
 	}
-	@media (max-width: 1023px) {
+	/* SIDEBAR_LAYOUT condition, as in src/lib/practice/layout.ts */
+	@media not ((min-width: 1024px) or ((min-width: 700px) and (max-height: 520px))) {
 		.practice-grid { grid-template-rows: minmax(0, 1fr) 42%; }
 		.practice-grid.coach-closed { grid-template-rows: minmax(0, 1fr) 0px; }
 	}
 	/* Tablets: the panel rises into the room under the takes. */
-	@media (min-width: 641px) and (max-width: 1023px) {
+	/* SIDEBAR_LAYOUT condition, as in src/lib/practice/layout.ts */
+	@media (min-width: 641px) and (not ((min-width: 1024px) or ((min-width: 700px) and (max-height: 520px)))) {
 		.practice-grid:not(.coach-closed) :global(aside.feedback-shell) {
 			animation: sheet-in var(--feedback-sheet-rise) var(--feedback-sheet-easing);
 		}
 	}
 	.coach-scrim { display: none; }
 	/* Below desktop, collapsed feedback is gone entirely; the bookmark (or, on phones, the top bar) brings it back. */
-	@media (max-width: 1023px) {
+	/* SIDEBAR_LAYOUT condition, as in src/lib/practice/layout.ts */
+	@media not ((min-width: 1024px) or ((min-width: 700px) and (max-height: 520px))) {
 		.practice-grid.coach-closed :global(aside.feedback-shell) { display: none; }
 	}
 
@@ -1204,12 +1386,13 @@
 	.feedback-bookmark .tab-paper :global(svg) {
 		opacity: var(--icon-opacity);
 	}
+	/* The count is printed, not handwritten: the timeline beside the takes keeps the app's one hand. */
 	.tab-count {
-		font-family: 'Caveat', 'Comic Sans MS', cursive;
-		font-size: 21px;
-		font-weight: 700;
-		line-height: 0.9;
-		transform: rotate(-4deg);
+		font-family: var(--font-mono);
+		font-size: 12px;
+		font-weight: 600;
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.feedback-bookmark,
@@ -1218,22 +1401,19 @@
 			transition-delay: 0s !important;
 		}
 	}
-	/* The phone's top-bar buttons, and the correction count on Feedback. */
-	.practice-grid :global(.neo-button.bar-button) { width: 32px; height: 32px; }
-	.bar-badge {
-		position: absolute;
-		top: -7px;
-		right: -9px;
-		min-width: 15px;
-		height: 15px;
-		padding: 0 4px;
-		border-radius: 999px;
-		background: var(--error);
-		color: #fff;
-		font-size: 9.5px;
-		font-weight: 700;
-		line-height: 15px;
-		text-align: center;
+	/* The phone's bar buttons; Feedback widens for its error count, printed after the icon like the bookmark's. */
+	.practice-grid :global(.ui-button.bar-button) { width: 32px; height: 32px; }
+	.practice-grid :global(.ui-button.bar-button.with-count) {
+		width: auto;
+		padding-inline: 8px;
+	}
+	.bar-count {
+		color: var(--muted-foreground);
+		font-family: var(--font-mono);
+		font-size: 12px;
+		font-weight: 500;
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
 	}
 
 	/*
@@ -1260,19 +1440,25 @@
 			z-index: 70;
 			height: min(82dvh, calc(100% - 56px));
 			border-top: 1px solid var(--sheet-line);
-			border-radius: 20px 20px 0 0;
+			border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
 			background-color: var(--card);
 			box-shadow: var(--shadow-float);
 			translate: 0 0;
 			transition: translate var(--feedback-sheet-rise) var(--feedback-sheet-easing);
 			will-change: translate;
 		}
-		/* Out of sight, its shadow too; it leaves faster than it came. */
+		/*
+		 * Out of sight, its shadow too; it leaves faster than it came. Once it is
+		 * gone it is hidden, so its card list (1,168 px tall with long takes) holds
+		 * no layer on the graphics chip while the sheet is closed.
+		 */
 		.practice-grid.coach-closed :global(aside.feedback-shell) {
 			box-shadow: none;
 			translate: 0 calc(100% + 24px);
-			transition-duration: var(--feedback-sheet-drop);
-			transition-timing-function: cubic-bezier(0.4, 0, 1, 1);
+			visibility: hidden;
+			transition:
+				translate var(--feedback-sheet-drop) cubic-bezier(0.4, 0, 1, 1),
+				visibility 0s linear var(--feedback-sheet-drop);
 		}
 		.coach-scrim {
 			display: block;
@@ -1291,11 +1477,19 @@
 		}
 		/* The bar is at the bottom (see AppHeader); notices sit just above it. */
 		.bar-notices { order: 98; padding: 0 var(--page-gutter) 0.375rem; }
-		/* The bar's main action is a round icon button; its label is the accessible name. */
-		.practice-grid :global(.neo-button.bar-action.main-action) { width: 34px; height: 34px; min-width: 34px; min-height: 34px; padding: 0; justify-content: center; }
-		/* neo offsets an icon to make room for a label (margin 0 5px 0 -5px) and packs it left; there is no label here. */
-		.practice-grid :global(.neo-button.bar-action.main-action .neo-content) { justify-content: center; }
-		.practice-grid :global(.neo-button.bar-action.main-action .neo-icon) { margin: 0; }
+		/*
+		 * The bar's main action is a round icon key, one step above the 36px
+		 * touch floor of the tools beside it, so the thumb finds it first; its
+		 * label is the accessible name.
+		 */
+		.practice-grid { --main-action-size: 40px; }
+		.practice-grid :global(.ui-button.bar-action.main-action) {
+			width: var(--main-action-size);
+			height: var(--main-action-size);
+			min-width: var(--main-action-size);
+			min-height: var(--main-action-size);
+			padding: 0;
+		}
 		.prompt-text { font-size: calc(0.875rem * var(--text-scale-prompt, 1)); }
 		.bar-recording, .bar-busy { width: auto; }
 	}

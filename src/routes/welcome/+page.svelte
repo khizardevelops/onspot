@@ -4,11 +4,11 @@
 	/**
 	 * First-run setup guide. It explains the two choices that decide whether
 	 * onspot can work: the LLM that corrects a take, and the voice that reads it
-	 * back. Keys stay in this browser; nothing here writes to the synced
+	 * back. Keys stay on this device; nothing here writes to the synced
 	 * database. Settings can reopen this page at any time.
 	 */
 	import { get } from 'svelte/store';
-	import { asset } from '$app/paths';
+	import { fade } from 'svelte/transition';
 	import { goto } from '$app/navigation';
 	import { pageHref } from '#lib/pages.js';
 	import { appSettings, setSetting, settingsReady } from '#lib/stores/settings.js';
@@ -22,61 +22,77 @@
 	import { AUTOMATIC_MODEL, getProvider, type LlmEndpoint } from '#lib/adapters/llm/index.js';
 	import { testUnsavedKey } from '#lib/core-client/llm.js';
 	import { markOnboardingDone, markOnboardingSkipped, onboardingStatus, onboardingStatusCore } from '#lib/onboarding.js';
-	import { getLanguage } from '#lib/languages/index.js';
+	import { defaultVoiceOf, getLanguage } from '#lib/languages/index.js';
+	import { localSttModel } from '#lib/speech/stt/service.js';
+	import { formatBytes } from '#lib/utils/bytes.js';
+	import AppLogo from '#lib/components/AppLogo.svelte';
 	import SecretInput from '#lib/components/settings/SecretInput.svelte';
-	import { NeoButton } from '@dvcol/neo-svelte/buttons';
-	import { NeoInput } from '@dvcol/neo-svelte/inputs';
-	import {
-		ArrowLeft,
-		ArrowRight,
-		Check,
-		ChevronRight,
-		Cloud,
-		ExternalLink,
-		KeyRound,
-		Laptop,
-		Mic,
-		Sparkles,
-		Volume2
-	} from '@lucide/svelte';
+	import Switch from '#lib/components/ui/Switch.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
+	import RadioGroup from '#lib/components/ui/RadioGroup.svelte';
+	import type { PropsFn } from '@ark-ui/svelte';
+	import TextField from '#lib/components/ui/TextField.svelte';
+	import { ArrowUpRight, Check, Info } from '@lucide/svelte';
 
 	type ProviderChoice = 'groq' | 'deepseek' | 'openai' | 'custom';
 	type VoiceChoice = 'local' | 'cloud';
 	type Step = 0 | 1 | 2;
 
-	interface ProviderOption {
-		id: ProviderChoice;
+	/** One row of a choice list: its name, a short fact beside it, and a sentence shown once it is chosen. */
+	interface ChoiceOption<Id extends string> {
+		id: Id;
 		name: string;
-		badge: string;
+		meta: string;
 		detail: string;
 	}
 
-	const PROVIDERS: ProviderOption[] = [
+	/** A field the coach step can flag, so its message shows under that field. */
+	type CoachField = 'key' | 'url' | 'model';
+
+	interface FieldProblem {
+		field: CoachField;
+		message: string;
+	}
+
+	const PROVIDERS: ChoiceOption<ProviderChoice>[] = [
 		{
 			id: 'groq',
 			name: 'Groq',
-			badge: 'Free · recommended',
+			meta: 'free · recommended',
 			detail: 'A free key for the coach. The same key can transcribe your speech, so there is no big download.'
 		},
 		{
 			id: 'deepseek',
 			name: 'DeepSeek',
-			badge: 'Paid per token',
+			meta: 'paid per token',
 			detail: 'Low-cost tokens. Speech-to-text stays on this device; install its data in Settings.'
 		},
 		{
 			id: 'openai',
-			name: 'ChatGPT · OpenAI',
-			badge: 'Your OpenAI key',
-			detail: 'Use an OpenAI key with a model such as gpt-4o-mini. OpenAI-compatible.'
+			name: 'OpenAI',
+			meta: 'API key · paid per token',
+			detail: 'An OpenAI API key, billed per token, with a model such as gpt-4o-mini. A ChatGPT subscription does not include API access.'
 		},
 		{
 			id: 'custom',
-			name: 'Claude · custom endpoint',
-			badge: 'OpenAI-compatible gateway',
-			detail: 'Use OpenRouter (or another gateway) with a Claude model, or any OpenAI-compatible server. Paste its URL, model and key.'
+			name: 'Custom endpoint',
+			meta: 'OpenAI-compatible',
+			detail: 'Any OpenAI-compatible server, such as OpenRouter for Claude models. Paste its URL, model and key.'
 		}
 	];
+
+	const STEPS = ['Coach key', 'Voice', 'Ready'] as const;
+	const LAST_STEP: Step = 2;
+
+	/** Steps cross-fade; opacity only, as every transition in the app. */
+	const STEP_FADE = { duration: 160 };
+
+	/** Where each named provider hands out keys; a custom endpoint has no single page. */
+	const KEY_PAGES: Record<Exclude<ProviderChoice, 'custom'>, string> = {
+		groq: 'https://console.groq.com/keys',
+		deepseek: 'https://platform.deepseek.com/api_keys',
+		openai: 'https://platform.openai.com/api-keys'
+	};
 
 	let returning = $state(onboardingStatus() !== null);
 	void onboardingStatusCore().then((status) => (returning = status !== null));
@@ -95,7 +111,7 @@
 	let customModel = $state('');
 
 	let testing = $state(false);
-	let coachError = $state('');
+	let coachProblemShown = $state<FieldProblem | null>(null);
 	let coachNotice = $state('');
 	let coachNoticeTone = $state<'good' | 'error'>('good');
 	let voiceError = $state('');
@@ -116,33 +132,18 @@
 		voice = $appSettings.ttsMode;
 	});
 
-	const STEPS = [
-		{ label: 'Coach key', icon: KeyRound },
-		{ label: 'Voice', icon: Volume2 },
-		{ label: 'Ready', icon: Check }
-	] as const;
-
-	const keyUrl = $derived(
-		provider === 'groq'
-			? 'https://console.groq.com/keys'
-			: provider === 'deepseek'
-				? 'https://platform.deepseek.com/api_keys'
-				: 'https://platform.openai.com/api-keys'
-	);
-	const keyLabel = $derived(
-		provider === 'groq'
-			? 'Groq API key'
-			: provider === 'deepseek'
-				? 'DeepSeek API key'
-				: 'API key'
-	);
+	const usesCustomEndpoint = $derived(provider === 'openai' || provider === 'custom');
+	const keyLabel = $derived(provider === 'custom' ? 'API key' : `${providerName} API key`);
+	/** The key field's error message, when one is shown, so the field is marked invalid and read with it. */
+	const keyErrorId = $derived(coachProblemShown?.field === 'key' ? 'onboarding-key-error' : undefined);
 	const keyPlaceholder = $derived(
 		provider === 'groq' ? 'gsk_…' : provider === 'deepseek' ? 'sk-…' : 'Paste your key'
 	);
+	const keyPage = $derived(provider === 'custom' ? undefined : KEY_PAGES[provider]);
 
 	function chooseProvider(next: ProviderChoice): void {
 		provider = next;
-		coachError = '';
+		coachProblemShown = null;
 		coachNotice = '';
 		if (next === 'openai') {
 			customUrl = 'https://api.openai.com/v1';
@@ -167,21 +168,27 @@
 		else customApiKey.set(value);
 	}
 
-	/** What is missing before the coach can be saved, or null. */
-	function coachProblem(): string | null {
-		const key = keyForProvider();
-		if (provider === 'groq' && !key) return 'Paste your Groq key first.';
-		if (provider === 'deepseek' && !key) return 'Paste your DeepSeek key first.';
-		if (provider === 'openai' && !key) return 'Paste your OpenAI key first.';
-		if (provider === 'custom') {
-			if (!customUrl.trim()) return 'Add the endpoint URL first.';
-			try {
-				new URL(customUrl.trim());
-			} catch {
-				return 'That endpoint URL is not valid.';
-			}
-			if (!customModel.trim()) return 'Add the model name first.';
+	function isValidUrl(text: string): boolean {
+		try {
+			new URL(text);
+			return true;
+		} catch {
+			return false;
 		}
+	}
+
+	/** What is missing before the coach can be saved, and which field it belongs to, or null. */
+	function coachProblem(): FieldProblem | null {
+		if (provider === 'custom') {
+			// A custom server may need no key (a gateway on the learner's network); it needs an address and a model.
+			const url = customUrl.trim();
+			if (!url) return { field: 'url', message: 'Add the endpoint URL first' };
+			if (!isValidUrl(url)) return { field: 'url', message: 'That endpoint URL is not valid' };
+			if (!customModel.trim()) return { field: 'model', message: 'Add the model name first' };
+			return null;
+		}
+
+		if (!keyForProvider()) return { field: 'key', message: `Paste your ${providerName} key first` };
 		return null;
 	}
 
@@ -199,9 +206,11 @@
 		const key = keyForProvider();
 		setKeyForProvider(key);
 		setSetting('correctionMode', 'cloud');
-		setSetting('llmProvider', provider === 'openai' || provider === 'custom' ? 'custom' : provider);
+		// OpenAI is reached through the custom endpoint, with its address filled in.
+		const settingsProvider = provider === 'groq' || provider === 'deepseek' ? provider : 'custom';
+		setSetting('llmProvider', settingsProvider);
 		setSetting('llmModel', AUTOMATIC_MODEL);
-		if (provider === 'openai' || provider === 'custom') {
+		if (usesCustomEndpoint) {
 			setSetting('customBaseUrl', customUrl.trim());
 			setSetting('customModel', customModel.trim());
 		}
@@ -213,11 +222,11 @@
 	}
 
 	async function checkCoach(): Promise<boolean> {
-		coachError = '';
+		coachProblemShown = null;
 		coachNotice = '';
 		const problem = coachProblem();
 		if (problem) {
-			coachError = problem;
+			coachProblemShown = problem;
 			return false;
 		}
 
@@ -227,7 +236,7 @@
 			// A bad key is never saved: it only becomes the live coach after it answers.
 			applyCoach();
 			coachNoticeTone = 'good';
-			coachNotice = `Connected. The model replied: ${reply}`;
+			coachNotice = `Connected. The model replied: “${reply}”`;
 			return true;
 		} catch (error) {
 			coachNoticeTone = 'error';
@@ -238,18 +247,31 @@
 		}
 	}
 
+	/** Set when the learner moves between steps, so the new step's heading takes focus (and not on the first load). */
+	let hasChangedStep = false;
+
+	function goToStep(next: Step): void {
+		hasChangedStep = true;
+		step = next;
+	}
+
+	/** Moves focus to a step's heading as it appears, so the keyboard never falls back to the page body. */
+	function focusOnArrival(heading: HTMLElement): void {
+		if (hasChangedStep) heading.focus();
+	}
+
 	async function continueFromCoach(): Promise<void> {
-		if (await checkCoach()) step = 1;
+		if (await checkCoach()) goToStep(1);
 	}
 
 	function continueWithoutCheck(): void {
 		const problem = coachProblem();
 		if (problem) {
-			coachError = problem;
+			coachProblemShown = problem;
 			return;
 		}
 		applyCoach();
-		step = 1;
+		goToStep(1);
 	}
 
 	function applyVoice(): string | null {
@@ -259,7 +281,7 @@
 		}
 
 		const key = elevenKey.trim();
-		if (!key) return 'Paste your ElevenLabs key, or choose the on-device voice.';
+		if (!key) return 'Paste your ElevenLabs key, or choose the on-device voice';
 		elevenLabsApiKey.set(key);
 		setSetting('ttsMode', 'cloud');
 		setSetting('ttsCloudProvider', 'elevenlabs');
@@ -273,7 +295,12 @@
 			voiceError = problem;
 			return;
 		}
-		step = 2;
+		goToStep(2);
+	}
+
+	/** A new voice choice drops the old choice's message. */
+	function clearVoiceError(): void {
+		voiceError = '';
 	}
 
 	async function finish(): Promise<void> {
@@ -288,339 +315,318 @@
 		void goto(pageHref('/'));
 	}
 
+	/** On the last step both choices are already saved, so leaving there completes the guide rather than skipping it. */
+	function leaveGuide(): void {
+		if (step === LAST_STEP) void finish();
+		else dismiss();
+	}
+
+	const leaveLabel = $derived(returning ? 'Back to app' : step === LAST_STEP ? 'Close' : 'Skip for now');
+
 	const needsLocalData = $derived(
 		$appSettings.sttMode === 'local' || $appSettings.ttsMode === 'local'
 	);
 	/** The first local step Settings should open for its one-time download. */
 	const dataHash = $derived($appSettings.sttMode === 'local' ? '#speech-to-text' : '#text-to-speech');
 	const targetLanguage = $derived(getLanguage($appSettings.targetLanguage));
+	/** The on-device voice a first take would use: the language's default (Piper or Supertonic, by language). */
+	const localVoice = $derived(targetLanguage ? defaultVoiceOf(targetLanguage) : undefined);
+	/** Its download size alone, without the sample rate the voice library also lists ("~64 MB"). */
+	const localVoiceSize = $derived(localVoice?.downloadSize.split(' · ')[0]);
+	/** The on-device Whisper download this runtime would need (whisper.cpp in the apps, a larger build in a browser). */
+	const localSttSize = $derived(
+		targetLanguage?.local.stt ? formatBytes(localSttModel(targetLanguage.id).bytes) : undefined
+	);
 	const studiedLanguage = $derived(targetLanguage?.name ?? $appSettings.targetLanguage);
+	const localVoiceUnavailable = $derived(targetLanguage?.local.tts === false);
+
+	/** The coach rows: the chosen one is described by the sentence under it. */
+	const providerChoices = $derived(
+		PROVIDERS.map((option) => ({
+			...option,
+			value: option.id,
+			describedBy: provider === option.id ? `provider-${option.id}-detail` : undefined
+		}))
+	);
+
+	/** The read-back rows; an on-device voice the language lacks is greyed out and says why. */
+	const voiceChoices = $derived([
+		{
+			value: 'local' as const,
+			name: 'On this device',
+			meta: 'private · free · offline',
+			disabled: localVoiceUnavailable,
+			describedBy: voice === 'local' || localVoiceUnavailable ? 'voice-local-detail' : undefined
+		},
+		{
+			value: 'cloud' as const,
+			name: 'ElevenLabs',
+			meta: 'needs a key',
+			describedBy: voice === 'cloud' ? 'voice-cloud-detail' : undefined
+		}
+	]);
+
+	const coachSummary = $derived(
+		usesCustomEndpoint ? `${providerName} · ${customModel.trim()}` : `${providerName} · Automatic model`
+	);
 
 	$effect(() => {
 		// A cloud-only language has no on-device voice to choose.
-		if (targetLanguage?.local.tts === false && voice === 'local') voice = 'cloud';
+		if (localVoiceUnavailable && voice === 'local') voice = 'cloud';
 	});
 </script>
 
 <svelte:head><title>Set up onspot</title></svelte:head>
 
+{#snippet fieldError(id: string, message: string)}
+	<p class="field-error" {id} role="alert">{message}</p>
+{/snippet}
+
+<!-- A choice row's label: its name, and a short fact on the right. -->
+{#snippet choiceLabel(name: string, meta: string)}
+	<span class="choice-label">
+		<span class="choice-name">{name}</span>
+		<span class="meta">{meta}</span>
+	</span>
+{/snippet}
+
+<!-- A text field's own error line: Ark gives its id and ties it to the field; it is still read out at once, as an alert. -->
+{#snippet fieldErrorPart(props: PropsFn<'span'>, message: string | undefined)}
+	<p class="field-error" {...props()} role="alert" aria-live={undefined}>{message}</p>
+{/snippet}
+
 <div class="setup-page">
 	<header class="setup-bar">
 		<div class="setup-brand">
-			<span class="logo-tile size-8 shrink-0" aria-hidden="true">
-				<span class="logo-ink dark:hidden" style="mask-image: url({asset('app-icon-circle-light-tile.svg')}); -webkit-mask-image: url({asset('app-icon-circle-light-tile.svg')})"></span>
-				<span class="logo-ink hidden dark:block" style="mask-image: url({asset('app-icon-circle-dark-tile.svg')}); -webkit-mask-image: url({asset('app-icon-circle-dark-tile.svg')})"></span>
-			</span>
-			<div>
-				<p class="setup-eyebrow">{returning ? 'Setup guide' : 'Welcome'}</p>
-				<h1 class="setup-title">Set up onspot</h1>
-			</div>
+			<AppLogo size={28} />
+			<h1 class="setup-title">Set up onspot</h1>
 		</div>
-		<NeoButton text rounded onclick={dismiss}>
-			{returning ? 'Back to app' : 'Skip for now'}
-			<ChevronRight size={15} />
-		</NeoButton>
+		<Button variant="text" onclick={leaveGuide}>{leaveLabel}</Button>
 	</header>
 
 	<div class="setup-scroll">
-		<div class="setup-column">
-			<ol class="setup-progress" aria-label="Setup steps">
-				{#each STEPS as item, index (item.label)}
-					{@const Icon = item.icon}
-					<li class:current={step === index} class:done={step > index}>
-						<span class="setup-step-icon"><Icon size={14} /></span>
-						<span>{item.label}</span>
+		<section class="setup-sheet sheet" aria-labelledby="setup-step-title">
+			<span class="masking-tape" aria-hidden="true"></span>
+
+			<ol class="setup-steps" aria-label="Setup steps">
+				{#each STEPS as label, index (label)}
+					{@const isDone = index < step || (index === LAST_STEP && step === LAST_STEP)}
+					<li class:done={isDone} aria-current={step === index ? 'step' : undefined}>
+						<span class="step-marker" aria-hidden="true">
+							{#if isDone}<Check size={14} />{:else}{index + 1}{/if}
+						</span>
+						{label}
 					</li>
 				{/each}
 			</ol>
 
 			{#if step === 0}
-				<section class="setup-card" aria-labelledby="setup-coach-title">
-					<div class="setup-intro">
-						<span class="setup-icon"><KeyRound size={20} /></span>
-						<div>
-							<h2 id="setup-coach-title">Connect your coach</h2>
-							<p>
-								onspot needs an LLM to correct and explain what you say. Keys stay in this
-								browser and are never written to the synced database.
-							</p>
-						</div>
-					</div>
+				<div class="setup-step" in:fade={STEP_FADE}>
+					<header class="step-head">
+						<h2 id="setup-step-title" tabindex="-1" use:focusOnArrival>Connect your coach</h2>
+						<p>The coach is the language model that marks your takes. Choose a provider and paste its key.</p>
+					</header>
 
-					<div class="provider-grid" role="group" aria-label="LLM provider">
-						{#each PROVIDERS as option (option.id)}
-							<button
-								type="button"
-								class="provider-card"
-								class:selected={provider === option.id}
-								aria-pressed={provider === option.id}
-								onclick={() => chooseProvider(option.id)}
-							>
-								<span class="provider-name">{option.name}</span>
-								<span class="provider-badge">{option.badge}</span>
-								<span class="provider-detail">{option.detail}</span>
-							</button>
-						{/each}
-					</div>
-
-					<div class="setup-fields">
-						<label class="setup-label" for="onboarding-key">{keyLabel}</label>
-						{#if provider === 'groq'}
-							<SecretInput id="onboarding-key" bind:value={groqKey} label={keyLabel} placeholder={keyPlaceholder} />
-						{:else if provider === 'deepseek'}
-							<SecretInput id="onboarding-key" bind:value={deepseekKey} label={keyLabel} placeholder={keyPlaceholder} />
-						{:else}
-							<SecretInput id="onboarding-key" bind:value={customKey} label={keyLabel} placeholder={keyPlaceholder} />
-						{/if}
-						<div class="setup-key-help">
-							{#if provider === 'custom'}
-								<p>
-									This covers OpenRouter for Claude, a gateway, or any OpenAI-compatible
-									server. OpenRouter uses <code>https://openrouter.ai/api/v1</code> and a
-									model name copied from its dashboard. For a server running on this
-									computer, use Settings → LLM → Local instead.
-								</p>
-							{:else if provider === 'openai'}
-								<p>Uses OpenAI's API at <code>https://api.openai.com/v1</code>.</p>
-							{:else}
-								<p>
-									{provider === 'groq'
-										? 'The free plan is enough to start. '
-										: 'DeepSeek charges per token. '}
-									<a class="setup-link" href={keyUrl} target="_blank" rel="noreferrer">
-										Create your {providerName} key
-										<ExternalLink size={12} />
-									</a>
-								</p>
+					<RadioGroup class="setup-choices" label="Coach provider" choices={providerChoices} value={provider} onValueChange={chooseProvider}>
+						{#snippet choice(option)}{@render choiceLabel(option.name, option.meta)}{/snippet}
+						{#snippet detail(option)}
+							{#if provider === option.value}
+								<p class="choice-detail" id="provider-{option.value}-detail">{option.detail}</p>
 							{/if}
-						</div>
-					</div>
+						{/snippet}
+					</RadioGroup>
 
-					{#if provider === 'openai' || provider === 'custom'}
-						<div class="setup-two-fields">
-							<div class="setup-fields">
-								<label class="setup-label" for="onboarding-base">Endpoint URL</label>
-								<NeoInput
+					{#if usesCustomEndpoint}
+						<div class="field-pair">
+							<div class="field">
+								<label class="field-label" for="onboarding-base">Endpoint URL</label>
+								<TextField
 									id="onboarding-base"
 									bind:value={customUrl}
 									placeholder="https://openrouter.ai/api/v1"
-									rounded
-									elevation={-2}
-									aria-label="Endpoint URL"
-								/>
+									invalid={coachProblemShown?.field === 'url'}
+								>
+									{#snippet error(props)}{@render fieldErrorPart(props, coachProblemShown?.message)}{/snippet}
+								</TextField>
 							</div>
-							<div class="setup-fields">
-								<label class="setup-label" for="onboarding-model">Model</label>
-								<NeoInput
+							<div class="field">
+								<label class="field-label" for="onboarding-model">Model</label>
+								<TextField
 									id="onboarding-model"
 									bind:value={customModel}
-									placeholder={provider === 'openai' ? 'gpt-4o-mini' : 'the model name'}
-									rounded
-									elevation={-2}
-									aria-label="Model name"
-								/>
+									placeholder={provider === 'openai' ? 'gpt-4o-mini' : 'The model name'}
+									invalid={coachProblemShown?.field === 'model'}
+								>
+									{#snippet error(props)}{@render fieldErrorPart(props, coachProblemShown?.message)}{/snippet}
+								</TextField>
 							</div>
 						</div>
 					{/if}
 
-					{#if provider === 'groq'}
-						<label class="setup-check">
-							<input type="checkbox" bind:checked={useGroqForStt} />
-							<span>
-								<strong>Use Groq for speech-to-text too.</strong>
-								The same key transcribes your speech, so you can start without the
-								~299 MB Whisper download. Cloud speech uses your Groq limits.
-							</span>
-						</label>
-					{:else}
-						<p class="setup-note">
-							Speech-to-text stays on this device for now. Install its language data in
-							Settings before your first take.
-						</p>
-					{/if}
+					<div class="field">
+						<label class="field-label" for="onboarding-key">{keyLabel}</label>
+						<div class="key-row">
+							<div class="key-input">
+								{#if provider === 'groq'}
+									<SecretInput id="onboarding-key" bind:value={groqKey} label={keyLabel} placeholder={keyPlaceholder} errorId={keyErrorId} />
+								{:else if provider === 'deepseek'}
+									<SecretInput id="onboarding-key" bind:value={deepseekKey} label={keyLabel} placeholder={keyPlaceholder} errorId={keyErrorId} />
+								{:else}
+									<SecretInput id="onboarding-key" bind:value={customKey} label={keyLabel} placeholder={keyPlaceholder} errorId={keyErrorId} />
+								{/if}
+							</div>
+							<Button class="test-key" onclick={() => void checkCoach()} loading={testing}>Test key</Button>
+						</div>
 
-					{#if coachError}
-						<p class="setup-message error" role="alert">{coachError}</p>
-					{/if}
-					{#if coachNotice}
-						<p class="setup-message" class:error={coachNoticeTone === 'error'} data-tone={coachNoticeTone} role="status">
-							{coachNotice}
+						{#if coachProblemShown?.field === 'key'}
+							{@render fieldError('onboarding-key-error', coachProblemShown.message)}
+						{/if}
+						{#if coachNotice}
+							<p class="field-notice" data-tone={coachNoticeTone} role="status">{coachNotice}</p>
+						{/if}
+
+						<p class="field-help">
+							Kept on this device, never in the synced database.
+							{#if provider === 'custom'}
+								OpenRouter uses <code>https://openrouter.ai/api/v1</code> and a model name from
+								its dashboard. For a server running on this computer, use Settings → Processing →
+								LLM → Local instead.
+							{:else if keyPage}
+								{#if provider === 'groq'}The free plan is enough to start.{/if}
+								<a class="setup-link" href={keyPage} target="_blank" rel="noreferrer">
+									Create your {providerName} key
+									<ArrowUpRight size={14} aria-hidden="true" />
+								</a>
+							{/if}
+						</p>
+					</div>
+
+					{#if provider === 'groq'}
+						<div class="toggle-row">
+							<div class="toggle-text">
+								<label class="field-label" for="onboarding-groq-stt">Use Groq for speech-to-text too</label>
+								<p class="field-help">
+									The same key transcribes your speech{#if localSttSize}, so you can start without the
+										{localSttSize} Whisper download{/if}. Cloud speech uses your Groq limits.
+								</p>
+							</div>
+							<Switch
+								id="onboarding-groq-stt"
+								checked={useGroqForStt}
+								label="Use Groq for speech-to-text too"
+								ontoggle={() => (useGroqForStt = !useGroqForStt)}
+							/>
+						</div>
+					{:else}
+						<p class="field-help">
+							Speech-to-text stays on this device for now. Install its language data in Settings
+							before your first take.
 						</p>
 					{/if}
 
 					<div class="setup-actions">
-						<NeoButton text rounded onclick={continueWithoutCheck} disabled={testing}>
-							Skip the check
-						</NeoButton>
-						<div class="setup-actions-end">
-							<NeoButton rounded onclick={() => void checkCoach()} loading={testing}>
-								Test key
-							</NeoButton>
-							<NeoButton color="primary" rounded onclick={() => void continueFromCoach()} loading={testing}>
-								Continue
-								<ArrowRight size={16} />
-							</NeoButton>
-						</div>
+						<Button variant="text" onclick={continueWithoutCheck} disabled={testing}>Skip the check</Button>
+						<Button variant="primary" onclick={() => void continueFromCoach()} loading={testing}>
+							Continue
+						</Button>
 					</div>
-				</section>
+				</div>
 			{:else if step === 1}
-				<section class="setup-card" aria-labelledby="setup-voice-title">
-					<div class="setup-intro">
-						<span class="setup-icon"><Volume2 size={20} /></span>
-						<div>
-							<h2 id="setup-voice-title">Choose how corrections sound</h2>
-							<p>
-								Every take can be read back to you. This step is only about the voice;
-								you can change it later in Settings.
-							</p>
-						</div>
-					</div>
+				<div class="setup-step" in:fade={STEP_FADE}>
+					<header class="step-head">
+						<h2 id="setup-step-title" tabindex="-1" use:focusOnArrival>Choose how corrections sound</h2>
+						<p>Every take can be read back to you. You can change the voice later in Settings.</p>
+					</header>
 
-					<div class="voice-grid">
-						<button
-							type="button"
-							class="voice-card"
-							class:selected={voice === 'local'}
-							aria-pressed={voice === 'local'}
-							disabled={targetLanguage?.local.tts === false}
-							onclick={() => (voice = 'local')}
-						>
-							<span class="voice-icon"><Laptop size={20} /></span>
-							<span class="voice-title">On this device</span>
-							<span class="voice-badge">Private · free · offline</span>
-							<span class="voice-detail">
-								Piper voices are clear but flatter. They need a one-time voice download
-								(about 64 MB) in Settings.
-							</span>
-						</button>
-						<button
-							type="button"
-							class="voice-card"
-							class:selected={voice === 'cloud'}
-							aria-pressed={voice === 'cloud'}
-							onclick={() => (voice = 'cloud')}
-						>
-							<span class="voice-icon"><Cloud size={20} /></span>
-							<span class="voice-title">ElevenLabs</span>
-							<span class="voice-badge">Better sounding · needs a key</span>
-							<span class="voice-detail">
-								Cloud voices sound noticeably more natural and emotional. They use an
-								ElevenLabs key and your monthly credits.
-							</span>
-						</button>
-					</div>
+					{#if localVoiceUnavailable && targetLanguage}
+						<p class="setup-note">
+							<Info size={16} aria-hidden="true" />
+							{targetLanguage.name} has no on-device voice yet, so read-back uses ElevenLabs for now.
+						</p>
+					{/if}
 
-					<p class="setup-honest">
-						<Sparkles size={15} />
-						{#if targetLanguage?.local.tts === false}
-							{targetLanguage.name} has no approved on-device voice yet, so read-back uses
-							ElevenLabs for now. The cloud voice also sounds more natural.
-						{:else}
-							Honest answer: cloud text-to-speech sounds better. The on-device voice is
-							private, free and offline, but flatter.
-						{/if}
-					</p>
+					<RadioGroup class="setup-choices" label="Read-back voice" choices={voiceChoices} bind:value={voice} onValueChange={clearVoiceError}>
+						{#snippet choice(option)}{@render choiceLabel(option.name, option.meta)}{/snippet}
+						{#snippet detail(option)}
+							{#if option.value === 'local' && localVoiceUnavailable}
+								<p class="choice-detail" id="voice-local-detail">Not available for {studiedLanguage} yet</p>
+							{:else if option.value === 'local' && voice === 'local'}
+								<p class="choice-detail" id="voice-local-detail">
+									{#if localVoice}
+										{localVoice.name} is clear but flatter. One-time download ({localVoiceSize}) in
+										Settings.
+									{:else}
+										On-device voices are clear but flatter. One-time download in Settings.
+									{/if}
+								</p>
+							{:else if option.value === 'cloud' && voice === 'cloud'}
+								<p class="choice-detail" id="voice-cloud-detail">
+									Sounds more natural. Uses your ElevenLabs key and monthly credits.
+								</p>
+							{/if}
+						{/snippet}
+					</RadioGroup>
 
 					{#if voice === 'cloud'}
-						<div class="setup-fields">
-							<label class="setup-label" for="onboarding-eleven">ElevenLabs API key</label>
+						<div class="field">
+							<label class="field-label" for="onboarding-eleven">ElevenLabs API key</label>
 							<SecretInput
 								id="onboarding-eleven"
 								bind:value={elevenKey}
 								label="ElevenLabs API key"
 								placeholder="Paste your ElevenLabs key"
+								errorId={voiceError ? 'onboarding-eleven-error' : undefined}
 							/>
-							<div class="setup-key-help">
-								<p>
-									Premade voices work on the free plan.
-									<a class="setup-link" href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noreferrer">
-										Create an ElevenLabs key
-										<ExternalLink size={12} />
-									</a>
-								</p>
-							</div>
+							{#if voiceError}
+								{@render fieldError('onboarding-eleven-error', voiceError)}
+							{/if}
+							<p class="field-help">
+								Premade voices work on the free plan.
+								<a class="setup-link" href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noreferrer">
+									Create an ElevenLabs key
+									<ArrowUpRight size={14} aria-hidden="true" />
+								</a>
+							</p>
 						</div>
-					{/if}
-
-					{#if voiceError}
-						<p class="setup-message error" role="alert">{voiceError}</p>
 					{/if}
 
 					<div class="setup-actions">
-						<NeoButton text rounded onclick={() => (step = 0)}>
-							<ArrowLeft size={16} />
-							Back
-						</NeoButton>
-						<NeoButton color="primary" rounded onclick={continueFromVoice}>
-							Continue
-							<ArrowRight size={16} />
-						</NeoButton>
+						<Button variant="text" onclick={() => goToStep(0)}>Back</Button>
+						<Button variant="primary" onclick={continueFromVoice}>Continue</Button>
 					</div>
-				</section>
+				</div>
 			{:else}
-				<section class="setup-card" aria-labelledby="setup-ready-title">
-					<div class="setup-intro">
-						<span class="setup-icon ready"><Check size={20} /></span>
-						<div>
-							<h2 id="setup-ready-title">You are ready to speak</h2>
-							<p>
-								Here is what onspot will use. The first take will be transcribed,
-								corrected and read back.
-							</p>
-						</div>
-					</div>
+				<div class="setup-step" in:fade={STEP_FADE}>
+					<header class="step-head">
+						<h2 id="setup-step-title" tabindex="-1" use:focusOnArrival>You are ready to speak</h2>
+						<p>Here is what onspot will use. Your first take will be transcribed, corrected and read back.</p>
+					</header>
 
 					<dl class="setup-summary">
-						<div>
-							<dt>Coach</dt>
-							<dd>{providerName} · Automatic model</dd>
-						</div>
-						<div>
-							<dt>Speech-to-text</dt>
-							<dd>{$appSettings.sttMode === 'cloud' ? 'Groq Whisper (cloud)' : 'On this device (Whisper)'}</dd>
-						</div>
-						<div>
-							<dt>Voice</dt>
-							<dd>{voice === 'cloud' ? 'ElevenLabs (cloud)' : 'On this device (Piper)'}</dd>
-						</div>
-						<div>
-							<dt>Studying</dt>
-							<dd>{studiedLanguage}</dd>
-						</div>
+						<dt>Coach</dt>
+						<dd>{coachSummary}</dd>
+						<dt>Speech-to-text</dt>
+						<dd>{$appSettings.sttMode === 'cloud' ? 'Groq Whisper (cloud)' : 'On this device (Whisper)'}</dd>
+						<dt>Voice</dt>
+						<dd>{voice === 'cloud' ? 'ElevenLabs (cloud)' : `On this device · ${localVoice?.name ?? 'on-device voice'}`}</dd>
+						<dt>Studying</dt>
+						<dd>{studiedLanguage}</dd>
 					</dl>
 
 					{#if needsLocalData}
-						<p class="setup-message" data-tone="note" role="status">
-							<Mic size={15} />
-							<span>
-								One more step: install the language data in Settings before your first
-								take. It is a one-time download and then works offline.
-								<a class="setup-link" href={`${pageHref('/settings')}${dataHash}`}>
-									Open Settings
-									<ChevronRight size={12} />
-								</a>
-							</span>
-						</p>
+						<div class="data-row">
+							<p>Install the language data before your first take: one download, then it works offline.</p>
+							<Button href={`${pageHref('/settings')}${dataHash}`}>Open Settings</Button>
+						</div>
 					{/if}
 
 					<div class="setup-actions">
-						<NeoButton text rounded onclick={() => (step = 1)}>
-							<ArrowLeft size={16} />
-							Back
-						</NeoButton>
-						<NeoButton color="primary" rounded onclick={() => void finish()}>
-							Start practising
-							<ArrowRight size={16} />
-						</NeoButton>
+						<Button variant="text" onclick={() => goToStep(1)}>Back</Button>
+						<Button variant="primary" onclick={() => void finish()}>Start practising</Button>
 					</div>
-				</section>
+				</div>
 			{/if}
-
-			<p class="setup-footer">
-				API keys are stored only in this browser. The database that gets backed up and
-				synced never contains them.
-			</p>
-		</div>
+		</section>
 	</div>
 </div>
 
@@ -631,392 +637,299 @@
 		flex-direction: column;
 		min-height: 0;
 	}
+
+	/* ── Bar ───────────────────────────────────────────────────────── */
+
 	.setup-bar {
 		display: flex;
 		flex: 0 0 auto;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
-		padding: 0.75rem var(--page-gutter);
-		border-bottom: 1px solid var(--border);
+		gap: 16px;
+		padding: 12px var(--page-gutter);
+		border-bottom: 1px solid var(--sheet-line);
 	}
 	.setup-brand {
 		display: flex;
 		min-width: 0;
 		align-items: center;
-		gap: 0.75rem;
-	}
-	.setup-brand .logo-tile {
-		flex: 0 0 auto;
-	}
-	.setup-eyebrow {
-		color: var(--muted-foreground);
-		font-size: 0.6875rem;
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
+		gap: 12px;
 	}
 	.setup-title {
-		font-size: 1rem;
-		font-weight: 600;
-		letter-spacing: -0.02em;
+		font-size: 0.9375rem;
+		font-weight: 500;
+		line-height: 1.25rem;
 	}
+
+	/* ── The sheet: one taped page of the notebook ─────────────────── */
+
 	.setup-scroll {
 		flex: 1 1 auto;
 		min-height: 0;
 		overflow-y: auto;
-		padding: 1.25rem var(--page-gutter) 3rem;
+		/* Room above the sheet for its tape. */
+		padding: 32px var(--page-gutter) 48px;
 	}
-	.setup-column {
-		display: grid;
-		gap: 1.25rem;
+
+	.setup-sheet {
+		position: relative;
 		width: 100%;
-		max-width: 760px;
+		max-width: 40rem;
 		margin: 0 auto;
+		padding: 32px;
 	}
-	.setup-progress {
+
+	.setup-steps {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem;
-		margin: 0;
-		padding: 0;
+		gap: 8px 24px;
+		margin: 0 0 24px;
+		padding: 0 0 16px;
+		border-bottom: 1px solid var(--sheet-line);
 		list-style: none;
 	}
-	.setup-progress li {
+	.setup-steps li {
 		display: flex;
 		align-items: center;
-		gap: 0.35rem;
-		color: var(--muted-foreground);
-		font-size: 0.75rem;
-		font-weight: 600;
-	}
-	.setup-progress li + li::before {
-		content: '·';
-		margin-right: 0.15rem;
+		gap: 6px;
 		color: var(--faint);
+		font-size: 0.8125rem;
+		line-height: 1.25rem;
 	}
-	.setup-progress li.current {
+	.setup-steps li.done {
+		color: var(--muted-foreground);
+	}
+	.setup-steps li[aria-current='step'] {
 		color: var(--foreground);
+		font-weight: 500;
 	}
-	.setup-progress li.done {
-		color: var(--brand);
-	}
-	.setup-step-icon {
-		display: grid;
-		width: 22px;
-		height: 22px;
+	.step-marker {
+		display: inline-grid;
+		width: 16px;
 		place-items: center;
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		background: var(--surface-2);
-	}
-	.setup-progress li.current .setup-step-icon {
-		border-color: var(--primary);
-		background: var(--brand-soft);
-		color: var(--primary);
-	}
-	.setup-progress li.done .setup-step-icon {
-		border-color: var(--good);
-		background: var(--good-soft);
-		color: var(--good);
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		font-weight: 400;
+		font-variant-numeric: tabular-nums;
 	}
 
-	.setup-card {
+	.setup-step {
 		display: grid;
-		gap: 1.25rem;
-		padding: 1.25rem;
-		border: 1px solid var(--sheet-line);
-		border-radius: 20px;
-		background: var(--sheet-frost);
-		box-shadow: var(--sheet-highlight), var(--shadow-sheet);
+		gap: 24px;
 	}
-	@media (min-width: 640px) {
-		.setup-card {
-			padding: 1.75rem;
-		}
+
+	.step-head h2 {
+		font-family: var(--font-serif);
+		font-size: 1.5rem;
+		font-weight: 500;
+		line-height: 2rem;
 	}
-	.setup-intro {
+	/* The heading takes focus only to keep the keyboard's place between steps; it is not a control. */
+	.step-head h2:focus {
+		outline: none;
+	}
+	.step-head p {
+		max-width: 60ch;
+		margin-top: 4px;
+		color: var(--muted-foreground);
+		font-size: 0.875rem;
+		line-height: 1.375rem;
+	}
+
+	/* ── Choice lists: ruled radio rows ────────────────────────────── */
+
+	/* A row's name and its fact share one line, the fact on the right, and wrap under it on a narrow phone. */
+	.choice-label {
 		display: flex;
-		align-items: flex-start;
-		gap: 0.875rem;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0 12px;
 	}
-	.setup-icon {
-		display: grid;
-		flex: 0 0 auto;
-		width: 40px;
-		height: 40px;
-		place-items: center;
-		border-radius: 12px;
-		background: var(--brand-soft);
-		color: var(--brand);
+	.choice-name {
+		color: var(--foreground);
+		font-size: 0.9375rem;
+		font-weight: 500;
+		line-height: 1.5rem;
 	}
-	.setup-icon.ready {
-		background: var(--good-soft);
-		color: var(--good);
-	}
-	.setup-intro h2 {
-		font-size: 1.125rem;
-		font-weight: 650;
-		letter-spacing: -0.02em;
-	}
-	.setup-intro p {
-		margin-top: 0.25rem;
+	.choice-detail {
+		margin: 2px 0 4px;
+		/* Under the name, past the radio. */
+		padding-left: 28px;
 		color: var(--muted-foreground);
 		font-size: 0.8125rem;
-		line-height: 1.55;
+		line-height: 1.25rem;
 	}
 
-	.provider-grid {
-		display: grid;
-		gap: 0.5rem;
-	}
-	@media (min-width: 640px) {
-		.provider-grid {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-	}
-	.provider-card {
-		display: grid;
-		align-content: start;
-		gap: 0.25rem;
-		padding: 0.75rem 0.875rem;
-		border: 1px solid var(--border);
-		border-radius: 12px;
-		background: var(--surface-2);
-		color: var(--foreground);
-		text-align: left;
-		cursor: pointer;
-		transition:
-			border-color var(--motion-press) var(--motion-ease-out),
-			background-color var(--motion-press) var(--motion-ease-out);
-	}
-	.provider-card:hover {
-		background: var(--key);
-	}
-	.provider-card.selected {
-		border-color: var(--primary);
-		background: color-mix(in srgb, var(--brand-soft) 70%, var(--surface-2));
-		box-shadow: var(--paper-emboss);
-	}
-	.provider-name {
-		font-size: 0.875rem;
-		font-weight: 650;
-	}
-	.provider-badge {
-		color: var(--brand);
-		font-size: 0.6875rem;
-		font-weight: 600;
-	}
-	.provider-detail {
-		color: var(--muted-foreground);
-		font-size: 0.75rem;
-		line-height: 1.45;
-	}
+	/* ── Fields ────────────────────────────────────────────────────── */
 
-	.setup-fields {
+	.field {
 		display: grid;
-		gap: 0.35rem;
+		gap: 8px;
 		min-width: 0;
 	}
-	.setup-label {
-		font-size: 0.8125rem;
-		font-weight: 600;
-	}
-	.setup-key-help,
-	.setup-note,
-	.setup-honest,
-	.setup-footer {
-		color: var(--muted-foreground);
-		font-size: 0.75rem;
-		line-height: 1.5;
-	}
-	.setup-key-help code {
-		padding: 0.05rem 0.25rem;
-		border-radius: 4px;
-		background: var(--surface-2);
-		color: var(--foreground);
-		font-family: var(--font-mono);
-		font-size: 0.7rem;
-	}
-	.setup-link {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.2rem;
-		color: var(--brand);
-		font-weight: 600;
-		text-decoration: underline;
-		text-underline-offset: 2px;
-	}
-	.setup-two-fields {
+	.field-pair {
 		display: grid;
-		gap: 0.75rem;
+		gap: 16px;
 	}
 	@media (min-width: 640px) {
-		.setup-two-fields {
+		.field-pair {
 			grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
 		}
 	}
-	.setup-check {
-		display: flex;
-		align-items: flex-start;
-		gap: 0.55rem;
-		cursor: pointer;
-		color: var(--muted-foreground);
-		font-size: 0.75rem;
-		line-height: 1.5;
-	}
-	.setup-check input {
-		margin-top: 0.15rem;
-		accent-color: var(--primary);
-	}
-	.setup-check strong {
-		color: var(--foreground);
-	}
 
-	.voice-grid {
-		display: grid;
-		gap: 0.75rem;
-	}
-	@media (min-width: 640px) {
-		.voice-grid {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-	}
-	.voice-card {
-		display: grid;
-		align-content: start;
-		gap: 0.3rem;
-		padding: 0.875rem;
-		border: 1px solid var(--border);
-		border-radius: 14px;
-		background: var(--surface-2);
+	.field-label {
 		color: var(--foreground);
-		text-align: left;
-		cursor: pointer;
-		transition:
-			border-color var(--motion-press) var(--motion-ease-out),
-			background-color var(--motion-press) var(--motion-ease-out);
+		font-size: 0.8125rem;
+		font-weight: 500;
+		line-height: 1.25rem;
 	}
-	.voice-card:hover {
-		background: var(--key);
+	.field-help,
+	.field-error,
+	.field-notice {
+		font-size: 0.8125rem;
+		line-height: 1.25rem;
 	}
-	.voice-card:disabled {
-		cursor: not-allowed;
-		opacity: 0.55;
-	}
-	.voice-card:disabled:hover {
-		background: var(--surface-2);
-	}
-	.voice-card.selected {
-		border-color: var(--primary);
-		background: color-mix(in srgb, var(--brand-soft) 70%, var(--surface-2));
-		box-shadow: var(--paper-emboss);
-	}
-	.voice-icon {
-		display: grid;
-		width: 32px;
-		height: 32px;
-		place-items: center;
-		border-radius: 10px;
-		background: var(--brand-soft);
-		color: var(--brand);
-	}
-	.voice-title {
-		font-size: 0.9375rem;
-		font-weight: 650;
-	}
-	.voice-badge {
-		color: var(--brand);
-		font-size: 0.6875rem;
-		font-weight: 600;
-	}
-	.voice-detail {
+	.field-help {
 		color: var(--muted-foreground);
-		font-size: 0.75rem;
-		line-height: 1.5;
 	}
-	.setup-honest {
-		display: flex;
-		align-items: flex-start;
-		gap: 0.5rem;
-		padding: 0.6rem 0.75rem;
-		border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
-		border-radius: 10px;
-		background: var(--warn-soft);
-		color: var(--foreground);
-	}
-	.setup-honest :global(svg) {
-		flex: 0 0 auto;
-		margin-top: 0.1rem;
-		color: var(--warn);
-	}
-
-	.setup-message {
-		display: flex;
-		align-items: flex-start;
-		gap: 0.45rem;
-		padding: 0.55rem 0.7rem;
-		border-radius: 9px;
-		background: var(--surface-2);
-		color: var(--foreground);
-		font-size: 0.75rem;
-		line-height: 1.5;
+	.field-error,
+	.field-notice[data-tone='error'] {
+		color: var(--error);
 		overflow-wrap: anywhere;
 	}
-	.setup-message[data-tone='good'] {
-		background: var(--good-soft);
+	.field-notice[data-tone='good'] {
+		color: var(--good);
+		overflow-wrap: anywhere;
 	}
-	.setup-message[data-tone='note'] {
-		background: var(--brand-soft);
+	.field-help code {
+		padding: 0 4px;
+		border-radius: var(--radius-tag);
+		background: var(--surface-2);
+		color: var(--foreground);
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
 	}
-	.setup-message.error {
-		background: var(--error-soft);
-		color: var(--error);
-	}
-	.setup-actions {
+
+	.key-row {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
+		gap: 8px;
+	}
+	.key-input {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+	.key-row :global(.test-key) {
+		flex: none;
+		white-space: nowrap;
+	}
+
+	.setup-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 2px;
+		color: var(--foreground);
+		text-decoration: underline;
+		text-decoration-color: var(--muted-foreground);
+		text-underline-offset: 3px;
+	}
+	.setup-link:hover {
+		text-decoration-color: currentColor;
+	}
+
+	.toggle-row {
+		display: flex;
+		align-items: flex-start;
 		justify-content: space-between;
-		gap: 0.6rem;
-		padding-top: 0.25rem;
-		border-top: 1px solid var(--border);
+		gap: 16px;
 	}
-	.setup-actions-end {
+	.toggle-text {
+		display: grid;
+		gap: 2px;
+		min-width: 0;
+	}
+
+	.setup-note {
 		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		margin-left: auto;
+		align-items: flex-start;
+		gap: 8px;
+		color: var(--muted-foreground);
+		font-size: 0.8125rem;
+		line-height: 1.25rem;
 	}
-	.setup-actions :global(.neo-button) {
-		gap: 0.4rem;
+	.setup-note :global(svg) {
+		flex: none;
+		margin-top: 2px;
 	}
+
+	/* ── Finish ────────────────────────────────────────────────────── */
+
 	.setup-summary {
 		display: grid;
-		gap: 0.35rem;
+		grid-template-columns: 9rem minmax(0, 1fr);
 		margin: 0;
-		padding: 0;
+		border-top: 1px solid var(--sheet-line);
+		font-size: 0.875rem;
+		line-height: 1.25rem;
 	}
-	.setup-summary > div {
-		display: flex;
-		justify-content: space-between;
-		gap: 1rem;
-		padding: 0.55rem 0;
-		border-bottom: 1px solid var(--border);
-		font-size: 0.8125rem;
-	}
-	.setup-summary > div:last-child {
-		border-bottom: 0;
+	.setup-summary dt,
+	.setup-summary dd {
+		margin: 0;
+		padding-block: 8px;
+		border-bottom: 1px solid var(--sheet-line);
 	}
 	.setup-summary dt {
 		color: var(--muted-foreground);
 	}
 	.setup-summary dd {
-		font-weight: 600;
-		text-align: right;
+		color: var(--foreground);
+		font-weight: 500;
+		overflow-wrap: anywhere;
 	}
-	.setup-footer {
-		text-align: center;
+
+	.data-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px 16px;
+	}
+	.data-row p {
+		flex: 1 1 16rem;
+		color: var(--muted-foreground);
+		font-size: 0.875rem;
+		line-height: 1.375rem;
+	}
+
+	/* ── Actions ───────────────────────────────────────────────────── */
+
+	.setup-actions {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding-top: 16px;
+		border-top: 1px solid var(--sheet-line);
+	}
+	/* Straight after a ruled list, the list's last line already closes the step. */
+	:global(.setup-choices) + .setup-actions {
+		padding-top: 0;
+		border-top: 0;
+	}
+
+	/* ── Phones ────────────────────────────────────────────────────── */
+
+	@media (max-width: 640px) {
+		.setup-sheet {
+			padding: 24px 16px;
+		}
+		.step-head h2 {
+			font-size: 1.25rem;
+			line-height: 1.75rem;
+		}
+		.setup-summary {
+			grid-template-columns: 7.5rem minmax(0, 1fr);
+		}
 	}
 </style>

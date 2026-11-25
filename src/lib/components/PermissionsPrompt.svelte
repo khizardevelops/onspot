@@ -3,9 +3,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { Check, HardDrive, Mic, X } from '@lucide/svelte';
-	import { NeoButton } from '@dvcol/neo-svelte/buttons';
-	import { NeoDialog } from '@dvcol/neo-svelte/floating/dialog';
-	import { quickDialog } from '#lib/neo.js';
+	import Button from '#lib/components/ui/Button.svelte';
+	import Dialog from '#lib/components/ui/Dialog.svelte';
 	import { isTauri } from '#lib/platform/runtime.js';
 	import { toast } from '#lib/stores/toast.js';
 
@@ -38,6 +37,7 @@
 
 	let open = $state(false);
 	let asking = $state(false);
+	let allowButton = $state<HTMLElement>();
 	let storage = $state<State>('unsupported');
 	let microphone = $state<State>('unsupported');
 
@@ -151,74 +151,123 @@
 
 {#snippet row(Icon: typeof Mic, title: string, detail: string, state: State)}
 	{#if state !== 'unsupported'}
-		<li class="flex items-start gap-3">
-			<span class="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--brand-soft)] text-[var(--brand)]">
-				<Icon class="size-4" />
-			</span>
+		<li class="permission-row">
+			<Icon size={16} class="permission-icon" aria-hidden="true" />
 			<div class="min-w-0 flex-1">
 				<p class="text-sm font-medium">{title}</p>
-				<p class="text-xs leading-relaxed text-muted-foreground">{detail}</p>
+				<p class="permission-detail">{detail}</p>
 				{#if state === 'denied'}
-					<p class="mt-1 text-xs text-[var(--error)]">
-						Blocked. {howToAllow}
-					</p>
+					<p class="permission-blocked">Blocked. {howToAllow}</p>
 				{/if}
 			</div>
 			{#if state === 'granted'}
-				<Check class="mt-2 size-4 shrink-0 text-[var(--good)]" aria-label="Allowed" />
+				<Check size={16} class="permission-state text-[var(--good)]" aria-label="Allowed" />
 			{:else if state === 'denied'}
-				<X class="mt-2 size-4 shrink-0 text-[var(--error)]" aria-label="Blocked" />
+				<X size={16} class="permission-state text-[var(--error)]" aria-label="Blocked" />
 			{/if}
 		</li>
 	{/if}
 {/snippet}
 
-<NeoDialog
-	{...quickDialog}
-	bind:open
-	portal
-	filled
-	backdrop
-	rounded
-	elevation={3}
-	closedby="none"
-	width={{ max: 'min(30rem, calc(var(--ui-vw) - 2rem))' }}
-	aria-labelledby="permissions-title"
->
-	<div class="flex flex-col gap-4 p-1">
-		<div>
-			<h2 id="permissions-title" class="text-base font-semibold">
-				{shown === 1 ? 'One permission' : 'Two permissions'} before you start
-			</h2>
-			<p class="mt-1 text-sm leading-relaxed text-muted-foreground">
-				{#if promptable}
-					{shown === 1 ? 'You will be asked to confirm.' : 'You will be asked for each.'} Nothing leaves this device.
-				{:else}
-					Only your browser can unblock these. Nothing leaves this device.
-				{/if}
-			</p>
-		</div>
-		<ul class="flex flex-col gap-3">
+<!-- Only its own answers close it. The answer it asks for, not "Not now", takes the first focus. -->
+<Dialog bind:open dismissible={false} initialFocus={() => allowButton ?? null} aria-labelledby="permissions-title">
+	<div class="permissions-dialog">
+		<h2 id="permissions-title" class="permissions-title">
+			{shown === 1 ? 'One permission' : 'Two permissions'} before you start
+		</h2>
+		<p class="permissions-description">
+			{#if promptable}
+				{shown === 1 ? 'You will be asked to confirm.' : 'You will be asked for each.'} Nothing leaves this device.
+			{:else}
+				Only your browser can unblock these. Nothing leaves this device.
+			{/if}
+		</p>
+		<ul class="permissions-list">
 			{@render row(
 				HardDrive,
 				'Keep your data on this device',
-				'Persistent storage stops the browser clearing your sessions and gives backups room to restore.',
+				'Persistent storage stops the browser clearing your sessions and gives backups room to restore',
 				storage
 			)}
-			{@render row(Mic, 'Use the microphone', 'Needed to record your spoken answers.', microphone)}
+			{@render row(Mic, 'Use the microphone', 'Needed to record your spoken answers', microphone)}
 		</ul>
-		<div class="flex flex-wrap justify-end gap-2">
-			{#if promptable}<NeoButton rounded elevation={2} onclick={later}>Not now</NeoButton>{/if}
-			<NeoButton
-				rounded
-				elevation={2}
-				color="primary"
-				tinted
+		<div class="permissions-actions">
+			{#if promptable}<Button variant="text" onclick={later}>Not now</Button>{/if}
+			<Button
+				bind:ref={allowButton}
+				variant="primary"
 				loading={asking}
 				onclick={() => (promptable ? void allow() : later())}
 			>
 				{promptable ? 'Allow' : 'OK'}
-			</NeoButton>
+			</Button>
 		</div>
 	</div>
-</NeoDialog>
+</Dialog>
+
+<style>
+	/* The same frame as ConfirmDialog, so every dialog in onspot reads alike. */
+	.permissions-dialog {
+		width: min(26rem, calc(var(--ui-vw) - 3rem));
+		padding: 0.25rem;
+	}
+
+	h2.permissions-title {
+		margin: 0;
+		font-size: 1rem;
+		line-height: 1.5rem;
+		font-weight: 500;
+	}
+
+	.permissions-description {
+		margin-top: 0.25rem;
+		color: var(--muted-foreground);
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+		text-wrap: pretty;
+	}
+
+	.permissions-list {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		margin-top: 1rem;
+	}
+
+	.permission-row {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.75rem;
+	}
+
+	/* Lined up with the row's title (20px line). */
+	.permission-row :global(.permission-icon),
+	.permission-row :global(.permission-state) {
+		flex-shrink: 0;
+		margin-top: 0.125rem;
+	}
+	.permission-row :global(.permission-icon) {
+		color: var(--muted-foreground);
+	}
+
+	.permission-detail {
+		color: var(--muted-foreground);
+		font-size: 0.75rem;
+		line-height: 1.125rem;
+	}
+
+	.permission-blocked {
+		margin-top: 0.25rem;
+		color: var(--error);
+		font-size: 0.75rem;
+		line-height: 1.125rem;
+	}
+
+	.permissions-actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: 0.5rem;
+		margin-top: 1.25rem;
+	}
+</style>

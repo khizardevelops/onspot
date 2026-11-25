@@ -1,0 +1,117 @@
+/*
+ * Pieces shared by the Settings sections (Learning, Usage, Data): a small
+ * row action, an inline link, the inset panel a row opens into, and the list
+ * a voice is chosen from. Imported by the Settings page and by the
+ * components that use them, which are also used outside it.
+ */
+
+/*
+ * A small action beside or under a row's control (Refresh list, Cancel,
+ * Install): 32px tall with a 13px label and a 14px icon, so it never competes
+ * with the 40px field it belongs to. Touch screens keep the app's 34px floor
+ * (app.css). An icon-only one keeps the key's square padding.
+ */
+.ui-button.small-button {
+	min-height: 2rem;
+	font-size: 0.8125rem;
+	font-weight: 500;
+	line-height: 1rem;
+}
+.ui-button.small-button:not([data-icon-only]) {
+	padding: 0 0.625rem;
+}
+
+/*
+ * A link inside a settings row reads as ink with a quiet underline, like a
+ * pencilled reference; the accent is kept for what is selected or primary.
+ */
+.settings-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-weight: 500;
+}
+
+/* A line of links under a row's control (key pages, model lists): spaced by the gap, never by margins. */
+.settings-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	font-size: 0.75rem;
+	line-height: 1rem;
+}
+
+/*
+ * The rows a setting opens into (a processing step's provider, key and
+ * model; the equalizer under its voice): an inset panel indented inside the
+ * sheet, so its rows read as children of the row above. One level only: what
+ * is inside the panel sits on it directly, never in a box of its own.
+ */
+.setting-panel {
+	margin: 0 0 0.75rem;
+	padding: 0 1rem;
+	border-radius: var(--radius);
+	background: var(--surface-2);
+}
+
+/*
+ * Opening something in place: it is there at once and settles in, fading and
+ * dropping 4px from under the row that opened it. Only opacity and transform
+ * move (no height), and closing is instant, as a native disclosure is.
+ */
+.setting-reveal {
+	animation: setting-reveal 160ms var(--motion-ease-out);
+}
+@keyframes setting-reveal {
+	from {
+		opacity: 0;
+		transform: translateY(-4px);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.setting-reveal {
+		animation: none;
+	}
+}
+
+/*
+ * A list of voices to choose from (the voice picker, the on-device library):
+ * rows on hairlines, the chosen one marked by a short accent rule on its left
+ * edge and a check beside its name, and nothing else (no tint, no tag).
+ */
+.choice-list {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.choice-row {
+	position: relative;
+	border-bottom: 1px solid var(--border);
+}
+.choice-row:last-child {
+	border-bottom: 0;
+}
+.choice-row[data-selected='true']::before {
+	content: '';
+	position: absolute;
+	top: 10px;
+	bottom: 10px;
+	left: 0;
+	width: 2px;
+	border-radius: 1px;
+	background: var(--primary);
+}
+.choice-name {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 0.875rem;
+	font-weight: 500;
+	line-height: 1.25rem;
+}
+.choice-name svg {
+	flex-shrink: 0;
+	color: var(--primary);
+}

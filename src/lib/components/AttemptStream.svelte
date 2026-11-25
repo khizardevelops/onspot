@@ -56,6 +56,13 @@
 
 	/** A new take drops onto the pile at a known pace (native smooth scrolling has none). */
 	const ARRIVAL_DURATION_MS = 1050;
+
+	/*
+	 * The first take has no pile to drop onto, so it used to appear between two
+	 * frames while the empty state promised "Each take will glide into place".
+	 * It drops out of the header's slot instead (`first-arrival` below).
+	 */
+	let firstArrivalId = $state<string | null>(null);
 	/**
 	 * Where the browser reports the end of a scroll, momentum included
 	 * (`scrollend`), the stack locks onto a card right then. Elsewhere scrolling
@@ -319,6 +326,7 @@
 		if (!stage || newestIndex < 0) return;
 
 		if (!drop || newestIndex === 0) {
+			if (drop) firstArrivalId = attempts[newestIndex].id;
 			cancelAnimatedScroll();
 			// The newest card rests at the top of the scroll, so nothing here has to be measured:
 			// reading the stage's size now would force a layout of every card while the page is still being built.
@@ -434,6 +442,10 @@
 						data-attempt-id={attempt.id}
 						class="stack-card"
 						class:on-top={onTop}
+						class:first-arrival={attempt.id === firstArrivalId}
+						onanimationend={(event) => {
+							if (event.animationName.includes('first-take-arrives')) firstArrivalId = null;
+						}}
 						class:out-of-sight={pose.hidden}
 						role={onTop ? 'group' : 'button'}
 						tabindex="-1"
@@ -442,7 +454,6 @@
 						style:transform={pose.transform}
 						style:filter={pose.filter}
 						style:opacity={pose.opacity}
-						style:box-shadow={pose.boxShadow}
 						style:z-index={pose.zIndex}
 						onclick={(event) => selectCard(event, index)}
 						onkeydown={(event) => {
@@ -453,6 +464,9 @@
 							}
 						}}
 					>
+						<!-- The card's shadow: a flat and a raised one, crossfaded by how high it hovers. -->
+						<span class="card-shadow flat" style:opacity={1 - pose.lift} aria-hidden="true"></span>
+						<span class="card-shadow raised" style:opacity={pose.lift} aria-hidden="true"></span>
 						<!-- Masking tape holding the card down; it leans the other way on alternate cards. -->
 						<span class="card-tape" class:leans-right={index % 2 === 1} aria-hidden="true"></span>
 						<!-- Only the card on top can be read and used; the pile below just shows. -->
@@ -533,6 +547,27 @@
 	 * inside its body, which also clips it to the card's corners; the tape sits
 	 * outside that clip.
 	 */
+	/*
+	 * The session's first take drops out of the header's slot onto the empty
+	 * stage. Only `translate` and `opacity` move: the compositor runs them, and
+	 * the card's own `transform` (its place in the pile) is left alone.
+	 */
+	.stack-card.first-arrival {
+		animation: first-take-arrives var(--first-arrival-duration) var(--motion-ease-out) backwards;
+		--first-arrival-duration: 520ms;
+	}
+	@keyframes first-take-arrives {
+		from {
+			opacity: 0;
+			translate: 0 -32px;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.stack-card.first-arrival {
+			animation-duration: 1ms;
+		}
+	}
+
 	.stack-card {
 		position: absolute;
 		top: var(--card-gap);
@@ -563,6 +598,35 @@
 	.stack-card-body.resting {
 		overflow-y: auto;
 		scrollbar-width: thin;
+	}
+
+	/*
+	 * Card shadows, in the theme's shadow ink (`--stack-shadow-ink`, an RGB
+	 * triple). Each is fixed on a layer of its own, and only their opacities
+	 * move (see `CardPose.lift` in cardStack.ts), so a moving card is never
+	 * repainted.
+	 */
+	.card-shadow {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border-radius: inherit;
+		pointer-events: none;
+	}
+	/*
+	 * The shadows get layers of their own only while the stack moves, so their
+	 * crossfade does not repaint them on every frame. Kept at rest, two 500 x 800
+	 * layers per card (about 14 MB each at a phone's 3x) also pulled the card's
+	 * text and its scrolling box into layers of their own, because they overlap.
+	 */
+	.stack-stage:not(:has(.stack-card-body.resting)) .card-shadow {
+		will-change: opacity;
+	}
+	.card-shadow.flat {
+		box-shadow: 0 4px 15px rgb(var(--stack-shadow-ink) / 0.02);
+	}
+	.card-shadow.raised {
+		box-shadow: 0 15px 35px rgb(var(--stack-shadow-ink) / 0.1);
 	}
 
 	/* Translucent crepe tape with torn ends, half on the card and half on the desk. */

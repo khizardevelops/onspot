@@ -1,95 +1,100 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
- * A neo button shows it is pressed the moment a finger comes down on it and
- * lets go the moment the finger lifts, as native controls do.
+ * A key shows it is pressed the moment a finger, the mouse or a key comes
+ * down on it, and lets go the moment it lifts, as native controls do.
  *
- * neo-svelte draws a pressed button for `:active` or its `neo-pressed` class.
- * On a touch screen the browser applies `:active` only after its show-press
- * delay (Android's tap timeout, about 100 ms) or once the tap is over, and
- * neo adds `neo-pressed` after the click and keeps it 150 ms. Measured: under
- * a finger held for 250 ms the button looked pressed only from 300 to 433 ms,
- * after the finger had lifted.
+ * `:active` cannot carry this. On a touch screen the browser applies it only
+ * after its show-press delay (Android's tap timeout, about 100 ms) or once the
+ * tap is over: measured on the old buttons, under a finger held for 250 ms the
+ * button looked pressed only from 300 to 433 ms, after the finger had lifted.
+ * It never shows the Enter key, and it cannot be told apart from a toggle that
+ * is latched on.
  *
- * So `neo-pressed` goes on at `pointerdown` (finger or pen; a mouse already
- * gets `:active` at once) and comes off when the finger lifts, moves past the
- * touch slop (the touch has become a scroll or a swipe) or is cancelled. After
- * a click, neo's own 150 ms of `neo-pressed` is taken off too, for every
- * pointer, unless the button is a toggle, whose `neo-pressed` means "on".
+ * So `data-pressed` goes on at `pointerdown` and comes off when the pointer
+ * lifts (anywhere: a key held and slid off stays down until release, as a
+ * native one does) or is cancelled, or when a finger moves past the touch
+ * slop (the touch has become a scroll or a swipe). Enter and Space press it
+ * from the keyboard. A latched toggle is a different state (`data-state="on"`).
+ * `showsPressAtOnce` is the attachment that does this; `ui/Button` carries it.
  */
+import type { Attachment } from 'svelte/attachments';
 import { TOUCH_SLOP_PX } from './touch';
 
-/** neo buttons that can be pressed now. */
-const PRESSABLE_SELECTOR = '.neo-button:not(:disabled, [aria-disabled="true"], .neo-loading, .neo-readonly)';
-/** neo's pressed look, by class (the same rules as `:active`). */
-const PRESSED_CLASS = 'neo-pressed';
-/** A toggle's `neo-pressed` is its "on" state, not a press. */
-const TOGGLE_CLASS = 'neo-toggle';
-
-interface Press {
-	button: HTMLElement;
-	pointerId: number;
-	startX: number;
-	startY: number;
-}
+/** The attribute a key is drawn pressed for, while it is held. */
+const PRESSED_ATTRIBUTE = 'data-pressed';
+/** Keys that press a focused key from the keyboard. */
+const PRESS_KEYS = new Set(['Enter', ' ']);
+/** The mouse button that presses a key (the main one). */
+const MAIN_MOUSE_BUTTON = 0;
 
 /**
- * Starts showing presses on every neo button in the page.
+ * Marks the key with `data-pressed` from the moment it is pressed until it is
+ * let go.
  *
- * @returns Stops it.
+ * @param key The key element.
+ * @returns Removes the listeners.
  */
-export function showPressesImmediately(): () => void {
-	let press: Press | null = null;
+export const showsPressAtOnce: Attachment<HTMLElement> = (key) => {
+	let pointerId: number | null = null;
+	let isFinger = false;
+	let startX = 0;
+	let startY = 0;
 
 	const release = () => {
-		press?.button.classList.remove(PRESSED_CLASS);
-		press = null;
+		pointerId = null;
+		key.removeAttribute(PRESSED_ATTRIBUTE);
+		window.removeEventListener('pointerup', onPointerEnd);
+		window.removeEventListener('pointercancel', onPointerEnd);
 	};
 
 	const onPointerDown = (event: PointerEvent) => {
-		release();
-		if (event.pointerType === 'mouse' || !event.isPrimary || !(event.target instanceof Element)) return;
-		const button = event.target.closest<HTMLElement>(PRESSABLE_SELECTOR);
-		// Already pressed (a toggle that is on): it is not ours to take off later.
-		if (!button || button.classList.contains(PRESSED_CLASS)) return;
+		const isMainButton = event.pointerType !== 'mouse' || event.button === MAIN_MOUSE_BUTTON;
+		const isPressable = !key.matches(':disabled') && !key.hasAttribute('data-loading');
+		if (!event.isPrimary || !isMainButton || !isPressable) return;
 
-		button.classList.add(PRESSED_CLASS);
-		press = { button, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY };
+		pointerId = event.pointerId;
+		isFinger = event.pointerType !== 'mouse';
+		startX = event.clientX;
+		startY = event.clientY;
+		key.setAttribute(PRESSED_ATTRIBUTE, '');
+		// The release can happen anywhere on the page, not only over the key.
+		window.addEventListener('pointerup', onPointerEnd, { passive: true });
+		window.addEventListener('pointercancel', onPointerEnd, { passive: true });
 	};
 
 	const onPointerMove = (event: PointerEvent) => {
-		if (!press || event.pointerId !== press.pointerId) return;
-		if (Math.hypot(event.clientX - press.startX, event.clientY - press.startY) > TOUCH_SLOP_PX) release();
+		if (!isFinger || event.pointerId !== pointerId) return;
+
+		const travelled = Math.hypot(event.clientX - startX, event.clientY - startY);
+		if (travelled > TOUCH_SLOP_PX) release();
 	};
 
-	const onPointerEnd = (event: PointerEvent) => {
-		if (press && event.pointerId === press.pointerId) release();
+	function onPointerEnd(event: PointerEvent) {
+		if (event.pointerId === pointerId) release();
+	}
+
+	const onKeyDown = (event: KeyboardEvent) => {
+		if (PRESS_KEYS.has(event.key) && !key.hasAttribute('data-loading')) key.setAttribute(PRESSED_ATTRIBUTE, '');
 	};
 
-	/** neo keeps a clicked button pressed for 150 ms; native controls let go on release. */
-	const onClick = (event: MouseEvent) => {
-		if (!(event.target instanceof Element)) return;
-		const button = event.target.closest<HTMLElement>('.neo-button');
-		if (!button || button.classList.contains(TOGGLE_CLASS)) return;
-		// After the click's own handlers and the component's update, which adds the class.
-		setTimeout(() => {
-			if (!button.matches(':active') && press?.button !== button) button.classList.remove(PRESSED_CLASS);
-		});
+	const onKeyUp = (event: KeyboardEvent) => {
+		if (PRESS_KEYS.has(event.key)) release();
 	};
 
-	const listening = { capture: true, passive: true } as const;
-	document.addEventListener('pointerdown', onPointerDown, listening);
-	document.addEventListener('pointermove', onPointerMove, listening);
-	document.addEventListener('pointerup', onPointerEnd, listening);
-	document.addEventListener('pointercancel', onPointerEnd, listening);
-	document.addEventListener('click', onClick, listening);
+	const listening = { passive: true } as const;
+	key.addEventListener('pointerdown', onPointerDown, listening);
+	key.addEventListener('pointermove', onPointerMove, listening);
+	key.addEventListener('keydown', onKeyDown, listening);
+	key.addEventListener('keyup', onKeyUp, listening);
+	key.addEventListener('blur', release, listening);
 
 	return () => {
 		release();
-		document.removeEventListener('pointerdown', onPointerDown, listening);
-		document.removeEventListener('pointermove', onPointerMove, listening);
-		document.removeEventListener('pointerup', onPointerEnd, listening);
-		document.removeEventListener('pointercancel', onPointerEnd, listening);
-		document.removeEventListener('click', onClick, listening);
+		key.removeEventListener('pointerdown', onPointerDown);
+		key.removeEventListener('pointermove', onPointerMove);
+		key.removeEventListener('keydown', onKeyDown);
+		key.removeEventListener('keyup', onKeyUp);
+		key.removeEventListener('blur', release);
 	};
-}
+};

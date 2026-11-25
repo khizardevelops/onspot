@@ -2,13 +2,245 @@
 
 Active defects that can be fixed within the current foundational technology.
 
-## Active (found by the 2026-11-16 migration review, unfixed)
+## Active
 
-### `native-stt` adapter is unused
-- `crates/adapters/native-stt` (`WhisperCppStt`) has no dependents; desktop STT still goes
-  TS `speech/stt/native/nativeEngine.ts` → `plugin:speech`.
+### Unslop pass: core follow-ups (2026-11-22)
+- **Meters are looked up by label** (`find_meter(meters, "Tokens today")`, `usage_monitor.rs`):
+  give each a stable id, then relabel to match the window ("Tokens · last 24 hours").
+- **Sync errors end in ".."**: `sync-webdav/src/lib.rs:349`, `sync-drive/src/lib.rs:286` add a period
+  after a server message that has one.
+- **`sync.unauthorized` is lost on the web build**: `core-client/transport.ts` keeps only
+  `error.message`, so `needsReconnect` is never true there.
+- **Counts typed `bigint` arrive as numbers** (`Pattern.count`, Insights totals in `types.gen.ts`):
+  mark them `#[ts(type = "number")]`.
+- **A failed key test shows "evaluation.test_connection failed: …"** in Welcome: needs a sentence a
+  learner can act on.
+- **Provider copy lives in `providers.ts` + `providers.json`**: "8x rate limit (70k TPM)" → "Higher
+  rate limit"; the Groq model note → "Missing a model? Enable it under Model Permissions in the Groq
+  Console, then refresh" (both files, then `providers:check`).
+- **"ResizeObserver loop completed with undelivered notifications"** appeared in the dev log a few
+  times after `/settings/text-size/` loaded during the pass; not reproduced on load, clicks, size
+  steps or a window resize. Benign in browsers; watch for it.
+
+### Android: what the 2026-11-22 fixes still need
+- **Re-check on the phone**: the fixes were checked in an emulated phone (Chrome, 390x844 touch,
+  4x CPU) and a production build; the debug APK with them still has to run on the Galaxy (system
+  bars, rotation, memory, Back, discard, landscape sidebar). Fixed list: Fixed → Android audit.
+- **Kept**: the Regex search option and "Open UI sandbox" (your own features); levels stay A2–C1
+  until the prompt-sharing Worker accepts others (needs a redeploy).
+
+### Linux desktop: what the 2026-11-21 fixes leave open
+- **Power-saver halves WebKitGTK to 30 fps** (OS profile, no engine opt-out). Honoured by design
+  (decisions.md); the maintainer's laptop was on power-saver while charging.
+- **Out-of-memory crashes of the web process** under memory pressure (JavaScriptCore
+  `pas_panic_on_out_of_memory_error`), seen three times, each while the on-device voice worker
+  compiled and ran its WebAssembly (the machine had ~130 MB free, 20 GB swap used). The page now
+  reloads itself (`page_recovery.rs`); the ~0.6–1 GB web process is not yet slimmer.
+- **Voice clips for very long takes never finish.** Clips are stored only when a whole clip is
+  made; a 5-minute take's read-back takes minutes of single-threaded WebAssembly (`tauri://` is
+  not cross-origin isolated), so an app closed earlier starts over next launch. Real takes are
+  capped at 60 s and do finish; only the simulated long takes (a dev tool) do not, so this is
+  left as is (2026-11-22).
+- **Helped on Linux too by the 2026-11-22 phone fixes, not re-measured in WebKitGTK yet**: one
+  restyle per theme switch instead of three, unchanged takes keep their view object (no card
+  re-render per core snapshot), Settings builds 729 elements instead of 1,791, Feedback filters
+  swap the list in one fade, `slowDrift` no longer forces a restyle twice a second.
+- **The stack still stalls briefly where it settles on another take** in WebKitGTK 2.50 (the
+  Feedback list now swaps in one fade; re-measure on a machine that is not swapping).
+- **Kept by design:** modal dialogs leave the window bar inert (`showModal()`); toasts float over
+  content for a few seconds; `derived_inert` comes from neo-svelte 1.2.0's notification exit.
 
 ## Fixed
+
+### Word indices for unspaced scripts did not match the transcript UI (found 2026-11-20, fixed 2026-11-22)
+- **Symptom**: in Japanese/Chinese a word gloss could attach to the wrong token, and a hovered
+  index could fall outside the core's word list (whole-text fallback).
+- **Cause**: the page cuts these scripts with `Intl.Segmenter` (`utils/words.ts`, plus its
+  inflection joining), the core's `word_spans` keeps a whole run as one word.
+- **Fix**: for text `isJapaneseText` matches, `ensureWordGlosses` sends the page's word spans
+  (`wordSpans`, UTF-16 offsets); `EnrichTake::glosses` converts them (`spans_from_utf16`, refused
+  when they do not fit the text) and cuts sections (`sections_of`/`section_at_of`) and numbers the
+  model's words (`LlmProvider::gloss` now takes a `GlossSection { text, words }`) from them. Spaced scripts
+  send nothing and keep the core's breaks, so their prompts are unchanged (goldens pass).
+  ICU4X segmentation was the alternative; its CJ dictionary would add megabytes to the wasm core.
+
+### Android phone audit (found 2026-11-21/22, fixed 2026-11-22)
+Found on a Galaxy S24 FE (Android 17, WebView 158); fixed and checked in a phone-sized, touch,
+4x-throttled Chrome against the dev server and a production build (`sc/` scenarios in the session
+scratchpad). Not yet re-checked on the phone itself (it was disconnected): see Active.
+- **Model text.** U+2011/U+2010 hyphens ("Qu'est_ce") folded to `-` at the reply boundary
+  (`llm-openai/src/typography.rs`, both return paths of `chat_completion`); migration 13 folds
+  saved replies (lengths kept, so correction indices stay valid; test in `repo-sql/tests`).
+- **Deleted session stayed on Practice.** `history.delete`/`history.rename` go through the
+  practice controller when one is installed (`bridge/storage.rs`), which closes or renames the
+  open session; `abandon_take` only asks the driver to release the mic when a take holds it (it
+  awaited a host round trip for nothing, and hung the new bridge tests).
+- **Feedback titles** ("before the first point") are core work now: `CorrectionView { title }`
+  (`practice/correction_title.rs`) strips a category word only as a tag (`Grammar: …`); the TS
+  `correctionTitle` is gone.
+- **Back with a dropdown open** closes it (`SettingSelect` registers `closeOnBack`).
+- **Dropdowns wider than the screen**: `nearTrigger` caps width with floating-ui `size()` (on the
+  floating element and its first child, since neo rewrites the style attribute); lists exist only
+  while open (`unmountOnClose`), which took Settings from 1,791 to 729 elements and its open from
+  4.9 s to 1.5 s (dev, 4x).
+- **RTL explanations**: a highlight whose direction differs from its paragraph is `inline-block`,
+  so a French phrase moves to the next line whole.
+- **Theme switch**: no view transition on touch screens; the transition-suspending class is gone
+  (a bare switch starts 0 transitions now; the class cost a second full restyle); the menu's
+  switch waits one frame so its closing fade does not force the restyle; `slowDrift` asks for its
+  animations once (it forced a restyle twice a second). Style work per switch 2,750 → 863 ms
+  (dev, 4x, long takes).
+- **Smoothness**: Feedback swaps a filtered list with one fade (no per-card fly/flip), and only
+  the desktop sidebar watches its width; unchanged takes keep their view object across snapshots
+  (recording re-rendered every card 4x a second); idle stack shadows hold no layer, the closed
+  sheet is hidden (59 → 42 drawing layers, 7.1 → 4.1 MP); the paper texture covers both
+  orientations on touch screens (rotation rendered a new one); "Hear it" clips are prepared before
+  word clips.
+- **Android shell**: `MainActivity` paints the WebView in paper colour from the first frame and
+  exposes `onspotSystemBars.follow(dark, paper)`; `platform/systemBars.ts` calls it on every theme
+  change, so the bars follow the app's theme instead of Android's night mode.
+- **Layout**: Feedback is a sidebar on a phone on its side (`practice/layout.ts`, mirrored in
+  the media queries marked `SIDEBAR_LAYOUT`); History cards keep Play and put Export/Rename/
+  Delete in a More menu below 520 px; track headings stay on one line; the text-size toolbar no
+  longer covers the card header and its ring is drawn inside the part; the first take drops in.
+- **Controls**: one `SettingToggle` for every on/off row; slider handles and a field's clear
+  button get a 36 px touch ring; Google Drive is disabled in the phone app; "How often" is
+  disabled while reminders are off; language lists can be filtered; the scale slider applies on
+  release (and `aria-valuenow` updates); menu choices carry `menuitemradio`/`aria-checked`
+  (`checkedMenuRow` in `neo.ts`); History's sort menu uses the check mark.
+- **Behaviour**: Discard asks first after 3 s (and closes if the take hits its limit); History's
+  replay shows Stop and stops when the page goes; a tapped word keeps its meaning until the next
+  tap (was 2.5 s); a translation chosen from the menu scrolls into view; a take answering an
+  earlier prompt says which; "Replay your recording" only with a recording; durations share one
+  formatter (`utils/clock.ts`); the explanation-voice install is named and marked optional.
+- **Copy and look**: Settings intro moved into Processing, "hover"/"browser" copy fixed, mode
+  descriptions, LLM model note, readable names for unknown models and no guard/safety models in
+  Usage (one `is_chat_model`), model list cached 10 min, info panels on `--surface-2`, dark-tape
+  colour, follow-up translation smaller, equalizer marks on the curve, no "Download the app" inside
+  the app, the SQLite line is text.
+- **Not bugs after all** (audit corrections): restoring a session's languages is the 2026-11-08
+  decision; translations are of the corrected text by design; Usage's refill time is live and
+  "In use" marks Automatic's rotation; voice Sample/Try already show Speaking…/Stop (my probe
+  missed Web Audio); the 0:29/0:24 gap was the test's fake microphone; the 31 px bar keys are the
+  36 px floor at 90 % scale (decision); levels A2–C1 match the prompt Worker.
+
+### Linux desktop: stutters, freezes and visual glitches (audit 2026-11-21, fixed the same day)
+Downloaded AppImage (bundles Ubuntu 22.04's WebKitGTK **2.50.4**, forced onto X11) and the
+installed Flatpak (same `fb86339` build, GNOME 51 runtime, native Wayland), driven with real
+input on a headless GPU compositor (Intel Iris Xe, 60 Hz), throwaway profile seeded with the two
+`longTakes.json` takes. Recipe: `references/commands.md` → "Testing the built apps". Times are
+the longest frame (main-thread stall) unless stated. Ordered by how much they hurt smoothness.
+
+**Smoothness (root causes)**
+1. **30 fps cap under power-saver** (not app code). WebKitGTK reads the OS power profile through
+   GLib (`GPowerProfileMonitor`, the portal inside Flatpak) and halves its frame rate. The
+   maintainer's laptop is on `power-saver` (charging, 98%): AppImage, Flatpak and the system's
+   own WebKitGTK 2.54 MiniBrowser all measured 30–31 fps, and 60–62 fps with the profile hidden.
+   WebKitGTK has no opt-out (only debug variables such as `WEBKIT_SHOW_FPS`). Open decision.
+2. **Theme switch freezes 3.6–4 s (AppImage), ~0.5 s (Flatpak)**; the menu stays open, frozen,
+   and the view transition never shows. One `data-theme` flip starts **7,316 CSS transitions**:
+   1,653 elements transition colours, mostly Tailwind `transition-colors` on the ~1,450
+   transcript word buttons. With `transition: none` the same flip paints in 0.3–0.7 s. Suspend
+   transitions for the switch frame (`src/lib/stores/theme.svelte.ts`).
+3. **Scrolling the take stack janks** (AppImage: 9 frames over 100 ms in 6 s, worst 266 ms;
+   Flatpak p95 66 ms). `cardStack.ts` sets each card's `blur()` radius, `brightness()` and
+   `box-shadow` every frame: the shadow repaints the whole card and the blur re-filters a page of
+   text. Animate only `transform`/`opacity` (fixed pre-blurred layer, opacity crossfade).
+4. **Every Practice click stalls 100–530 ms**, about 80–120 ms of it script (Svelte updates)
+   before the render: filter pill ≈150 ms, close panel ≈200 ms, open panel 250–530 ms (Flatpak
+   ≈370 ms), expand a feedback card ≈130 ms. Visible as: the errors filter blanks the **whole
+   feedback panel, header included, for a frame**, then shows holes before the flip closes them;
+   closing the panel has no slide (it vanishes, the card widens, the header switches layout
+   ~150 ms later, the transcript reflows again); expanding a card snaps open in one frame.
+   `text-wrap: pretty` (inherited by 3,201 elements) triples relayout (29 vs 10 ms) but is not
+   the main cost.
+5. **Page changes stall**: Practice→Settings 0.6–1.07 s, Settings→Practice 0.77–1.76 s, About
+   474 ms, Insights 220 ms, History 121 ms.
+6. **Paper textures are re-rendered on every launch and window size** in the desktop apps:
+   `PaperTexture.svelte` caches through the Cache API, which rejects `tauri://` ("Request url is
+   not HTTP/HTTPS"); `void cache?.put(...)` (line 199) is an unhandled rejection per render. Each
+   render is a WebGL pass plus a WebP encode at window size, and logs "Uniform location for
+   u_worldWidth/u_worldHeight not found". Maximise 947 ms / restore 543 ms (AppImage); Flatpak
+   maximise ≈2 s of choppy frames (8 frames, worst 637 ms), restore 298 ms.
+7. **Recording janks in the AppImage** (p95 104–181 ms, web process 231% CPU): WebKitGTK 2.50's
+   MediaRecorder supports no Opus type, so `recorder.ts` falls back to WebCodecs fed by a
+   main-thread `ScriptProcessorNode`, while the meter restyles 36 bars every frame, each with a
+   75 ms transition (39 running animations). The Flatpak's WebKit records webm/ogg Opus.
+8. **Ambient glare drift costs ~38% CPU at idle** (web 21.5% + UI 16.2%, vs ~9% paused) and
+   runs all the time on Practice (the code comment already measured 23 ms frames).
+
+**Stability**
+9. **Web process crashed** once: JavaScriptCore `pas_panic_on_out_of_memory_error` (SIGILL, core
+   dump) after ~15 min including a recording and repeated theme switches; the window stays blank
+   with no reload. Practice with two long takes holds ~1 GB resident in the web process (steady:
+   no growth across scrolling, theme flips or a recording). The machine had 2 GB free and 14 GB
+   swap in use, so a 1 GB baseline is risky on 11 GB laptops.
+
+**Visual glitches**
+10. Voice download progress runs **backwards**: 2% during "Fetching voice config…", then 0% at
+    "Downloading 0 / 64 MB" (regression of the 2026-10 fix, or a second code path).
+11. Elements with a `title` (66 in components) get an **unthemed native GTK tooltip** (black box,
+    e.g. "New prompt", "Rename"); others get none; elsewhere the app draws neo tooltips.
+12. History **Rename/Delete use `window.prompt`/`window.confirm`** (`history/+page.svelte:338,352`):
+    unstyled native WebKitGTK dialogs (under automation they hang the page).
+13. Transcript words are buttons with `px-0.5`, so punctuation floats: "Bon , euh ,", "tard .".
+14. Error banner shows raw provider JSON ("Groq speech-to-text failed (HTTP 401):
+    {"error":…}"), pushes the take card down ~45 px when it appears, and the progress read
+    "Groq ready · 100%" just before the failure.
+15. After analysing, the mode switch pops back in pieces ("Exam" alone for a frame).
+16. Microphone pre-prompt: the blurred scrim appears ~130 ms before the dialog, and covers the
+    custom window bar (minimise/maximise/close unusable while it is open).
+17. Recording timer spacing "0:04/ 1:00"; History search placeholder truncated ("Search title
+    or transcri…"); the scrollbar thumb's 3 px `--background` border paints a flat strip over the
+    textured page; About runs "Source on GitHub" and "Report an issue" together and its GitHub
+    card overflows the bottom of its tilted frame; the install toast covers "Ready to practise".
+18. Svelte `derived_inert` warnings when leaving History and Settings (a derived read after its
+    effect was destroyed).
+
+**Copy (not visual)**: the Voice step promises Piper ~64 MB while the default local voice may be
+Supertonic; the Ready step asks to install language data even with cloud speech-to-text; "Skip
+the check" still requires a key.
+
+**Not covered**: a real microphone, successful transcription and LLM feedback (no keys used), the
+real KDE session (headless GNOME compositor stood in), mouse-drag window resizing, `.deb`/`.rpm`,
+HiDPI scaling.
+- **Fix** (decisions.md, "Linux smoothness fixes"): transitions off for a theme switch and no keyed
+  icon fade; card shadows as fixed layers; no transitions on transcript words and no padding gap;
+  mic level in its own store and a one-transform waveform; the glare stepped twice a second;
+  Feedback slide and column change sequenced; the Feedback list swapped per take in one fade;
+  paper textures in IndexedDB at screen size, world uniforms only when set; voice-download progress
+  monotonic; cloud speech errors worded by the core (`providers.failure_message`) and the fake
+  "Groq ready 100%" gone; the stack glides when notices come and go; the mode switch stays
+  mounted; `title` hints as app tooltips; History dialogs instead of `prompt`/`confirm`; timer and
+  scrollbar fixes; About's links, tag nesting and card frame; welcome names the real voice; the
+  Linux shell reloads a crashed page.
+- **Proof** (release build, same profile, WebKitGTK 2.50 from the AppImage, A/B in one sitting on
+  a machine that was swapping): theme switch 2.6–2.8 s → 0.4–0.8 s (1.6 s the first time);
+  Settings 1,343 → 574 ms; maximise 1,024 → 425 ms with no shader warnings or rejected `put`s;
+  idle CPU 34% → 22%; filters 171–279 → 104–217 ms; panel close 335 → 261 ms, open 268 → 208 ms;
+  stack scroll p95 44 → 18–20 ms. In the debug build on WebKitGTK 2.54: stack scroll steady 60 fps
+  (worst frame 18 ms while moving), drift 55% → 14% CPU at 4 steps/s (now 2). Crash recovery seen
+  three times. `svelte-check` 0 errors 0 warnings; Rust tests for app, bridge, llm-openai green.
+
+### `native-stt` adapter was unused (closed 2026-11-16, ADR-013)
+- The crate and the desktop `plugin:speech` path were removed rather than ported, so there is
+  nothing left to wire. This was the migration review's only open Active entry.
+
+### Word glosses ignored the hovered word and never fetched POS labels (2026-11-20)
+- **Symptom**: hovering a word in a long take sent the whole transcript, and a take that already
+  had saved meanings never got part-of-speech labels even with "show word POS" on.
+- **Cause**: two bridge-port leftovers. `GlossesRequest` had no `word_index`, so serde silently
+  dropped the UI's `wordIndex` and every request glossed the whole text. `EnrichTake::glosses`
+  also returned saved meanings before checking `with_pos`, so POS was never requested for a text
+  that already had glosses.
+- **Fix**: `onspot-dsp::gloss` ports the ~90-word sentence packing (a sentence over 180 words is
+  cut into windows, whole sentences otherwise share a section), the bridge carries `wordIndex`,
+  and `onspot-app` fetches and merges only the hovered section, treating missing POS as
+  not-ready. Legacy whole-text sets still cover every word and upgrade in place.
+- **Proof**: `onspot-dsp` section tests; `onspot-app` enrichment tests (section merge, legacy
+  preservation, POS fetch, readiness); `test:practice` now glosses two 50-word sections and
+  asserts two LLM requests, one merged `sections` list of 100 words, and duplicate-request
+  coalescing.
 
 ### Desktop/Android crashed on a fresh install: "unable to open database file" (2026-11-16)
 - **Cause**: removing `tauri-plugin-sql` (ADR-012) also removed the code that created the app

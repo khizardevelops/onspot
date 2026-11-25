@@ -17,6 +17,7 @@ import { firstMissingRequirement, processingReady } from './processing';
 import { playTrack, primeAudioPlayback, setAudioLoading, type AudioKind } from './audio';
 import { languageData, refreshLanguageData } from './languageData';
 import { pronounceableWords, wordSpeechOptions } from './pronunciation';
+import { isJapaneseText, tokenizeWords } from '#lib/utils/words.js';
 import { recordPracticeActivity } from './reminders';
 import { separateFollowUp, speakableExplanation } from '#lib/adapters/llm/index.js';
 import {
@@ -51,6 +52,7 @@ import { getCoreClient, getCoreHost } from '#lib/core-client/client.js';
 import type { CoreHost } from '#lib/core-client/coreHost.js';
 import { practiceApi, type PracticeApi } from '#lib/core-client/practice.js';
 import type {
+	Attempt as CoreAttempt,
 	PracticeConfig,
 	PracticeSnapshot as CorePracticeSnapshot,
 	UiEvent
@@ -61,8 +63,13 @@ import type { ModelProgress } from '#lib/types.js';
 
 export type PracticePhase = 'idle' | 'recording' | 'transcribing' | 'evaluating' | 'error';
 
+/** A stored correction with the heading the core works out for its Feedback card. */
+export type CorrectionView = Correction & { title: string };
+
 export interface AttemptView {
 	id: string;
+	/** The prompt this take answered (a session can move on to a new prompt between takes). */
+	promptText: string;
 	/** What the learner said, verbatim from speech-to-text. */
 	transcript: string;
 	/** The correct version ("Did you mean to say…?"). */
@@ -75,11 +82,15 @@ export interface AttemptView {
 	followUp: FollowUp | null;
 	/** Hover translations per text, fetched on the first hover (see `ensureWordGlosses`). */
 	wordGlosses: WordGlosses;
-	corrections: Correction[];
+	corrections: CorrectionView[];
 	durationSec: number;
 	wordCount: number;
 	createdAt: string;
+	/** When the core last saved this take; an unchanged take keeps its view object (see `applyCoreSnapshot`). */
+	updatedAt: string;
 	audioUrl: string | null;
+	/** Whether the learner's recording of this take was kept (a take from text, or an old import, has none). */
+	hasRecording: boolean;
 	/** Voice id / cloud model last used for this attempt's read-back audio. */
 	ttsVoice: string | null;
 }
@@ -95,8 +106,6 @@ export interface PracticeState {
 	/** Tone for the current session. Locked once a session exists. */
 	mode: RunMode;
 	elapsed: number;
-	/** Mic level, 0..1, for the live waveform. */
-	level: number;
 	/** STT model download/load progress, when loading. */
 	progress: ModelProgress | null;
 	statusText: string;
@@ -112,7 +121,6 @@ const initialState: PracticeState = {
 	promptEnglishFallback: false,
 	mode: 'exam',
 	elapsed: 0,
-	level: 0,
 	progress: null,
 	statusText: '',
 	error: null,
@@ -123,6 +131,15 @@ const initialState: PracticeState = {
 
 const store = writable<PracticeState>({ ...initialState });
 export const practice = { subscribe: store.subscribe };
+
+/**
+ * The microphone's level while recording, 0..1, for the live waveform. Kept
+ * out of `practice`: it changes 25 times a second, and in the practice state
+ * every view reading any field of it (the stack, every card, every
+ * transcript) re-ran at that rate and stuttered the whole screen.
+ */
+const micLevelStore = writable(0);
+export const micLevel = { subscribe: micLevelStore.subscribe };
 
 /*
  * The session mode is the app's accent colour (Exam red, Casual blue: the
@@ -253,13 +270,28 @@ function coreConfig(): PracticeConfig {
 	};
 }
 
+/**
+ * Whether a take in a new snapshot is the one already shown: saved at the same
+ * time, with the same corrections. Snapshots come four times a second while
+ * recording; a new object for every take re-rendered every card, both
+ * 700-word transcripts of a long session included (14 frames over 50 ms as a
+ * recording started on a phone).
+ */
+function isUnchanged(previous: AttemptView, attempt: CoreAttempt, corrections: readonly { id: string }[]): boolean {
+	if (previous.updatedAt !== attempt.updatedAt) return false;
+	if (previous.corrections.length !== corrections.length) return false;
+	return corrections.every((correction, index) => previous.corrections[index].id === correction.id);
+}
+
 /** Replaces the view with a core snapshot, keeping P5-only fields already shown. */
 function applyCoreSnapshot(snapshot: CorePracticeSnapshot): void {
 	const before = new Map(get(store).attempts.map((attempt) => [attempt.id, attempt]));
 	const attempts: AttemptView[] = snapshot.attempts.map(({ attempt, corrections }) => {
 		const previous = before.get(attempt.id);
+		if (previous && isUnchanged(previous, attempt, corrections)) return previous;
 		return {
 			id: attempt.id,
+			promptText: attempt.promptText,
 			transcript: attempt.transcript,
 			correctedText: attempt.correctedText ?? '',
 			translation: previous?.translation ?? attempt.translation ?? '',
@@ -270,15 +302,18 @@ function applyCoreSnapshot(snapshot: CorePracticeSnapshot): void {
 				previous?.wordGlosses ??
 				(attempt.wordGlosses as unknown as WordGlosses | null) ??
 				{},
-			corrections: corrections as unknown as Correction[],
+			corrections: corrections as unknown as CorrectionView[],
 			durationSec: attempt.durationSec,
 			wordCount: attempt.wordCount,
 			createdAt: attempt.createdAt,
+			updatedAt: attempt.updatedAt,
 			audioUrl: previous?.audioUrl ?? null,
+			hasRecording: attempt.audioKey !== null,
 			ttsVoice: previous?.ttsVoice ?? attempt.ttsVoice ?? null
 		};
 	});
 
+	micLevelStore.set(snapshot.level);
 	update({
 		phase: snapshot.phase,
 		prompt: {
@@ -289,7 +324,6 @@ function applyCoreSnapshot(snapshot: CorePracticeSnapshot): void {
 		promptEnglishFallback: snapshot.prompt.englishFallback,
 		mode: snapshot.mode as RunMode,
 		elapsed: snapshot.elapsedSeconds,
-		level: snapshot.level,
 		progress: snapshot.progress,
 		statusText: snapshot.statusText,
 		error: coreErrorCopy(snapshot.error),
@@ -331,7 +365,7 @@ async function handleCoreEvent(event: UiEvent): Promise<void> {
 			applyCoreSnapshot(event.snapshot);
 			break;
 		case 'audio_level':
-			update({ level: event.level });
+			micLevelStore.set(event.level);
 			break;
 		case 'transcription_progress':
 			update({
@@ -806,17 +840,32 @@ export function ensurePhraseMeaning(
 }
 
 /**
- * Fetches the hover translations of a text the learner points at, in one LLM
- * call through the core, which saves them on the attempt so later hovers are
- * instant and work offline. The other text (transcript or correct version)
- * is fetched only if they point at it too. Concurrent hovers on one text
- * share one request.
+ * Fetches the hover translations around the word the learner points at: the
+ * section of the text it is in, in one small LLM call through the core, which
+ * saves them on the attempt so later hovers are instant and work offline. The
+ * rest of a long take is fetched only where they point, and the other text
+ * (transcript or correct version) only if they point at it too. Concurrent
+ * hovers on one text share one request.
  *
  * @param attemptId The attempt whose words were hovered.
  * @param text The transcript or the correct version.
+ * @param wordIndex The word pointed at; the core fetches its section of the text.
  * @throws With a readable message when the LLM call fails.
  */
-export function ensureWordGlosses(attemptId: string, text: string): Promise<void> {
+/**
+ * The words of a text written without spaces as the transcript cuts them (the
+ * platform's dictionary segmenter), `[start, end)` in string offsets; the core
+ * glosses with them so its numbered words are the ones pointed at. Spaced
+ * scripts send nothing: the core cuts those the same way the page does.
+ */
+function pageWordSpans(text: string): [number, number][] | undefined {
+	if (!isJapaneseText(text)) return undefined;
+	return tokenizeWords(text)
+		.filter((token) => token.word)
+		.map((token): [number, number] => [token.start, token.end]);
+}
+
+export function ensureWordGlosses(attemptId: string, text: string, wordIndex: number): Promise<void> {
 	const attempt = get(store).attempts.find((item) => item.id === attemptId);
 	if (!attempt) return Promise.reject(new Error('Attempt not found.'));
 
@@ -829,7 +878,13 @@ export function ensureWordGlosses(attemptId: string, text: string): Promise<void
 		const response = await client.command<{
 			key: string;
 			glosses: TextGlosses;
-		}>('glosses.ensure', { attemptId, text, withPos: get(appSettings).showWordPos });
+		}>('glosses.ensure', {
+			attemptId,
+			text,
+			wordIndex,
+			wordSpans: pageWordSpans(text),
+			withPos: get(appSettings).showWordPos
+		});
 		update({
 			attempts: get(store).attempts.map((item) =>
 				item.id === attemptId
@@ -1079,8 +1134,15 @@ function takeClips(attemptId: string): Array<(signal: AbortSignal) => Promise<Sp
 		clips.push((signal) => synthesizeExplanation({ ...localExplanationOptions(attempt, settings), background: true, signal }));
 	}
 
-	// The words a learner taps, right after the explanation (which plays first anyway): a
-	// tap is the one wait a learner feels, and the sentence clips can follow while they read.
+	// Each correction's fix, the "Hear it" in Feedback: a few short clips, tapped as soon as the
+	// take arrives. Behind every tappable word they were not ready yet (1.4 s on a phone).
+	for (const correction of attempt.corrections) {
+		const text = correction.speakText ?? correction.replacement;
+		if (text?.trim()) clips.push((signal) => synthesizeSpeech({ ...correctionSpeechOptions(text, settings), background: true, signal }));
+	}
+
+	// The words a learner taps: a tap is the one wait a learner feels, and the sentence clips
+	// can follow while they read.
 	// Made with the options a tap uses, so a tap finds them stored.
 	if (takesWithWords.has(attemptId)) {
 		const tappableText = `${trackText(attempt, 'corrected')} ${trackText(attempt, 'followUp')}`;
@@ -1092,10 +1154,6 @@ function takeClips(attemptId: string): Array<(signal: AbortSignal) => Promise<Sp
 	for (const kind of ['followUp', 'corrected', 'said'] as const) {
 		const text = trackText(attempt, kind);
 		if (text.trim()) clips.push((signal) => synthesizeSpeech({ ...trackSpeechOptions(attempt, text, settings), background: true, signal }));
-	}
-	for (const correction of attempt.corrections) {
-		const text = correction.speakText ?? correction.replacement;
-		if (text?.trim()) clips.push((signal) => synthesizeSpeech({ ...correctionSpeechOptions(text, settings), background: true, signal }));
 	}
 	return clips;
 }

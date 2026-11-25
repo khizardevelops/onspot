@@ -206,7 +206,7 @@ async function fullLoopCheck(tone) {
 			{ timeout: 120_000 }
 		);
 
-		const { snapshot, translation: _translation, insights, glosses, phrase, usage, exported, sync, reminder, prompts, onboarding, language, catalog, recordedCalls } = await page.evaluate(async () => {
+		const { snapshot, translation: _translation, insights, glosses, firstSection, secondSection, phrase, usage, exported, sync, reminder, prompts, onboarding, language, catalog, recordedCalls } = await page.evaluate(async () => {
 			const find = (name) =>
 				performance
 					.getEntriesByType('resource')
@@ -286,6 +286,19 @@ async function fullLoopCheck(tone) {
 			};
 			const glosses = await client.command('glosses.ensure', glossRequest);
 			await client.command('glosses.ensure', glossRequest);
+			// A take longer than one paragraph is fetched a section at a time: the
+			// two sentences are each 50 words, so the second hover is a new request.
+			const longText = `${Array.from({ length: 50 }, () => 'mot').join(' ')}. ${Array.from({ length: 50 }, () => 'mot').join(' ')}.`;
+			const firstSection = await client.command('glosses.ensure', {
+				attemptId: snapshot.attempts[0].attempt.id,
+				text: longText,
+				wordIndex: 0
+			});
+			const secondSection = await client.command('glosses.ensure', {
+				attemptId: snapshot.attempts[0].attempt.id,
+				text: longText,
+				wordIndex: 60
+			});
 			const phrase = await client.command('phrases.ensure', {
 				attemptId: snapshot.attempts[0].attempt.id,
 				text: 'Bonjour je vais',
@@ -335,7 +348,7 @@ async function fullLoopCheck(tone) {
 			// reports through it: both must land in the device's ledger.
 			const ledger = JSON.parse(localStorage.getItem('onspot.usage.v1') ?? '{"calls":[]}');
 			const recordedCalls = ledger.calls.filter((call) => call.host === 'api.groq.com');
-			return { snapshot, translation, insights, glosses, phrase, usage, exported, sync, reminder, prompts, onboarding, language, catalog, recordedCalls };
+			return { snapshot, translation, insights, glosses, firstSection, secondSection, phrase, usage, exported, sync, reminder, prompts, onboarding, language, catalog, recordedCalls };
 		});
 
 		if (snapshot.phase !== 'idle' || snapshot.attempts.length !== 1) {
@@ -359,7 +372,15 @@ async function fullLoopCheck(tone) {
 		if (glosses.glosses.words[0] !== 'Hello' || glosses.glosses.phrases.length !== 1) {
 			throw new Error('the Rust gloss command did not return word meanings');
 		}
-		if (glossCalls !== 1) throw new Error(`gloss cache did not coalesce: ${glossCalls} calls`);
+		const firstSections = firstSection.glosses.sections ?? [];
+		const secondSections = secondSection.glosses.sections ?? [];
+		if (firstSections.length !== 1 || firstSections[0].end !== 49) {
+			throw new Error(`the first gloss section was not words 0-49: ${JSON.stringify(firstSections)}`);
+		}
+		if (secondSections.length !== 2 || secondSection.glosses.words.length !== 100) {
+			throw new Error(`the second gloss section was not merged: ${JSON.stringify(secondSections)}`);
+		}
+		if (glossCalls !== 3) throw new Error(`gloss sections did not cache: ${glossCalls} calls`);
 		if (phrase.meaning !== 'Hello, I') throw new Error('the Rust phrase command did not return a meaning');
 		if (!exported.markdown.startsWith('# Le marché') || !exported.markdown.includes('Bonjour je vais au marché ce matin')) {
 			throw new Error(`the Rust session Markdown did not contain the take: ${JSON.stringify(exported)}`);

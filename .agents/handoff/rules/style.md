@@ -71,42 +71,74 @@ Reference: not `function t(u, p) { return u.filter(x => x.a === true).reduce((s,
 - Keep compact text labels where an icon alone would make an action unclear.
 
 ### Components
-- Build UI from @dvcol/neo-svelte (subpath imports). Don't reintroduce shadcn/bits-ui or
-  hand-roll a widget neo provides. Neo colours come from the app tokens via the bridge in
-  `app.css`; set `color="primary"|"error"|…` props rather than hard-coding colours.
+- Every interactive part is built on Ark UI (`@ark-ui/svelte`; neo-svelte was removed on
+  2026-11-23). Reusable parts are in `src/lib/components/ui/`: Button, ToggleButton, TextField,
+  Switch, RadioGroup, Checkbox, Slider, FileButton, Select, Menu, Tooltip, Dialog, Tabs,
+  SegmentedControl, Collapsible, Progress, plus `positioning.ts`. Ark has no button or card:
+  `ui/Button` is plain HTML that works as an Ark `asChild` target (it spreads every attribute,
+  handler and attachment). Don't hand-roll a part Ark has; don't bring back shadcn, bits-ui or neo.
+- Floating parts position through `ui/positioning.ts`: the interface scale is CSS `zoom` on
+  `<html>`, which Zag's floating-ui does not account for.
+- Style a part in its own `ui/` component, on Ark's `[data-scope][data-part][data-state]`, from
+  the tokens. Portalled parts (menus, lists, tooltips, dialogs, toasts) need `:global` rules
+  scoped by their own class. **Their current look is a placeholder**: the controls are being
+  redrawn as hardware (see "The look" below).
 - Text contrast ≥ 3:1 in both themes (body text ≥ 4.5:1); interactive ink gets stronger on hover,
   never paler. Verify with the contrast scan, not by eye.
-- Interactive feedback ≤ ~100ms, no hover/transition delays (global cap in app.css; don't add
-  slower transitions to controls). A button with its own fill gets `.solid-action`.
+- Interactive feedback ≤ ~100ms, no hover/transition delays. Animate opacity/transform only
+  (a theme switch must restyle without transitions); Ark parts animate with keyframes on
+  `data-state` using the `--motion-*` tokens, which are 0ms under reduced motion. No looping
+  decoration.
+- Menus: `ui/Menu` (click only, unmounted when closed, order never reversed, closes on page
+  scroll). Tooltips: `ui/Tooltip` (250ms rest, at once along a row, never on focus or touch);
+  every `title` shows as one through `TitleTooltips`. Dialogs: `ui/Dialog`; confirms and renames
+  `ConfirmDialog`. Selects: `ui/Select` (`SettingSelect` in Settings). Presses show at once on
+  touch (`gestures/pressFeedback.ts`, carried by `ui/Button`).
+- The logo: `AppLogo.svelte`. On/off: `ui/Switch`. Counts with nouns: `countLabel`
+  (`utils/plural.ts`).
 - Selected buttons/toggles/tabs: accent (`--primary`) border via real state — `aria-pressed`,
   `aria-checked`, `aria-current="page"`, or `.is-selected`; controls with their own selection
-  colours add `.custom-selection`. Current navigation key (top bar): accent icon + accent border; other nav icons stay neutral ink (never a
-  teal-tinted colour, or the accent stops meaning "current").
-- Menus: `PopMenu` (not NeoMenu). Tooltips/collapses: spread `quickTooltip`/`quickCollapse`
-  from `#lib/neo.js`. Interactions answer in ≤ ~180ms; no hover-delayed opens.
-- Relief: raised = `--key` card stock (convex), recessed = `--well` (concave), selected tab =
-  raised key in an inset track. Don't flatten components to the page colour.
+  colours add `.custom-selection`. The one action a screen or dialog is for: `<Button
+  variant="primary">` (`variant="destructive"` for delete/replace).
+
+### The look: a study desk (unslop pass, 2026-11-22; controls under redesign 2026-11-23)
+- **Controls are being redrawn as hardware on paper**: the maintainer wants "neumorphic components
+  like on guitar amps, a mix of neumorphism and skeuomorphism" with real material texture, and
+  hated the flat kit look ("generic shapes, too many boxes … bare bones html and css"). Candidate
+  designs are side by side at `/dev/hardware/` (dev builds); nothing goes app-wide before they pick
+  one. Material textures: `--tex-grain`, `--tex-mottle`, `--tex-brushed`, `--tex-spun`
+  (`scripts/textures.sh`). The bullets below describe the shipped look until then.
+- **Never rebuild the maintainer's handcrafted work**: the attempt cards (and their scroll
+  animation) and the About page. Fix only the bug they name.
+- **One bright element per screen**: the attempt card on Practice; elsewhere the page's one moment
+  (History's exercise-book index, Insights' teacher's notes, About's collage). Chrome stays quiet.
+- **Signature: masking tape** (`.masking-tape`), once per page on its one primary sheet. Never on
+  every card, never tinted with the accent.
+- **Relief is card stock** (`src/relief.css`, `--relief-*`): crisp lip and short shadow raised, shallow inset
+  wells. No soft pillows, no frosted glass, no glows, no hue gradients (paper, ruling, tape and
+  highlighter material gradients are fine).
+- **Corners by size**: `--radius-tag` 4, `--radius-control` 6, `--radius` 8, `--radius-dialog` 12.
+- **Type**: Inter for UI; Source Serif 4 for reading text (prompts, transcripts, prose); JetBrains
+  Mono (`.meta`) for figures and meta. Caveat/Courier Prime only inside the attempt card and its
+  timeline. Weights 400/500/600. Sizes 12/13/14/15/16/20/24/32. Sentence case everywhere
+  (`.section-label`); `.eyebrow` is the attempt card's own printed label only.
+- **Copy**: no trailing period on one-line labels, captions, buttons, toasts; no `…` in
+  placeholders; no exclamation marks; claims must match the code.
+- **Accent budget**: current nav key, selected segment/toggle, the primary Button, record button.
+  Links outside the attempt card are ink with a muted underline.
 
 ### Colour hierarchy (tokens in `src/app.css`; one meaning per colour)
 - **Paper** `--background`: the crumpled-paper page (Paper Shaders texture), quietest layer.
-  (There is no navigation rail any more; navigation is in each page's `AppHeader`.)
-- **Sheet** `--card`: content cards and the raised pill/knob of segmented controls. Every card
-  uses `.sheet`: frosted (`--sheet-frost` translucent colour + backdrop blur, so the crumpled
-  paper shows through), `--sheet-line` hairline, top highlight, layered `--shadow-sheet`
-  (hover `--shadow-sheet-hover`). shadcn `Card` includes it; on shadcn `Item` add
-  `border-[var(--sheet-line)]` (Item's `border-transparent` otherwise wins). Never a flat
-  `bg-card` + border box.
+- **Sheet** `--card`: content cards (`.sheet`): opaque card stock, `--sheet-line`
+  hairline, `--shadow-sheet`. Never frosted, never a flat `bg-card` box without the hairline.
 - **Inset** `--surface-2`: panels inside sheets. Never interactive.
-- **Control** `--secondary` / `--control(-hover|-line)` / `--on-control`: every neutral button,
-  toggle, segment track and navigation key (sea-glass). shadcn `outline`/`secondary`/`ghost` buttons
-  and `Toggle` are mapped to it — don't give a button the paper or sheet colour.
-- **Selected / primary** `--primary`: current page, pressed toggles, the one primary action.
-- **Semantic** `--error`/`--warn`/`--good` (brick, ochre, moss): status only, never decoration.
-- **Ink** `--foreground` > `--muted-foreground` > `--faint`.
-- Navigation keys in the top bar are raised neo keys; the current page is pressed in and teal.
-  The page (`<main class="app-page paper-surface">`) fills the window.
-- Paper grain on a coloured surface: add `.paper-grain` (blend mode per theme); a surface cut
-  from the page itself: `.paper-surface`. Relief is shadow only (`--paper-emboss/deboss`),
-  never gradients. The texture is soft crumple/wrinkle facets — no heavy grain or dithering.
+- **Control** `--key` (raised) / `--well` (recessed) / `--control`: paper tones, ink text. Never
+  tinted with the accent.
+- **Selected / primary** `--primary`: see the accent budget. Exam turns it red (`data-mode`).
+- **Semantic** `--error`/`--warn`/`--good` (brick, ochre, moss): status only, never decoration. In
+  Exam the error red steps darker so it never equals the accent.
+- **Ink** `--foreground` > `--muted-foreground` > `--faint`. Focus ring (`--ring`) is ink.
+- Paper grain on a coloured surface: `.paper-grain`; a surface cut from the page itself:
+  `.paper-surface`. The texture is soft crumple/wrinkle facets — no heavy grain or dithering.
 
 ## Communication

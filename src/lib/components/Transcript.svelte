@@ -339,7 +339,7 @@
 				class:marked={isMarked(index)}
 				class:mark-start={index === markedTokens?.from}
 				class:mark-end={index === markedTokens?.to}
-				class="correction-word cursor-pointer rounded {unspaced ? '' : 'px-0.5'} {inHighlight(token.wordIndex) ? 'expression-highlight' : ''} underline decoration-dotted decoration-1 transition-colors {token.correctionId ===
+				class="correction-word word cursor-pointer rounded {inHighlight(token.wordIndex) ? 'expression-highlight' : ''} underline decoration-dotted decoration-1 {token.correctionId ===
 				activeCorrectionId
 					? 'bg-[var(--brand-soft)] ring-1 ring-[var(--brand)] ring-inset'
 					: 'hover:bg-[var(--surface-2)]'} {token.deletion
@@ -367,7 +367,7 @@
 				class:mark-start={index === markedTokens?.from}
 				class:mark-end={index === markedTokens?.to}
 				class:changed-word={isChanged(token)}
-				class="cursor-pointer rounded {unspaced ? '' : 'px-0.5'} {inHighlight(token.wordIndex) ? 'expression-highlight' : ''} transition-colors hover:bg-[var(--surface-2)]"
+				class="word cursor-pointer rounded {inHighlight(token.wordIndex) ? 'expression-highlight' : ''} hover:bg-[var(--surface-2)]"
 				onpointerenter={(event) => showsMeanings && meanings.hoverWord(event, token.wordIndex)}
 				onpointerleave={(event) => meanings.leaveWord(event)}
 				onclick={(event) => {
@@ -428,6 +428,23 @@
 		background-color: transparent;
 	}
 
+	/*
+	 * A word's hover and highlight backgrounds reach a little past its letters;
+	 * the equal negative margin keeps that padding out of the line, so
+	 * punctuation sits against its word ("Bon," not "Bon ,"). Words never
+	 * transition: a filter or a selection restyles hundreds of them at once,
+	 * and as transitions each one became an animation.
+	 */
+	.word {
+		padding-inline: var(--word-pad);
+		margin-inline: calc(-1 * var(--word-pad));
+	}
+	/* The highlighter band runs through words and gaps alike; a padded word's band would overlap its neighbours' in darker seams. */
+	.marked.word {
+		padding-inline: 0;
+		margin-inline: 0;
+	}
+
 	/* A mouse selection runs through corrections too (buttons are not selectable by default); a finger selects its own way. */
 	.correction-word {
 		user-select: text;
@@ -457,7 +474,7 @@
 	 */
 	.marked.mark-start {
 		margin-left: calc(-1 * var(--stroke-overrun));
-		padding-left: calc(var(--stroke-overrun) + var(--word-pad));
+		padding-left: var(--stroke-overrun);
 		background-image:
 			linear-gradient(to right, var(--highlighter-pool), transparent 0.8em),
 			var(--streak),
@@ -466,7 +483,7 @@
 	}
 	.marked.mark-end {
 		margin-right: calc(-1 * var(--stroke-overrun));
-		padding-right: calc(var(--stroke-overrun) + var(--word-pad));
+		padding-right: var(--stroke-overrun);
 		clip-path: polygon(0 0, 100% 0, calc(100% - var(--chisel-slant)) 100%, 0 100%);
 	}
 	.marked.mark-start.mark-end {

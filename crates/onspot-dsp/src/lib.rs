@@ -8,6 +8,7 @@
 //! fixtures in `tests/golden/`, captured from today's TypeScript by
 //! `bun run golden:capture` (decision: ADR-003).
 
+pub mod gloss;
 pub mod search;
 pub mod segments;
 pub mod speech;

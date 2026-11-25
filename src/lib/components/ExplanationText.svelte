@@ -11,12 +11,11 @@
 	 * show their meanings and can be selected like a transcript's.
 	 */
 	import { untrack, type ComponentProps } from 'svelte';
-	import { quickCollapse } from '#lib/neo.js';
 	import { separateFollowUp } from '#lib/adapters/llm/index.js';
 	import { directionForText, layoutLength } from '#lib/utils/words.js';
 	import { fitFontSize, type FitTextOptions } from '#lib/utils/fitText.js';
-	import { NeoButton } from '@dvcol/neo-svelte/buttons';
-	import { NeoCollapse } from '@dvcol/neo-svelte/collapse';
+	import Button from '#lib/components/ui/Button.svelte';
+	import Collapsible from '#lib/components/ui/Collapsible.svelte';
 	import { Loader2, Pause, Volume2 } from '@lucide/svelte';
 	import Transcript from './Transcript.svelte';
 
@@ -73,6 +72,7 @@
 	const questionDirection = $derived(directionForText(question));
 
 	let showTranslation = $state(untrack(() => translationShown));
+	const translationId = $props.id();
 
 	/*
 	 * Dynamic font size for the follow-up question. Short prompts read large
@@ -111,9 +111,8 @@
 			<div class="flex min-h-6 flex-wrap items-center justify-center gap-x-1.5 gap-y-1">
 				<div class="flex items-center gap-1">
 					{#if followUpAudio}
-						<NeoButton
-							text
-							rounded
+						<Button
+							variant="text"
 							class="track-play"
 							aria-label={followUpButtonLabel}
 							title={followUpButtonLabel}
@@ -123,14 +122,14 @@
 							{#snippet icon()}
 								{#if followUpAudio.loading}<Loader2 size={15} class="animate-spin" />{:else if followUpAudio.playing}<Pause size={15} />{:else}<Volume2 size={15} />{/if}
 							{/snippet}
-						</NeoButton>
+						</Button>
 					{/if}
 					<p class="follow-up-label">Follow-up</p>
 				</div>
 				<!-- Beside the label it belongs to, centred with it. -->
 				{#if translation}
 					<span class="follow-up-dot" aria-hidden="true">·</span>
-					<button type="button" class="pencil-link" aria-expanded={showTranslation} onclick={() => (showTranslation = !showTranslation)}>
+					<button type="button" class="pencil-link" aria-expanded={showTranslation} aria-controls={translationId} onclick={() => (showTranslation = !showTranslation)}>
 						{showTranslation ? `Hide ${instructionLanguage}` : `Show ${instructionLanguage}`}
 					</button>
 				{/if}
@@ -144,9 +143,9 @@
 				{#if questionMeanings}<Transcript text={question} {...questionMeanings} />{:else}{question}{/if}
 			</p>
 			{#if translation}
-				<NeoCollapse transition={quickCollapse} open={showTranslation}>
+				<Collapsible open={showTranslation} id={translationId}>
 					<p class="follow-up-translation {className}" dir="auto">{translation}</p>
-				</NeoCollapse>
+				</Collapsible>
 			{/if}
 		</div>
 	{/if}
@@ -162,6 +161,11 @@
 		/* Combines the learner's text-size preference with the length-based dynamic scale.
 		   --follow-up-font-scale: shorter question → larger; longer → smaller (12–22px range). */
 		font-size: calc(1em * var(--text-scale-follow-up, 1) * var(--follow-up-font-scale, 1));
+	}
+	/* The translation is a gloss of the question, not a second question: smaller, under it. */
+	.follow-up-translation {
+		font-size: calc(1em * var(--text-scale-follow-up, 1) * var(--follow-up-font-scale, 1) * var(--follow-up-gloss-ratio));
+		--follow-up-gloss-ratio: 0.78;
 	}
 
 	/* Ink stays the foreground colour on every tint, so contrast never depends on the highlight. */
@@ -183,6 +187,21 @@
 	.learner-highlight[dir='rtl'] {
 		font-family: var(--font-arabic-script);
 		line-height: 1.75;
+	}
+
+	/*
+	 * A phrase in the other direction from its paragraph (French in an Urdu
+	 * explanation, Persian in an English one) moves to the next line whole. As
+	 * an inline run it wrapped from one line's left end to the next line's right
+	 * end, so "je" sat on one line and "parle français ici" on the next, with
+	 * Urdu words between the halves of one struck phrase. A phrase longer than
+	 * the line still wraps, inside its own box.
+	 */
+	.explanation-text:dir(rtl) .learner-highlight:dir(ltr),
+	.explanation-text:dir(ltr) .learner-highlight:dir(rtl) {
+		display: inline-block;
+		max-width: 100%;
+		text-indent: 0;
 	}
 
 	/* What the learner said wrongly, marked like a correction's original in the Feedback panel. */
@@ -262,5 +281,12 @@
 	.follow-up-translation {
 		padding-top: 0.25rem;
 		color: color-mix(in srgb, var(--foreground) 62%, var(--muted-foreground));
+	}
+	/* The translation's frame: a pixel all round and a line's room under it, the spacing the card was drawn with. */
+	.follow-up :global(.ui-collapsible) {
+		border: 1px solid transparent;
+	}
+	.follow-up :global(.ui-collapsible-content) {
+		padding-bottom: 0.625rem;
 	}
 </style>

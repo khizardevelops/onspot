@@ -11,8 +11,8 @@
 	 * and everywhere (`stores/textSize.svelte.ts`). The control's part menu
 	 * reaches every part from the keyboard, and Done goes back to Settings.
 	 *
-	 * The ring is an outline on the part itself, so it moves with its card and
-	 * nothing is redrawn as the takes scroll.
+	 * The ring is an outline just outside the part, so it moves with its card,
+	 * nothing is redrawn as the takes scroll, and it never covers a letter.
 	 */
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -32,15 +32,16 @@
 		type TakeLength,
 		type TextSectionId
 	} from '#lib/stores/textSize.svelte.js';
-	import PopMenu from '#lib/components/PopMenu.svelte';
-	import { NeoButton } from '@dvcol/neo-svelte/buttons';
-	import type { NeoMenuItem } from '@dvcol/neo-svelte/floating/menu';
+	import Menu, { type MenuItem } from '#lib/components/ui/Menu.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
 	import { AArrowDown, AArrowUp, Check, ChevronDown, RotateCcw } from '@lucide/svelte';
 
 	/** The screen being sized (the route wraps the practice screen in it). */
 	const CANVAS_SELECTOR = '.text-size-canvas';
-	/** The selected part carries this attribute; the ring is drawn from it. */
+	/** The ringed element carries this attribute; the ring is drawn from it. */
 	const SELECTED_ATTRIBUTE = 'data-text-size-selected';
+	/** The room a ring needs outside what it marks: its 2px line and a 2px gap. */
+	const RING_ROOM_PX = 4;
 	/**
 	 * Parts whose only taps would be the words' own (a correction's jump to
 	 * Feedback): on the preview a tap there selects the part and nothing else.
@@ -114,12 +115,59 @@
 		element?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 	}
 
+	/** True when an element cuts away what it paints outside its edges: an overflow clip, or a mask (a faded edge). */
+	function cutsAway(element: HTMLElement): boolean {
+		const style = getComputedStyle(element);
+		return style.overflowX !== 'visible' || style.maskImage !== 'none';
+	}
+
+	/** The nearest ancestor that would cut a ring around the element away. */
+	function clippingAncestorOf(element: HTMLElement): HTMLElement | null {
+		for (let node = element.parentElement; node; node = node.parentElement) {
+			if (cutsAway(node)) return node;
+		}
+		return null;
+	}
+
+	/**
+	 * What the ring goes around: the part itself where a ring fits outside it,
+	 * otherwise the nearest block around it where one does. A long "You said"
+	 * fills a scrolling window edge to edge, and that window fades its foot
+	 * with a mask, which would hide a ring of its own, so the ring goes around
+	 * the window's block (its label and the window).
+	 */
+	function ringTargetFor(part: HTMLElement): HTMLElement {
+		let target = part;
+
+		while (target.parentElement) {
+			if (getComputedStyle(target).maskImage !== 'none') {
+				target = target.parentElement;
+				continue;
+			}
+
+			const clip = clippingAncestorOf(target);
+			if (!clip) return target;
+
+			const targetBox = target.getBoundingClientRect();
+			const clipBox = clip.getBoundingClientRect();
+			const roomLeft = targetBox.left - clipBox.left;
+			const roomRight = clipBox.right - targetBox.right;
+			if (roomLeft >= RING_ROOM_PX && roomRight >= RING_ROOM_PX) return target;
+
+			target = clip;
+		}
+
+		return part;
+	}
+
 	/** The ring: on the selected part only, for as long as it is selected. */
 	$effect(() => {
-		const element = selection?.element;
-		if (!element) return;
-		element.setAttribute(SELECTED_ATTRIBUTE, '');
-		return () => element.removeAttribute(SELECTED_ATTRIBUTE);
+		const part = selection?.element;
+		if (!part) return;
+
+		const ringed = ringTargetFor(part);
+		ringed.setAttribute(SELECTED_ATTRIBUTE, '');
+		return () => ringed.removeAttribute(SELECTED_ATTRIBUTE);
 	});
 
 	onMount(() => {
@@ -142,16 +190,23 @@
 	// Android Back does the same when there is no page behind (it would go to Practice otherwise).
 	closeOnBack(() => !hasPageBehind(), done);
 
-	const partItems = $derived<NeoMenuItem[]>(
-		TEXT_SECTIONS.map((candidate) => ({ value: candidate.id, label: candidate.label, description: candidate.detail, after: partSize }))
+	const partItems = $derived<MenuItem[]>(
+		TEXT_SECTIONS.map((candidate) => ({
+			value: candidate.id,
+			label: candidate.label,
+			description: candidate.detail,
+			after: partSize,
+			type: 'radio' as const,
+			checked: candidate.id === selection?.section
+		}))
 	);
 </script>
 
 {#snippet partSize({ item }: { item: { value: unknown } })}
 	{@const id = item.value as TextSectionId}
 	{@const value = textScaleFor(id, variant)}
-	<span class="menu-size" class:changed={value !== DEFAULT_TEXT_SCALE}>
-		{percent(value)}
+	<span class="menu-size">
+		<span class="menu-figure" class:changed={value !== DEFAULT_TEXT_SCALE}>{percent(value)}</span>
 		<Check size={14} class={id === selection?.section ? 'text-[var(--primary)]' : 'invisible'} aria-hidden="true" />
 	</span>
 {/snippet}
@@ -159,10 +214,10 @@
 <!-- One row: the part (and, under its name, the state it is sized for), its size, Done. -->
 <div class="size-control" role="group" aria-label="Text size">
 	<div class="control-part">
-		<PopMenu items={partItems} placement="bottom-start" onSelect={(item) => selectFromMenu(item.value as TextSectionId)} rounded>
-			<NeoButton
-				rounded
-				elevation={1}
+		<Menu items={partItems} placement="bottom-start" onSelect={(item) => selectFromMenu(item.value as TextSectionId)}>
+			{#snippet trigger(props)}<Button
+				{...props}
+				variant="text"
 				class="part-picker"
 				aria-label={section ? `Part: ${section.label}, sized for ${scopeInFull}. Choose another part` : 'Choose a part to size'}
 				title={section ? `${section.label}: sizes for ${scopeInFull}` : undefined}
@@ -172,79 +227,96 @@
 					{#if section}<span class="control-scope">{scope}</span>{/if}
 				</span>
 				<ChevronDown size={14} class="shrink-0" />
-			</NeoButton>
-		</PopMenu>
+			</Button>{/snippet}
+		</Menu>
 		{#if !section}<span class="control-hint">Tap any text to size it</span>{/if}
 	</div>
 
 	{#if section && selection}
 		{@const selected = selection}
 		<div class="control-size">
-			<NeoButton
+			<Button
+				variant="text"
 				class="size-key"
-				rounded
-				elevation={2}
 				aria-label="Smaller"
 				title="Smaller"
 				disabled={scale <= TEXT_SCALE_MIN}
 				onclick={() => stepTextScale(selected.section, variant, -1)}
 			>
-				{#snippet icon()}<AArrowDown size={17} />{/snippet}
-			</NeoButton>
+				{#snippet icon()}<AArrowDown size={16} />{/snippet}
+			</Button>
 			<span class="size-value" class:changed={scale !== DEFAULT_TEXT_SCALE} aria-live="polite">{percent(scale)}</span>
-			<NeoButton
+			<Button
+				variant="text"
 				class="size-key"
-				rounded
-				elevation={2}
 				aria-label="Larger"
 				title="Larger"
 				disabled={scale >= TEXT_SCALE_MAX}
 				onclick={() => stepTextScale(selected.section, variant, 1)}
 			>
-				{#snippet icon()}<AArrowUp size={17} />{/snippet}
-			</NeoButton>
-			<NeoButton
-				text
-				rounded
-				class="size-reset"
+				{#snippet icon()}<AArrowUp size={16} />{/snippet}
+			</Button>
+			<Button
+				variant="text"
+				class="size-key size-reset"
 				aria-label={`Reset ${section.label} to 100%`}
 				title="Back to 100%"
 				disabled={scale === DEFAULT_TEXT_SCALE}
 				onclick={() => setTextScale(selected.section, variant, DEFAULT_TEXT_SCALE)}
 			>
-				{#snippet icon()}<RotateCcw size={15} />{/snippet}
-			</NeoButton>
+				{#snippet icon()}<RotateCcw size={16} />{/snippet}
+			</Button>
 		</div>
 	{/if}
 
-	<NeoButton rounded color="primary" class="control-done" onclick={done}>Done</NeoButton>
+	<Button variant="primary" class="control-done" onclick={done}>Done</Button>
 </div>
 
 <style>
 	/*
-	 * The ring on the selected part, and a faint one under a mouse pointer.
-	 * Outlines take no room and are drawn with the part, so nothing moves or
-	 * is redrawn as the takes scroll.
+	 * The ring on the selected part, drawn just outside it so no letter is
+	 * covered. A part with no room around it is ringed on the block around
+	 * it instead (ringTargetFor). Under a mouse
+	 * pointer, a part takes a faint wash: no line to be cut by a window.
 	 */
 	:global(.text-size-canvas [data-text-section]) {
 		cursor: pointer;
 	}
 	@media (hover: hover) {
-		:global(.text-size-canvas [data-text-section]:hover:not([data-text-size-selected])) {
-			outline: 1.5px dashed color-mix(in srgb, var(--brand) 55%, transparent);
-			outline-offset: 2px;
+		:global(.text-size-canvas [data-text-section]:hover:not([data-text-size-selected], [data-text-size-selected] *)) {
+			border-radius: 4px;
+			background-color: color-mix(in srgb, var(--foreground) 5%, transparent);
 		}
 	}
 	:global(.text-size-canvas [data-text-size-selected]) {
-		outline: 2px solid var(--brand);
+		outline: 2px solid var(--primary);
 		outline-offset: 2px;
+		border-radius: 4px;
+	}
+
+	/* Phones: the control floats where the take card's header is, so the takes start under it. */
+	@media (max-width: 640px) {
+		:global(.text-size-canvas .attempt-stage) {
+			padding-top: 3.5rem;
+		}
+	}
+	/*
+	 * Desktop: the control floats at the bottom left of the takes, so the card
+	 * stops short of it (the stage's own floor, raised), and the last lines of
+	 * a take scroll up above the control instead of under it.
+	 */
+	@media (min-width: 1024px) {
+		:global(.text-size-canvas div.attempt-stage) {
+			--card-floor: 5rem;
+		}
 	}
 
 	/*
 	 * The control floats over the screen in one row: at the top on phones (the
 	 * bar is at the bottom there), under the bar on tablets, at the bottom left
 	 * of the takes on desktop (Feedback is on the right). Over the Feedback
-	 * sheet too.
+	 * sheet too. A sheet of card stock lifted off the page; what is on it is
+	 * flat, so there is one level of relief, not three.
 	 */
 	.size-control {
 		position: fixed;
@@ -253,28 +325,20 @@
 		z-index: 80;
 		display: flex;
 		align-items: center;
-		gap: 0.375rem;
+		gap: 0.25rem;
 		width: max-content;
 		max-width: calc(var(--ui-vw) - 1rem);
-		padding: 0.375rem;
-		border: 1px solid var(--sheet-line, var(--border));
-		border-radius: 999px;
+		padding: 0.25rem;
+		border-radius: var(--radius);
 		background: var(--card);
-		box-shadow:
-			0 12px 28px -10px rgb(60 45 20 / 0.35),
-			0 2px 6px rgb(60 45 20 / 0.12);
+		box-shadow: var(--shadow-float);
 		transform: translateX(-50%);
-	}
-	:global([data-theme='dark']) .size-control {
-		box-shadow:
-			0 14px 30px -10px rgb(0 0 0 / 0.7),
-			0 2px 6px rgb(0 0 0 / 0.45);
 	}
 	@media (min-width: 641px) {
 		.size-control {
 			top: 4.25rem;
 			gap: 0.5rem;
-			padding: 0.375rem 0.5rem;
+			padding: 0.25rem 0.375rem;
 		}
 	}
 	@media (min-width: 1024px) {
@@ -293,88 +357,94 @@
 		gap: 0.5rem;
 		min-width: 0;
 	}
-	.control-part :global(.neo-tooltip-trigger) {
-		min-width: 0;
-	}
-	.control-part :global(.neo-button.part-picker) {
+	.control-part :global(.ui-button.part-picker) {
 		gap: 0.25rem;
 		min-width: 0;
 		max-width: 100%;
-		height: 40px;
-		padding-inline: 0.875rem 0.5rem;
+		height: 2.5rem;
+		padding-inline: 0.625rem 0.5rem;
 	}
 	/* The part's name, and under it the state it is sized for. */
 	.part-text {
 		display: grid;
 		min-width: 0;
 		text-align: left;
-		line-height: 1.15;
+		line-height: 1rem;
 	}
 	.part-name {
 		overflow: hidden;
 		font-size: 0.8125rem;
-		font-weight: 600;
+		font-weight: 500;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 	.control-scope {
 		overflow: hidden;
 		color: var(--muted-foreground);
-		font-size: 0.6875rem;
+		font-size: 0.75rem;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 	.control-hint {
+		padding-right: 0.25rem;
 		color: var(--muted-foreground);
 		font-size: 0.75rem;
 		white-space: nowrap;
 	}
 
+	/* The size and its keys, set off from the part by a hairline. */
 	.control-size {
 		display: flex;
 		flex-shrink: 0;
 		align-items: center;
-		gap: 0.25rem;
+		gap: 0.125rem;
+		padding-left: 0.375rem;
+		border-left: 1px solid var(--border);
 	}
-	.control-size :global(.neo-button.size-key),
-	.control-size :global(.neo-button.size-reset) {
+	.control-size :global(.ui-button.size-key) {
 		flex-shrink: 0;
 		width: var(--touch-target, 36px);
 		height: var(--touch-target, 36px);
 		padding: 0;
-		justify-content: center;
 	}
-	.control-size :global(.neo-button.size-reset) {
+	.control-size :global(.ui-button.size-reset) {
 		color: var(--muted-foreground);
 	}
 	.size-value {
 		min-width: 2.75rem;
 		color: var(--muted-foreground);
-		font-size: 0.875rem;
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+		font-weight: 500;
 		font-variant-numeric: tabular-nums;
-		font-weight: 700;
 		text-align: center;
 	}
 	.size-value.changed {
-		color: var(--brand);
+		color: var(--foreground);
 	}
-	.size-control :global(.neo-button.control-done) {
+	.size-control :global(.ui-button.control-done) {
 		flex-shrink: 0;
-		height: 40px;
+		height: 2.25rem;
 		padding-inline: 1rem;
-		font-weight: 600;
+		font-weight: 500;
 	}
 
+	/* The parts menu: each part's size in one right-aligned column of figures. */
 	.menu-size {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.375rem;
+	}
+	.menu-figure {
+		min-width: 4ch;
 		color: var(--muted-foreground);
+		font-family: var(--font-mono);
 		font-size: 0.75rem;
 		font-variant-numeric: tabular-nums;
+		text-align: right;
 	}
-	.menu-size.changed {
-		color: var(--brand);
-		font-weight: 600;
+	.menu-figure.changed {
+		color: var(--foreground);
+		font-weight: 500;
 	}
 </style>

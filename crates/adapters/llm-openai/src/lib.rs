@@ -19,6 +19,7 @@ pub mod prompt;
 pub mod prompt_topic;
 pub mod translation;
 pub mod translation_prompt;
+pub mod typography;
 
 #[cfg(test)]
 mod tests {

@@ -12,8 +12,6 @@
 		isStandalone
 	} from '#lib/platform/pwa.js';
 	import SettingsSection from './SettingsSection.svelte';
-	import { NeoPill } from '@dvcol/neo-svelte/pill';
-	import { Check, Share } from '@lucide/svelte';
 
 	const apple = isAppleTouchDevice();
 	const installed = isStandalone();
@@ -23,24 +21,13 @@
 {#if apple}
 	<SettingsSection id="ios-install" title="iPhone and iPad">
 		<div class="ios-install">
-			<div class="ios-heading">
-				<span class="ios-icon" aria-hidden="true"><Share size={17} /></span>
-				<div class="min-w-0 flex-1">
-					<p class="ios-title">
-						{installed ? 'onspot is installed on this device' : 'Install onspot from ' + browser}
-					</p>
-					{#if installed}
-						<NeoPill size="small" rounded tinted color="success" class="ios-pill">
-							{#snippet icon()}<Check size={11} />{/snippet}
-							Installed
-						</NeoPill>
-					{:else}
-						<p class="ios-note">It opens full screen and keeps its own storage.</p>
-					{/if}
+			{#if installed}
+				<p class="ios-title">onspot is installed on this device</p>
+			{:else}
+				<div>
+					<p class="ios-title">Install onspot from {browser}</p>
+					<p class="ios-note">It opens full screen and keeps its own storage.</p>
 				</div>
-			</div>
-
-			{#if !installed}
 				<ol class="ios-steps">
 					<li>Tap <strong>Share</strong> in {browser}.</li>
 					<li>Choose <strong>Add to Home Screen</strong>.</li>
@@ -49,15 +36,13 @@
 			{/if}
 
 			<p class="ios-note">
-				A website's storage can be cleared by Safari after about a week without use. The
-				installed app keeps it, and opening it from the home screen is the reliable way to
-				come back. What you do in Safari does not carry into the installed app, so install
-				first or export and restore.
+				Safari can clear a website's storage after about a week without use; the installed app keeps
+				it. What you do in Safari does not carry into the installed app, so install first, or export
+				and restore.
 			</p>
 			<p class="ios-note">
-				Cloud speech is the lightest option on an iPhone. On-device Whisper is still offered,
-				but it needs about 2 GB of memory and iOS may close the app; the on-device voice is
-				much smaller and can be downloaded on its own.
+				Cloud speech is the lightest choice on an iPhone. On-device Whisper needs about 2 GB of memory,
+				and iOS may close the app; the on-device voice is much smaller and downloads on its own.
 			</p>
 		</div>
 	</SettingsSection>
@@ -66,47 +51,35 @@
 <style>
 	.ios-install {
 		display: grid;
-		gap: 0.6rem;
-		padding: 1rem 0 0.75rem;
-	}
-	.ios-heading {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-	}
-	.ios-icon {
-		display: grid;
-		flex: 0 0 auto;
-		width: 36px;
-		height: 36px;
-		place-items: center;
-		border-radius: 10px;
-		background: var(--brand-soft);
-		color: var(--brand);
+		gap: 0.75rem;
+		padding-block: 1rem;
 	}
 	.ios-title {
 		font-size: 0.875rem;
-		font-weight: 650;
-		line-height: 1.3;
+		line-height: 1.25rem;
+		font-weight: 600;
 	}
-	:global(.neo-pill.ios-pill) {
-		margin-top: 0.3rem;
-	}
+	/* Numbered steps, the numbers set as figures: Tailwind's reset removes list markers, so they are put back here. */
 	.ios-steps {
 		display: grid;
-		gap: 2px;
+		gap: 0.25rem;
 		margin: 0;
-		padding-left: 1.2rem;
+		padding-left: 1.5rem;
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+		list-style: decimal;
+	}
+	.ios-steps li::marker {
 		color: var(--muted-foreground);
+		font-family: var(--font-mono);
 		font-size: 0.8125rem;
-		line-height: 1.5;
 	}
 	.ios-steps strong {
-		color: var(--foreground);
+		font-weight: 500;
 	}
 	.ios-note {
 		color: var(--muted-foreground);
-		font-size: 0.75rem;
-		line-height: 1.55;
+		font-size: 0.8125rem;
+		line-height: 1.25rem;
 	}
 </style>

@@ -1,5 +1,157 @@
 # Decisions
 
+## Ark UI for every part, neo-svelte removed (2026-11-23, branch `unslop`)
+The plan `docs/prompts/claude_plan_ui_fix.md` approved only a select pilot; the maintainer then said
+"i authorise you for all components, we are shifting to ark ui 100 percent" and "i dont just want to
+replace neo but use ark ui as the basis for all components used in the svelte frontend".
+- **Ark over Bits and Flowbite** (the plan's table): a shared engine (Zag) with a team behind it,
+  parts Bits lacks (Toast, PasswordInput, Drawer, AngleSlider), and a positioning hook
+  (`positioning.updatePosition`) that lets one module place every floating part right under the
+  interface scale. Flowbite ships its own look; Melt has no menu builder.
+- **By component type, not by page**: four agents each owned one type across every file (buttons
+  and surfaces, floating parts, form controls, disclosure parts), then the lead removed the theme
+  provider, the `app.css` bridge, `neo.ts`, `neo-depth.css` and the packages.
+- **The zoom hook**: `ui/positioning.ts` runs Zag's own update first (it keeps Zag's observers
+  alive), then places the part with the zoom-aware floating-ui maths from `utils/floatingZoom.ts`
+  and writes `--x`/`--y`. Selects at zoom 0.8–1.5 on desktop and phone: 0px off screen in 24/24
+  cases (neo: 1px off at phone 150%), the list 6px × zoom from its field, opening in 29–156ms (neo
+  46–335ms).
+- **Ark has no button, card or divider**: `ui/Button` is plain HTML that composes as an Ark
+  `asChild` target; cards, tags and dividers are plain elements. Toggle keys are Ark Toggle /
+  ToggleGroup.
+- **The phone Feedback sheet stays our own** (`gestures/swipeToDismiss.ts`, `sheetMotion.ts`):
+  Ark Drawer cannot be the desktop's pinned panel, settle at the finger's release speed, ignore the
+  mouse, give way to the stats sheet's and the severity swipes, or let the bar's keys pull it up.
+- **The database restore picker stays the core's** (`restore.pick` through the host), not Ark
+  FileUpload; the History and Data JSON pickers are `ui/FileButton` (Ark FileUpload).
+- **Looks were not carried over**: midway the maintainer said "i hate the current look of the
+  buttons and components" ("generic shapes, too many boxes, looks hella ai generated … bare bones
+  html and css"), so the parts carry placeholder styling from the tokens, and behaviour was kept
+  exactly. The attempt cards stayed pixel-identical (0 changed pixels across 48 crops).
+- **Bundle** (production build, app only, gzip): JS 900 → 913 KiB, CSS 70 → 49 KiB, total −8 KiB.
+
+## Controls as hardware on paper (2026-11-23, open)
+"i wanted neumorphic components like on guitar amps, a mix of neumorphism and skeuomorphism, it
+goes really well with the study diy paper textures"; of the first draft: "i somewhat like the
+neumorphism of it … the skeuomorphism is not really that good … looks like early skeuomorphic design
+… i want more texture … looks like something made with adobe flash player"; then "keep showing me
+new designs in hardware section until i decide on one".
+- This reverses the unslop pass's "relief is card stock, not neumorphism" for controls: that was my
+  reading of "AI slop", not theirs.
+- Designs live side by side at `/dev/hardware/` (`src/routes/dev/hardware/designs/`): A first draft
+  (kept for comparison), B bakelite & nickel, C amp faceplate, D letterpress & brass. Each part is
+  built as the object is (a cap on side walls sinking into a housing, one light from the top left)
+  with material textures from `scripts/textures.sh` (`--tex-grain`, `--tex-mottle`,
+  `--tex-brushed`, `--tex-spun`: grey centred on 50%, blended soft-light/overlay).
+- Once one is chosen, its skin goes into `src/lib/components/ui/` (the parts expose the hooks:
+  `data-variant`, `data-shape`, `data-pressed`, `data-state`, `[data-part='cap']`, a lamp span).
+
+## About page restored (2026-11-23)
+"i had handcrafed the about section, i want that back. the only problem that had was the github card
+was buggy". The pre-unslop page is back (`refs/unslop/baseline`), with its original soft sheet
+shadow, emboss and badge relief pinned on the page. The GitHub card's bugs, measured: its lift slid
+it out from under the pointer (and the hero's tilt did too), so hover flickered at its bottom edge;
+its shine was a rotated, blurred box whose straight sides drew a hard line across the card; a tap
+left it lit on phones. Now the hover comes from a still wrapper whose hover zone reaches 10px past the
+card, the shine is a diagonal gradient over the whole face, and hover looks need `(hover: hover)`.
+One line of its copy is inaccurate ("the cloud speech provider you choose": Groq is the only one);
+left as written, flagged to the maintainer.
+
+## Unslop pass (2026-11-22, branch `unslop`)
+The maintainer: "a lot of the sections in the app are sloppy. it looks like ai generated slop. i like
+the attempt cards that i made … and the scrolling animation of the attempt cards", "remember our brand
+theme tho, paper texture, arts and crafts diy theme, sticky notes … journal book … a study session",
+and "unslop things behind progressive disclosure like drop down menus, pop up modals, expanding
+things". Method: the unslop skill (github.com/heydamir/unslop, CC BY 4.0, by Damir Sokolovsky).
+- **Direction.** World: a study desk mid-session (lined exercise book, index cards, sticky notes,
+  masking tape, pencil, red pen, highlighter). Character: studious, handmade, unhurried. Moments: the
+  attempt card (the reference, untouched); History as an exercise-book index; Insights as the
+  teacher's notes; About's one paper collage; Settings has none (a quiet notebook form).
+  **Signature: masking tape** (`.masking-tape`), once per page on its one primary sheet.
+- **Relief is card stock, not neumorphism** (supersedes "stronger concave/convex", 2026-09-24):
+  `src/neo-depth.css` is hand-written now: lit top edge + 1px lip + ≤6px shadow for raised, a shallow
+  inset + hairline for wells. Still raised and recessed, no longer soft pillows.
+- **No frosted glass**: every neo blur variable is `none`, cards are opaque `--card`, dialogs dim
+  the page. `--sheet-frost` is gone.
+- **Corners by size**: tag/tooltip 4px, control 6px (neo's `rounded` resolves here), sheet/menu/toast
+  8px, dialog 12px. The attempt stage keeps neo's round keys (`.attempt-stage` restores the capsule).
+- **Light controls are paper**, not sea-glass (`--control #e9e3d6`, ink text). Accent budget: the
+  current nav key, the selected segment/toggle, the one primary action (`.primary-action`), the record
+  button. Not links, counts, tags or empty states. Focus ring is ink, so teal never means "focus".
+- **Exam's status red is a darker brick** (`#9b2c1c` / `#f6a796`) so an error never equals the
+  Exam accent.
+- **Section names are sentence case** (`.section-label`); `.eyebrow` (uppercase tracked) survives only
+  as the attempt card's printed field labels.
+- **One confirm dialog** (`ConfirmDialog.svelte`), one logo (`AppLogo.svelte`, one ink, no disc or
+  glare, as `brand-assets/v2/README.md` says), one plural helper (`utils/plural.ts`), switches are
+  neo's `NeoSwitch` (`SettingToggle`).
+- **Kept on purpose**: the Practice glare (the maintainer's idea, 2026-11-06), the paper texture, the
+  attempt card and stack animation, the feedback panel's taped notes and severity card stocks.
+- **Practice**: the mode switch shows only in a new session (the session line names a fixed mode);
+  the phone's Feedback key and the desktop bookmark both count **errors only**; the card's "…" menu
+  shows one "Voice" row that opens the voices in place (14 French voices overflowed a phone).
+- **Menus never reverse** when they open upward (`flip: false` in `neo.ts`), so a phone menu keeps
+  the desktop order (Delete stays last).
+
+
+## Phone audit fixes (2026-11-22)
+- **Model text is folded at the reply boundary** (`llm-openai/typography.rs`): U+2010/U+2011 → `-`
+  before any parser sees it; migration 13 folds saved replies once. Dashes are kept.
+- **History's rename and delete go through the practice controller** when one is installed, so
+  the open session follows; the core no longer awaits a mic release with no take in progress.
+- **A Feedback card's heading is core work** (`CorrectionView.title`, flattened into the
+  correction): a category word is dropped only as a tag (`Grammar: …`, or a label that is only
+  metadata). The TS rule is deleted.
+- **No transition suspension on theme switch.** A bare switch starts no transitions any more, and
+  the class cost a second full restyle; touch screens switch without a view transition.
+- **Feedback is a sidebar on a phone on its side** (`practice/layout.ts`; CSS repeats the
+  condition with MQ4 `or`/`not`, marked `SIDEBAR_LAYOUT`); it opens by default only from 1024 px.
+- **Discard asks after 3 s** (`DISCARD_WITHOUT_ASKING_SEC`); shorter takes go at once.
+- **Unspaced scripts gloss with the page's words** (UTF-16 spans from `Intl.Segmenter`) rather
+  than ICU4X in the core, which would add its CJ dictionary to the wasm core.
+- **Kept as they are**: the 36 px touch floor (your decision; 31–32 px at 90 % scale), levels
+  A2–C1 (the prompt Worker validates them), Regex search and the UI sandbox link (your features),
+  restoring a session's languages on open (2026-11-08 decision).
+
+## Linux smoothness fixes (2026-11-21)
+
+The maintainer: "fix all the issues" from the Linux audit (`references/bugs.md`), and "our codebase
+is now rust not typescript so dont go and try coding in ts". Logic went to Rust; the Svelte/CSS view
+layer (which WebKit animates, and which Rust cannot reach) got view-only changes.
+- **Power-saver stays honoured.** WebKitGTK halves its frame rate under the OS power-saver profile
+  and has no opt-out; the app does not fight a system power choice. Every fix below makes frames
+  cheap enough that 30 fps is at least even.
+- **No transitions during a theme switch** (`html.theme-switching`, `theme.svelte.ts`): one switch
+  started 7,316 colour transitions. The theme icon is two icons shown by `dark:` CSS, not a keyed
+  `{#key}` fade (Svelte's `fade` read the computed style of the whole freshly themed page).
+- **Moving cards never change paint properties.** The take stack's per-frame `box-shadow` (it
+  repainted the whole card each frame) became two fixed shadow layers crossfaded by opacity
+  (`CardPose.lift`); blur/brightness stay (the compositor applies them). Transcript words have no
+  transitions, and their hover padding is cancelled by a negative margin (punctuation sits against
+  its word).
+- **The mic level is not practice state.** `micLevel` is its own store on `PracticeSession`; in the
+  practice store it re-ran every reader 25×/s. The waveform scales as one element.
+- **The glare drift is stepped, not animated** (`slowDrift.ts`): its CSS animations stay paused and
+  their clocks move twice a second (≈1 px steps on a soft blob). The `:has()` tooltip pause rule
+  went with it.
+- **Desktop Feedback panel: slide and reflow are sequenced** (`coachShown`, `coachColumnOpen` in
+  `PracticeScreen`): close slides out then gives the column away; open takes the column then slides
+  in. Phones/tablets unchanged.
+- **Paper textures: IndexedDB (`idb-keyval`), rendered at screen size.** The Cache API rejects
+  `tauri://`, so desktop never kept a texture; screen-size rendering means maximise never renders.
+  World-size uniforms are only sent when set.
+- **Provider failures are worded in Rust.** `onspot_app::providers::{provider_said,
+  failure_message}` (moved from `llm-openai`, now also reading ElevenLabs' `detail.message`);
+  webview engines (Groq STT, ElevenLabs/OpenAI TTS) ask the core via `providers.failure_message`.
+- **The Linux shell reloads a page whose web process died** (`src-tauri/src/page_recovery.rs`, up to
+  3 reloads a minute); the window used to stay blank.
+- **`title` hints are app tooltips** (`TitleTooltips.svelte`): the title moves into one shared
+  NeoTooltip while hovered (no engine tooltip), and comes back on leave. Touch is left alone.
+- **No native `prompt`/`confirm` anywhere**: History renames and deletes in NeoDialogs.
+- **Not changed, by design:** modal dialogs (neo `showModal()`) keep the window bar inert; toasts may
+  briefly cover content; the `derived_inert` warning comes from neo-svelte 1.2.0's notification exit
+  transition, not app code.
+
 ## Migration completion (2026-11-16)
 
 - **ADR-011:** the usage ledger and the LLM rate-limit pacing live in `onspot-app`, one per `Core`;

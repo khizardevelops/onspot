@@ -148,6 +148,16 @@ pub struct PromptTopicRequest {
     pub avoid_topics: Vec<String>,
 }
 
+/// One section of a take's text to gloss: its text, and its words in order as
+/// the learner sees them (the numbered words the model glosses, so its answer
+/// lines up with the words pointed at; for Japanese and Chinese the page's own
+/// word breaks).
+#[derive(Debug, Clone, Copy)]
+pub struct GlossSection<'a> {
+    pub text: &'a str,
+    pub words: &'a [String],
+}
+
 /// Builds prompts, calls the endpoint and validates its answer.
 #[cfg(not(target_arch = "wasm32"))]
 #[async_trait::async_trait]
@@ -180,9 +190,10 @@ pub trait LlmProvider: Send + Sync {
         token: &CancelToken,
     ) -> Result<TranslationSet, CoreError>;
 
+    /// Meanings for every word of one section of a take, and its expressions.
     async fn gloss(
         &self,
-        text: &str,
+        section: GlossSection<'_>,
         endpoint: &LlmEndpoint,
         language: &str,
         translation_target: &str,
@@ -232,9 +243,10 @@ pub trait LlmProvider {
         token: &CancelToken,
     ) -> Result<TranslationSet, CoreError>;
 
+    /// Meanings for every word of one section of a take, and its expressions.
     async fn gloss(
         &self,
-        text: &str,
+        section: GlossSection<'_>,
         endpoint: &LlmEndpoint,
         language: &str,
         translation_target: &str,

@@ -3,7 +3,7 @@
 //! P2 data-compatibility tests.
 //!
 //! The fixture is a synthetic schema-9 database (the v0.2.4 generation). It
-//! must open, migrate to schema 12, keep every row, and pass SQLite's own
+//! must open, migrate to the current schema, keep every row, and pass SQLite's own
 //! integrity and foreign-key checks.
 
 use std::path::PathBuf;
@@ -293,6 +293,94 @@ fn settings_and_history_repositories_round_trip() {
                 .await
                 .expect("cascade"),
             0
+        );
+    });
+}
+
+/// The text of one row's column, for the hyphen-folding test.
+async fn text_of(driver: &dyn SqlDriver, sql: &str) -> String {
+    driver
+        .select(sql, &[])
+        .await
+        .expect("select")
+        .first()
+        .and_then(|row| row.values().next())
+        .and_then(SqlValue::as_str)
+        .map(str::to_owned)
+        .expect("one text value")
+}
+
+#[test]
+fn migration_thirteen_folds_typographic_hyphens_in_saved_replies() {
+    block_on(async {
+        let driver = RusqliteDriver::open_in_memory().expect("open");
+        migrate(&driver).await.expect("migrate");
+
+        // Pretend the database stopped at 12 and holds a reply saved before the fix.
+        driver
+            .execute("DELETE FROM schema_migrations WHERE version = 13", &[])
+            .await
+            .expect("forget 13");
+        driver
+            .execute(
+                "INSERT INTO sessions (id, title, started_at, created_at, updated_at) \
+                 VALUES ('s1', 'Festival', 'now', 'now', 'now')",
+                &[],
+            )
+            .await
+            .expect("session");
+        driver
+            .execute(
+                "INSERT INTO attempts (id, session_id, prompt_text, transcript, corrected_text, \
+                 follow_up, created_at, updated_at) \
+                 VALUES ('a1', 's1', 'Prompt', 'Comment vas-tu ?', 'Comment vas\u{2011}tu ?', \
+                 '{\"question\":\"Qu’est\u{2011}ce qui\"}', 'now', 'now')",
+                &[],
+            )
+            .await
+            .expect("attempt");
+        driver
+            .execute(
+                "INSERT INTO corrections (id, attempt_id, category, severity, label, original, \
+                 replacement, explanation, start_index, end_index, created_at) \
+                 VALUES ('c1', 'a1', 'grammar', 'error', 'Past tense', 'est\u{2010}il', \
+                 'était\u{2011}il', 'Use était\u{2011}il.', 8, 14, 'now')",
+                &[],
+            )
+            .await
+            .expect("correction");
+
+        migrate(&driver).await.expect("migrate to 13");
+
+        assert_eq!(
+            text_of(&driver, "SELECT corrected_text FROM attempts").await,
+            "Comment vas-tu ?"
+        );
+        assert_eq!(
+            text_of(&driver, "SELECT follow_up FROM attempts").await,
+            "{\"question\":\"Qu’est-ce qui\"}"
+        );
+        assert_eq!(
+            text_of(&driver, "SELECT original FROM corrections").await,
+            "est-il"
+        );
+        assert_eq!(
+            text_of(&driver, "SELECT replacement FROM corrections").await,
+            "était-il"
+        );
+        assert_eq!(
+            text_of(&driver, "SELECT explanation FROM corrections").await,
+            "Use était-il."
+        );
+        // The swap keeps lengths, so the stored indices still point at the same text.
+        assert_eq!(
+            scalar(
+                &driver,
+                "SELECT end_index - start_index AS span FROM corrections"
+            )
+            .await
+            .expect("span"),
+            6
         );
     });
 }

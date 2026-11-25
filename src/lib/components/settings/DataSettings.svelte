@@ -19,21 +19,36 @@
 	import SettingRow from '#lib/components/settings/SettingRow.svelte';
 	import RestoreDatabaseButton from '#lib/components/RestoreDatabaseButton.svelte';
 	import SyncSection from '#lib/components/SyncSection.svelte';
-	import { NeoButton } from '@dvcol/neo-svelte/buttons';
-	import { NeoPill } from '@dvcol/neo-svelte/pill';
-	import { CloudUpload, Download, ExternalLink, HardDrive, Upload } from '@lucide/svelte';
+	import Switch from '#lib/components/ui/Switch.svelte';
+	import FileButton from '#lib/components/ui/FileButton.svelte';
+	import { countLabel } from '#lib/utils/plural.js';
+	import Button from '#lib/components/ui/Button.svelte';
+	import { Download, Upload } from '@lucide/svelte';
+
+	/*
+	 * Sharing is on by default, and Settings must say so plainly (a privacy
+	 * rule of the project). The hint says what is true in the state the switch
+	 * is in now: what goes out while it is on, and that new prompts stay on the
+	 * device while it is off.
+	 */
+	const SHARING_ON_HINT =
+		'On by default: each prompt you generate goes to the shared prompt database with its languages, level and mode. Never recordings, transcripts, corrections, keys or a device id.';
+	const SHARING_OFF_HINT =
+		'Prompts you generate stay on this device. When sharing is on (the default), only the prompt, its languages, level and mode are sent.';
 
 	const contributionsEnabled = $derived($appSettings.promptContributions);
-	const contributionsHint = $derived(
-		`On by default. Generated speaking prompts are sent to the shared prompt database so more can be reviewed for everyone. Only the prompt, its languages, level and mode are sent — never recordings, transcripts, corrections, keys or a device id. Turn this off to stop sharing; prompts generated while it is off stay on this device. ${contributionsEnabled ? `${$pendingPromptSubmissions} waiting.` : 'Nothing is being sent.'}`
+	const contributionsHint = $derived(contributionsEnabled ? SHARING_ON_HINT : SHARING_OFF_HINT);
+	const waitingToSend = $derived(
+		contributionsEnabled && $pendingPromptSubmissions > 0
+			? `${countLabel($pendingPromptSubmissions, 'prompt')} waiting to send`
+			: null
 	);
 
 	let exporting = $state(false);
 	let restoring = $state(false);
-	let restoreInput = $state<HTMLInputElement | null>(null);
 
 	onMount(() => {
-		// Read the queue when Settings opens, so the hint shows what will be sent.
+		// Read the queue when Settings opens, so the row shows how many prompts wait to be sent.
 		void refreshPendingPromptSubmissions();
 	});
 
@@ -57,17 +72,14 @@
 		}
 	}
 
-	async function restoreLegacyBackup(event: Event): Promise<void> {
-		const input = event.currentTarget as HTMLInputElement;
-		const file = input.files?.[0];
-		input.value = '';
-		if (!file || restoring) return;
+	async function restoreLegacyBackup(file: File): Promise<void> {
+		if (restoring) return;
 
 		restoring = true;
 		try {
 			const restored = await importLegacyJsonBackup(file);
 			await hydrateLatestSession();
-			toast(`Restored ${restored.sessions} sessions and ${restored.attempts} takes.`);
+			toast(`Restored ${countLabel(restored.sessions, 'session')} and ${countLabel(restored.attempts, 'take')}`);
 			await goto(pageHref('/history'));
 		} catch (error) {
 			toast(error instanceof Error ? error.message : 'Restore failed');
@@ -78,72 +90,46 @@
 </script>
 
 <SettingsSection id="storage" title="Storage">
-	<SettingRow
-		label="Database"
-		hint="Sessions, attempts, corrections, recordings and cached voice audio are stored locally."
-	>
-		<NeoPill rounded elevation={-1} class="text-muted-foreground">
-			{#snippet icon()}<HardDrive class="size-3.5" />{/snippet}
-			On this device (SQLite)
-		</NeoPill>
+	<SettingRow label="Database" hint="Sessions, takes, corrections, recordings and cached voice audio">
+		<p class="text-sm text-muted-foreground">On this device (SQLite)</p>
 	</SettingRow>
 	{#if promptSubmissionsAvailable}
-		<SettingRow
-			label="Share generated prompts"
-			hint={contributionsHint}
-		>
-			<NeoButton
-				toggle
-				checked={contributionsEnabled}
-				aria-pressed={contributionsEnabled}
-				rounded
-				class="reminder-toggle {contributionsEnabled ? 'is-selected' : ''}"
-				onclick={toggleContributions}
-			>
-				{#snippet icon()}<CloudUpload size={15} />{/snippet}
-				{contributionsEnabled ? 'On' : 'Off'}
-			</NeoButton>
+		<SettingRow label="Share generated prompts" hint={contributionsHint}>
+			<Switch checked={contributionsEnabled} label="Share generated prompts" ontoggle={toggleContributions} />
+			{#snippet below()}
+				{#if waitingToSend}<p class="meta mt-1.5">{waitingToSend}</p>{/if}
+			{/snippet}
 		</SettingRow>
 	{/if}
 	<SettingRow
 		label="Export database"
-		hint="One .sqlite file with everything: sessions, attempts, corrections, translations, prompts, settings, your recordings and every cached voice clip. API keys and downloaded models are not included."
+		hint="Everything in one .sqlite file: sessions, recordings, settings and cached voices. API keys and downloaded models stay out."
 	>
-		<NeoButton rounded onclick={exportData} loading={exporting}>
-			{#snippet icon()}<Download class="size-4" />{/snippet}
+		<Button onclick={exportData} loading={exporting}>
+			{#snippet icon()}<Download size={16} />{/snippet}
 			{exporting ? 'Exporting…' : 'Export .sqlite'}
-		</NeoButton>
+		</Button>
 	</SettingRow>
 	<SettingRow
 		label="Restore database"
-		hint="Put an onspot .sqlite backup back on this device, for example after moving browsers or computers. It replaces everything local, so you will be asked to confirm."
+		hint="Replaces everything on this device with an onspot .sqlite backup. You confirm first."
 	>
 		<RestoreDatabaseButton onrestored={() => goto(pageHref('/history'))} />
 	</SettingRow>
 	<SettingRow
 		label="Restore legacy backup"
-		hint="Merge an older onspot .json export into this device. Existing unrelated sessions stay in place; you will then open History."
+		hint="Merges an older onspot .json export into this device. Your other sessions stay."
 	>
-		<input
-			bind:this={restoreInput}
-			class="sr-only"
-			type="file"
-			accept="application/json,.json"
-			onchange={restoreLegacyBackup}
-		/>
-		<NeoButton rounded onclick={() => restoreInput?.click()} loading={restoring}>
-			{#snippet icon()}<Upload class="size-4" />{/snippet}
+		<FileButton accept="application/json,.json" onpick={restoreLegacyBackup} loading={restoring}>
+			{#snippet icon()}<Upload size={16} />{/snippet}
 			{restoring ? 'Restoring…' : 'Restore .json'}
-		</NeoButton>
+		</FileButton>
 	</SettingRow>
 	<SettingRow
-		label="Interface lab"
-		hint="A separate interactive copy of the UI with dummy data. Changes and experiments there never touch your sessions or settings."
+		label="UI sandbox"
+		hint="A copy of the interface with sample data. Nothing you do there touches your sessions or settings."
 	>
-		<NeoButton href="/ui-sandbox/" rounded>
-			{#snippet icon()}<ExternalLink class="size-4" />{/snippet}
-			Open UI sandbox
-		</NeoButton>
+		<Button href="/ui-sandbox/">Open sandbox</Button>
 	</SettingRow>
 </SettingsSection>
 

@@ -2,18 +2,13 @@
 
 //! Hover word meanings and selected-phrase translation.
 
-use once_cell::sync::Lazy;
 use onspot_domain::{GlossedRange, LlmEndpoint, PhraseGloss, TextGlosses};
-use onspot_ports::{CancelToken, CoreError};
-use regex::Regex;
+use onspot_ports::{CancelToken, CoreError, GlossSection};
 use serde_json::Value;
 
 use crate::client::{CompletionOptions, OpenAiEvaluator};
 use crate::parse::extract_json;
 use crate::prompt::ChatMessage;
-
-static WORD: Lazy<Regex> =
-    Lazy::new(|| Regex::new(r"[\p{L}\p{N}]+(?:['’\-\u{200c}][\p{L}\p{N}]+)*").expect("word regex"));
 
 const MAX_EXPRESSION_WORDS: i64 = 6;
 
@@ -35,12 +30,6 @@ fn gloss_options(max_tokens: u32) -> CompletionOptions {
         max_tokens,
         ..CompletionOptions::default()
     }
-}
-
-fn words_of(text: &str) -> Vec<String> {
-    WORD.find_iter(text)
-        .map(|word| word.as_str().to_owned())
-        .collect()
 }
 
 fn text(value: Option<&Value>) -> String {
@@ -148,17 +137,18 @@ If the word-by-word meanings already read correctly together, it is NOT an expre
 }
 
 impl OpenAiEvaluator {
-    /// Glosses every word of a text and extracts its expressions.
+    /// Glosses every word of a section and extracts its expressions. The model
+    /// numbers exactly the section's words, as the caller cut them.
     pub async fn gloss(
         &self,
-        text_value: &str,
+        section: GlossSection<'_>,
         endpoint: &LlmEndpoint,
         language: &str,
         translation_target: &str,
         with_pos: bool,
         token: &CancelToken,
     ) -> Result<TextGlosses, CoreError> {
-        let words = words_of(text_value);
+        let words = section.words;
         if words.is_empty() {
             return Ok(TextGlosses {
                 words: Vec::new(),
@@ -168,7 +158,7 @@ impl OpenAiEvaluator {
                 sections: None,
             });
         }
-        let messages = gloss_messages(text_value, &words, language, translation_target, with_pos);
+        let messages = gloss_messages(section.text, words, language, translation_target, with_pos);
         let budget = (words.len() * TOKENS_PER_GLOSS + REASONING_HEADROOM).max(MIN_GLOSS_TOKENS);
         let raw = self
             .chat_completion(endpoint, &messages, gloss_options(budget as u32), token)

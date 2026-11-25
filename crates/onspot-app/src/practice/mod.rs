@@ -8,6 +8,7 @@
 //! adapter land next; the ports and persistence order are already fixed.
 
 mod config;
+mod correction_title;
 mod persist;
 mod view;
 
@@ -26,7 +27,10 @@ use time::format_description::well_known::Rfc3339;
 use time::OffsetDateTime;
 
 pub use config::PracticeConfig;
-pub use view::{AttemptView, ErrorView, PracticePhase, PracticeSnapshot, ProgressView, PromptView};
+pub use view::{
+    AttemptView, CorrectionView, ErrorView, PracticePhase, PracticeSnapshot, ProgressView,
+    PromptView,
+};
 
 /// Every outward capability one practice run needs.
 pub struct PracticePorts {
@@ -124,10 +128,7 @@ impl RunPracticeSession {
                 .list_corrections(&attempt.id)
                 .await
                 .map_err(persist::store)?;
-            views.push(AttemptView {
-                attempt: attempt.clone(),
-                corrections,
-            });
+            views.push(AttemptView::new(attempt.clone(), corrections));
         }
 
         let prompt = attempts
@@ -849,10 +850,10 @@ impl RunPracticeSession {
         {
             let mut inner = self.lock();
             inner.snapshot.session_id = Some(persisted.session_id.clone());
-            inner.snapshot.attempts.push(AttemptView {
-                attempt: persisted.attempt.clone(),
-                corrections: persisted.corrections,
-            });
+            inner.snapshot.attempts.push(AttemptView::new(
+                persisted.attempt.clone(),
+                persisted.corrections,
+            ));
             inner.snapshot.active_attempt_id = Some(persisted.attempt.id.clone());
             inner.snapshot.phase = PracticePhase::Idle;
             inner.snapshot.status_text.clear();
@@ -1031,11 +1032,13 @@ impl RunPracticeSession {
             )
         };
 
+        playback.stop();
+        // Only a take in progress holds the microphone; with none, asking the driver to
+        // release it is a round trip for nothing (deleting or leaving an idle session).
         if let Some(token) = token {
             token.cancel();
+            let _ = capture.cancel().await;
         }
-        playback.stop();
-        let _ = capture.cancel().await;
     }
 
     fn lock(&self) -> MutexGuard<'_, Inner> {

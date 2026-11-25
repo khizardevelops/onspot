@@ -21,4 +21,7 @@ When a bug is fixed, move it to the archive under a dated heading and remove it 
   Once a session has started in a language, it cannot switch.
 
 - [ ] highlighting words makes them really blurry
-- [ ] current component lib problem: docs/scratch/neosvelte_component_lib_problem.md
+- [x] current component lib problem: docs/scratch/neosvelte_component_lib_problem.md. Solved
+  2026-11-23: every part is on Ark UI and neo-svelte is removed (all steps of
+  `docs/prompts/claude_plan_ui_fix.md`, at the maintainer's word). Every workaround that note lists
+  is gone; placement under the interface scale is `src/lib/components/ui/positioning.ts`.

@@ -3,7 +3,9 @@
 <script lang="ts">
 	/**
 	 * Settings → Usage: how much of each cloud service's limit or credit is
-	 * left, per model or per account as the provider counts it.
+	 * left, per model or per account as the provider counts it. Each service
+	 * leads with its bottom line in takes ("Enough for about 80 more takes
+	 * today"), then the meters behind it.
 	 */
 	import {
 		accountsLoadingStore as accountsLoading,
@@ -17,9 +19,9 @@
 	} from '#lib/usage/view.js';
 	import { formatAgo } from '#lib/usage/format.js';
 	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
+	import SettingSelect from '#lib/components/settings/SettingSelect.svelte';
 	import UsageMeterRow from '#lib/components/settings/UsageMeterRow.svelte';
-	import { NeoButton } from '@dvcol/neo-svelte/buttons';
-	import { NeoPill } from '@dvcol/neo-svelte/pill';
+	import Button from '#lib/components/ui/Button.svelte';
 	import { AlertTriangle, ExternalLink, Loader2, RefreshCw } from '@lucide/svelte';
 
 	interface Props {
@@ -29,18 +31,19 @@
 
 	let { visible }: Props = $props();
 
-	const SCOPE_LABEL: Record<ServiceUsage['scope'], string> = {
-		model: 'Per model',
-		account: 'Per account',
-		local: 'On your device'
+	/** How the provider counts, after the capability; a device has no limits to explain. */
+	const SCOPE_NOTE: Record<ServiceUsage['scope'], string | null> = {
+		model: 'limits per model',
+		account: 'limits per account',
+		local: null
 	};
 
 	const hasCloudService = $derived($usageServices.some((service) => service.scope !== 'local'));
 
 	/**
-	 * The model each per-model card shows, by capability. A card shows the model
-	 * in use until the learner picks another, and goes back to the model in use
-	 * whenever Settings switches to a different one.
+	 * The model each per-model service shows, by capability. A service shows
+	 * the model in use until the learner picks another, and goes back to the
+	 * model in use whenever Settings switches to a different one.
 	 */
 	let pickedModels = $state<Record<string, string>>({});
 	/** The model in use per capability when last seen; not reactive, only compared. */
@@ -70,95 +73,100 @@
 		pickedModels[service.capability] = model;
 	}
 
+	/** The model picker's choices; the open list marks the models the current setup uses. */
+	function modelOptions(service: ServiceUsage) {
+		return service.models.map((model) => ({
+			value: model.model,
+			label: model.label,
+			description: model.inUse ? 'In use' : undefined
+		}));
+	}
+
+	/** A stable element id from a capability name ("Speech-to-text" → "speech-to-text"). */
+	function slugOf(capability: string): string {
+		return capability.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+	}
+
 	$effect(() => {
 		if (visible) void refreshAccountUsage();
 	});
 </script>
 
 <SettingsSection id="usage" title="Usage and limits">
-	<div class="flex flex-col gap-2 border-b py-3.5 @md/field-group:flex-row @md/field-group:items-center @md/field-group:justify-between">
-		<p class="max-w-md text-xs leading-normal text-muted-foreground">
-			What is left of each cloud service you use, counted the way the provider limits it.
+	<div class="usage-intro">
+		<p>
+			What each cloud service has left, as its provider counts it.
 			{#if $accountsReadAt}Account figures updated {formatAgo($accountsReadAt, $usageClock)}.{/if}
 		</p>
 		{#if hasCloudService}
-			<NeoButton rounded class="small-button shrink-0" disabled={$accountsLoading} onclick={() => void refreshAccountUsage(true)}>
-				{#snippet icon()}{#if $accountsLoading}<Loader2 size={14} class="animate-spin" />{:else}<RefreshCw size={14} />{/if}{/snippet}
+			<Button class="small-button shrink-0" disabled={$accountsLoading} onclick={() => void refreshAccountUsage(true)}>
+				{#snippet icon()}{#if $accountsLoading}<Loader2 size={16} class="animate-spin" />{:else}<RefreshCw size={16} />{/if}{/snippet}
 				Refresh
-			</NeoButton>
+			</Button>
 		{/if}
 	</div>
 
 	{#each $usageServices as service (service.capability)}
 		{@const shown = shownModel(service)}
 		{@const view: UsageView = shown ?? service}
-		<article class="usage-service border-b py-4 last:border-b-0" aria-labelledby={`usage-${service.capability}`}>
-			<div class="flex flex-wrap items-start justify-between gap-2">
+		{@const slug = slugOf(service.capability)}
+		{@const scopeNote = SCOPE_NOTE[service.scope]}
+		<article class="usage-service" aria-labelledby={`usage-${slug}`}>
+			<div class="service-heading">
 				<div class="min-w-0">
-					<p class="eyebrow">{service.capability}</p>
-					<h3 id={`usage-${service.capability}`} class="mt-0.5 text-sm font-semibold break-words">
-						{service.provider} <span class="font-normal text-muted-foreground">· {service.subject}</span>
+					<p class="service-capability">{service.capability}{#if scopeNote}{` · ${scopeNote}`}{/if}</p>
+					<h3 id={`usage-${slug}`}>
+						{service.provider} <span class="service-subject">· {service.subject}</span>
 					</h3>
 				</div>
-				<NeoPill size="small" rounded elevation={0} tinted class="scope-pill">{SCOPE_LABEL[service.scope]}</NeoPill>
+				{#if service.models.length > 1 && shown}
+					<SettingSelect
+						id={`usage-model-${slug}`}
+						label={`${service.capability}: showing limits for`}
+						options={modelOptions(service)}
+						value={shown.model}
+						onchange={(model) => pickModel(service, model)}
+					/>
+				{/if}
 			</div>
 
-			{#if service.models.length > 1 && shown}
-				<div class="mt-3 flex flex-wrap gap-1.5" role="group" aria-label={`${service.provider} models`}>
-					{#each service.models as model (model.model)}
-						<NeoButton
-							rounded
-							class="model-chip"
-							aria-pressed={model.model === shown.model}
-							title={model.model}
-							onclick={() => pickModel(service, model.model)}
-						>
-							{model.label}
-							{#if model.inUse}<span class="in-use-mark">In use</span>{/if}
-						</NeoButton>
-					{/each}
-				</div>
-			{/if}
-
 			{#if shown}
-				<p class="model-id mt-2.5 text-xs">
-					<span class="font-mono">{shown.model}</span>{#if !shown.inUse}{' · not the model you use now'}{/if}
-				</p>
+				<p class="meta mt-1">{shown.model}{#if !shown.inUse}{' · not in use'}{/if}</p>
 			{/if}
 
 			{#if service.loading}
-				<p class="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground"><Loader2 class="size-3.5 animate-spin" /> Reading usage…</p>
+				<p class="service-line text-muted-foreground"><Loader2 class="size-3.5 animate-spin" /> Reading usage…</p>
 			{/if}
 
 			{#if service.error}
-				<p class="mt-3 flex items-start gap-1.5 text-xs text-[var(--error)]">
+				<p class="service-line text-[var(--error)]">
 					<AlertTriangle class="mt-0.5 size-3.5 shrink-0" /><span class="break-words">{service.error}</span>
 				</p>
 			{/if}
 
+			{#if view.estimate}
+				<p class="usage-estimate">{view.estimate}</p>
+			{/if}
+
+			{#if service.balance}
+				<p class="usage-balance">{service.balance}</p>
+			{/if}
+
 			{#if view.meters.length > 0}
-				<div class="mt-3 grid gap-3.5">
+				<div class="usage-meters">
 					{#each view.meters as meter (meter.label)}
 						<UsageMeterRow {meter} provider={service.provider} now={$usageClock} />
 					{/each}
 				</div>
 			{/if}
 
-			{#if service.balance}
-				<p class="mt-3 text-sm"><span class="font-semibold">{service.balance}</span></p>
-			{/if}
-
-			{#if view.estimate}
-				<p class="usage-estimate mt-3 text-sm leading-relaxed">{view.estimate}</p>
-			{/if}
-
 			{#each view.notes as note (note)}
-				<p class="usage-note mt-2 text-xs leading-normal">{note}</p>
+				<p class="usage-note">{note}</p>
 			{/each}
 
 			{#if service.dashboard}
-				<a class="settings-link mt-2 inline-flex items-center gap-1 text-xs" href={service.dashboard.url} target="_blank" rel="noreferrer">
-					{service.dashboard.label} <ExternalLink class="size-3" />
+				<a class="ink-link settings-link usage-link" href={service.dashboard.url} target="_blank" rel="noreferrer">
+					{service.dashboard.label} <ExternalLink size={14} aria-hidden="true" />
 				</a>
 			{/if}
 		</article>
@@ -166,46 +174,93 @@
 </SettingsSection>
 
 <style>
-	.usage-service,
-	.border-b {
-		border-color: var(--border);
+	/* The intro and Refresh share one row at every width: the button never stretches across a phone. */
+	.usage-intro {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding-block: 1rem;
+		border-bottom: 1px solid var(--border);
+		color: var(--muted-foreground);
+		font-size: 0.8125rem;
+		line-height: 1.25rem;
+		text-wrap: pretty;
+	}
+
+	.usage-service {
+		padding-block: 1rem;
+		border-bottom: 1px solid var(--border);
+	}
+	.usage-service:last-child {
+		border-bottom: 0;
+	}
+
+	/* The service on the left, the model picker on the right; the picker drops under it on a phone. */
+	.service-heading {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 0.5rem 1rem;
+	}
+	.service-capability {
+		color: var(--muted-foreground);
+		font-size: 0.8125rem;
+		line-height: 1.25rem;
 	}
 	/* neo's theme styles bare headings outside any layer; restore ours. */
 	h3 {
-		margin: 0.125rem 0 0;
+		margin: 0;
 		font-size: 0.875rem;
 		line-height: 1.25rem;
+		font-weight: 500;
+		overflow-wrap: anywhere;
 	}
+	.service-subject {
+		color: var(--muted-foreground);
+		font-weight: 400;
+	}
+
+	.service-line {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.375rem;
+		margin-top: 0.75rem;
+		font-size: 0.8125rem;
+		line-height: 1.25rem;
+	}
+
+	/* The bottom line in takes: the first thing a learner reads about a service. */
 	.usage-estimate {
+		margin-top: 0.75rem;
 		color: var(--foreground);
+		font-size: 0.875rem;
+		line-height: 1.375rem;
+		text-wrap: pretty;
 	}
-	/* Small secondary text on the frosted card: the darker mix keeps it above 4.5:1 (see decisions.md). */
-	.usage-note {
-		color: color-mix(in srgb, var(--foreground) 62%, var(--muted-foreground));
-	}
-	/* Model chips: compact, and the selected one takes the app's accent border via aria-pressed. */
-	:global(.neo-button.model-chip) {
-		height: 30px;
-		gap: 6px;
-		padding: 0 11px;
+	.usage-balance {
+		margin-top: 0.75rem;
+		font-family: var(--font-mono);
 		font-size: 0.8125rem;
 		font-weight: 500;
+		font-variant-numeric: tabular-nums;
 	}
-	.in-use-mark {
-		margin-left: 0.375rem;
-		font-size: 0.625rem;
-		font-weight: 700;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--brand);
+
+	.usage-meters {
+		display: grid;
+		gap: 0.75rem;
+		margin-top: 1rem;
 	}
-	.model-id {
-		color: color-mix(in srgb, var(--foreground) 62%, var(--muted-foreground));
+
+	.usage-note {
+		margin-top: 0.75rem;
+		color: var(--muted-foreground);
+		font-size: 0.8125rem;
+		line-height: 1.25rem;
 	}
-	:global(.neo-pill.scope-pill) {
-		height: 20px;
-		padding: 0 8px;
-		font-size: 0.6875rem;
-		font-weight: 600;
+	.usage-link {
+		margin-top: 0.75rem;
+		font-size: 0.8125rem;
 	}
 </style>

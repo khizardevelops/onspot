@@ -10,6 +10,7 @@
 		paperTextureFragmentShader,
 		type PaperTextureParams
 	} from '@paper-design/shaders';
+	import { createStore, get as getEntry, set as setEntry } from 'idb-keyval';
 
 	/** Paper Shaders' own "Default" preset (from `@paper-design/shaders-react`). */
 	export const PAPER_DEFAULTS: Required<Omit<PaperTextureParams, 'image' | 'speed' | 'frame'>> = {
@@ -47,8 +48,33 @@
 		drops: 0.4
 	};
 
-	/** Bump when the rendering changes so stale textures are not reused. */
-	const CACHE_NAME = 'onspot-paper-v1';
+	/**
+	 * Rendered textures, kept in IndexedDB. The Cache API was used first, but
+	 * it only takes http(s) URLs: in the desktop app (`tauri://`) every `put`
+	 * was rejected, so each launch and each larger window rendered again.
+	 * Bump the database name when the rendering changes so stale textures are
+	 * not reused.
+	 */
+	const TEXTURE_DATABASE = 'onspot-paper-v2';
+	const TEXTURE_TABLE = 'textures';
+	/** The Cache API store of earlier versions; deleted once, best effort. */
+	const RETIRED_CACHE_NAME = 'onspot-paper-v1';
+
+	let textureStore: ReturnType<typeof createStore> | null = null;
+	function textures(): ReturnType<typeof createStore> | null {
+		if (typeof indexedDB === 'undefined') return null;
+		textureStore ??= createStore(TEXTURE_DATABASE, TEXTURE_TABLE);
+		return textureStore;
+	}
+
+	let retiredCacheDeleted = false;
+	function deleteRetiredCache(): void {
+		if (retiredCacheDeleted || typeof caches === 'undefined') return;
+		retiredCacheDeleted = true;
+		caches.delete(RETIRED_CACHE_NAME).catch(() => {
+			// Not every origin may use the Cache API (`tauri://` cannot); nothing was stored there.
+		});
+	}
 	/** Textures render at a size rounded up to this step, so small resizes reuse them. */
 	const SIZE_STEP = 256;
 
@@ -117,9 +143,18 @@
 			u_offsetY: p.offsetY,
 			u_originX: p.originX,
 			u_originY: p.originY,
-			u_worldWidth: p.worldWidth,
-			u_worldHeight: p.worldHeight
+			...worldSizeUniforms(p.worldWidth, p.worldHeight)
 		};
+	}
+
+	/**
+	 * The world size, only when one is set. At 0 (the default) the vertex
+	 * shader falls back to the canvas size, GL drops the unused uniforms, and
+	 * setting them anyway logged "Uniform location … not found" on every render.
+	 */
+	function worldSizeUniforms(worldWidth: number, worldHeight: number): Record<string, number> {
+		const hasWorldSize = worldWidth > 0 || worldHeight > 0;
+		return hasWorldSize ? { u_worldWidth: worldWidth, u_worldHeight: worldHeight } : {};
 	}
 
 	const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
@@ -183,21 +218,46 @@
 
 	const inMemory = new Map<string, Promise<string>>();
 
-	/** Object URL of the texture: from memory, the Cache API, or one fresh render. */
+	/** A texture saved earlier, or null when there is none or storage is unavailable. */
+	async function savedTexture(key: string): Promise<Blob | null> {
+		const store = textures();
+		if (!store) return null;
+		try {
+			const saved = await getEntry<Blob>(key, store);
+			return saved instanceof Blob ? saved : null;
+		} catch (error) {
+			console.warn('[paper] could not read a saved texture', error);
+			return null;
+		}
+	}
+
+	/** Saves a texture for later launches; a failure only means rendering it again next time. */
+	async function saveTexture(key: string, texture: Blob): Promise<void> {
+		const store = textures();
+		if (!store) return;
+		try {
+			await setEntry(key, texture, store);
+		} catch (error) {
+			console.warn('[paper] could not save the texture', error);
+		}
+	}
+
+	/** Object URL of the texture: from memory, IndexedDB, or one fresh render. */
 	function textureUrl(params: PaperTextureParams, width: number, height: number, prewarm = false): Promise<string> {
 		const w = Math.max(SIZE_STEP, Math.ceil(width / SIZE_STEP) * SIZE_STEP);
 		const h = Math.max(SIZE_STEP, Math.ceil(height / SIZE_STEP) * SIZE_STEP);
-		const key = `/__paper__/${w}x${h}@${window.devicePixelRatio || 1}/${encodeURIComponent(JSON.stringify(params))}`;
+		const key = `${w}x${h}@${window.devicePixelRatio || 1}/${JSON.stringify(params)}`;
 		let url = inMemory.get(key);
 		if (!url) {
 			url = (async () => {
-				const cache = typeof caches === 'undefined' ? null : await caches.open(CACHE_NAME).catch(() => null);
-				const hit = await cache?.match(key);
-				if (hit) return URL.createObjectURL(await hit.blob());
+				deleteRetiredCache();
+				const saved = await savedTexture(key);
+				if (saved) return URL.createObjectURL(saved);
+
 				if (prewarm) await whenIdle();
-				const blob = await queueRender(() => renderTexture(params, w, h));
-				void cache?.put(key, new Response(blob, { headers: { 'Content-Type': blob.type } }));
-				return URL.createObjectURL(blob);
+				const rendered = await queueRender(() => renderTexture(params, w, h));
+				void saveTexture(key, rendered);
+				return URL.createObjectURL(rendered);
 			})();
 			url.catch(() => inMemory.delete(key));
 			inMemory.set(key, url);
@@ -231,12 +291,33 @@
 	let url = $state<string | null>(null);
 	let size = $state({ width: 0, height: 0 });
 
+	/**
+	 * The size a texture must cover: the surface, but at least the whole screen
+	 * (in the same CSS pixels), so maximising the window never renders a new one.
+	 * It renders on the GPU and is read back on the main thread, which froze the
+	 * desktop app for 0.5–0.9 s on each maximise (2026-11-21).
+	 */
+	function coveredSize(rect: DOMRect): { width: number; height: number } {
+		// A phone or tablet turns: its screen's width and height swap, and the
+		// landscape page needed a wider texture than portrait had, rendered mid-
+		// rotation (a 358 ms frame on a phone). There the texture covers the long
+		// side both ways, so turning the device reuses it.
+		const turns = matchMedia('(pointer: coarse)').matches;
+		const longSide = Math.max(screen.width, screen.height);
+		const screenWidth = turns ? longSide : screen.width;
+		const screenHeight = turns ? longSide : screen.height;
+		return {
+			width: Math.max(rect.width, screenWidth),
+			height: Math.max(rect.height, screenHeight)
+		};
+	}
+
 	onMount(() => {
 		const measure = () => {
-			const rect = host.getBoundingClientRect();
+			const needed = coveredSize(host.getBoundingClientRect());
 			// Only grow: a smaller window keeps using the larger texture.
-			if (rect.width > size.width || rect.height > size.height) {
-				size = { width: Math.max(rect.width, size.width), height: Math.max(rect.height, size.height) };
+			if (needed.width > size.width || needed.height > size.height) {
+				size = { width: Math.max(needed.width, size.width), height: Math.max(needed.height, size.height) };
 			}
 		};
 		let timer: ReturnType<typeof setTimeout> | undefined;

@@ -34,7 +34,11 @@ export interface CardPose {
 	transform: string;
 	filter: string;
 	opacity: number;
-	boxShadow: string;
+	/**
+	 * How high the card hovers over the pile, 0 (lying flat) to 1 (dropping
+	 * in): the stage crossfades a flat and a raised shadow by it.
+	 */
+	lift: number;
 	zIndex: number;
 	/** Out of sight (behind the header, or deep in the pile): not painted at all. */
 	hidden: boolean;
@@ -72,15 +76,16 @@ const CARD_TILTS_DEG = [-0.3, 0.35, -0.2, 0.4] as const;
 const BASE_Z_INDEX = 10;
 
 /**
- * Card shadows, in the theme's shadow ink (`--stack-shadow-ink`, an RGB triple).
- * A resting card lies flat; a dropping card hovers above the pile.
+ * How high cards hover (see `CardPose.lift`). A buried card lies flat, the
+ * card on top sits a little proud of the pile and settles as it is covered,
+ * and a dropping card hovers fully. The shadows themselves are two fixed
+ * layers in AttemptStream: a box-shadow changed every frame repainted the
+ * whole card, text included (frames up to 266 ms in WebKitGTK, 2026-11-21).
  */
-const RESTING_SHADOW = shadow(4, 15, 0.02);
-const DROPPING_SHADOW = shadow(15, 35, 0.1);
-
-function shadow(offsetPx: number, blurPx: number, alpha: number): string {
-	return `0 ${offsetPx}px ${blurPx}px rgb(var(--stack-shadow-ink) / ${alpha})`;
-}
+const FLAT_LIFT = 0;
+const ON_TOP_LIFT = 0.75;
+const COVERED_LIFT = 0.35;
+const DROPPING_LIFT = 1;
 
 function clamp01(value: number): number {
 	return Math.max(0, Math.min(1, value));
@@ -131,7 +136,7 @@ export function cardPose(index: number, stack: StackPosition): CardPose {
 	let blurPx = 0;
 	let brightness = 1;
 	let opacity = 1;
-	let boxShadow = RESTING_SHADOW;
+	let lift = FLAT_LIFT;
 	let hidden = false;
 
 	if (index < activeIndex) {
@@ -150,11 +155,11 @@ export function cardPose(index: number, stack: StackPosition): CardPose {
 		scale = 1 - buryProgress * (1 - BURIED.scale);
 		blurPx = buryProgress * BURIED.blurPx;
 		brightness = 1 - buryProgress * (1 - BURIED.brightness);
-		boxShadow = shadow(10 - buryProgress * 5, 30 - buryProgress * 10, 0.08 - buryProgress * 0.04);
+		lift = ON_TOP_LIFT - buryProgress * (ON_TOP_LIFT - COVERED_LIFT);
 	} else if (index === activeIndex + 1) {
 		// Dropping in from behind the header; always crisp.
 		dropPercent = WAITING_DROP_PERCENT * (1 - fraction);
-		boxShadow = DROPPING_SHADOW;
+		lift = DROPPING_LIFT;
 		hidden = fraction === 0;
 	} else {
 		// Waiting behind the header.
@@ -168,7 +173,7 @@ export function cardPose(index: number, stack: StackPosition): CardPose {
 		transform: `translateY(${dropPercent}%) rotate(calc(${tilt}deg * var(--card-tilt, 1))) scale(${scale})`,
 		filter: sharp ? 'none' : `blur(${blurPx}px) brightness(${brightness})`,
 		opacity,
-		boxShadow,
+		lift,
 		zIndex,
 		hidden
 	};

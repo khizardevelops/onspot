@@ -24,27 +24,28 @@
 	 * anywhere else in the panel puts away, or, pinned, part of the panel that
 	 * stays open (see `stores/statsPin.svelte.ts`).
 	 */
-	import { quickCollapse } from '#lib/neo.js';
+	import { formatClock } from '#lib/utils/clock.js';
+	import { SHEET_LAYOUT_QUERY, SIDEBAR_LAYOUT_QUERY } from '#lib/practice/layout.js';
 	import { SwipeToDismiss } from '#lib/gestures/swipeToDismiss.js';
 	import { SwipeBetweenTabs, type TabStep } from '#lib/gestures/swipeBetweenTabs.js';
 	import { closeOnBack } from '#lib/platform/backButton.svelte.js';
 	import { setStatsPinned, statsPin } from '#lib/stores/statsPin.svelte.js';
 	import { untrack } from 'svelte';
-	import { flip } from 'svelte/animate';
-	import { fade, fly } from 'svelte/transition';
+	import { fade } from 'svelte/transition';
+	import { MediaQuery } from 'svelte/reactivity';
 	import type { Correction, CorrectionSeverity } from '#lib/adapters/db/index.js';
 	import type { AttemptView } from '#lib/stores/practice.js';
 	import { speakText } from '#lib/stores/practice.js';
 	import { practiceSession } from '#lib/stores/practiceSession.js';
-	import { correctionTitle, isDeletion, isInsertion } from '#lib/utils/corrections.js';
+	import { isDeletion, isInsertion } from '#lib/utils/corrections.js';
 	import { parseExplanation } from '#lib/adapters/llm/index.js';
 	import { directionForText } from '#lib/utils/words.js';
 	import { narrowestWidthKeepingLayout } from '#lib/utils/narrowestWidth.js';
-	import { NeoButton } from '@dvcol/neo-svelte/buttons';
-	import { NeoCollapse } from '@dvcol/neo-svelte/collapse';
-	import { NeoTab, NeoTabs } from '@dvcol/neo-svelte/nav';
-	import type { NeoMenuItem } from '@dvcol/neo-svelte/floating/menu';
-	import PopMenu from '#lib/components/PopMenu.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
+	import ToggleButton from '#lib/components/ui/ToggleButton.svelte';
+	import Collapsible from '#lib/components/ui/Collapsible.svelte';
+	import Tabs, { type TabItem } from '#lib/components/ui/Tabs.svelte';
+	import Menu, { type MenuItem } from '#lib/components/ui/Menu.svelte';
 	import {
 		ArrowRight,
 		ChartNoAxesColumn,
@@ -54,7 +55,6 @@
 		Lightbulb,
 		List,
 		ListFilter,
-		MessageSquareText,
 		PanelRightClose,
 		Pin,
 		TriangleAlert,
@@ -105,7 +105,6 @@
 	let knownAttemptId = $state<string | null>(null);
 	/** Pinned stats are open from the start. */
 	let statsOpen = $state(statsPin.pinned);
-	let filterMenuOpen = $state(false);
 
 	const CATEGORIES: Category[] = ['grammar', 'register', 'filler', 'style'];
 
@@ -147,6 +146,12 @@
 		{ id: 'suggestion', label: 'Suggestions', icon: Lightbulb }
 	] as const;
 
+	type SeverityFilter = (typeof SEVERITY_FILTERS)[number]['id'];
+
+	function isSeverityFilter(value: Filter): value is SeverityFilter {
+		return SEVERITY_FILTERS.some((option) => option.id === value);
+	}
+
 	const EXAM_BADGE: Record<string, string> = {
 		'strictly-avoid': 'Avoid in exam',
 		avoid: 'Avoid in exam',
@@ -164,6 +169,17 @@
 		};
 	});
 
+	/** The severity filter's tabs: an icon with its count, named in words for screen readers; an empty one is quieter. */
+	const severityTabs = $derived<TabItem[]>(
+		SEVERITY_FILTERS.map((option) => ({
+			value: option.id,
+			label: option.label,
+			ariaLabel: `${option.label}: ${counts[option.id]}`,
+			title: option.label,
+			attributes: { 'data-severity': option.id, 'data-empty': counts[option.id] === 0 ? '' : undefined }
+		}))
+	);
+
 	const categoryCounts = $derived.by(() => {
 		const list = attempt?.corrections ?? [];
 		return Object.fromEntries(
@@ -180,11 +196,12 @@
 		return list.filter((item) => item.category === filter);
 	});
 
+	/** The session's figures, in the order the stats sheet lists them; errors are status-coloured once there are any. */
 	const STATS = $derived([
-		{ label: 'Takes', value: String(stats.attempts) },
-		{ label: 'Words', value: String(stats.words) },
-		{ label: 'Time', value: fmtTime(stats.time) },
-		{ label: 'Errors', value: String(stats.errors), alert: stats.errors > 0 }
+		{ label: 'Takes', value: stats.attempts.toLocaleString('en') },
+		{ label: 'Words', value: stats.words.toLocaleString('en') },
+		{ label: 'Time', value: formatClock(stats.time) },
+		{ label: 'Errors', value: stats.errors.toLocaleString('en'), alert: stats.errors > 0 }
 	]);
 
 	$effect(() => {
@@ -222,8 +239,15 @@
 
 	let list = $state<HTMLElement>();
 
+	/*
+	 * Only the desktop sidebar takes the narrowest width that keeps its layout;
+	 * below it the panel is a full-width sheet. Watching its content there cost
+	 * a style read on every change for nothing (every card of a filter swap).
+	 */
+	const sidebarLayout = new MediaQuery(SIDEBAR_LAYOUT_QUERY);
+
 	$effect(() => {
-		if (!shell || !list) return;
+		if (!shell || !list || !sidebarLayout.current) return;
 		const panel = shell;
 		const scroller = list;
 		let frame = 0;
@@ -297,7 +321,6 @@
 	 * the Practice page's layout; on desktop it is a sidebar with its own close
 	 * button and bookmark.
 	 */
-	const SHEET_LAYOUT_QUERY = '(max-width: 1023px)';
 
 	let statsSheet = $state<HTMLElement>();
 
@@ -368,8 +391,15 @@
 	}
 
 	/** The header's name opens the filter by type (grammar, register, …). */
-	const filterItems = $derived<NeoMenuItem[]>([
-		{ value: 'all', label: 'All feedback', after: filterCount, divider: { bottom: true } },
+	const filterItems = $derived<MenuItem[]>([
+		{
+			value: 'all',
+			label: 'All feedback',
+			after: filterCount,
+			divider: { bottom: true },
+			type: 'radio',
+			checked: filter === 'all'
+		},
 		{
 			value: 'type',
 			label: 'Feedback type',
@@ -378,12 +408,13 @@
 				value: category,
 				label: CATEGORY_LABEL[category],
 				after: filterCount,
-				color: filter === category ? 'primary' : undefined
+				type: 'radio' as const,
+				checked: filter === category
 			}))
 		}
 	]);
 
-	function onFilterSelect(item: NeoMenuItem): void {
+	function onFilterSelect(item: MenuItem): void {
 		filter = item.value as Filter;
 	}
 
@@ -401,12 +432,15 @@
 		if (live) void speakText(text);
 	}
 
-	function fmtTime(seconds: number): string {
-		const mins = Math.floor(seconds / 60);
-		const secs = Math.floor(seconds % 60);
-		return `${mins}:${String(secs).padStart(2, '0')}`;
-	}
 </script>
+
+{#snippet severityTab(tab: TabItem)}
+	{@const option = SEVERITY_FILTERS.find((candidate) => candidate.id === tab.value) ?? SEVERITY_FILTERS[0]}
+	<span class="filter-segment" aria-hidden="true">
+		<option.icon size={14} />
+		<span class="filter-count">{counts[option.id]}</span>
+	</span>
+{/snippet}
 
 {#snippet filterCount({ item }: { item: { value: unknown } })}
 	{@const value = item.value as Filter}
@@ -418,7 +452,7 @@
 
 <aside
 	bind:this={shell}
-	class="feedback-shell relative flex min-h-0 flex-col overflow-hidden border-t lg:border-t-0 lg:border-l"
+	class="feedback-shell relative flex min-h-0 flex-col overflow-hidden border-t"
 	style:--feedback-content-width={contentWidth === null ? undefined : `${contentWidth}px`}
 	data-state={open ? 'open' : 'closed'}
 	inert={!open}
@@ -433,163 +467,153 @@
 		<header class="feedback-paper" data-keep-layout>
 			<!-- The sheet's grip (below desktop): swiping down from it, or anywhere on the toolbar, closes the sheet. -->
 			<span class="sheet-grip" aria-hidden="true"></span>
-			<PopMenu items={filterItems} bind:open={filterMenuOpen} placement="bottom-start" onSelect={onFilterSelect} rounded>
-				<button type="button" class="filter-name" aria-label={`Showing ${FILTER_LABEL[filter]}. Filter by type`} aria-expanded={filterMenuOpen}>
-					<ListFilter class="filter-name-icon size-4 shrink-0" />
-					{#key filter}<span class="filter-name-label truncate" data-keep-layout in:fade={{ duration: 150 }}>{FILTER_LABEL[filter]}</span>{/key}
-					<ChevronDown class="size-3.5 shrink-0 opacity-60" />
-				</button>
-			</PopMenu>
-
-			<!-- neo tabs: an inset track; each segment is an icon with its count beside it, the chosen one raised. -->
-			<div class="filter-track custom-selection">
-				<NeoTabs
-					active={filter === 'all' || filter === 'error' || filter === 'warning' || filter === 'suggestion' ? filter : undefined}
-					onchange={(id) => {
-						// A by-type filter leaves no tab active; neo echoes that as `undefined`.
-						if (id) filter = id as Filter;
-					}}
-					aria-label="Filter feedback by severity"
-					elevation={-2}
-					rounded
-					dim={false}
-				>
-					{#each SEVERITY_FILTERS as option (option.id)}
-						{@const Icon = option.icon}
-						{@const count = counts[option.id]}
-						<NeoTab
-							tabId={option.id}
-							data-severity={option.id}
-							title={option.label}
-							aria-label={`${option.label}: ${count}`}
-							tabProps={{ class: `filter-key${count === 0 ? ' empty' : ''}` }}
-						>
-							<span class="filter-segment" aria-hidden="true">
-								<Icon size={14} strokeWidth={2.2} />
-								<span class="filter-count">{count}</span>
-							</span>
-						</NeoTab>
-					{/each}
-				</NeoTabs>
+			<div class="filter-menu">
+				<Menu items={filterItems} placement="bottom-start" onSelect={onFilterSelect}>
+					{#snippet trigger(props)}
+						<button {...props} type="button" class="filter-name" aria-label={`Showing ${FILTER_LABEL[filter]}. Filter by type`}>
+							<ListFilter class="filter-name-icon size-4 shrink-0" />
+							{#key filter}<span class="filter-name-label truncate" data-keep-layout in:fade={{ duration: 150 }}>{FILTER_LABEL[filter]}</span>{/key}
+							<ChevronDown class="size-3.5 shrink-0 opacity-60" />
+						</button>
+					{/snippet}
+				</Menu>
 			</div>
 
-			<span class="toolbar-divider" aria-hidden="true"></span>
+			<!-- The severity filter: tabs, each an icon with its count beside it. A by-type filter leaves none selected. A new session has nothing to filter yet. -->
+			{#if attempt}
+				<div class="filter-track custom-selection">
+					<Tabs
+						aria-label="Filter feedback by severity"
+						tabs={severityTabs}
+						value={isSeverityFilter(filter) ? filter : null}
+						onValueChange={(id) => (filter = id as Filter)}
+						tab={severityTab}
+					/>
+				</div>
+
+				<span class="toolbar-divider" aria-hidden="true"></span>
+			{/if}
 
 			<div class="toolbar-actions">
-				<NeoButton
-					text
-					rounded
-					class="toolbar-action {statsOpen ? 'is-selected' : ''}"
-					aria-label={statsOpen ? 'Hide session stats' : 'Show session stats'}
-					aria-expanded={statsOpen}
-					aria-controls="session-stats"
-					title="Session stats"
-					onclick={() => (statsOpen = !statsOpen)}
-				>
-					{#snippet icon()}<ChartNoAxesColumn size={16} strokeWidth={2.2} />{/snippet}
-				</NeoButton>
-				<NeoButton text rounded class="toolbar-action" aria-label="Close feedback" title="Close" onclick={() => (open = false)}>
+				{#if attempt}
+					<Button
+						variant="text"
+						class="toolbar-action {statsOpen ? 'is-selected' : ''}"
+						aria-label={statsOpen ? 'Hide session stats' : 'Show session stats'}
+						aria-expanded={statsOpen}
+						aria-controls="session-stats"
+						title="Session stats"
+						onclick={() => (statsOpen = !statsOpen)}
+					>
+						{#snippet icon()}<ChartNoAxesColumn size={16} />{/snippet}
+					</Button>
+				{/if}
+				<Button variant="text" class="toolbar-action" aria-label="Close feedback" title="Close" onclick={() => (open = false)}>
 					{#snippet icon()}
 						<PanelRightClose class="close-rail-icon" size={16} />
 						<ChevronDown class="close-sheet-icon" size={16} />
 					{/snippet}
-				</NeoButton>
+				</Button>
 			</div>
 		</header>
 
 		<div class="feedback-list" class:stats-room={statsOpen && !statsPin.pinned} bind:this={list}>
 			{#if !attempt}
-				<div class="list-note" data-keep-layout in:fade={{ duration: 240 }}>
-					<MessageSquareText class="size-5" />
-					<p class="font-medium text-foreground">Feedback lives here</p>
-					<p>Select an attempt after your first recording.</p>
-				</div>
+				<p class="list-note" data-keep-layout in:fade={{ duration: 240 }}>Corrections from your first take are noted here</p>
 			{:else if attempt.corrections.length === 0}
 				<div class="list-note" data-keep-layout in:fade={{ duration: 280 }}>
-					<span class="clean-mark grid place-items-center"><Check class="size-5" /></span>
-					<p class="font-medium text-foreground">Clean take</p>
-					<p>Nothing needs correcting.</p>
+					<p class="list-note-title">Clean take</p>
+					<p>Nothing needs correcting</p>
 				</div>
 			{:else if corrections.length === 0}
-				<p class="list-note" data-keep-layout in:fade={{ duration: 180 }}>Nothing in this filter.</p>
+				<p class="list-note" data-keep-layout in:fade={{ duration: 180 }}>No corrections of this kind</p>
 			{:else}
-				<ul class="feedback-cards">
-					{#each corrections as correction (correction.id)}
-						{@const expanded = expandedId === correction.id}
-						<li
-							data-correction-id={correction.id}
-							animate:flip={{ duration: 220 }}
-							in:fly={{ y: 8, duration: 220 }}
-							out:fade={{ duration: 120 }}
-							class="feedback-card"
-							data-text-section="feedback"
-							data-severity={correction.severity}
-							class:expanded
-							class:linked={correction.id === activeCorrectionId}
-						>
-							<button type="button" class="card-summary" data-keep-layout aria-expanded={expanded} onclick={() => select(correction, !expanded)}>
-								<!-- One row: title, category, chevron; the title wraps under itself. The card's paper shows its severity. -->
-								<span class="card-heading">
-									<span class="sr-only">{SEVERITY_LABEL[correction.severity]}:</span>
-									<span class="card-title">{correctionTitle(correction)}</span>
-									<span class="tag">{CATEGORY_LABEL[correction.category] ?? correction.category}</span>
-									<ChevronDown class="card-chevron size-4" />
-								</span>
-
-								<!-- One line: what was said, struck through, then what to say. -->
-								<span class="correction-line" dir={correctionLineDirection(correction)}>
-									{#if isDeletion(correction)}
-										<span class="wrong-text" dir={directionForText(correction.original)}>{correction.original}</span>
-										<span class="tag tag-remove">Remove</span>
-									{:else if isInsertion(correction)}
-										<span class="tag tag-add">Add</span>
-										<span class="right-text" dir={directionForText(correction.replacement)}>{correction.replacement}</span>
-									{:else}
-										<span class="wrong-text" dir={directionForText(correction.original)}>{correction.original}</span>
-										<ArrowRight class="correction-arrow size-3.5 shrink-0 opacity-50" />
-										<span class="right-text" dir={directionForText(correction.replacement)}>{correction.replacement}</span>
-									{/if}
-								</span>
-								{#if correction.replacementTranslation && !isDeletion(correction)}
-									<span class="card-gloss" dir="auto">{correction.replacementTranslation}</span>
-								{/if}
-							</button>
-
-							<NeoCollapse transition={quickCollapse} open={expanded} standalone>
-								<div class="card-details">
-									<!-- The model marks words in explanations as it does on the card; show them, never the tags. -->
-									{#if correction.explanation}
-										<p dir="auto">
-											{#each parseExplanation(correction.explanation) as part, position (position)}
-												{#if part.highlight === 'wrong'}<s class="mark-wrong">{part.text}</s>{:else if part.highlight}<strong class="mark-word">{part.text}</strong>{:else}{part.text}{/if}
-											{/each}
-										</p>
-									{/if}
-									{#if correction.formalAlternatives.length > 0}
-										<div class="mt-2 flex flex-wrap items-center gap-1.5">
-											<span class="text-xs text-faint">Try instead</span>
-											{#each correction.formalAlternatives as alternative (alternative)}
-												<span class="tag" dir={directionForText(alternative)}>{alternative}</span>
-											{/each}
-										</div>
-									{/if}
-									<div class="mt-2 flex flex-wrap items-center gap-3">
-										{#if correction.examStatus}
-											<span class="tag" class:tag-remove={correction.examStatus === 'strictly-avoid' || correction.examStatus === 'avoid'}>
-												{EXAM_BADGE[correction.examStatus] ?? correction.examStatus}
+				<!--
+					Another take, or another filter, replaces the whole list with one
+					fade. Cards used to fly in, fade out and slide (flip) one by one: a
+					take change started a transition per card, each forcing a restyle,
+					and a filter measured every card before and after, which dropped
+					frames of up to 121 ms on a phone.
+				-->
+				{#key `${attempt.id}:${filter}`}
+					<ul class="feedback-cards" in:fade={{ duration: 150 }}>
+						{#each corrections as correction (correction.id)}
+							{@const expanded = expandedId === correction.id}
+							<li
+								data-correction-id={correction.id}
+								class="feedback-card"
+								data-text-section="feedback"
+								data-severity={correction.severity}
+								class:expanded
+								class:linked={correction.id === activeCorrectionId}
+							>
+								<Collapsible open={expanded} onOpenChange={(open) => select(correction, open)}>
+									{#snippet trigger(triggerProps)}
+										<button {...triggerProps({ class: 'card-summary' })} data-keep-layout>
+											<!-- One row: title, category, chevron; the title wraps under itself. The card's paper shows its severity. -->
+											<span class="card-heading">
+												<span class="sr-only">{SEVERITY_LABEL[correction.severity]}:</span>
+												<span class="card-title">{correction.title}</span>
+												<span class="tag">{CATEGORY_LABEL[correction.category] ?? correction.category}</span>
+												<ChevronDown class="card-chevron size-4" />
 											</span>
+
+											<!-- One line: what was said, struck through, then what to say. -->
+											<span class="correction-line" dir={correctionLineDirection(correction)}>
+												{#if isDeletion(correction)}
+													<span class="wrong-text" dir={directionForText(correction.original)}>{correction.original}</span>
+													<span class="tag tag-remove">Remove</span>
+												{:else if isInsertion(correction)}
+													<span class="tag tag-add">Add</span>
+													<span class="right-text" dir={directionForText(correction.replacement)}>{correction.replacement}</span>
+												{:else}
+													<span class="wrong-text" dir={directionForText(correction.original)}>{correction.original}</span>
+													<ArrowRight class="correction-arrow size-3.5 shrink-0 opacity-50" />
+													<span class="right-text" dir={directionForText(correction.replacement)}>{correction.replacement}</span>
+												{/if}
+											</span>
+											{#if correction.replacementTranslation && !isDeletion(correction)}
+												<span class="card-gloss" dir="auto">{correction.replacementTranslation}</span>
+											{/if}
+										</button>
+									{/snippet}
+
+									<div class="card-details">
+										<!-- The model marks words in explanations as it does on the card; show them, never the tags. -->
+										{#if correction.explanation}
+											<p dir="auto">
+												{#each parseExplanation(correction.explanation) as part, position (position)}
+													{#if part.highlight === 'wrong'}<s class="mark-wrong">{part.text}</s>{:else if part.highlight}<strong class="mark-word">{part.text}</strong>{:else}{part.text}{/if}
+												{/each}
+											</p>
 										{/if}
-										{#if correction.speakText || correction.replacement}
-											<button type="button" class="pencil-link gap-1" onclick={() => hear(correction.speakText ?? correction.replacement)}>
-												<Volume2 class="size-3.5" /> Hear it
-											</button>
+										{#if correction.formalAlternatives.length > 0}
+											<!-- Other ways to say it are things to say: written in the takes' serif, not as tags. -->
+											<p class="alternatives">
+												<span class="alternatives-label">Try instead</span>
+												{#each correction.formalAlternatives as alternative, position (alternative)}
+													<span class="alternative" dir={directionForText(alternative)}>{alternative}</span>{#if position < correction.formalAlternatives.length - 1}<span class="alternatives-separator">, </span>{/if}
+												{/each}
+											</p>
 										{/if}
+										<div class="mt-2 flex flex-wrap items-center gap-3">
+											{#if correction.examStatus}
+												<span class="tag" class:tag-remove={correction.examStatus === 'strictly-avoid' || correction.examStatus === 'avoid'}>
+													{EXAM_BADGE[correction.examStatus] ?? correction.examStatus}
+												</span>
+											{/if}
+											{#if correction.speakText || correction.replacement}
+												<button type="button" class="ink-link hear-link" onclick={() => hear(correction.speakText ?? correction.replacement)}>
+													<Volume2 size={14} /> Hear it
+												</button>
+											{/if}
+										</div>
 									</div>
-								</div>
-							</NeoCollapse>
-						</li>
-					{/each}
-				</ul>
+								</Collapsible>
+							</li>
+						{/each}
+					</ul>
+				{/key}
 			{/if}
 		</div>
 
@@ -607,33 +631,32 @@
 			bind:this={statsSheet}
 		>
 			<div class="stats-header">
-				<span>Session stats</span>
+				<h2 class="stats-title">Session stats</h2>
 				<span class="stats-header-actions">
-					<button
-						type="button"
+					<ToggleButton
+						variant="text"
 						class="stats-action"
-						class:is-selected={statsPin.pinned}
-						aria-pressed={statsPin.pinned}
+						bind:pressed={() => statsPin.pinned, toggleStatsPin}
 						aria-label={statsPin.pinned ? 'Unpin session stats' : 'Keep session stats open'}
-						title={statsPin.pinned ? 'Unpin: a tap elsewhere puts the stats away' : 'Keep open: pin the stats to the panel'}
-						onclick={toggleStatsPin}
+						title={statsPin.pinned ? 'Unpin stats' : 'Keep stats open'}
 					>
 						<!-- One pin, filled in while pressed. -->
-						<Pin size={15} strokeWidth={2.2} fill={statsPin.pinned ? 'currentColor' : 'none'} />
-					</button>
-					<button type="button" class="stats-action" aria-label="Hide session stats" onclick={() => (statsOpen = false)}>
-						<ChevronDown size={16} strokeWidth={2.5} />
-					</button>
+						{#snippet icon()}<Pin size={16} fill={statsPin.pinned ? 'currentColor' : 'none'} />{/snippet}
+					</ToggleButton>
+					<Button variant="text" class="stats-action" aria-label="Hide session stats" onclick={() => (statsOpen = false)}>
+						{#snippet icon()}<ChevronDown size={16} />{/snippet}
+					</Button>
 				</span>
 			</div>
-			<div class="stats-row">
+			<!-- One ruled line of figures, label over figure, like the totals at the foot of a page. -->
+			<dl class="stats-figures">
 				{#each STATS as stat (stat.label)}
-					<div class="stat-card" data-keep-layout>
-						<span class="stat-label">{stat.label}</span>
-						<span class="stat-value" class:alert={stat.alert}>{stat.value}</span>
+					<div class="stats-figure" data-keep-layout>
+						<dt>{stat.label}</dt>
+						<dd class:alert={stat.alert}>{stat.value}</dd>
 					</div>
 				{/each}
-			</div>
+			</dl>
 		</section>
 </aside>
 
@@ -651,7 +674,6 @@
 	.feedback-shell {
 		--notebook: var(--background);
 		--pinned-paper: #fcfaf5;
-		--card-paper: #ffffff;
 		/*
 		 * Index stock gone a little yellow with age, and one aged stock per
 		 * severity: equally light and barely tinted, but with hues far apart
@@ -669,14 +691,15 @@
 		--ruled-blue: rgb(43 91 132 / 0.26);
 		--margin-red: rgb(229 168 161 / 0.75);
 		--binder-hole: #c5c0b4;
-		--neu-dark: #dcd7cb;
-		--neu-light: #ffffff;
-		--pinned-shadow: 0 12px 24px rgb(0 0 0 / 0.12), 0 4px 8px rgb(0 0 0 / 0.06), 0 2px 4px rgb(0 0 0 / 0.04);
-		--card-shadow: 0 8px 16px rgb(0 0 0 / 0.08), 0 2px 4px rgb(0 0 0 / 0.04), 0 0 0 1px rgb(0 0 0 / 0.03);
-		--card-shadow-lifted: 0 12px 24px rgb(0 0 0 / 0.12), 0 4px 8px rgb(0 0 0 / 0.06), 0 0 0 1px rgb(0 0 0 / 0.03);
+		/*
+		 * Card stock lies close to the page: a short, crisp shadow (the app's
+		 * relief), a little deeper for the note that is open. The pinned
+		 * toolbar sheet casts the same short shadow over the notes.
+		 */
+		--pinned-shadow: 0 1px 0 var(--index-hairline), 0 4px 6px -4px rgb(60 45 20 / 0.22);
+		--card-shadow: 0 1px 2px rgb(60 45 20 / 0.12), 0 3px 6px -3px rgb(60 45 20 / 0.16);
+		--card-shadow-lifted: 0 2px 3px rgb(60 45 20 / 0.12), 0 6px 10px -4px rgb(60 45 20 / 0.2);
 		--tape: rgb(240 235 220 / 0.85);
-		--label-tape: rgb(249 244 231 / 0.97);
-		--stat-edge: rgb(120 100 70 / 0.22);
 		/* A narrow margin: the holes and the red line, then the content, as close as they look right. */
 		--margin-at: 20px;
 		--content-start: 28px;
@@ -691,7 +714,6 @@
 		 */
 		--notebook: #24211d;
 		--pinned-paper: #2a2621;
-		--card-paper: #302c26;
 		--index-stock: #2d2821;
 		--error-stock: oklch(0.3 0.018 15);
 		--warning-stock: oklch(0.31 0.02 85);
@@ -705,24 +727,10 @@
 		--ruled-blue: rgb(140 170 210 / 0.14);
 		--margin-red: rgb(229 140 130 / 0.42);
 		--binder-hole: #0d0c0a;
-		--neu-dark: rgb(0 0 0 / 0.6);
-		--neu-light: rgb(255 240 215 / 0.08);
-		--pinned-shadow: 0 12px 24px rgb(0 0 0 / 0.45), 0 4px 8px rgb(0 0 0 / 0.3);
-		--card-shadow: 0 8px 16px rgb(0 0 0 / 0.35), 0 2px 4px rgb(0 0 0 / 0.25), 0 0 0 1px rgb(255 240 215 / 0.06);
-		--card-shadow-lifted: 0 12px 24px rgb(0 0 0 / 0.45), 0 4px 8px rgb(0 0 0 / 0.3), 0 0 0 1px rgb(255 240 215 / 0.08);
+		--pinned-shadow: 0 1px 0 var(--index-hairline), 0 4px 6px -4px rgb(0 0 0 / 0.6);
+		--card-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 3px 6px -3px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 240 215 / 0.06);
+		--card-shadow-lifted: 0 2px 3px rgb(0 0 0 / 0.45), 0 6px 10px -4px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 240 215 / 0.08);
 		--tape: rgb(200 185 150 / 0.3);
-		--label-tape: rgb(92 84 68 / 0.96);
-		--stat-edge: rgb(255 240 215 / 0.14);
-	}
-	:global([data-theme='dark']) .stats-sheet {
-		background-color: color-mix(in srgb, var(--notebook) 92%, #000);
-	}
-	:global([data-theme='dark']) .stat-card {
-		box-shadow:
-			inset 0 1px 0 rgb(255 240 215 / 0.06),
-			0 1px 1px rgb(0 0 0 / 0.4),
-			0 4px 8px -2px rgb(0 0 0 / 0.5),
-			0 10px 18px -8px rgb(0 0 0 / 0.55);
 	}
 	.feedback-shell[data-state='open']::before {
 		content: '';
@@ -753,18 +761,20 @@
 
 	/* ------------------------------------------------------------------ The pinned sheet */
 
+	/*
+	 * The pinned sheet is the panel's chrome: plain card stock with a hairline
+	 * under it. The ruling belongs to the page below; drawn across the sheet
+	 * it ran through the middle of its keys.
+	 */
 	.feedback-paper {
 		position: relative;
 		z-index: 20;
 		display: flex;
 		flex-shrink: 0;
 		align-items: center;
-		gap: 0.5rem;
 		padding: 0.5rem 0.625rem 0.5rem var(--content-start);
-		border-bottom: 2px solid rgb(0 0 0 / 0.08);
-		border-radius: 0 0 2px 2px;
+		border-bottom: 1px solid var(--index-hairline);
 		background-color: var(--pinned-paper);
-		background-image: repeating-linear-gradient(to bottom, transparent 0 24px, var(--ruled-blue) 24px 25px);
 		box-shadow: var(--pinned-shadow);
 	}
 	.feedback-paper::before {
@@ -795,7 +805,8 @@
 	.sheet-grip {
 		display: none;
 	}
-	@media (max-width: 1023px) {
+	/* SIDEBAR_LAYOUT condition, as in src/lib/practice/layout.ts */
+	@media not ((min-width: 1024px) or ((min-width: 700px) and (max-height: 520px))) {
 		.feedback-paper {
 			padding-top: 1rem;
 		}
@@ -812,28 +823,23 @@
 		}
 	}
 
-	/* The name of what is showing; it also opens the filter by type. */
+	/* The name of what is showing; it also opens the filter by type. A menu trigger, so the UI face. */
 	.filter-name {
 		position: relative;
 		z-index: 2;
 		display: inline-flex;
 		flex: 0 1 auto;
 		align-items: center;
-		gap: 3px;
+		gap: 4px;
 		min-width: 0;
 		height: var(--toolbar-height);
-		padding: 0 1px 0 0;
-		/* Room for the tape's torn right end, so it stops short of the filter track when the panel is snug. */
+		padding: 0;
 		margin-right: 4px;
-		isolation: isolate;
 		border: 0;
 		background: none;
 		color: var(--ink);
-		/* Written like a heading on the page: the app's serif, as in the takes. */
-		font-family: var(--font-serif);
 		font-size: 0.875rem;
-		font-weight: 600;
-		letter-spacing: -0.005em;
+		font-weight: 500;
 		text-align: left;
 		cursor: pointer;
 	}
@@ -841,36 +847,8 @@
 		display: none;
 		color: var(--muted-foreground);
 	}
-	/*
-	 * A strip of masking tape under the label, so the text sits on the tape
-	 * rather than across the sheet's ruled lines: opaque enough to hide them.
-	 * Crepe tape: fine creases across its width, paper grain, a soft sheen,
-	 * torn ends, a slight tilt and a lift. It reaches a little past the button
-	 * into the gaps around it, so it costs the label no room.
-	 */
-	.filter-name::before {
-		content: '';
-		position: absolute;
-		inset: 4px -6px 4px -8px;
-		z-index: -1;
-		background-color: var(--label-tape);
-		background-image:
-			linear-gradient(180deg, rgb(255 255 255 / 0.4), transparent 45%, rgb(80 60 30 / 0.06)),
-			url('../textures/tape-crepe.webp'),
-			url('../textures/tape-grain.webp');
-		background-size: auto, 160px 40px, 120px 120px;
-		background-blend-mode: normal, multiply, multiply;
-		box-shadow:
-			0 1px 1px rgb(60 45 20 / 0.12),
-			0 2px 4px -1px rgb(60 45 20 / 0.14);
-		transform: rotate(-1deg);
-		clip-path: polygon(
-			3px 0, calc(100% - 2px) 0, 100% 18%, calc(100% - 3px) 36%, 100% 54%, calc(100% - 2px) 72%, 100% 90%,
-			calc(100% - 3px) 100%, 2px 100%, 0 84%, 3px 66%, 0 48%, 2px 30%, 0 12%
-		);
-	}
-	/* The menu's trigger wrapper must shrink too, or a narrow panel spills sideways. */
-	.feedback-paper :global(.neo-tooltip-trigger) {
+	/* The filter menu takes the toolbar's spare room, and shrinks, or a narrow panel spills sideways. */
+	.filter-menu {
 		display: flex;
 		flex: 1 1 0;
 		min-width: 0;
@@ -878,39 +856,24 @@
 	}
 
 	/*
-	 * The severity filter: neo tabs, an inset rounded track with the chosen
-	 * segment raised (neo's own tab states). Each segment is the same width, an
-	 * icon with its count beside it in one ink; the chosen one takes its
-	 * severity's colour, and an empty one fades.
+	 * The severity filter (ui/Tabs): segments of one width, each an icon with
+	 * its count beside it in one ink, as tall as the toolbar; the chosen one
+	 * takes its severity's colour, and an empty one is quieter.
 	 */
 	.filter-track {
 		position: relative;
 		z-index: 2;
 		flex-shrink: 0;
 	}
-	.filter-track :global(.neo-tabs .neo-tabs-group) {
+	.filter-track :global(.ui-tabs-list) {
 		height: var(--toolbar-height);
 		min-height: var(--toolbar-height);
-		gap: 2px;
-		padding: 3px;
-		border-radius: 999px;
-		flex-wrap: nowrap;
-		align-items: stretch;
+		box-sizing: border-box;
 	}
-	/* neo puts the tab's class on its wrapper and the attributes on the button inside it. */
-	.filter-track :global(.neo-tab.filter-key) {
+	.filter-track :global(.ui-tabs-trigger) {
 		width: var(--segment-width);
-		height: 100%;
-	}
-	.filter-track :global(.neo-tab.filter-key .neo-tab-button) {
-		width: 100%;
-		height: 100%;
-		min-width: 0;
 		min-height: 0;
 		padding: 0;
-		justify-content: center;
-		border-radius: 999px;
-		color: var(--muted-foreground);
 	}
 	.filter-segment {
 		display: inline-flex;
@@ -919,26 +882,25 @@
 	}
 	.filter-count {
 		min-width: 0.6em;
-		font-size: 11px;
-		font-weight: 700;
+		font-family: var(--font-mono);
+		font-size: 12px;
+		font-weight: 500;
 		line-height: 1;
 		font-variant-numeric: tabular-nums;
 		text-align: left;
 	}
-	.filter-track :global(.neo-tab.filter-key.empty .filter-segment) {
-		opacity: 0.5;
+	/* An empty severity is quieter ink, still readable (it used to fade to 1.9:1). */
+	.filter-track :global(.ui-tabs-trigger[data-empty]) {
+		color: var(--faint);
 	}
-	.filter-track :global(.neo-tab.filter-key.neo-active .neo-tab-button) {
-		color: var(--ink);
-	}
-	.filter-track :global(.neo-tab.neo-active .neo-tab-button[data-severity='error']) {
+	.filter-track :global(.ui-tabs-trigger[data-selected][data-severity='error']) {
 		color: var(--error);
 	}
-	.filter-track :global(.neo-tab.neo-active .neo-tab-button[data-severity='warning']) {
+	.filter-track :global(.ui-tabs-trigger[data-selected][data-severity='warning']) {
 		color: var(--warn);
 	}
-	.filter-track :global(.neo-tab.neo-active .neo-tab-button[data-severity='suggestion']) {
-		color: var(--brand);
+	.filter-track :global(.ui-tabs-trigger[data-selected][data-severity='suggestion']) {
+		color: var(--good);
 	}
 
 	/* The panel's own actions, apart from the filter: the same flat neo buttons, the same size. */
@@ -958,23 +920,23 @@
 		align-items: center;
 		gap: 2px;
 	}
-	.toolbar-actions :global(.neo-button.toolbar-action) {
+	.toolbar-actions :global(.ui-button.toolbar-action) {
 		width: var(--toolbar-height);
 		height: var(--toolbar-height);
 		min-width: var(--toolbar-height);
 		min-height: var(--toolbar-height);
 		padding: 0;
-		justify-content: center;
 		color: var(--muted-foreground);
 	}
-	.toolbar-actions :global(.neo-button.toolbar-action.is-selected) {
+	.toolbar-actions :global(.ui-button.toolbar-action.is-selected) {
 		color: var(--primary);
 	}
 	/* Desktop closes into the bookmark on the right; smaller screens close downwards. */
 	.toolbar-actions :global(.close-sheet-icon) {
 		display: none;
 	}
-	@media (max-width: 1023px) {
+	/* SIDEBAR_LAYOUT condition, as in src/lib/practice/layout.ts */
+	@media not ((min-width: 1024px) or ((min-width: 700px) and (max-height: 520px))) {
 		.toolbar-actions :global(.close-rail-icon) {
 			display: none;
 		}
@@ -987,11 +949,11 @@
 	 * A narrow desktop panel (1024px windows): the filter's name gives way to
 	 * its icon, and below 300px the segments tighten and the divider goes, so
 	 * the toolbar never crowds or truncates. The whole toolbar with its longest
-	 * name ("All feedback", Source Serif 4) measured 345.2px, hence 346px:
-	 * the panel sizes itself to its content, so it often sits right at this edge.
+	 * name ("All feedback", Inter 500) measured 343.4px, hence 344px: the
+	 * panel sizes itself to its content, so it often sits right at this edge.
 	 */
 	@media (min-width: 641px) {
-		@container (width < 346px) {
+		@container (width < 344px) {
 			.filter-name :global(.filter-name-icon) {
 				display: block;
 			}
@@ -1001,13 +963,13 @@
 			.filter-name {
 				flex: 0 0 auto;
 			}
-			.feedback-paper :global(.neo-tooltip-trigger) {
+			.filter-menu {
 				flex: 0 0 auto;
 				margin-right: auto;
 			}
 		}
 		@container (width < 300px) {
-			.filter-track :global(.neo-tab.filter-key) {
+			.filter-track :global(.ui-tabs-trigger) {
 				width: 32px;
 			}
 			.toolbar-divider {
@@ -1030,11 +992,7 @@
 			order: 10;
 			flex-basis: 100%;
 		}
-		.filter-track :global(.neo-tabs),
-		.filter-track :global(.neo-tabs .neo-tabs-group) {
-			width: 100%;
-		}
-		.filter-track :global(.neo-tab.filter-key) {
+		.filter-track :global(.ui-tabs-trigger) {
 			flex: 1 1 0;
 			width: auto;
 		}
@@ -1064,7 +1022,8 @@
 	 * A sheet: no overscroll stretch either. Pulling down at the top drags the
 	 * sheet; the list stretching under the finger as well made it flicker.
 	 */
-	@media (max-width: 1023px) {
+	/* SIDEBAR_LAYOUT condition, as in src/lib/practice/layout.ts */
+	@media not ((min-width: 1024px) or ((min-width: 700px) and (max-height: 520px))) {
 		.feedback-list {
 			overscroll-behavior: none;
 		}
@@ -1111,7 +1070,7 @@
 		--severity-paper: var(--warning-stock);
 	}
 	.feedback-card[data-severity='suggestion'] {
-		--severity-ink: var(--brand);
+		--severity-ink: var(--good);
 		--severity-paper: var(--suggestion-stock);
 	}
 	.feedback-card.expanded {
@@ -1120,13 +1079,13 @@
 	}
 	.wrong-text[dir='rtl'],
 	.right-text[dir='rtl'],
-	.tag[dir='rtl'] {
+	.alternative[dir='rtl'] {
 		font-family: var(--font-arabic-script);
 	}
 
-	/* The correction picked in the transcript. */
+	/* The correction picked in the transcript: a graphite ring (an accent one read as an error in Exam). */
 	.feedback-card.linked {
-		outline: 1.5px solid color-mix(in srgb, var(--brand) 70%, transparent);
+		outline: 1.5px solid color-mix(in srgb, var(--foreground) 45%, transparent);
 		outline-offset: 2px;
 	}
 	/* Masking tape holding the card in; alternate cards are taped a little off-centre. */
@@ -1177,7 +1136,6 @@
 	.card-heading > .tag,
 	.card-heading :global(.card-chevron) {
 		flex-shrink: 0;
-		margin-top: 0.1875rem;
 	}
 	.card-heading :global(.card-chevron) {
 		margin-top: 0.0625rem;
@@ -1187,29 +1145,35 @@
 	.feedback-card.expanded .card-heading :global(.card-chevron) {
 		transform: rotate(180deg);
 	}
+	/*
+	 * A quiet word on the card: the correction's kind, Remove / Add, the exam
+	 * status. A hairline edge rather than a grey wash, which took the pencil
+	 * grey under 4.5:1 on the straw stock.
+	 */
 	.tag {
-		padding: 2px 8px;
-		border-radius: 999px;
-		background-color: color-mix(in srgb, var(--muted-foreground) 13%, transparent);
-		color: color-mix(in srgb, var(--ink) 70%, var(--muted-foreground));
-		font-size: 9px;
-		font-weight: 700;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
+		padding: 0 6px;
+		border-radius: var(--radius-tag);
+		box-shadow: inset 0 0 0 1px var(--index-hairline);
+		color: var(--muted-foreground);
+		font-size: 12px;
+		font-weight: 500;
+		line-height: 18px;
+		white-space: nowrap;
 	}
+	/* Status words in their status ink, a touch deeper so 12px text keeps 4.5:1 on the tinted stocks. */
 	.tag-remove {
-		background-color: var(--error-soft);
-		color: var(--error);
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--error) 35%, transparent);
+		color: color-mix(in srgb, var(--error) 85%, var(--foreground));
 	}
 	.tag-add {
-		background-color: var(--good-soft);
-		color: var(--good);
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--good) 35%, transparent);
+		color: color-mix(in srgb, var(--good) 80%, var(--foreground));
 	}
 	.card-title {
 		flex: 1;
 		min-width: 0;
 		font-size: calc(0.875rem * var(--text-scale-feedback, 1));
-		font-weight: 700;
+		font-weight: 600;
 		line-height: 1.3;
 	}
 	.correction-line {
@@ -1229,7 +1193,7 @@
 		line-height: 1.6;
 	}
 	.wrong-text {
-		opacity: 0.6;
+		color: var(--muted-foreground);
 		text-decoration: line-through;
 		text-decoration-thickness: 1.5px;
 		text-decoration-color: var(--error);
@@ -1261,44 +1225,65 @@
 		text-decoration-color: var(--error);
 	}
 
+	/* "Try instead": the alternatives as text to say, in the takes' serif. */
+	.alternatives {
+		margin-top: 0.5rem;
+	}
+	.alternatives-label {
+		margin-right: 0.375rem;
+		color: var(--muted-foreground);
+		font-size: 0.75rem;
+	}
+	.alternative {
+		color: var(--ink);
+		font-family: var(--font-serif);
+	}
+
+	/* "Hear it": an ink link (app.css), small and in the note's own ink. */
+	.hear-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		padding: 0.25rem 0;
+		color: var(--ink);
+		font-size: 0.75rem;
+		font-weight: 500;
+		line-height: 1.2;
+	}
+
 	.list-note {
 		display: grid;
 		justify-items: center;
-		gap: 0.375rem;
+		gap: 0.25rem;
 		padding: 2.5rem 1rem;
 		color: var(--muted-foreground);
 		font-size: 0.875rem;
 		text-align: center;
+		text-wrap: pretty;
 	}
-	.clean-mark {
-		width: 2.75rem;
-		height: 2.75rem;
-		margin-bottom: 0.25rem;
-		border-radius: 1rem;
-		background-color: var(--good-soft);
-		color: var(--good);
+	.list-note-title {
+		color: var(--ink);
+		font-weight: 500;
 	}
 
 	/* ------------------------------------------------------------------ Session stats */
 
+	/*
+	 * The session's figures on a slip of the toolbar's card stock that slides
+	 * up over the bottom of the notes: a hairline edge and the same short
+	 * shadow as the toolbar, cast upwards.
+	 */
 	.stats-sheet {
 		position: absolute;
 		right: 0;
 		bottom: 0;
 		left: 0;
 		z-index: 30;
-		padding: 1.125rem 0.875rem 0.875rem var(--content-start);
-		border-radius: 14px 14px 0 0;
-		/* The darker notebook paper, so the white stat cards stand out of it. */
-		background-color: color-mix(in srgb, var(--notebook) 88%, #8a7a5c);
-		background-image: repeating-linear-gradient(
-			to bottom,
-			transparent 0 24px,
-			color-mix(in srgb, var(--ruled-blue) 40%, transparent) 24px 25px
-		);
-		box-shadow:
-			0 -1px 0 rgb(255 255 255 / 0.5),
-			0 -10px 30px rgb(0 0 0 / 0.15);
+		padding: 0.75rem 0.875rem 1rem var(--content-start);
+		border-top: 1px solid var(--index-hairline);
+		border-radius: var(--radius) var(--radius) 0 0;
+		background-color: var(--pinned-paper);
+		box-shadow: 0 -4px 6px -4px rgb(60 45 20 / 0.22);
 		transform: translateY(100%);
 		/* Leaving: accelerating away. */
 		transition: transform var(--motion-sheet) var(--motion-ease-in);
@@ -1308,51 +1293,57 @@
 		/* Arriving: decelerating into place. */
 		transition-timing-function: var(--motion-ease-out);
 	}
-	/* The sheet's grip. */
-	.stats-sheet::before {
-		content: '';
-		position: absolute;
-		top: 6px;
-		left: 50%;
-		width: 36px;
-		height: 4px;
-		border-radius: 3px;
-		background-color: color-mix(in srgb, var(--muted-foreground) 35%, transparent);
-		transform: translateX(-50%);
+	:global([data-theme='dark']) .stats-sheet {
+		box-shadow: 0 -4px 6px -4px rgb(0 0 0 / 0.6);
+	}
+	/* Touch screens swipe the slip down: its grip says so. Pinned, it does not move. */
+	@media (pointer: coarse) {
+		.stats-sheet:not(.pinned)::before {
+			content: '';
+			position: absolute;
+			top: 6px;
+			left: 50%;
+			width: 36px;
+			height: 4px;
+			border-radius: 3px;
+			background-color: color-mix(in srgb, var(--muted-foreground) 35%, transparent);
+			transform: translateX(-50%);
+		}
+		.stats-sheet:not(.pinned) {
+			padding-top: 1rem;
+		}
 	}
 	.stats-header {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		margin-bottom: 0.625rem;
-		color: var(--ink);
-		font-size: 0.75rem;
-		font-weight: 700;
-		letter-spacing: 0.05em;
-		text-transform: uppercase;
+		margin-bottom: 0.5rem;
+	}
+	/* Named like every section outside the attempt card: sentence case, quiet ink. */
+	.stats-title {
+		margin: 0;
+		color: var(--muted-foreground);
+		font-size: 0.8125rem;
+		font-weight: 500;
+		line-height: 1.25rem;
 	}
 	.stats-header-actions {
 		display: flex;
 		align-items: center;
 		gap: 2px;
 	}
-	.stats-action {
-		display: grid;
-		place-items: center;
+	.stats-header-actions :global(.ui-button.stats-action) {
 		width: 28px;
 		height: 28px;
-		border: 0;
-		border-radius: 999px;
-		background: none;
-		color: var(--ink);
-		cursor: pointer;
+		padding: 0;
+		color: var(--muted-foreground);
 	}
-	.stats-action.is-selected {
+	.stats-header-actions :global(.ui-button.stats-action[data-state='on']) {
 		color: var(--primary);
 	}
 	/* Touch screens: the app's touch floor (see app.css). */
 	@media (pointer: coarse) {
-		.stats-action {
+		.stats-header-actions :global(.ui-button.stats-action) {
 			width: var(--touch-target, 36px);
 			height: var(--touch-target, 36px);
 		}
@@ -1365,52 +1356,43 @@
 		position: relative;
 		flex-shrink: 0;
 		border-radius: 0;
-		box-shadow:
-			0 -1px 0 rgb(255 255 255 / 0.5),
-			0 -6px 16px -6px rgb(0 0 0 / 0.14);
 		transform: none;
 		transition: none;
 	}
 	.stats-sheet.pinned:not(.open) {
 		display: none;
 	}
-	.stats-row {
+	/* Four figures in one row, label over figure, parted by hairlines rather than boxed. */
+	.stats-figures {
 		display: flex;
-		gap: 0.5rem;
+		margin: 0;
 	}
-	/* White card stock lifted off the sheet: a hairline edge, a lit top, a layered shadow. */
-	.stat-card {
-		display: flex;
+	.stats-figure {
 		flex: 1;
-		flex-direction: column;
-		align-items: center;
-		gap: 2px;
 		min-width: 0;
-		padding: 0.5rem 0.25rem;
-		border: 1px solid var(--stat-edge);
-		border-radius: 6px;
-		background-color: var(--card-paper);
-		box-shadow:
-			inset 0 1px 0 rgb(255 255 255 / 0.9),
-			0 1px 1px rgb(60 50 35 / 0.12),
-			0 4px 8px -2px rgb(60 50 35 / 0.22),
-			0 10px 18px -8px rgb(60 50 35 / 0.25);
+		padding-inline: 0.75rem;
 	}
-	.stat-label {
+	.stats-figure:first-child {
+		padding-left: 0;
+	}
+	.stats-figure + .stats-figure {
+		border-left: 1px solid var(--index-hairline);
+	}
+	.stats-figure dt {
 		color: var(--muted-foreground);
-		font-size: 9px;
-		font-weight: 700;
-		letter-spacing: 0.05em;
-		text-transform: uppercase;
+		font-size: 0.75rem;
+		line-height: 1rem;
 	}
-	.stat-value {
+	.stats-figure dd {
+		margin: 0.125rem 0 0;
 		color: var(--ink);
-		font-family: 'Courier Prime', 'Courier New', Courier, monospace;
-		font-size: 0.9375rem;
-		font-weight: 700;
+		font-family: var(--font-mono);
+		font-size: 1rem;
+		font-weight: 500;
+		line-height: 1.5rem;
 		font-variant-numeric: tabular-nums;
 	}
-	.stat-value.alert {
+	.stats-figure dd.alert {
 		color: var(--error);
 	}
 
@@ -1421,29 +1403,31 @@
 	 * them (to the left on desktop, upwards when it sits below them on tablets).
 	 * Phones show it as a floating sheet, which has its own shadow.
 	 */
-	@media (min-width: 1024px) {
+	/* SIDEBAR_LAYOUT condition, as in src/lib/practice/layout.ts */
+	@media (min-width: 1024px) or ((min-width: 700px) and (max-height: 520px)) {
 		.feedback-shell {
+			/* A column beside the takes: its edge is on the left. */
+			border-top-width: 0;
+			border-left-width: 1px;
 			z-index: 15;
 			box-shadow:
 				-1px 0 0 rgb(60 50 35 / 0.08),
-				-18px 0 34px -10px rgb(60 50 35 / 0.38),
-				-5px 0 10px -3px rgb(60 50 35 / 0.2);
+				-6px 0 12px -6px rgb(60 50 35 / 0.22);
 		}
 		:global([data-theme='dark']) .feedback-shell {
-			box-shadow:
-				-14px 0 28px -12px rgb(0 0 0 / 0.7),
-				-4px 0 8px -4px rgb(0 0 0 / 0.5);
+			box-shadow: -6px 0 12px -6px rgb(0 0 0 / 0.6);
 		}
 	}
-	@media (min-width: 641px) and (max-width: 1023px) {
+	/* SIDEBAR_LAYOUT condition, as in src/lib/practice/layout.ts */
+	@media (min-width: 641px) and (not ((min-width: 1024px) or ((min-width: 700px) and (max-height: 520px)))) {
 		.feedback-shell {
 			z-index: 15;
 			box-shadow:
-				0 -18px 34px -10px rgb(60 50 35 / 0.38),
-				0 -5px 10px -3px rgb(60 50 35 / 0.2);
+				0 -1px 0 rgb(60 50 35 / 0.08),
+				0 -6px 12px -6px rgb(60 50 35 / 0.22);
 		}
 		:global([data-theme='dark']) .feedback-shell {
-			box-shadow: 0 -14px 28px -12px rgb(0 0 0 / 0.7);
+			box-shadow: 0 -6px 12px -6px rgb(0 0 0 / 0.6);
 		}
 	}
 

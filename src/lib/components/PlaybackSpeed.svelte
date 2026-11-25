@@ -6,8 +6,8 @@
 	 * next one: slow, normal, fast, then slow again. Three ticks under the number
 	 * show where the speed sits in that cycle, so nothing needs opening to see
 	 * it. The arrow keys and, on desktop, the mouse wheel step faster or slower
-	 * without going round. A speed other than normal is tinted, so a changed
-	 * speed stands out.
+	 * without going round. A speed other than normal sits on a darker well in
+	 * full ink, so a changed speed stands out without taking the accent.
 	 */
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { fly } from 'svelte/transition';
@@ -93,8 +93,8 @@
 <button
 	type="button"
 	class="speed-button relative grid h-7 w-10 shrink-0 place-items-center content-center gap-[3px] rounded border border-transparent {changed
-		? 'bg-[var(--brand-soft)] text-[var(--brand)]'
-		: 'text-muted-foreground hover:bg-[var(--surface-2)]'}"
+		? 'bg-[var(--well)] text-foreground'
+		: 'text-muted-foreground hover:bg-[var(--control-hover)]'}"
 	aria-label="Playback speed {speedLabel(speed)}, press for {speedLabel(nextSpeed)}"
 	title="Playback speed {speedLabel(speed)}. Click for {speedLabel(nextSpeed)}; the arrow keys or the wheel step faster or slower."
 	onclick={cycleSpeed}
@@ -103,7 +103,7 @@
 	onpointerleave={() => (pendingWheelPixels = 0)}
 >
 	<!-- Old and new number share one cell while they roll past each other; the cell clips them. -->
-	<span class="speed-value grid overflow-hidden text-[11px] leading-3 font-medium tabular-nums">
+	<span class="speed-value grid overflow-hidden font-mono text-[11px] leading-3 font-medium tabular-nums">
 		{#key speed}
 			<span
 				class="speed-number"
@@ -132,12 +132,9 @@
 		border-radius: 999px;
 		background: currentColor;
 		opacity: 0.3;
-		transition:
-			opacity 160ms ease,
-			background-color 160ms ease;
+		transition: opacity 160ms ease;
 	}
 	.speed-tick.current {
-		background: var(--brand);
 		opacity: 1;
 	}
 	/* Fingers get a 36 px tall target; the button itself stays as compact as its neighbours. */

@@ -405,6 +405,30 @@ impl UsageLedger {
 mod tests {
     use super::*;
 
+    #[derive(Default)]
+    struct MemoryDevice(Mutex<BTreeMap<String, String>>);
+
+    #[async_trait::async_trait]
+    impl DeviceStore for MemoryDevice {
+        async fn read(&self, key: &str) -> Result<Option<String>, onspot_ports::CoreError> {
+            Ok(self.0.lock().expect("device").get(key).cloned())
+        }
+
+        async fn write(&self, key: &str, value: &str) -> Result<(), onspot_ports::CoreError> {
+            self.0
+                .lock()
+                .expect("device")
+                .insert(key.to_owned(), value.to_owned());
+            Ok(())
+        }
+    }
+
+    struct SilentEvents;
+
+    impl EventSink for SilentEvents {
+        fn emit(&self, _event: &UiEvent) {}
+    }
+
     fn call(at: u64, model: &str) -> UsageEntry {
         UsageEntry {
             host: String::from("api.groq.com"),
@@ -453,6 +477,30 @@ mod tests {
         assert_eq!(key_id(" secret "), key_id("secret"));
         assert_ne!(key_id("secret"), "secret");
         assert_eq!(key_id("  "), "no-key");
+    }
+
+    #[test]
+    fn the_ledger_reads_back_after_a_restart() {
+        let store = Arc::new(MemoryDevice::default());
+        let report = CallReport {
+            host: String::from("api.groq.com"),
+            model: String::from("openai/gpt-oss-120b"),
+            key_id: key_id("secret"),
+            tokens: 10,
+            reserved_tokens: 20,
+            audio_seconds: 0.0,
+            characters: 0,
+            headers: BTreeMap::new(),
+        };
+        let first = UsageLedger::new(store.clone(), Arc::new(SilentEvents));
+        futures::executor::block_on(first.record_call(&report, 1_000));
+
+        // A new process, over the same device store, sees yesterday's counts.
+        let restarted = UsageLedger::new(store, Arc::new(SilentEvents));
+        let state = futures::executor::block_on(restarted.snapshot(2_000));
+        assert_eq!(state.calls.len(), 1);
+        assert_eq!(state.calls[0].tokens, 10);
+        assert_eq!(state.calls[0].model, "openai/gpt-oss-120b");
     }
 }
 

@@ -12,11 +12,13 @@
  */
 import { getContext, setContext } from 'svelte';
 import type { Readable } from 'svelte/store';
-import { practice, setActiveAttempt, type PracticeState } from './practice';
+import { micLevel, practice, setActiveAttempt, type PracticeState } from './practice';
 
 export interface PracticeSession {
 	/** Its state: the takes, the take on top, the prompt, the phase… */
 	state: Readable<PracticeState>;
+	/** The microphone's level while recording, 0..1 (always 0 in a sample session). */
+	micLevel: Readable<number>;
 	/** False for a sample session, which does no real work (see the module comment). */
 	live: boolean;
 	/** Puts a take on top (scrolling the stack to it does this). */
@@ -24,7 +26,7 @@ export interface PracticeSession {
 }
 
 /** The learner's own session: the practice store. */
-export const LEARNER_SESSION: PracticeSession = { state: practice, live: true, setActiveAttempt };
+export const LEARNER_SESSION: PracticeSession = { state: practice, micLevel, live: true, setActiveAttempt };
 
 const SESSION_KEY = Symbol('practice-session');
 

@@ -9,7 +9,7 @@
 			"defaultModel": "openai/gpt-oss-120b",
 			"keyUrl": "https://console.groq.com/keys",
 			"modelsUrl": "https://console.groq.com/docs/models",
-			"note": "Only models your Groq key can actually use are listed. If a model is missing, enable it under Model Permissions in the Groq Console, then Refresh. Some models (e.g. Llama 3.1/3.3) are Enterprise-only and return a 404 for standard accounts."
+			"note": "The list has the models onspot is tuned for, and any other chat model your Groq key can use after a refresh. If a model is missing, enable it under Model Permissions in the Groq Console, then refresh. Some models (e.g. Llama 3.1/3.3) are Enterprise-only and return a 404 for standard accounts."
 		},
 		{
 			"id": "deepseek",
@@ -55,12 +55,12 @@
 			{
 				"id": "qwen/qwen3.8-27b",
 				"label": "Qwen 3.8 27B",
-				"note": "Alternative 27B model"
+				"note": "Newer Qwen, a strong alternative"
 			},
 			{
 				"id": "qwen/qwen3.6-27b",
 				"label": "Qwen 3.6 27B",
-				"note": "Alternative 27B model"
+				"note": "Earlier Qwen, kept as a fallback"
 			}
 		],
 		"deepseek": [

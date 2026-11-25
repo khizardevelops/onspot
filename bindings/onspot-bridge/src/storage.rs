@@ -252,12 +252,18 @@ async fn history_search(core: &Core, payload: Value) -> Result<HistoryResponse, 
 
 async fn history_rename(core: &Core, payload: Value) -> Result<ChangedResponse, BridgeError> {
     let request: RenameRequest = parse(HISTORY_RENAME, payload)?;
-    let store = history_store(core)?;
-    let service = HistoryService::new(store);
-    let changed = service
-        .rename(&request.session_id, &request.title)
-        .await
-        .map_err(store_error)?;
+    // Through the practice session when there is one, so an open session's title changes on
+    // Practice too, not only in the database.
+    let changed = match core.practice() {
+        Some(practice) => practice
+            .rename_session(&request.session_id, &request.title)
+            .await
+            .map_err(|error| BridgeError::new(&error.code, error.message))?,
+        None => HistoryService::new(history_store(core)?)
+            .rename(&request.session_id, &request.title)
+            .await
+            .map_err(store_error)?,
+    };
     if changed {
         let sequence = core.next_sequence();
         core.emit(onspot_app::UiEvent::HistoryChanged { seq: sequence });
@@ -267,12 +273,18 @@ async fn history_rename(core: &Core, payload: Value) -> Result<ChangedResponse, 
 
 async fn history_delete(core: &Core, payload: Value) -> Result<ChangedResponse, BridgeError> {
     let request: SessionRequest = parse(HISTORY_DELETE, payload)?;
-    let store = history_store(core)?;
-    let service = HistoryService::new(store);
-    let changed = service
-        .delete(&request.session_id)
-        .await
-        .map_err(store_error)?;
+    // Through the practice session when there is one: deleting the open session must also close
+    // it, or Practice keeps showing its takes until the app restarts.
+    let changed = match core.practice() {
+        Some(practice) => practice
+            .delete_session(&request.session_id)
+            .await
+            .map_err(|error| BridgeError::new(&error.code, error.message))?,
+        None => HistoryService::new(history_store(core)?)
+            .delete(&request.session_id)
+            .await
+            .map_err(store_error)?,
+    };
     if changed {
         let sequence = core.next_sequence();
         core.emit(onspot_app::UiEvent::HistoryChanged { seq: sequence });

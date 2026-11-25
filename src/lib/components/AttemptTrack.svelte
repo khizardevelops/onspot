@@ -11,10 +11,9 @@
 	 * just opens and closes.
 	 */
 	import type { Snippet } from 'svelte';
-	import { slide } from 'svelte/transition';
-	import { quickCollapse, quickTooltip } from '#lib/neo.js';
-	import { NeoButton } from '@dvcol/neo-svelte/buttons';
-	import { NeoTooltip } from '@dvcol/neo-svelte/floating/tooltips';
+	import Collapsible from '#lib/components/ui/Collapsible.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
+	import Tooltip from '#lib/components/ui/Tooltip.svelte';
 	import { ChevronDown, ChevronsDown, ChevronUp, Loader2, Pause, Volume2 } from '@lucide/svelte';
 
 	/** How much of a folding track is on screen. */
@@ -139,11 +138,12 @@
 </script>
 
 <div class="attempt-track min-w-0" data-extent={extent}>
-	<div class="flex min-h-7 items-center gap-1.5">
-		<NeoTooltip tooltip={tooltipText} {...quickTooltip}>
-			<NeoButton
-				text
-				rounded
+	<!-- The heading keeps one line; at phone width the actions move under it rather than folding it ("DID YOU MEAN TO / SAY?"). -->
+	<div class="flex min-h-7 flex-wrap items-center gap-x-1.5 gap-y-0.5">
+		<Tooltip label={tooltipText}>
+			{#snippet trigger(props)}<Button
+				{...props}
+				variant="text"
 				class="track-play {unavailableReason ? 'unavailable' : ''}"
 				aria-label={buttonLabel}
 				aria-disabled={unavailableReason ? 'true' : undefined}
@@ -153,19 +153,19 @@
 				{#snippet icon()}
 					{#if loading}<Loader2 size={15} class="animate-spin" />{:else if playing}<Pause size={15} />{:else}<Volume2 size={15} />{/if}
 				{/snippet}
-			</NeoButton>
-		</NeoTooltip>
-		<p class="eyebrow">{label}</p>
+			</Button>{/snippet}
+		</Tooltip>
+		<p class="eyebrow whitespace-nowrap">{label}</p>
 		{@render badge?.()}
 
 		{#if actions || folds}
 			<div class="ml-auto flex shrink-0 items-center gap-1">
 				{@render actions?.()}
 				{#if folds}
-					<NeoTooltip tooltip={foldAction.tooltip} {...quickTooltip}>
-						<NeoButton
-							text
-							rounded
+					<Tooltip label={foldAction.tooltip}>
+						{#snippet trigger(props)}<Button
+							{...props}
+							variant="text"
 							class="track-fold"
 							aria-label={foldAction.describe(audioName)}
 							aria-expanded={extent !== 'hidden'}
@@ -173,54 +173,47 @@
 							onclick={fold}
 						>
 							{#snippet icon()}<foldAction.icon size={16} />{/snippet}
-						</NeoButton>
-					</NeoTooltip>
+						</Button>{/snippet}
+					</Tooltip>
 				{/if}
 			</div>
 		{/if}
 	</div>
 
-	{#if extent !== 'hidden'}
-		<!-- svelte-ignore a11y_no_static_element_interactions -->
-		<div
-			id={bodyId}
-			class="track-body mt-0.5 min-w-0"
-			class:part={extent === 'part'}
-			class:text-above={textAboveWindow}
-			class:text-below={textBelowWindow}
-			style:--peek-height={peekHeight === undefined ? undefined : `${peekHeight}px`}
-			onscroll={readWindowScroll}
-			transition:slide={quickCollapse}
-		>
-			<div bind:offsetHeight={() => contentHeight, measureContent}>
-				{@render children()}
-			</div>
+	<!-- The text slides open whole, without fading in. -->
+	<Collapsible
+		open={extent !== 'hidden'}
+		id={bodyId}
+		fade={false}
+		class={['track-body mt-0.5 min-w-0', { part: extent === 'part', 'text-above': textAboveWindow, 'text-below': textBelowWindow }]}
+		style={peekHeight === undefined ? undefined : `--peek-height: ${peekHeight}px`}
+		onscroll={readWindowScroll}
+	>
+		<div bind:offsetHeight={() => contentHeight, measureContent}>
+			{@render children()}
 		</div>
-	{/if}
+	</Collapsible>
 </div>
 
 <style>
-	:global(.neo-button.track-play) {
+	/* The play and fold keys take the heading's ink. */
+	:global(.ui-button.track-play) {
 		width: 28px;
 		height: 28px;
 		padding: 0;
-		justify-content: center;
-		color: var(--brand);
 	}
 	/* Unavailable audio is still explained on click, so it dims rather than disables. */
-	:global(.neo-button.track-play.unavailable) { color: var(--muted-foreground); }
+	:global(.ui-button.track-play.unavailable) { color: var(--muted-foreground); }
 
-	:global(.neo-button.track-fold) {
+	:global(.ui-button.track-fold) {
 		width: 28px;
 		height: 28px;
 		padding: 0;
-		justify-content: center;
-		color: var(--muted-foreground);
 	}
 	/* A fingertip needs more than the 28px a pointer does. */
 	@media (pointer: coarse) {
-		:global(html[neo-theme-root] .neo-button.track-play),
-		:global(html[neo-theme-root] .neo-button.track-fold) {
+		:global(.ui-button.track-play),
+		:global(.ui-button.track-fold) {
 			width: var(--touch-target);
 			height: var(--touch-target);
 		}
@@ -231,11 +224,18 @@
 	 * where there is more text out of sight, as a page does under a fold, and
 	 * stay sharp at the start and end of the text.
 	 */
-	.track-body.part {
+	.attempt-track :global(.track-body.part) {
 		--fade-above: 0px;
 		--fade-below: 0px;
 		max-height: var(--peek-height);
 		overflow-y: auto;
+		/*
+		 * A fling that reaches this window's end stops there. It used to carry on
+		 * into the card, then the stack, and land on the next take: three
+		 * scrollers in a row on a phone. The card's own scroll still hands over
+		 * to the stack, which is how a swipe moves between takes.
+		 */
+		overscroll-behavior-y: contain;
 		/* No scrollbar: the fades already say there is more, and a bar only crowds the text. */
 		scrollbar-width: none;
 		-webkit-mask-image: linear-gradient(
@@ -253,13 +253,13 @@
 			transparent
 		);
 	}
-	.track-body.part::-webkit-scrollbar {
+	.attempt-track :global(.track-body.part::-webkit-scrollbar) {
 		display: none;
 	}
-	.track-body.part.text-above {
+	.attempt-track :global(.track-body.part.text-above) {
 		--fade-above: 1.5rem;
 	}
-	.track-body.part.text-below {
+	.attempt-track :global(.track-body.part.text-below) {
 		--fade-below: 2.75rem;
 	}
 </style>

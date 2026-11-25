@@ -1,21 +1,29 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 
-<script lang="ts">
-	import { tick, type Snippet } from 'svelte';
-	import { NeoDialog } from '@dvcol/neo-svelte/floating/dialog';
-	import { quickDialog } from '#lib/neo.js';
-	import { NeoButton } from '@dvcol/neo-svelte/buttons';
-	import { NeoInput } from '@dvcol/neo-svelte/inputs';
-	import { closeOnBack } from '#lib/platform/backButton.svelte.js';
-	import VoiceTrigger from '#lib/components/settings/VoiceTrigger.svelte';
-	import { Check, X } from '@lucide/svelte';
-
+<script lang="ts" module>
 	export interface VoiceOption {
 		value: string;
 		label: string;
-		/** Second line: accent, character, download size, … */
+		/** Second line in words: character, accent, why it is unavailable, … */
 		description?: string;
+		/** A figure shown in the picker only, in the meta face: a saved voice's raw id. */
+		meta?: string;
 	}
+</script>
+
+<script lang="ts">
+	/**
+	 * The cloud voice field and the dialog it opens: the provider's voices as
+	 * a list on hairlines (searchable once it is long), the chosen one marked
+	 * by an accent rule and a check, with the section's preview in the footer.
+	 */
+	import type { Snippet } from 'svelte';
+	import Dialog from '#lib/components/ui/Dialog.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
+	import { Toggle } from '@ark-ui/svelte/toggle';
+	import TextField from '#lib/components/ui/TextField.svelte';
+	import VoiceTrigger from '#lib/components/settings/VoiceTrigger.svelte';
+	import { Check, X } from '@lucide/svelte';
 
 	interface Props {
 		/** Id of the trigger, so the Settings row's label focuses it. */
@@ -37,27 +45,6 @@
 	let query = $state('');
 	let dialogRoot = $state<HTMLElement | null>(null);
 	let listElement = $state<HTMLElement | null>(null);
-	/**
-	 * neo's dialog focuses its first control (the close button) after a 100ms
-	 * debounce, so this lands after that and never steals focus back from a
-	 * learner who has already moved on.
-	 */
-	function focusSearch(attempts = 3): void {
-		if (!open) return;
-		const field = dialogRoot?.querySelector<HTMLInputElement>('input#voice-picker-search');
-		if (!field) return;
-		const active = document.activeElement;
-		const movedOn =
-			active instanceof HTMLElement &&
-			active !== field &&
-			Boolean(dialogRoot?.contains(active)) &&
-			!active.classList.contains('voice-dialog-close');
-		if (movedOn) return;
-		field.focus();
-		if (document.activeElement === field || attempts <= 0) return;
-		setTimeout(() => focusSearch(attempts - 1), 80);
-	}
-
 	const current = $derived(options.find((option) => option.value === value));
 	const searchable = $derived(options.length > 6);
 	const filtered = $derived.by(() => {
@@ -70,17 +57,19 @@
 		);
 	});
 
-	closeOnBack(() => open, () => (open = false));
-
-	async function show(): Promise<void> {
+	function show(): void {
 		query = '';
 		open = true;
-		await tick();
-		// Only a fine pointer: focusing the field on a phone pops the keyboard
-		// over a list the learner usually just wants to scan.
-		if (searchable && matchMedia('(pointer: fine)').matches) {
-			setTimeout(() => focusSearch(), 130);
-		}
+	}
+
+	/**
+	 * A long list opens with its search field ready for typing, with a fine
+	 * pointer only: focusing the field on a phone pops the keyboard over a list
+	 * the learner usually just wants to scan. Otherwise the close key, first.
+	 */
+	function searchFieldFirst(): HTMLElement | null {
+		if (!searchable || !matchMedia('(pointer: fine)').matches) return null;
+		return document.getElementById('voice-picker-search');
 	}
 
 	/** Arrow keys walk the options, so a long list is not a Tab marathon. */
@@ -124,30 +113,14 @@
 	detail={current?.description}
 	expanded={open}
 	opens="dialog"
-	onclick={() => void show()}
+	onclick={show}
 />
 
-<NeoDialog
-	{...quickDialog}
-	bind:open
-	portal
-	rounded
-	filled
-	elevation={3}
-	width={{ max: 'min(31rem, calc(var(--ui-vw) - 2rem))' }}
-	padding="0"
-	aria-labelledby="voice-picker-title"
-	aria-describedby="voice-picker-description"
->
+<Dialog bind:open class="voice-picker" initialFocus={searchFieldFirst} aria-labelledby="voice-picker-title">
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div bind:this={dialogRoot} class="voice-dialog" data-voice-picker>
 		<header class="voice-dialog-header">
-			<div class="min-w-0 flex-1">
-				<h2 id="voice-picker-title" class="voice-dialog-title">{title}</h2>
-				<p id="voice-picker-description" class="voice-dialog-description">
-					Pick the voice spoken replies use. You can preview it before you practise.
-				</p>
-			</div>
+			<h2 id="voice-picker-title" class="voice-dialog-title">{title}</h2>
 			<button
 				type="button"
 				class="voice-dialog-close"
@@ -160,52 +133,43 @@
 
 		{#if searchable}
 			<div class="voice-dialog-search">
-				<NeoInput
+				<TextField
 					id="voice-picker-search"
-					rounded
-					pressed
-					elevation={-2}
-					width="100%"
 					placeholder="Search by name or accent"
 					aria-label="Search voices"
-					value={query}
-					oninput={(event: Event) => (query = (event.target as HTMLInputElement).value)}
+					bind:value={query}
 				/>
 			</div>
 		{/if}
 
+		<!-- The chosen row's mark is its accent rule and check (settings.css), not the app's accent border. -->
 		<div
 			bind:this={listElement}
-			class="voice-dialog-list"
+			class="voice-dialog-list choice-list custom-selection"
 			role="group"
 			aria-labelledby="voice-picker-title"
 		>
 			{#each filtered as option (option.value)}
 				{@const selected = option.value === value}
-				<button
-					type="button"
-					class="voice-option"
+				<!-- Pressing the chosen voice again keeps it: one voice is always chosen. -->
+				<Toggle.Root
+					class="voice-option choice-row"
 					data-selected={selected}
-					aria-pressed={selected}
-					onclick={() => choose(option.value)}
+					bind:pressed={() => selected, () => choose(option.value)}
 				>
-					<span class="min-w-0 flex-1 text-left">
-						<span class="voice-option-label">
-							{option.label}
-							{#if selected}<span class="voice-option-selected">Selected</span>{/if}
-						</span>
-						{#if option.description}
-							<span class="voice-option-detail">{option.description}</span>
-						{/if}
+					<span class="choice-name">
+						{option.label}
+						{#if selected}<Check class="size-4" aria-hidden="true" />{/if}
 					</span>
-					{#if selected}
-						<Check class="size-4 shrink-0 text-[var(--good)]" aria-hidden="true" />
+					{#if option.description}
+						<span class="voice-option-detail">{option.description}</span>
 					{/if}
-				</button>
+					{#if option.meta}
+						<span class="meta block break-all">{option.meta}</span>
+					{/if}
+				</Toggle.Root>
 			{:else}
-				<p class="voice-dialog-empty">
-					No voice matches “{query.trim()}”. Clear the search to see every voice.
-				</p>
+				<p class="voice-dialog-empty">No voice matches “{query.trim()}”</p>
 			{/each}
 		</div>
 
@@ -215,38 +179,38 @@
 			{/if}
 			<div class="flex flex-wrap items-center justify-end gap-2">
 				{#if footer}{@render footer()}{/if}
-				<NeoButton rounded color="primary" onclick={() => (open = false)}>Done</NeoButton>
+				<Button variant="primary" onclick={() => (open = false)}>Done</Button>
 			</div>
 		</footer>
 	</div>
-</NeoDialog>
+</Dialog>
 
 <style>
+	/* The list runs edge to edge; the header and footer pad themselves. */
+	:global(.dialog.voice-picker) {
+		max-width: min(30rem, calc(var(--ui-vw) - 2rem));
+		padding: 0;
+	}
 	.voice-dialog {
 		display: flex;
 		flex-direction: column;
 		max-height: min(38rem, calc(var(--ui-vh) - 4rem));
-		padding: 1.25rem 0 0;
+		padding: 1rem 0 0;
 	}
 	.voice-dialog-header {
 		display: flex;
-		align-items: flex-start;
+		align-items: center;
 		gap: 0.75rem;
 		flex: 0 0 auto;
-		padding: 0 1.25rem 0.875rem;
+		padding: 0 1rem 0.75rem 1.25rem;
 	}
 	.voice-dialog-title {
+		flex: 1 1 auto;
+		min-width: 0;
 		margin: 0;
-		font-family: var(--font-serif, inherit);
-		font-size: 1.0625rem;
-		line-height: 1.4;
-		font-weight: 600;
-	}
-	.voice-dialog-description {
-		margin-top: 0.125rem;
-		font-size: 0.75rem;
-		line-height: 1.4;
-		color: var(--muted-foreground);
+		font-size: 1rem;
+		line-height: 1.5rem;
+		font-weight: 500;
 	}
 	.voice-dialog-close {
 		display: grid;
@@ -256,102 +220,67 @@
 		height: 32px;
 		padding: 0;
 		border: 0;
-		border-radius: 9px;
+		border-radius: var(--radius-control);
 		background: none;
 		color: var(--muted-foreground);
 		cursor: pointer;
 	}
 	.voice-dialog-close:hover {
 		color: var(--foreground);
-		background: var(--control);
+		background: var(--surface-2);
 	}
-	.voice-dialog-close:focus-visible {
-		outline: 2px solid var(--primary);
-		outline-offset: 2px;
-	}
+
 	.voice-dialog-search {
 		flex: 0 0 auto;
-		padding: 0 1.25rem 0.75rem;
+		padding: 0 1.25rem 0.5rem;
 	}
+
 	.voice-dialog-list {
-		display: flex;
 		flex: 1 1 auto;
-		flex-direction: column;
-		gap: 0.375rem;
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		min-height: 0;
-		padding: 0.125rem 1.25rem 0.75rem;
+		padding: 0 1.25rem 0.5rem;
 	}
-	.voice-option {
+	/* Each voice is an Ark toggle (its own component), so the row is styled through the list. */
+	.voice-dialog-list :global(.voice-option) {
 		display: flex;
-		align-items: center;
-		gap: 0.75rem;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.125rem;
 		width: 100%;
 		padding: 0.625rem 0.75rem;
-		border: 1px solid transparent;
-		border-radius: 12px;
-		background: var(--surface-2);
+		background: none;
 		color: inherit;
 		cursor: pointer;
 		text-align: left;
-		transition:
-			background-color 120ms ease,
-			border-color 120ms ease;
 	}
-	.voice-option:hover {
-		background: var(--control);
-	}
-	.voice-option[data-selected='true'] {
-		border-color: var(--brand);
-		background: color-mix(in srgb, var(--brand) 10%, var(--surface-2));
-	}
-	.voice-option:focus-visible {
-		outline: 2px solid var(--primary);
-		outline-offset: 2px;
-	}
-	.voice-option-label {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.375rem;
-		font-size: 0.875rem;
-		font-weight: 600;
-		line-height: 1.3;
-	}
-	.voice-option-selected {
-		font-size: 0.625rem;
-		font-weight: 600;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-		color: var(--good);
+	.voice-dialog-list :global(.voice-option:hover) {
+		background: color-mix(in srgb, var(--surface-2) 60%, transparent);
 	}
 	.voice-option-detail {
-		display: block;
-		margin-top: 0.125rem;
 		font-size: 0.75rem;
-		line-height: 1.35;
-		/* Stronger than --muted-foreground: the 12px detail line must clear AA on
-		   both the plain and the tinted selected row, where muted falls to ~3.9:1. */
-		color: color-mix(in srgb, var(--foreground) 62%, var(--muted-foreground));
-	}
-	.voice-dialog-empty {
-		padding: 1.5rem 0.25rem;
-		font-size: 0.8125rem;
-		line-height: 1.5;
+		line-height: 1rem;
 		color: var(--muted-foreground);
 	}
+	.voice-dialog-empty {
+		padding: 1.5rem 0.75rem;
+		font-size: 0.8125rem;
+		line-height: 1.25rem;
+		color: var(--muted-foreground);
+	}
+
 	.voice-dialog-footer {
 		display: flex;
 		flex: 0 0 auto;
 		flex-direction: column;
-		gap: 0.625rem;
-		padding: 0.75rem 1.25rem 1.25rem;
+		gap: 0.5rem;
+		padding: 0.75rem 1.25rem 1rem;
 		border-top: 1px solid var(--border);
 	}
 	.voice-dialog-note {
 		font-size: 0.75rem;
-		line-height: 1.4;
+		line-height: 1rem;
 		color: var(--muted-foreground);
 	}
 	@media (min-width: 640px) {

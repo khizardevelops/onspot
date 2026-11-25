@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 
 <script lang="ts">
+	import '#lib/components/settings/settings.css';
 	import { onDestroy, onMount, tick } from 'svelte';
 	import { LEVELS, appSettings, setSetting } from '#lib/stores/settings.js';
 	import { setTargetLanguage, setInstructionLanguage } from '#lib/stores/practice.js';
@@ -9,6 +10,7 @@
 	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
 	import SettingRow from '#lib/components/settings/SettingRow.svelte';
 	import SettingSelect from '#lib/components/settings/SettingSelect.svelte';
+	import Switch from '#lib/components/ui/Switch.svelte';
 	import ProcessingSection from '#lib/components/settings/ProcessingSection.svelte';
 	import SetupSection from '#lib/components/settings/SetupSection.svelte';
 	import IosInstallSection from '#lib/components/settings/IosInstallSection.svelte';
@@ -21,7 +23,8 @@
 	import VoiceLibraryPanel from '#lib/components/settings/VoiceLibraryPanel.svelte';
 	import LanguageSupportNotice from '#lib/components/settings/LanguageSupportNotice.svelte';
 	import { closeVoiceLibrary, voiceLibrary, type VoiceRole } from '#lib/stores/voiceLibrary.js';
-	import { NeoTab, NeoTabs } from '@dvcol/neo-svelte/nav';
+	import { Tabs as ArkTabs } from '@ark-ui/svelte/tabs';
+	import Tabs, { type TabItem } from '#lib/components/ui/Tabs.svelte';
 	import AppHeader from '#lib/components/AppHeader.svelte';
 	import { SwipeBetweenTabs, type TabStep } from '#lib/gestures/swipeBetweenTabs.js';
 	import type { ProcessingTarget } from '#lib/stores/processing.js';
@@ -29,6 +32,10 @@
 	type TabId = 'learning' | 'usage' | 'data';
 
 	const TAB_IDS: readonly TabId[] = ['learning', 'usage', 'data'];
+
+	const TAB_LABELS: Record<TabId, string> = { learning: 'Learning', usage: 'Usage', data: 'Data' };
+
+	const SETTINGS_TABS: readonly TabItem[] = TAB_IDS.map((id) => ({ value: id, label: TAB_LABELS[id] }));
 
 	const HASH_TABS: Record<string, TabId> = {
 		'#language': 'learning',
@@ -44,7 +51,6 @@
 		'#text-size': 'learning',
 		'#setup': 'learning',
 		'#reminders': 'learning',
-		'#what-onspot-does': 'learning',
 		'#about': 'learning',
 		'#usage': 'usage',
 		'#storage': 'data',
@@ -88,7 +94,7 @@
 		return () => removeEventListener('hashchange', showHash);
 	});
 
-	function selectTab(next: string | number | undefined): void {
+	function selectTab(next: string): void {
 		const nextTab = TAB_IDS.find((id) => id === next);
 		if (!nextTab) return;
 		tab = nextTab;
@@ -155,118 +161,98 @@
 	<div class="settings-body min-h-0 flex-1" class:library-beside={libraryBeside}>
 		<div class="h-full min-h-0 overflow-y-auto" bind:this={scroller}>
 			<div class="mx-auto max-w-[760px] px-4 pt-6 pb-16 sm:px-8 sm:pt-8">
-				<p class="mb-8 max-w-xl text-sm leading-relaxed text-muted-foreground">
-					Choose Local or Cloud for speech-to-text, the LLM and text-to-speech. Keys stay in this
-					browser and are never written to the synced database.
-				</p>
+				<div class="settings-tabs" bind:this={tabsRow}>
+					<Tabs aria-label="Settings sections" variant="line" tabs={SETTINGS_TABS} value={tab} onValueChange={selectTab}>
+						<ArkTabs.Content value="learning">
+							<SetupSection />
 
-				<div class="settings-tabs mb-8" bind:this={tabsRow}>
-					<NeoTabs
-						active={tab}
-						onchange={(next) => selectTab(next === undefined ? undefined : String(next))}
-						rounded
-						slide
-						aria-label="Settings sections"
-					>
-						<NeoTab tabId="learning" value="learning">Learning</NeoTab>
-						<NeoTab tabId="usage" value="usage">Usage</NeoTab>
-						<NeoTab tabId="data" value="data">Data</NeoTab>
-					</NeoTabs>
-				</div>
+							<IosInstallSection />
 
-				<div class:hidden={tab !== 'learning'}>
-					<SetupSection />
+							<SettingsSection id="language" title="Language">
+								<SettingRow label="Studying" for="targetLanguage">
+									<SettingSelect
+										id="targetLanguage"
+										searchable
+										label="Language you are studying"
+										options={OFFERED_LANGUAGES.map((entry) => ({
+											value: entry.id,
+											label: `${entry.name} (${entry.nativeName})${isCandidate(entry) ? ' · candidate, not yet approved' : ''}`
+										}))}
+										value={$appSettings.targetLanguage}
+										onchange={(value) => void setTargetLanguage(value)}
+									/>
+								</SettingRow>
+								<SettingRow
+									label="Explanations in"
+									for="instructionLanguage"
+									hint="Also translations and word meanings"
+								>
+									<SettingSelect
+										id="instructionLanguage"
+										searchable
+										label="Language of instruction"
+										options={instructionLanguagesFor(requireLanguage($appSettings.targetLanguage)).map((entry) => ({
+											value: entry.id,
+											label: entry.nativeName === entry.name ? entry.name : `${entry.name} (${entry.nativeName})`
+										}))}
+										value={$appSettings.instructionLanguage}
+										onchange={(value) => setInstructionLanguage(value)}
+									/>
+									{#snippet below()}<LanguageSupportNotice />{/snippet}
+								</SettingRow>
+								<SettingRow label="Level" for="level">
+									<SettingSelect
+										id="level"
+										label="Your level"
+										options={LEVELS.map((level) => ({ value: level, label: level }))}
+										value={$appSettings.level}
+										onchange={(value) => setSetting('level', value)}
+									/>
+								</SettingRow>
+								<SettingRow label="Default mode" for="defaultMode">
+									<SettingSelect
+										id="defaultMode"
+										label="Default mode"
+										options={[
+											{ value: 'exam', label: 'Exam', description: 'Formal, correct speech, as an exam expects' },
+											{ value: 'casual', label: 'Casual', description: 'Everyday speech; formality noted, not insisted on' },
+											{ value: 'freeflow', label: 'Free Flow', description: 'Talk about anything, with no set prompt' }
+										]}
+										value={$appSettings.mode}
+										onchange={(value) => setSetting('mode', value as 'exam' | 'casual' | 'freeflow')}
+									/>
+								</SettingRow>
+								<SettingRow label="Show part of speech" for="showWordPos" hint="Noun, verb, adjective… beside a word's meaning">
+									<Switch
+										id="showWordPos"
+										checked={$appSettings.showWordPos}
+										label="Show part of speech in word meanings"
+										ontoggle={() => setSetting('showWordPos', !$appSettings.showWordPos)}
+									/>
+								</SettingRow>
+							</SettingsSection>
 
-					<IosInstallSection />
+							<ProcessingSection focus={focusTarget} {focusNonce} />
 
-					<SettingsSection id="language" title="Language">
-						<SettingRow label="I am studying" for="targetLanguage">
-							<SettingSelect
-								id="targetLanguage"
-								label="Language you are studying"
-								options={OFFERED_LANGUAGES.map((entry) => ({
-									value: entry.id,
-									label: `${entry.name} (${entry.nativeName})${isCandidate(entry) ? ' · candidate, not yet approved' : ''}`
-								}))}
-								value={$appSettings.targetLanguage}
-								onchange={(value) => void setTargetLanguage(value)}
-							/>
-						</SettingRow>
-						<SettingRow
-							label="Language of instruction"
-							for="instructionLanguage"
-							hint="Explanations, translations and word meanings are in this language."
-						>
-							<SettingSelect
-								id="instructionLanguage"
-								label="Language of instruction"
-								options={instructionLanguagesFor(requireLanguage($appSettings.targetLanguage)).map((entry) => ({
-									value: entry.id,
-									label: entry.nativeName === entry.name ? entry.name : `${entry.name} (${entry.nativeName})`
-								}))}
-								value={$appSettings.instructionLanguage}
-								onchange={(value) => setInstructionLanguage(value)}
-							/>
-						</SettingRow>
-						<LanguageSupportNotice />
-						<SettingRow label="Your level" for="level">
-							<SettingSelect
-								id="level"
-								label="Your level"
-								options={LEVELS.map((level) => ({ value: level, label: level }))}
-								value={$appSettings.level}
-								onchange={(value) => setSetting('level', value)}
-							/>
-						</SettingRow>
-						<SettingRow label="Default mode" for="defaultMode">
-							<SettingSelect
-								id="defaultMode"
-								label="Default mode"
-								options={[
-									{ value: 'exam', label: 'Exam' },
-									{ value: 'casual', label: 'Casual' },
-									{ value: 'freeflow', label: 'Free Flow' }
-								]}
-								value={$appSettings.mode}
-								onchange={(value) => setSetting('mode', value as 'exam' | 'casual' | 'freeflow')}
-							/>
-						</SettingRow>
-						<SettingRow
-							label="Show part of speech in word tooltips"
-							for="showWordPos"
-							hint="When you hover over a word, the tooltip also shows whether it is a noun, verb, adjective, etc."
-						>
-							<input
-								type="checkbox"
-								id="showWordPos"
-								checked={$appSettings.showWordPos}
-								onchange={(e) => setSetting('showWordPos', e.currentTarget.checked)}
-								class="pos-toggle"
-							/>
-						</SettingRow>
-					</SettingsSection>
+							<ZoomSettings />
 
-					<ProcessingSection focus={focusTarget} {focusNonce} />
+							<TextSizeSettings />
 
-					<ZoomSettings />
+							<ReminderSettings />
 
-					<TextSizeSettings />
+							<p id="about" class="about-link">
+								<a href={pageHref('/about')} class="ink-link settings-link">About onspot: aims, limits and source code</a>
+							</p>
+						</ArkTabs.Content>
 
-					<ReminderSettings />
+						<ArkTabs.Content value="usage">
+							<UsageMonitor visible={tab === 'usage'} />
+						</ArkTabs.Content>
 
-					<section id="about" class="about-link-row">
-						<a href={pageHref('/about')} class="settings-link" aria-label="Learn about onspot">
-							About onspot — aims, what it can and cannot do, links &amp; source code
-						</a>
-					</section>
-				</div>
-
-				<div class:hidden={tab !== 'usage'}>
-					<UsageMonitor visible={tab === 'usage'} />
-				</div>
-
-				<div class:hidden={tab !== 'data'}>
-					<DataSettings />
+						<ArkTabs.Content value="data">
+							<DataSettings />
+						</ArkTabs.Content>
+					</Tabs>
 				</div>
 			</div>
 		</div>
@@ -293,89 +279,14 @@
 		padding: 1.25rem 1.25rem 1.25rem 0;
 	}
 
-	/* Two sections: neo tabs spanning the column, one sliding selection. */
-	.settings-tabs :global(.neo-tabs),
-	.settings-tabs :global(.neo-tabs .neo-tabs-group) {
-		display: flex;
-		width: 100%;
-	}
-	.settings-tabs :global(.neo-tabs .neo-tab) {
-		flex: 1 1 0;
-	}
-	.settings-tabs :global(.neo-tabs .neo-tab .neo-tab-button) {
-		width: 100%;
-		justify-content: center;
-		font-weight: 600;
-	}
-	.settings-tabs :global(.neo-tabs .neo-tab.neo-active .neo-tab-button) {
-		color: var(--primary);
+	/* The section tabs head the page, apart from the first section under them. */
+	.settings-tabs :global(.ui-tabs-list) {
+		margin-bottom: 2rem;
 	}
 
-	/* Shared by the section components (Svelte scoped styles cannot reach them). */
-	:global(.neo-card.info-item) {
-		--neo-card-margin: 1rem 0;
-		--info-spacing: 16px 18px;
-		border-radius: 14px;
-	}
-	@media (min-width: 640px) {
-		:global(.neo-card.info-item) {
-			--info-spacing: 18px 22px;
-		}
-	}
-	:global(.info-body) {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 12px 16px;
-	}
-	:global(.info-content) {
-		display: flex;
-		flex: 1 1 14rem;
-		min-width: 14rem;
-		flex-direction: column;
-		gap: 4px;
-	}
-	:global(.info-actions) {
-		display: flex;
-		gap: 8px;
-	}
-	:global(.info-footer) {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-		margin-top: 12px;
+	.about-link {
+		margin-top: -0.5rem;
+		font-size: 0.875rem;
 	}
 
-	:global(.neo-button.small-button) {
-		font-size: 0.8125rem;
-		padding-block: 0.3rem;
-	}
-
-	:global(.settings-link) {
-		display: inline-flex;
-		align-items: center;
-		gap: 4px;
-		color: var(--brand);
-		font-weight: 600;
-		text-underline-offset: 3px;
-		transition: color 100ms ease;
-	}
-	:global(.settings-link:hover) {
-		color: var(--brand-hover);
-		text-decoration: underline;
-	}
-
-	.about-link-row {
-		padding: 1rem 0;
-		border-top: 1px solid var(--border);
-		margin-top: 0.5rem;
-	}
-
-	/* Part-of-speech toggle checkbox */
-	.pos-toggle {
-		width: 1.125rem;
-		height: 1.125rem;
-		accent-color: var(--brand);
-		cursor: pointer;
-	}
 </style>

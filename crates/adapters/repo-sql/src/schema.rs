@@ -9,7 +9,7 @@
 //! of each migration survives the port.
 
 /// The schema version a fresh or migrated database reaches.
-pub const SCHEMA_VERSION: i64 = 12;
+pub const SCHEMA_VERSION: i64 = 13;
 
 /// The ordered migration chain: `(version, SQL)`.
 ///
@@ -177,6 +177,37 @@ pub const MIGRATIONS: &[(i64, &str)] = &[
 			last_attempt_at       TEXT,
 			last_error            TEXT
 		);
+	"#,
+    ),
+    // 13 is the first migration written for the Rust core (not a copy of schema.ts). Models
+    // wrote compounds with U+2011/U+2010 hyphens ("était‑il"), which the fonts draw as a low dash
+    // on Android and the word matching does not read as a hyphen. New replies are folded to "-"
+    // by the LLM adapter (`typography.rs`); this folds what earlier replies saved. Each swap keeps
+    // the text's length, so stored correction indices stay valid.
+    (
+        13,
+        r#"
+		UPDATE attempts SET
+			prompt_text = replace(replace(prompt_text, char(8209), '-'), char(8208), '-'),
+			corrected_text = replace(replace(corrected_text, char(8209), '-'), char(8208), '-'),
+			natural_speech = replace(replace(natural_speech, char(8209), '-'), char(8208), '-'),
+			summary = replace(replace(summary, char(8209), '-'), char(8208), '-'),
+			translation = replace(replace(translation, char(8209), '-'), char(8208), '-'),
+			translations = replace(replace(translations, char(8209), '-'), char(8208), '-'),
+			explanation = replace(replace(explanation, char(8209), '-'), char(8208), '-'),
+			follow_up = replace(replace(follow_up, char(8209), '-'), char(8208), '-'),
+			word_glosses = replace(replace(word_glosses, char(8209), '-'), char(8208), '-');
+		UPDATE corrections SET
+			label = replace(replace(label, char(8209), '-'), char(8208), '-'),
+			original = replace(replace(original, char(8209), '-'), char(8208), '-'),
+			replacement = replace(replace(replacement, char(8209), '-'), char(8208), '-'),
+			explanation = replace(replace(explanation, char(8209), '-'), char(8208), '-'),
+			speak_text = replace(replace(speak_text, char(8209), '-'), char(8208), '-'),
+			formal_alternatives = replace(replace(formal_alternatives, char(8209), '-'), char(8208), '-'),
+			replacement_translation = replace(replace(replacement_translation, char(8209), '-'), char(8208), '-');
+		UPDATE prompts SET
+			title = replace(replace(title, char(8209), '-'), char(8208), '-'),
+			text = replace(replace(text, char(8209), '-'), char(8208), '-');
 	"#,
     ),
 ];

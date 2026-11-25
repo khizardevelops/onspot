@@ -58,8 +58,10 @@ Numbers and the exact error strings live in `docs/benchmarks/runtime.md`; the st
 - Its 18 MB assets are gitignored; restore them after a clone (see commands.md).
 - Avoid `piper-tts-web` and `kokoro-js` as runtime dependencies: each pins its own
   onnxruntime-web and Transformers copies.
-- UI components come from `@dvcol/neo-svelte` (pinned to the npm 1.2.0 line). It needs
-  `sass-embedded`; its `.scss` build prints Sass `if()` deprecation warnings — harmless.
+- UI parts are built on `@ark-ui/svelte` (5.x; headless, Zag state machines, no CSS). It brings
+  `@zag-js/*` and uses `@floating-ui/dom`, which `ui/positioning.ts` also imports directly.
+  `@dvcol/neo-svelte`, `sass-embedded` and `@skeletonlabs/floating-ui-svelte` were removed on
+  2026-11-23; nothing in the app needs Sass.
 - **Supertonic voices run on the official prebuilt sherpa-onnx WASM runtime, v2.0.1, unmodified.**
   `scripts/sherpa-tts-assets.sh` fetches it from the GitHub release tarball into the gitignored
   `static/sherpa-onnx/` and checks the tarball and each file against pinned SHA-256s (the four CI

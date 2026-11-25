@@ -23,8 +23,6 @@ import { rangeOfWords, selectedWordRange, snapSelectionToWords } from './wordSel
  * somewhere costs nothing; once fetched, meanings show at once.
  */
 const HOVER_DWELL_MS = 300;
-/** How long a tapped word keeps its meaning on screen: touch has no hover to end it. */
-const TAP_MEANING_MS = 2_500;
 /** Selections change on every pixel of a drag; read them once the learner pauses. */
 const SELECTION_SETTLE_MS = 350;
 
@@ -92,7 +90,8 @@ export class TranscriptMeanings {
 	#focus = $state<Focus | null>(null);
 	#glossStatus = $state<Status>('idle');
 	#phrase = $state<{ key: string; status: Status; meaning: string }>({ key: '', status: 'idle', meaning: '' });
-	#tapTimer: ReturnType<typeof setTimeout> | null = null;
+	/** Stops waiting for the tap that puts a tapped word's meaning away; null while none is shown. */
+	#stopTapDismissal: (() => void) | null = null;
 	#hoverTimer: ReturnType<typeof setTimeout> | null = null;
 	#selectionTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -248,7 +247,7 @@ export class TranscriptMeanings {
 	 */
 	textScrolled(): void {
 		this.#stopHoverTimer();
-		if (this.#tapTimer) clearTimeout(this.#tapTimer);
+		this.#endTapDismissal();
 		if (this.#focus?.kind === 'word') this.#focus = null;
 	}
 
@@ -267,13 +266,42 @@ export class TranscriptMeanings {
 		if (this.#focus?.kind === 'word') this.#focus = null;
 	}
 
-	/** On a touch screen the tap that plays a word also shows its meaning for a moment. */
+	/** On a touch screen the tap that plays a word also shows its meaning, until the next tap elsewhere. */
 	tapWord(event: MouseEvent, wordIndex: number | undefined): void {
 		const isTouch = (event as PointerEvent).pointerType === 'touch' || matchMedia('(hover: none)').matches;
 		if (!isTouch) return;
 
-		this.#showWord(event.currentTarget as HTMLElement, wordIndex);
-		this.#tapTimer = setTimeout(() => this.blurWord(), TAP_MEANING_MS);
+		const word = event.currentTarget as HTMLElement;
+		this.#showWord(word, wordIndex);
+		this.#dismissOnNextTapElsewhere(word);
+	}
+
+	/**
+	 * Touch has no hover to end a meaning. A 2.5 s timer used to, and took it
+	 * away before a meaning still being fetched could be read; on a phone it
+	 * seemed a tap showed nothing. It now stays until the next tap anywhere
+	 * but on the word or its meaning (whose speaker button reads it aloud).
+	 */
+	#dismissOnNextTapElsewhere(word: HTMLElement): void {
+		this.#endTapDismissal();
+		const onTap = (event: MouseEvent) => {
+			const target = event.target instanceof Element ? event.target : null;
+			const onWordOrMeaning = Boolean(target && (word.contains(target) || target.closest('.word-gloss')));
+			if (onWordOrMeaning) return;
+			this.#endTapDismissal();
+			this.blurWord();
+		};
+		// From the next frame, so the tap that showed the meaning is not the one that ends it.
+		const frame = requestAnimationFrame(() => document.addEventListener('click', onTap, true));
+		this.#stopTapDismissal = () => {
+			cancelAnimationFrame(frame);
+			document.removeEventListener('click', onTap, true);
+		};
+	}
+
+	#endTapDismissal(): void {
+		this.#stopTapDismissal?.();
+		this.#stopTapDismissal = null;
 	}
 
 	/** The document selection changed; read it once it settles (touch handles move continuously). */
@@ -308,7 +336,6 @@ export class TranscriptMeanings {
 
 	#showWord(element: HTMLElement, wordIndex: number | undefined): void {
 		if (wordIndex === undefined) return;
-		if (this.#tapTimer) clearTimeout(this.#tapTimer);
 
 		this.#focus = { kind: 'word', wordIndex, anchor: element };
 		activeOwner = this.#owner;

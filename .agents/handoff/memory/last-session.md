@@ -1,5 +1,145 @@
 # Last Session
 
+## 2026-11-23: Ark UI everywhere, hardware designs, About restored
+
+- **Ask.** "implement this: docs/prompts/claude_plan_ui_fix.md", then "i authorise you for all
+  components, we are shifting to ark ui 100 percent", "i dont just want to replace neo but use ark
+  ui as the basis for all components used in the svelte frontend". Midway: "i hate the current
+  look of the buttons and components", "i wanted neumorphic components like on guitar amps, a mix of
+  neumorphism and skeuomorphism", "i had handcrafed the about section, i want that back. the only
+  problem that had was the github card was buggy", "remove the unslop skills file", and "keep
+  showing me new designs in hardware section until i decide on one". Nothing committed.
+- **How.** Baseline (pages, popups, select-zoom probe, bundle) first; the lead laid tokens; four
+  agents by component type (buttons, floating, forms, disclosure) with one browser/svelte-check lock;
+  the lead removed neo and verified. Tests ran against the maintainer's Vite (:5173) through a
+  `socat` forward on 127.0.0.1:5199 so the seeded profiles kept their origin.
+- **Result.** See state.md and decisions.md ("Ark UI for every part", "Controls as hardware",
+  "About page restored"). The unslop skill copy (scratchpad only) is deleted.
+- **Learned.** resvg's `stitchTiles` does not close slow noise (long streaks, broad mottle): mirror
+  the tile. ImageMagick's Gray colour space is linear, so maths for a CSS blend texture must be on
+  sRGB channels. Zag copies the content's z-index onto the positioner (set z-index on the content).
+  `svelte-check` cannot parse `<style>` written inside a script comment.
+
+
+## 2026-11-22: unslop pass
+
+- **Ask.** "a lot of the sections in the app are sloppy. it looks like ai generated slop … i like the
+  attempt cards that i made … make a new git branch for unslopping this app … use this skill
+  (heydamir/unslop) … remember our brand theme … paper texture, arts and crafts diy … sticky notes …
+  journal book … a study session … run sub agents over a full analysis and proper audit and then full
+  unslopping it", then "you also need to unslop things behind progressive disclosure like drop down
+  menus, pop up modals, expanding things". Nothing committed.
+- **How.** Branch `unslop` (+ `refs/unslop/baseline`). Six read-only audit agents (shell/tokens,
+  Settings ×2, History+Insights, About+Welcome, Practice) screenshotted every page and every menu,
+  dialog and expander against a private :5199 dev server (`ONSPOT_VITE_CACHE_DIR`), then the lead did
+  the shared system, then six implementation agents owned disjoint files, then the lead integrated
+  the hand-offs and verified.
+- **Result.** See state.md → "Unslop pass" and decisions.md → "Unslop pass".
+- **Learned.** neo 1.2.0's `rounded` is a 32px capsule and its switch sizes from the unitless
+  `--neo-line-height` (it collapsed to a sliver); neo puts a switch's `id`/`aria-label` on a hidden
+  checkbox, so they go in `buttonProps`. `/tmp` is RAM here: copied browser profiles (60 MB each)
+  should skip their caches. Agents editing the same tree need strict file ownership.
+
+## 2026-11-22: fixing the phone audit (and the open Linux and general items)
+
+- **Ask.** "you have a full list of all the problems in the mobile and linux build and in general.
+  fix all of them now". Nothing committed.
+- **How.** Core and bridge changes first (Rust: hyphens, migration 13, delete/rename through
+  practice, Feedback titles, model names, gloss word spans), then shared UI (dropdowns, Back,
+  touch rings, toggles, menus), then screens, then measured performance in a phone-sized touch
+  Chrome at 4x CPU against the dev server and a production build (`sc/*.mjs` + `mobile.mjs`,
+  `trace.mjs` in the session scratchpad; a production origin is seeded through Settings → Restore
+  .json with the phone seed's JSON). The phone was disconnected, so it is not re-checked there.
+- **Result.** bugs.md Fixed → "Android phone audit" lists every fix; several audit items were my
+  own measuring mistakes or your decisions and are listed there as not bugs.
+- **Learned.** The web build runs the core from `static/core-bridge/` (`bun run bridge:wasm`):
+  after a Rust change it must be rebuilt or the page silently runs the old core (Feedback titles
+  were blank until it was). `getAnimations()` and an animation's `playState` force a style flush.
+  neo rewrites a floating element's `style` attribute, so floating-ui `size()` caps go on its
+  child too. A test that calls `abandon_take` hangs unless a take holds the mic (fixed in core).
+
+## 2026-11-21/22: Android phone audit
+
+- **Ask.** "run the latest build on android and look out for any and all issues and bugs. be
+  harsh", then "check all the features" and "make sure all the dropdown boxes and all elements
+  dosnt look ugly and out of place. record list of all the issues". Paused once ("i need to use my
+  phone"), resumed ("im back, you can continue"), finished. Audit only: no code changed, nothing
+  committed. The phone's settings were restored afterwards (theme, scale, EQ, rotation).
+- **How.** Debug APK of the working tree on the maintainer's Galaxy S24 FE over USB; raw CDP into
+  the WebView with page shims (all media muted, fake getUserMedia playing a French clip), real taps
+  via `adb shell input`, frame timing from rAF in the page plus `dumpsys gfxinfo`, screenrecord
+  reels. The maintainer's own Groq key was used for one take and one translation.
+- **Result.** Findings in `references/bugs.md` (Active → Android phone audit), tasks in
+  `memory/tasks.md`. Biggest: U+2011 hyphens drawn as underscores; a deleted session lingering on
+  Practice until restart; Back leaving Settings with a dropdown open; dropdowns wider than the
+  screen; a 600 ms freeze opening Settings; feedback-sheet jank; ~1 GB of memory.
+- **Learned.** A wait loop or `pkill -f` whose pattern appears in its own command line matches
+  itself: anchor the pattern (`^node bin/cdp.mjs keep$`). The phone gets calls mid-test: check
+  `dumpsys telephony.registry` before tapping. In landscape, `input tap` takes rotated screen
+  coordinates (offset by the cutout inset). Settings' bottom-left button is Back, not the menu.
+
+## 2026-11-21 (later): Linux smoothness fixes
+
+- **Ask.** "fix all the issues", then "our codebase is now rust not typescript so dont go and try
+  coding in ts". Logic went to Rust (provider error wording, Linux page recovery); the rest are
+  view-only changes in the Svelte/CSS layer WebKit animates. Nothing committed.
+- **How.** Chrome CPU profiles (style/layout/script split) and WebKit frame timing in a debug
+  desktop build against a :5199 dev server, then a release build run inside the AppImage's own
+  WebKitGTK 2.50 for an A/B with the original binary on one seeded profile.
+- **Root causes found on the way:** 7,316 colour transitions per theme switch; a keyed icon fade
+  forcing a whole-page restyle; per-frame `box-shadow` on moving cards; the mic level in the global
+  practice store; one transition per Feedback card on every take change; Cache API rejecting
+  `tauri://`; a missing `</div>` in About's hero; a dead frame selector.
+- **Result.** See bugs.md (Fixed + Active) and decisions.md. The machine was swapping (20 GB) all
+  afternoon, so absolute numbers are noisy; the A/B was taken in one sitting.
+- **Learned.** Under automation a `prompt()` blocks the page invisibly; WebKitGTK's
+  `content-visibility` does not skip style; Svelte's `fade`/`scale` read computed style at start
+  (a forced restyle of whatever is dirty); a `log::warn!` in the release shell goes nowhere.
+
+## 2026-11-21: Linux visual and smoothness audit of `v0.2.4-rust.3`
+
+- **Ask.** Download the 0.2.4 AppImage and Flatpak, run them in a debug setting, read logs, and
+  list every visual bug and glitch; goal: smooth movement everywhere, Linux first. Audit only, no
+  code changed, nothing committed.
+- **How.** AppImage from the release (extracted; driven by Ubuntu's matching WebKitWebDriver
+  2.50.4) and the already-installed Flatpak (driven by the runtime's own WebKitWebDriver), on a
+  headless `mutter` with the Intel GPU at 60 Hz, real input via xdotool, a throwaway profile seeded
+  with `longTakes.json`, silent audio and a fake microphone. Recipe in `references/commands.md`.
+- **Result.** 18 findings in `references/bugs.md` (Active), tasks in `memory/tasks.md`. Biggest:
+  power-saver caps WebKitGTK at 30 fps (OS setting, no opt-out); a theme switch starts 7,316 CSS
+  transitions (4 s freeze in the AppImage); per-frame blur/shadow on the take stack; 100–530 ms of
+  work per Practice click; Cache API rejects `tauri://` so paper textures re-render per size.
+- **Learned.** Xvfb reports 0 Hz and renders on the CPU, so it caps WebKit at 30 fps; useless for
+  smoothness. A headless compositor's XTest triggers the remote-desktop portal unless its bus can
+  start no services. Start every private bus inside the isolated environment, or portals inherit
+  the real display. Never select processes by name for cleanup: `pgrep -x Xwayland` also matches
+  the desktop's own Xwayland.
+
+## 2026-11-20: word-gloss sections and the last driver leftovers
+
+- **Scope.** The maintainer asked for the last two remaining items: driver-side leftovers (direct
+  `adapters/db` view shims, usage-ledger persistence) and ~90-word word-gloss sections.
+- **Leftovers were already closed by the migration.** `adapters/db/index.ts` exports only types and
+  the browser SQLite engine; reminders/audio/sync/session-setup go through core commands in
+  `records.ts`. The ledger already uses the `DeviceStore` port (`device.read`/`device.write` →
+  `localStorage`, `onspot.usage.v1`). Added a restart test with `MemoryDevice` instead of porting
+  anything new; corrected the stale state/tasks text.
+- **Gloss sections.** Added `onspot-dsp::gloss` (sentence packing up to 90 words, a >180-word
+  sentence windowed, `section_text`/`section_at`/`sections`), reused `word_spans` in the LLM
+  adapter so tokenisation matches, added `word_index` to `GlossesRequest`, and made
+  `EnrichTake::glosses` fetch/merge only the hovered section. Legacy whole-text sets are upgraded
+  in place.
+- **Found a real bug on the way.** The old early return ignored `with_pos`, so saved glosses never
+  got POS labels; and the bridge had no `word_index` field, so the UI's hover index was silently
+  dropped by serde. Both fixed.
+- **Verification.** Full workspace tests/clippy/fmt green; `bun run check` 0 errors; build;
+  `test:practice` extended to two 50-word sections (asserts 2 section requests, merged 100-word
+  `sections`, duplicate cache hit), `test:storage`; boundaries, SPDX, catalogs, providers, endpoint
+  parity, coupling, bridge types; wasm rebuilt. `docs/planning/ideas.md` was already edited by the
+  maintainer and left alone.
+- **Not done:** no commit (not asked); Japanese `Intl.Segmenter` vs Rust word indices remains a
+  pre-existing mismatch when word glossing is enabled, recorded rather than changed.
+
 ## 2026-11-16 (later): merged to main, first CI and release runs
 
 - Pushed over SSH (`git@github.com:khizardevelops/onspot.git`; the HTTPS remote cannot prompt

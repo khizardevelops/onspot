@@ -2,6 +2,7 @@
 
 import { fetchWithTimeout } from '#lib/platform/fetchWithTimeout.js';
 import { fetchElevenLabsSubscription } from './elevenLabsAccount';
+import { providerFailureMessage } from '#lib/core-client/providers.js';
 
 const VOICES_URL = 'https://api.elevenlabs.io/v2/voices?page_size=100';
 const REQUEST_TIMEOUT_MS = 20_000;
@@ -74,9 +75,7 @@ async function fetchAccountVoices(key: string): Promise<ElevenLabsVoice[]> {
 
 	if (!response.ok) {
 		const detail = await response.text().catch(() => '');
-		throw new Error(
-			`ElevenLabs voices failed (HTTP ${response.status})${detail ? `: ${detail.slice(0, 300)}` : ''}`
-		);
+		throw new Error(await providerFailureMessage('ElevenLabs voices', response.status, detail));
 	}
 
 	const data = (await response.json()) as VoicesResponse;

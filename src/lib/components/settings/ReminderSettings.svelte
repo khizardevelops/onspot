@@ -16,14 +16,13 @@
 	import SettingsSection from './SettingsSection.svelte';
 	import SettingRow from './SettingRow.svelte';
 	import SettingSelect from './SettingSelect.svelte';
-	import { NeoButton } from '@dvcol/neo-svelte/buttons';
-	import { Bell, BellOff } from '@lucide/svelte';
+	import Switch from '#lib/components/ui/Switch.svelte';
 
 	const enabled = $derived($appSettings.practiceReminders);
 	const hint = $derived(
 		notificationsSupported()
-			? 'A gentle nudge when you have not practised for a while. It appears when you open onspot, and your device can show it while the app is in the background.'
-			: 'A gentle nudge when you have not practised for a while. It appears in onspot when you open it.'
+			? 'A nudge after a while without practice, in onspot and as a notification'
+			: 'A nudge in onspot after a while without practice'
 	);
 
 	async function toggleReminders(): Promise<void> {
@@ -37,34 +36,19 @@
 
 <SettingsSection id="reminders" title="Practice reminders">
 	<SettingRow label="Remind me to practise" hint={hint}>
-		<NeoButton
-			toggle
-			checked={enabled}
-			aria-pressed={enabled}
-			rounded
-			class="reminder-toggle {enabled ? 'is-selected' : ''}"
-			onclick={() => void toggleReminders()}
-		>
-			{#snippet icon()}
-				{#if enabled}<Bell size={15} />{:else}<BellOff size={15} />{/if}
-			{/snippet}
-			{enabled ? 'On' : 'Off'}
-		</NeoButton>
+		<Switch checked={enabled} label="Remind me to practise" ontoggle={() => void toggleReminders()} />
 	</SettingRow>
 
-	<SettingRow
-		label="How often"
-		for="reminderFrequency"
-		hint="Frequent is about once a day; infrequent is about every three days."
-	>
+	<SettingRow label="How often" for="reminderFrequency">
 		<SettingSelect
 			id="reminderFrequency"
 			label="Reminder frequency"
 			options={[
-				{ value: 'frequent', label: 'Frequent · about daily' },
-				{ value: 'infrequent', label: 'Infrequent · every few days' }
+				{ value: 'frequent', label: 'About once a day' },
+				{ value: 'infrequent', label: 'About every three days' }
 			]}
 			value={$appSettings.reminderFrequency}
+			disabled={!enabled}
 			onchange={(value) => {
 				setSetting('reminderFrequency', value as 'frequent' | 'infrequent');
 				void refreshReminders();
@@ -72,11 +56,3 @@
 		/>
 	</SettingRow>
 </SettingsSection>
-
-<style>
-	:global(.neo-button.reminder-toggle) {
-		gap: 0.4rem;
-		min-width: 5.25rem;
-		justify-content: center;
-	}
-</style>

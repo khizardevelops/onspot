@@ -11,9 +11,10 @@
 	 * enough, `over` them as a sheet otherwise (phones, narrow windows).
 	 */
 	import { onDestroy, onMount } from 'svelte';
-	import { NeoButton } from '@dvcol/neo-svelte/buttons';
-	import { NeoInput } from '@dvcol/neo-svelte/inputs';
-	import { NeoProgressBar } from '@dvcol/neo-svelte/progress';
+	import Button from '#lib/components/ui/Button.svelte';
+	import { Toggle } from '@ark-ui/svelte/toggle';
+	import TextField from '#lib/components/ui/TextField.svelte';
+	import Progress from '#lib/components/ui/Progress.svelte';
 	import { Check, Download, Loader2, Play, Square, X } from '@lucide/svelte';
 	import {
 		explanationVoicesFor,
@@ -38,6 +39,7 @@
 	} from '#lib/stores/voiceLibrary.js';
 	import { closeOnBack } from '#lib/platform/backButton.svelte.js';
 	import { formatBytes } from '#lib/utils/bytes.js';
+	import { countLabel } from '#lib/utils/plural.js';
 
 	interface Props {
 		role: VoiceRole;
@@ -63,10 +65,9 @@
 	const pace = $derived(role === 'target' ? $appSettings.targetSpeechPace : NATURAL_PACE);
 
 	const title = $derived(role === 'target' ? `${languageName} voices` : `${languageName} voices for explanations`);
-	const purpose = $derived(
-		role === 'target'
-			? `Reads back your corrected ${languageName}.`
-			: `Reads the ${languageName} of explanations; their ${target.name} words keep your read-back voice.`
+	/** What the voice is for and which one is in use, in one line under the title. */
+	const subtitle = $derived(
+		`${role === 'target' ? 'Read-back' : 'Explanations'} · ${selectedVoice ? `using ${selectedVoice.name}` : 'no voice chosen yet'}`
 	);
 
 	let query = $state('');
@@ -108,9 +109,9 @@
 		onclose();
 	}
 
-	/** A voice's own facts; in a shared download the size belongs to the model above. */
-	function voiceFacts(voice: LanguageVoice, group: VoiceGroup): string {
-		return group.sharedDownload ? 'Included in the download above' : voice.downloadSize;
+	/** A voice's own figures (size, sample rate); in a shared download they belong to the model above. */
+	function voiceFigures(voice: LanguageVoice, group: VoiceGroup): string | null {
+		return group.sharedDownload ? null : voice.downloadSize;
 	}
 </script>
 
@@ -121,49 +122,53 @@
 	{@const failure = $voiceLibrary.errors[key]}
 	{#if running}
 		<div class="download-progress">
-			<NeoProgressBar
-				value={running.progress}
-				rounded
-				height="6px"
-				color="var(--brand)"
-				aria-label={`Downloading ${what}`}
-			/>
+			<Progress value={running.progress} aria-label={`Downloading ${what}`} />
 			<div class="download-status">
 				<span>{running.status || 'Downloading…'}</span>
-				<NeoButton rounded class="small-button" onclick={cancelVoiceDownload}>Cancel</NeoButton>
+				<Button class="small-button" onclick={cancelVoiceDownload}>Cancel</Button>
 			</div>
 		</div>
 	{:else if installed}
-		<span class="tag tag-installed"><Check class="size-3" aria-hidden="true" /> On this device</span>
+		<span class="installed"><Check class="size-3.5" aria-hidden="true" /> On this device</span>
 	{:else if installed === false}
-		<NeoButton
-			rounded
+		<!-- The download icon and the size say it all, and keep the key on the voice's line on a phone. -->
+		<Button
 			class="small-button"
+			aria-label={`Download ${what}, ${formatBytes(voice.downloadBytes)}`}
 			disabled={Boolean($voiceLibrary.download) || languageDataDownloading}
 			onclick={() => void downloadVoice(voice)}
 		>
 			{#snippet icon()}<Download class="size-3.5" />{/snippet}
-			Download {formatBytes(voice.downloadBytes)}
-		</NeoButton>
+			{formatBytes(voice.downloadBytes)}
+		</Button>
 	{/if}
 	{#if failure}<p class="library-error" role="alert">{failure}</p>{/if}
 {/snippet}
 
+<!-- A play key, icon only, so a voice's keys fit on its name's line; its name says whose voice it plays. -->
 {#snippet tryControl(voice: LanguageVoice)}
 	{@const trial = $voiceLibrary.trial?.voiceId === voice.id ? $voiceLibrary.trial : null}
 	{@const installed = isInstalled(voice) === true}
 	{#if trial}
-		<NeoButton rounded class="small-button" onclick={stopTrial}>
+		<Button
+			class="small-button"
+			aria-label={trial.status === 'loading' ? `${voice.name} is getting ready to speak; stop` : `Stop ${voice.name}`}
+			title="Stop"
+			onclick={stopTrial}
+		>
 			{#snippet icon()}
 				{#if trial.status === 'loading'}<Loader2 class="size-3.5 animate-spin" />{:else}<Square class="size-3.5" />{/if}
 			{/snippet}
-			{trial.status === 'loading' ? 'Speaking…' : 'Stop'}
-		</NeoButton>
+		</Button>
 	{:else if installed || voice.samplePath}
-		<NeoButton rounded class="small-button" onclick={() => void tryVoice(voice, languageCode, installed, pace)}>
+		<Button
+			class="small-button"
+			aria-label={installed ? `Try ${voice.name}` : `Play a sample of ${voice.name}`}
+			title={installed ? 'Try' : 'Sample'}
+			onclick={() => void tryVoice(voice, languageCode, installed, pace)}
+		>
 			{#snippet icon()}<Play class="size-3.5" />{/snippet}
-			{installed ? 'Try' : 'Sample'}
-		</NeoButton>
+		</Button>
 	{/if}
 {/snippet}
 
@@ -181,30 +186,21 @@
 	>
 		<header class="library-header">
 			<div class="min-w-0 flex-1">
-				<p class="library-eyebrow">{role === 'target' ? 'Read-back voice' : 'Explanation voice'}</p>
 				<h2 id="voice-library-title" class="library-title" tabindex="-1" bind:this={heading}>{title}</h2>
-				<p class="library-purpose">{purpose}</p>
-				<p class="library-current">
-					{selectedVoice ? `Using ${selectedVoice.name}` : 'No voice chosen yet'}
-				</p>
+				<p class="library-subtitle">{subtitle}</p>
 			</div>
-			<button type="button" class="library-close" aria-label="Close the voice library" onclick={onclose}>
-				<X class="size-4" aria-hidden="true" />
-			</button>
+			<Button variant="text" class="library-close" aria-label="Close the voice library" onclick={onclose}>
+				{#snippet icon()}<X class="size-4" aria-hidden="true" />{/snippet}
+			</Button>
 		</header>
 
 		{#if voices.length >= SEARCH_FROM_VOICES}
 			<div class="library-search">
-				<NeoInput
+				<TextField
 					id="voice-library-search"
-					rounded
-					pressed
-					elevation={-2}
-					width="100%"
 					placeholder="Search by name"
 					aria-label="Search voices"
-					value={query}
-					oninput={(event: Event) => (query = (event.target as HTMLInputElement).value)}
+					bind:value={query}
 				/>
 			</div>
 		{/if}
@@ -216,7 +212,7 @@
 					<header class="model-header">
 						<h3 id={`voice-model-${group.engine}`} class="model-name">
 							{group.model.name}
-							<span class="model-count">{group.voices.length} {group.voices.length === 1 ? 'voice' : 'voices'}</span>
+							<span class="meta">{countLabel(group.voices.length, 'voice')}</span>
 						</h3>
 						<p class="model-summary">{group.model.summary}</p>
 						<p class="model-details">{group.model.details}</p>
@@ -228,24 +224,27 @@
 						{/if}
 					</header>
 
-					<ul class="voice-list">
+					<!-- The chosen row's mark is its accent rule and check (settings.css), not the app's accent border. -->
+					<ul class="choice-list custom-selection">
 						{#each group.voices as voice (voice.id)}
 							{@const selected = voice.id === selectedVoiceId}
 							{@const installed = isInstalled(voice)}
-							<li class="voice-row" data-selected={selected}>
-								<button type="button" class="voice-choice" aria-pressed={selected} onclick={() => choose(voice)}>
-									<span class="voice-name">{voice.name}</span>
-									<span class="voice-facts">{voiceFacts(voice, group)}</span>
-									<span class="voice-tags">
-										{#if selected}<span class="tag tag-selected">Selected</span>{/if}
-										<span class="tag">
-											{voice.approval.status === 'approved' ? 'Listening-tested' : 'Not reviewed yet'}
-										</span>
+							{@const figures = voiceFigures(voice, group)}
+							<li class="voice-row choice-row" data-selected={selected}>
+								<!-- Pressing the chosen voice again keeps it: one voice is always chosen. -->
+								<Toggle.Root class="voice-choice" bind:pressed={() => selected, () => choose(voice)}>
+									<span class="choice-name">
+										{voice.name}
+										{#if selected}<Check class="size-4" aria-hidden="true" />{/if}
+									</span>
+									<span class="voice-facts">
+										{#if figures}<span class="meta">{figures}</span>{/if}
+										<span>{voice.approval.status === 'approved' ? 'Listening-tested' : 'Not reviewed yet'}</span>
 										{#if !group.sharedDownload && installed}
-											<span class="tag tag-installed">On this device</span>
+											<span class="installed">On this device</span>
 										{/if}
 									</span>
-								</button>
+								</Toggle.Root>
 								<div class="voice-actions">
 									{@render tryControl(voice)}
 									{#if !group.sharedDownload && installed !== true}
@@ -269,8 +268,8 @@
 		</div>
 
 		<footer class="library-footer">
-			<p class="library-note">Voices download to this device and work offline afterwards.</p>
-			<NeoButton rounded color="primary" onclick={onclose}>Done</NeoButton>
+			<p class="library-note">Voices download to this device and then work offline</p>
+			<Button variant="primary" onclick={onclose}>Done</Button>
 		</footer>
 	</section>
 {/snippet}
@@ -291,7 +290,7 @@
 		height: 100%;
 		min-height: 0;
 		border: 1px solid var(--sheet-line);
-		border-radius: 18px;
+		border-radius: var(--radius-dialog);
 		background: var(--card);
 		box-shadow: var(--sheet-highlight), var(--shadow-sheet);
 		overflow: hidden;
@@ -309,16 +308,16 @@
 		position: absolute;
 		inset: 0;
 		border: 0;
-		background: rgb(30 24 14 / 0.32);
+		background: var(--dialog-backdrop);
 		cursor: default;
 	}
 	.voice-library[data-layout='over'] {
 		position: relative;
 		width: min(30rem, var(--ui-vw));
 		height: var(--ui-vh);
-		border-radius: 18px 0 0 18px;
+		border-radius: var(--radius-dialog) 0 0 var(--radius-dialog);
 		padding-bottom: env(safe-area-inset-bottom);
-		animation: library-in 160ms ease-out;
+		animation: library-in 160ms var(--motion-ease-out);
 	}
 	@media (max-width: 520px) {
 		.voice-library[data-layout='over'] {
@@ -327,12 +326,12 @@
 		}
 	}
 	.voice-library[data-layout='beside'] {
-		animation: library-in 160ms ease-out;
+		animation: library-in 160ms var(--motion-ease-out);
 	}
 	@keyframes library-in {
 		from {
 			opacity: 0;
-			transform: translateX(16px);
+			transform: translateX(12px);
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
@@ -345,56 +344,30 @@
 		display: flex;
 		align-items: flex-start;
 		gap: 0.75rem;
-		padding: 1.125rem 1.25rem 0.75rem;
-	}
-	.library-eyebrow {
-		font-size: 0.6875rem;
-		font-weight: 600;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--muted-foreground);
+		padding: 1rem 1rem 0.75rem 1.25rem;
 	}
 	.library-title {
-		margin: 0.125rem 0 0;
-		font-family: var(--font-serif, inherit);
-		font-size: 1.125rem;
-		font-weight: 600;
-		line-height: 1.35;
+		margin: 0;
+		font-size: 1rem;
+		font-weight: 500;
+		line-height: 1.5rem;
 	}
 	.library-title:focus {
 		outline: none;
 	}
-	.library-purpose,
-	.library-current {
-		margin-top: 0.25rem;
+	.library-subtitle {
 		font-size: 0.75rem;
-		line-height: 1.4;
+		line-height: 1rem;
 		color: var(--muted-foreground);
 	}
-	.library-current {
-		color: var(--foreground);
-		font-weight: 500;
-	}
-	.library-close {
-		display: grid;
-		place-items: center;
+	.library-header :global(.ui-button.library-close) {
 		flex-shrink: 0;
 		width: 36px;
 		height: 36px;
-		border: 0;
-		border-radius: 10px;
-		background: none;
+		padding: 0;
 		color: var(--muted-foreground);
-		cursor: pointer;
 	}
-	.library-close:hover {
-		color: var(--foreground);
-		background: var(--control);
-	}
-	.library-close:focus-visible {
-		outline: 2px solid var(--primary);
-		outline-offset: 2px;
-	}
+
 	.library-search {
 		padding: 0 1.25rem 0.75rem;
 	}
@@ -403,23 +376,18 @@
 		display: flex;
 		flex: 1 1 auto;
 		flex-direction: column;
-		gap: 1.25rem;
+		gap: 1.5rem;
 		min-height: 0;
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		padding: 0.25rem 1.25rem 1rem;
 	}
 
-	.model-group {
-		display: flex;
-		flex-direction: column;
-		gap: 0.625rem;
-	}
 	.model-header {
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
-		padding-bottom: 0.25rem;
+		padding-bottom: 0.5rem;
 		border-bottom: 1px solid var(--border);
 	}
 	.model-name {
@@ -428,22 +396,18 @@
 		align-items: baseline;
 		gap: 0.5rem;
 		margin: 0;
-		font-size: 0.9375rem;
-		font-weight: 650;
-	}
-	.model-count {
-		font-size: 0.75rem;
+		font-size: 0.875rem;
 		font-weight: 500;
-		color: var(--muted-foreground);
+		line-height: 1.25rem;
 	}
 	.model-summary {
 		font-size: 0.8125rem;
-		line-height: 1.45;
+		line-height: 1.25rem;
 	}
 	.model-details,
 	.model-hint {
 		font-size: 0.75rem;
-		line-height: 1.4;
+		line-height: 1rem;
 		color: var(--muted-foreground);
 	}
 	.model-download {
@@ -451,86 +415,51 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.5rem;
-		margin-top: 0.375rem;
+		margin-top: 0.25rem;
 	}
 
-	.voice-list {
-		display: flex;
-		flex-direction: column;
-		gap: 0.375rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
+	/* A voice: its name and facts on the left (the choice), its keys on the right of the same line. */
 	.voice-row {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem 0.75rem;
-		padding: 0.5rem 0.625rem 0.5rem 0.25rem;
-		border: 1px solid transparent;
-		border-radius: 12px;
-		background: var(--surface-2);
+		gap: 0.25rem 0.75rem;
+		padding: 0.25rem 0;
 	}
-	.voice-row[data-selected='true'] {
-		border-color: var(--primary);
-		background: color-mix(in srgb, var(--primary) 9%, var(--surface-2));
-	}
-	.voice-choice {
+	/* Each voice is an Ark toggle (its own component), so the row is styled through the row. */
+	.voice-row :global(.voice-choice) {
 		display: flex;
-		flex: 1 1 12rem;
+		flex: 1 1 10rem;
 		flex-direction: column;
 		align-items: flex-start;
 		gap: 0.125rem;
 		min-width: 0;
 		min-height: 36px;
-		padding: 0.25rem 0.5rem;
+		padding: 0.375rem 0.75rem;
 		border: 0;
-		border-radius: 9px;
+		border-radius: var(--radius-control);
 		background: none;
 		color: inherit;
 		cursor: pointer;
 		text-align: left;
 	}
-	.voice-choice:hover .voice-name {
-		color: var(--primary);
+	.voice-row :global(.voice-choice:hover) {
+		background: color-mix(in srgb, var(--surface-2) 60%, transparent);
 	}
-	.voice-choice:focus-visible {
-		outline: 2px solid var(--primary);
-		outline-offset: 2px;
-	}
-	.voice-name {
-		font-size: 0.875rem;
-		font-weight: 600;
-		line-height: 1.3;
-	}
+	/* Figures on one line, the review state on the next: a narrow row never breaks between them. */
 	.voice-facts {
-		font-size: 0.75rem;
-		line-height: 1.35;
-		/* Stronger than --muted-foreground so 12px text clears AA on the tinted selected row. */
-		color: color-mix(in srgb, var(--foreground) 62%, var(--muted-foreground));
-	}
-	.voice-tags {
 		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 0.5rem;
-		margin-top: 0.125rem;
+		flex-direction: column;
+		font-size: 0.75rem;
+		line-height: 1rem;
+		color: var(--muted-foreground);
 	}
-	.tag {
+	.installed {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.25rem;
-		font-size: 0.6875rem;
-		font-weight: 600;
-		line-height: 1.4;
-		color: color-mix(in srgb, var(--foreground) 62%, var(--muted-foreground));
-	}
-	.tag-selected {
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-		color: var(--primary);
-	}
-	.tag-installed {
+		font-size: 0.75rem;
+		line-height: 1rem;
 		color: var(--good);
 	}
 	.voice-actions {
@@ -542,7 +471,7 @@
 		margin-left: auto;
 	}
 	/* The project's touch floor, for every button in the library. */
-	.voice-library :global(.neo-button) {
+	.voice-library :global(.ui-button) {
 		min-height: 36px;
 	}
 
@@ -563,14 +492,15 @@
 	}
 	.library-error {
 		flex-basis: 100%;
+		padding-left: 0.75rem;
 		font-size: 0.75rem;
-		line-height: 1.4;
+		line-height: 1rem;
 		color: var(--error);
 	}
 	.library-empty {
 		padding: 1.5rem 0.25rem;
 		font-size: 0.8125rem;
-		line-height: 1.5;
+		line-height: 1.25rem;
 		color: var(--muted-foreground);
 	}
 
@@ -579,14 +509,14 @@
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.625rem;
+		gap: 0.75rem;
 		padding: 0.75rem 1.25rem 1rem;
 		border-top: 1px solid var(--border);
 	}
 	.library-note {
 		flex: 1 1 12rem;
 		font-size: 0.75rem;
-		line-height: 1.4;
+		line-height: 1rem;
 		color: var(--muted-foreground);
 	}
 </style>

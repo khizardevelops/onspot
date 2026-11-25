@@ -1,8 +1,18 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 
 <script lang="ts">
+	/**
+	 * One processing step (speech-to-text, the LLM, text-to-speech): its name
+	 * and state, what it does, where it runs (Local or Cloud), and the settings
+	 * of that choice, which open under it in an inset panel: Ark's
+	 * Collapsible, the summary its trigger. A row's settings are built the
+	 * first time it opens, then kept (hidden), so it reopens at once; all
+	 * three used to be built with the Settings page, which made it slow to
+	 * open. They show at once, with the panel's own reveal.
+	 */
 	import type { Snippet } from 'svelte';
-	import PaperSegmentedControl from '#lib/components/PaperSegmentedControl.svelte';
+	import { Collapsible } from '@ark-ui/svelte/collapsible';
+	import SegmentedControl from '#lib/components/ui/SegmentedControl.svelte';
 	import { ChevronDown } from '@lucide/svelte';
 	import type { ProcessingTarget } from '#lib/stores/processing.js';
 
@@ -11,10 +21,11 @@
 		title: string;
 		hint: string;
 		mode: 'local' | 'cloud';
+		/** The step's state in a word or two: "Ready", "Not installed", … */
 		status: string;
 		ready: boolean;
 		open: boolean;
-		/** Cloud-only languages lock this row to Cloud. */
+		/** Cloud-only languages lock this row to Cloud (the hint says so). */
 		localAllowed?: boolean;
 		onToggle: () => void;
 		onModeChange: (value: string) => void;
@@ -34,178 +45,101 @@
 		onModeChange,
 		children
 	}: Props = $props();
-
-	/*
-	 * A row's settings are built the first time it opens, then kept (so closing
-	 * it can animate and it reopens at once). All three used to be built with
-	 * the Settings page, closed, which made opening Settings slow.
-	 */
-	let hasOpened = $state(false);
-	$effect.pre(() => {
-		if (open) hasOpened = true;
-	});
 </script>
 
-<div class="capability" {id}>
+<Collapsible.Root class="capability" ids={{ root: id, content: `${id}-detail` }} {open} onOpenChange={onToggle} lazyMount>
 	<div class="capability-header">
-		<button
-			type="button"
-			class="capability-summary"
-			aria-expanded={open}
-			aria-controls={`${id}-detail`}
-			onclick={onToggle}
-		>
-			<span class="min-w-0 flex-1 text-left">
-				<span class="flex flex-wrap items-center gap-2">
-					<span class="text-sm font-medium">{title}</span>
-					<span class="status-text" data-ready={ready}>{status}</span>
-				</span>
-				<span class="mt-0.5 block text-xs leading-normal text-muted-foreground">{hint}</span>
-			</span>
-		</button>
+		<!-- The whole summary (name, state, what it does) is the disclosure; its chevron is part of it. -->
+		<Collapsible.Trigger>
+			{#snippet asChild(triggerProps)}
+				<button {...triggerProps({ class: 'capability-summary' })}>
+					<span class="capability-title">
+						<span class="text-sm leading-5 font-medium">{title}</span>
+						<span class="status-text" data-ready={ready}><span aria-hidden="true">·</span> {status}</span>
+						<ChevronDown class="capability-chevron size-4" aria-hidden="true" />
+					</span>
+					<span class="block text-xs leading-4 text-muted-foreground">{hint}</span>
+				</button>
+			{/snippet}
+		</Collapsible.Trigger>
 
-		<div class="capability-controls">
-			<PaperSegmentedControl
-				value={mode}
-				options={[
-					{ value: 'local', label: 'Local' },
-					{ value: 'cloud', label: 'Cloud' }
-				]}
-				ariaLabel={`${title} processing`}
-				size="sm"
-				disabled={!localAllowed}
-				lockedHint="This language is cloud-only for now."
-				onValueChange={onModeChange}
-			/>
-			<button
-				type="button"
-				class="capability-chevron"
-				aria-label={open ? `Hide ${title} settings` : `Show ${title} settings`}
-				aria-expanded={open}
-				aria-controls={`${id}-detail`}
-				onclick={onToggle}
-			>
-				<ChevronDown class="size-4 transition-transform {open ? 'rotate-180' : ''}" />
-			</button>
-		</div>
+		<SegmentedControl
+			value={mode}
+			options={[
+				{ value: 'local', label: 'Local' },
+				{ value: 'cloud', label: 'Cloud' }
+			]}
+			ariaLabel={`${title} processing`}
+			size="sm"
+			disabled={!localAllowed}
+			onValueChange={onModeChange}
+		/>
 	</div>
 
-	<div id={`${id}-detail`} class="capability-detail" data-open={open} inert={!open}>
-		<div class="capability-detail-inner">
-			{#if hasOpened}{@render children()}{/if}
+	<Collapsible.Content>
+		<!-- The panel is the rows' own container, so they lay out by its width. -->
+		<div class="setting-panel setting-reveal @container/field-group">
+			{@render children()}
 		</div>
-	</div>
-</div>
+	</Collapsible.Content>
+</Collapsible.Root>
 
 <style>
+	/* Stacked on a narrow sheet: summary, then Local/Cloud under it; side by side once there is room. */
 	.capability-header {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
-		padding: 0.875rem 0;
-	}
-	.capability-summary {
-		display: flex;
 		align-items: flex-start;
-		gap: 0.75rem;
-		width: 100%;
-		min-width: 0;
-		padding: 0;
-		border: 0;
-		background: none;
-		color: inherit;
-		text-align: left;
-		cursor: pointer;
-	}
-	.capability-summary:focus-visible {
-		outline: 2px solid var(--primary);
-		outline-offset: 3px;
-		border-radius: 8px;
-	}
-	.capability-controls {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
 		gap: 0.5rem;
-		width: 100%;
+		padding: 0.75rem 0;
 	}
-	.capability-controls :global(.segmented) {
-		flex-shrink: 0;
-	}
-	.capability-chevron {
-		display: grid;
-		place-items: center;
-		width: 32px;
-		height: 32px;
-		flex-shrink: 0;
-		padding: 0;
-		border: 0;
-		border-radius: 8px;
-		background: none;
-		color: var(--muted-foreground);
-		cursor: pointer;
-	}
-	.capability-chevron:hover {
-		color: var(--foreground);
-	}
-	.capability-chevron:focus-visible {
-		outline: 2px solid var(--primary);
-		outline-offset: 2px;
-	}
-	.status-text {
-		font-size: 0.6875rem;
-		font-weight: 600;
-		color: var(--muted-foreground);
-	}
-	.status-text[data-ready='true'] {
-		color: var(--good);
-	}
-	.capability-detail {
-		display: grid;
-		grid-template-rows: 0fr;
-		transition: grid-template-rows 160ms ease;
-	}
-	.capability-detail[data-open='true'] {
-		grid-template-rows: 1fr;
-	}
-	/*
-	 * The 0fr/1fr collapse needs `overflow: hidden`, which also cut off the
-	 * raised neo controls' shadows and the inset panel's right corners at the
-	 * content edge. The clip box reaches out by neo's large shadow margin and is
-	 * padded back, so the content stays aligned with the row above while the
-	 * shadows have room (the card's 20–28px side padding holds the extra 18px).
-	 * The value is neo's default `--neo-shadow-margin-lg`; the variable itself
-	 * is reset to 0 inside the settings card, so it cannot be read here.
-	 */
-	.capability-detail-inner {
-		--shadow-room: 1.125rem;
-
-		overflow: hidden;
-		min-height: 0;
-		margin-inline: calc(-1 * var(--shadow-room));
-		padding-inline: var(--shadow-room);
-	}
-	@media (min-width: 640px) {
+	@container field-group (min-width: 28rem) {
 		.capability-header {
 			flex-direction: row;
 			align-items: center;
 			justify-content: space-between;
 			gap: 1.5rem;
 		}
-		.capability-controls {
-			width: auto;
-			flex: 0 0 auto;
-			justify-content: flex-start;
-		}
-		.capability-summary {
-			width: auto;
-			flex: 1 1 auto;
-			align-items: center;
-		}
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.capability-detail {
-			transition: none;
-		}
+
+	.capability-summary {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		gap: 0.125rem;
+		min-width: 0;
+		padding: 0;
+		border: 0;
+		border-radius: var(--radius-control);
+		background: none;
+		color: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+	.capability-title {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.375rem;
+	}
+
+	/* A state, not an action: plain 12px text after a dot, green only once the step is ready. */
+	.status-text {
+		font-size: 0.75rem;
+		line-height: 1rem;
+		color: var(--muted-foreground);
+	}
+	.status-text[data-ready='true'] {
+		color: var(--good);
+	}
+
+	.capability-summary :global(.capability-chevron) {
+		color: var(--muted-foreground);
+	}
+	.capability-summary:hover :global(.capability-chevron) {
+		color: var(--foreground);
+	}
+	.capability-summary[data-state='open'] :global(.capability-chevron) {
+		rotate: 180deg;
 	}
 </style>

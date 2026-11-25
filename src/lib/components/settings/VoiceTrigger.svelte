@@ -1,15 +1,24 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 
 <script lang="ts">
-	import { ChevronDown, ChevronRight } from '@lucide/svelte';
+	/**
+	 * The field that shows the chosen voice and opens where it is chosen. It
+	 * is drawn as the settings selects are (a raised key on the same card
+	 * stock, the same 40px and the same up/down mark when it opens a picker),
+	 * so the voice row reads as one more field in the column.
+	 */
+	import { ChevronRight, ChevronsUpDown } from '@lucide/svelte';
+	import { CONTROL_WIDTH_CLASS } from './SettingRow.svelte';
 
 	interface Props {
 		/** Id of the trigger, so the Settings row's label focuses it. */
 		id: string;
 		/** The chosen voice's name, or a call to choose one. */
 		label: string;
-		/** Second line: size, accent, character, … */
+		/** Second line in words: the voice's character, or what to do next. */
 		detail?: string;
+		/** Second line as figures, in the meta face: download size and sample rate. Wins over `detail`. */
+		meta?: string;
 		/** Whether what it opens is showing. */
 		expanded: boolean;
 		/** `dialog` for a pop-up picker; `panel` for the voice library beside the settings. */
@@ -19,67 +28,61 @@
 		onclick: () => void;
 	}
 
-	let { id, label, detail, expanded, opens, controls, onclick }: Props = $props();
+	let { id, label, detail, meta, expanded, opens, controls, onclick }: Props = $props();
 </script>
 
 <button
 	type="button"
 	{id}
-	class="voice-trigger"
+	class="voice-trigger {CONTROL_WIDTH_CLASS}"
 	aria-haspopup={opens === 'dialog' ? 'dialog' : undefined}
 	aria-expanded={expanded}
 	aria-controls={controls}
 	{onclick}
 >
 	<span class="min-w-0 flex-1 text-left">
-		<span class="block truncate text-sm font-medium">{label}</span>
-		{#if detail}
-			<span class="voice-trigger-detail">{detail}</span>
+		<span class="block truncate text-sm leading-5 font-medium">{label}</span>
+		{#if meta}
+			<span class="voice-trigger-detail meta">{meta}</span>
+		{:else if detail}
+			<span class="voice-trigger-detail text-xs leading-4 text-muted-foreground">{detail}</span>
 		{/if}
 	</span>
 	{#if opens === 'panel'}
 		<ChevronRight class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
 	{:else}
-		<ChevronDown class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+		<ChevronsUpDown class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
 	{/if}
 </button>
 
 <style>
+	/* The raised key surface of the settings selects (app.css), with their 1px lip; the width is the column's (the class). */
 	.voice-trigger {
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		width: 100%;
 		min-height: 2.5rem;
-		padding: 0.4rem 0.75rem;
-		border: 1px solid var(--control-line);
-		border-radius: 14px;
-		background: var(--control);
+		padding: 0.25rem 0.75rem;
+		border: 1px solid var(--key-line);
+		border-radius: var(--radius-control);
+		background-color: var(--key);
+		background-image: var(--paper-key, none);
+		background-size: var(--paper-key-size);
+		background-blend-mode: var(--key-blend);
+		box-shadow: var(--relief-raised-1);
 		color: inherit;
 		cursor: pointer;
-		transition:
-			background-color 120ms ease,
-			border-color 120ms ease;
 	}
 	.voice-trigger:hover {
-		background: var(--control-hover);
+		background-color: var(--key-hover);
 	}
 	.voice-trigger[aria-expanded='true'] {
 		border-color: var(--primary);
 	}
-	.voice-trigger:focus-visible {
-		outline: 2px solid var(--focus-ring, var(--primary));
-		outline-offset: 2px;
-	}
 	.voice-trigger-detail {
 		display: block;
-		margin-top: 0.125rem;
 		overflow: hidden;
-		font-size: 0.75rem;
-		line-height: 1.1rem;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		/* --muted-foreground is 4.49:1 on the control surface in light mode. */
-		color: color-mix(in srgb, var(--foreground) 62%, var(--muted-foreground));
 	}
 </style>

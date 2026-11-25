@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@import './neo-depth.css';
+@import './relief.css';
 
 /*
  * Tailwind v4 scans the whole project for class candidates, and its Vite
@@ -69,7 +69,7 @@
 	 *   paper      --background  the textured page (quietest)
 	 *   sheet      --card        content cards; the raised pill of a segmented control
 	 *   inset      --surface-2   panels and wells inside sheets (not interactive)
-	 *   control    --secondary   every neutral button, toggle and segment track (sea-glass)
+	 *   control    --secondary   every neutral button, toggle and segment track (paper)
 	 *   selected   --primary     current page, pressed toggles, primary actions (teal)
 	 *   semantic   --error/--warn/--good  status only, never decoration
 	 *   ink        --foreground > --muted-foreground > --faint
@@ -82,25 +82,28 @@
 	--popover-foreground: #221f1a;
 	--primary: #0f766e;
 	--primary-foreground: #f3fbf8;
-	--secondary: #d6e5df;
-	--secondary-foreground: #1e4a43;
-	--muted: #d6e5df;
+	--secondary: #e9e3d6;
+	--secondary-foreground: #221f1a;
+	--muted: #e9e3d6;
 	--muted-foreground: #6b6459;
-	--accent: #c9ddd5;
-	--accent-foreground: #1e4a43;
+	--accent: #e2dbcc;
+	--accent-foreground: #221f1a;
 	--destructive: #c2412d;
 	--destructive-foreground: #fffcf7;
 	--border: #ddd4c4;
 	--input: #cfc5b3;
-	--ring: #0f766e;
+	/* Keyboard focus is a pencil outline in ink: the accent already means "current" and "selected". */
+	--ring: #221f1a;
 
-	--control: #d6e5df;
-	--control-hover: #c9ddd5;
-	--control-line: #b5ccc4;
-	--on-control: #1e4a43;
+	--control: #e9e3d6;
+	--control-hover: #e2dbcc;
+	--control-line: #d3c9b6;
+	--on-control: #221f1a;
 	--surface-2: #e6e0d4;
-	--faint: #7f7669;
+	/* 4.65:1 on the paper, 5.45:1 on a sheet: small meta text stays readable on the crumple's darker facets. */
+	--faint: #6f675b;
 	--brand: #0f766e;
+	/* The Practice glare's second and third hue (decision 2026-11-06); nothing else is painted in them. */
 	--brand-2: #0891b2;
 	--brand-3: #0284c7;
 	--brand-soft: rgba(15, 118, 110, 0.1);
@@ -111,54 +114,55 @@
 	--warn-soft: rgba(183, 121, 31, 0.1);
 	--good: #2f855a;
 	--good-soft: rgba(47, 133, 90, 0.09);
-	--glow-red: 194, 65, 45;
-	--glow-yellow: 183, 121, 31;
-	--glow-green: 47, 133, 90;
 	--border-strong: #c8bda9;
-	--shadow-card: 0 1px 2px rgba(60, 50, 35, 0.06), 0 10px 28px rgba(60, 50, 35, 0.09);
-	--shadow-card-hover: 0 16px 44px rgba(60, 50, 35, 0.13);
-	--shadow-float: 0 24px 70px rgba(60, 50, 35, 0.16), 0 2px 8px rgba(60, 50, 35, 0.07);
-	/* Sheets (cards) rest on the paper: a hairline edge and a layered, soft shadow. */
+	/*
+	 * Relief is card stock on a desk, not plastic: a sheet or key has a lit top
+	 * edge, a 1px lower lip and a short cast shadow; a well (a field, a tab
+	 * track) is a shallow recess with a hairline. Nothing blurs wider than a few
+	 * pixels. `src/relief.css` builds the relief scale from these.
+	 */
+	--catchlight: rgba(255, 255, 255, 0.7);
+	--edge-shadow: rgba(70, 55, 30, 0.16);
+	--drop-shadow: rgba(70, 55, 30, 0.14);
+	--well-shadow: rgba(70, 55, 30, 0.16);
+	/* Sheets (cards) rest on the paper: a hairline edge, a lip and a short shadow. */
 	--sheet-line: rgba(120, 100, 70, 0.17);
-	--shadow-sheet: 0 1px 1px rgba(70, 55, 30, 0.05), 0 2px 4px rgba(70, 55, 30, 0.05), 0 8px 16px -6px rgba(70, 55, 30, 0.11), 0 18px 34px -14px rgba(70, 55, 30, 0.12);
-	--shadow-sheet-hover: 0 1px 1px rgba(70, 55, 30, 0.06), 0 3px 6px rgba(70, 55, 30, 0.07), 0 12px 22px -8px rgba(70, 55, 30, 0.14), 0 24px 42px -16px rgba(70, 55, 30, 0.16);
-	--sheet-frost: color-mix(in srgb, var(--card) 74%, transparent);
-	--sheet-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+	--sheet-highlight: inset 0 1px 0 var(--catchlight);
+	--shadow-sheet: 0 1px 0 var(--edge-shadow), 0 2px 4px -2px var(--drop-shadow);
+	/* Something lifted off the page for a moment: a menu, a dialog, a toast, the download card. */
+	--shadow-float: 0 0 0 1px var(--sheet-line), 0 2px 4px rgba(70, 55, 30, 0.06), 0 12px 24px -10px rgba(70, 55, 30, 0.22);
+	/* The page dimmed under a dialog or an overlay sheet. */
+	--dialog-backdrop: rgb(34 31 26 / 0.32);
 	/* How the paper grain sits on a coloured surface (see .paper-grain). */
 	--paper-blend: multiply;
-	/* Neumorphism: a raised surface lit from the top left.
-	   Light mode leans on the dark shadow; dark mode on the light one. */
-	--neu-raised: 9px 9px 22px rgba(150, 140, 120, 0.42), -9px -9px 22px rgba(255, 255, 255, 0.92);
-	--neu-raised-hover: 12px 12px 28px rgba(150, 140, 120, 0.48), -12px -12px 28px rgba(255, 255, 255, 1);
-	--neu-pressed: inset 6px 6px 14px rgba(150, 140, 120, 0.4), inset -6px -6px 14px rgba(255, 255, 255, 0.9);
-	/* Small controls: a well pressed into the page and a convex knob raised out of it. */
-	--neu-raised-sm: 3px 3px 7px rgba(150, 140, 120, 0.5), -3px -3px 7px rgba(255, 255, 255, 0.95);
-	--neu-pressed-sm: inset 3px 3px 6px rgba(150, 140, 120, 0.45), inset -3px -3px 6px rgba(255, 255, 255, 0.9);
-	/* Paper relief: an emboss lifts a shape out of the sheet, a deboss presses it in. No gradients. */
-	--paper-emboss: 1.5px 1.5px 3px rgba(120, 108, 85, 0.32), -1px -1px 2px rgba(255, 255, 255, 0.55);
-	--paper-emboss-hover: 2px 2px 5px rgba(120, 108, 85, 0.36), -1.5px -1.5px 3px rgba(255, 255, 255, 0.65);
-	--paper-deboss: inset 2px 2px 5px rgba(20, 50, 45, 0.35), inset -2px -2px 5px rgba(255, 255, 255, 0.28);
-	--paper-press-tint: rgba(120, 108, 85, 0.07);
+	/* A shape lifted a hair out of a sheet (About's and Welcome's small paper pieces). */
+	--paper-emboss: 0 1px 0 var(--edge-shadow), 0 1px 2px var(--drop-shadow);
 	/*
-	 * neo components. A raised key is lighter card stock than the page, a well
-	 * is darker and recessed; both carry the --paper-key grain. Shadows use a
-	 * warm ink so the relief reads on paper; --neo-depth scales their offsets.
+	 * Keys and wells. A raised key is lighter card stock than the page, a well
+	 * is a little darker and recessed; both carry the --paper-key grain.
 	 */
 	/* Interactive ink moves toward stronger contrast on hover/press: darker on paper, lighter at night. */
 	--ink-hover: oklch(from currentcolor calc(l - 0.08) c h);
 	--ink-active: oklch(from currentcolor calc(l - 0.05) c h);
-	--neo-depth: 1.7;
 	--key: #faf6ef;
-	--key-hover: #fffcf6;
+	/* A visible step darker than the key, so a pointer over it shows (the old near-white hover was invisible). */
+	--key-hover: #f1ebe0;
 	--key-line: rgba(120, 100, 70, 0.14);
-	--well: #e0d8c8;
+	--well: #e9e3d6;
+	/* Soft neumorphic shade and light (About's logo badge keeps its original relief with them). */
 	--shade-dark: rgba(105, 86, 55, 0.5);
 	--shade-light: rgba(255, 255, 255, 0.95);
-	--glass-shade-dark: rgba(80, 62, 35, 0.3);
-	--glass-shade-light: rgba(255, 255, 255, 0.8);
 	--key-blend: multiply;
 
-	--radius: 0.625rem;
+	/*
+	 * Corners by size, as paper is cut: tags and tooltips nearly square, keys
+	 * and fields a little rounder, sheets and menus 8px, dialogs 12px. (The
+	 * attempt cards keep their own 6px index-card corners and round keys.)
+	 */
+	--radius: 0.5rem;
+	--radius-tag: 0.25rem;
+	--radius-control: 0.375rem;
+	--radius-dialog: 0.75rem;
 	/* The margin between the window edge and page content: the top bar, the attempt cards, the composer. */
 	--page-gutter: 28px;
 	/* The desktop app's own title bar (WindowBar): macOS's standard title bar height, where its traffic lights sit. */
@@ -166,8 +170,10 @@
 
 	/*
 	 * Motion, as native controls move: state changes show at once, and what
-	 * moves comes in decelerating and leaves accelerating. JS transitions use
-	 * the same timings (src/lib/neo.ts).
+	 * moves comes in decelerating and leaves faster, accelerating. Only
+	 * opacity and transforms move, which the compositor runs off the main
+	 * thread. Ark's parts animate on `[data-state='open' | 'closed']` with
+	 * these; reduced motion sets them all to 0 (below).
 	 */
 	/* A control answering a press (a key's slight shrink). */
 	--motion-press: 70ms;
@@ -175,8 +181,43 @@
 	--motion-slide: 120ms;
 	/* A sheet or panel sliding in or out of view. */
 	--motion-sheet: 200ms;
+	/* A menu or select list coming in, and going (faster than it came). A fade only: scaling small text makes letters wobble. */
+	--motion-pop-in: 110ms;
+	--motion-pop-out: 80ms;
+	/* A tooltip coming in (about nine frames, so it fades rather than flashes), taking over from a neighbour's, and going. */
+	--motion-tooltip-in: 150ms;
+	--motion-tooltip-hop: 90ms;
+	--motion-tooltip-out: 110ms;
+	/* A dialog rising from just under its size (it carries more weight than a menu), and going. */
+	--motion-dialog-in: 160ms;
+	--motion-dialog-out: 100ms;
+	--dialog-start-scale: 0.96;
+	/* A section opening or closing in place. */
+	--motion-collapse: 120ms;
 	--motion-ease-out: cubic-bezier(0.2, 0, 0, 1);
 	--motion-ease-in: cubic-bezier(0.3, 0, 1, 1);
+	/* svelte/easing's sineOut and quartOut, for fades and for content settling into place. */
+	--motion-ease-sine-out: cubic-bezier(0.61, 1, 0.88, 1);
+	--motion-ease-quart-out: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/*
+ * Reduced motion: floating and disclosure parts appear and go at once (Ark's
+ * presence unmounts as soon as an animation lasts 0ms). The press, slide and
+ * sheet timings keep their own handling: sheets wait for their transition to
+ * end (gestures/sheetMotion.ts), which a 0ms transition never fires.
+ */
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--motion-pop-in: 0ms;
+		--motion-pop-out: 0ms;
+		--motion-tooltip-in: 0ms;
+		--motion-tooltip-hop: 0ms;
+		--motion-tooltip-out: 0ms;
+		--motion-dialog-in: 0ms;
+		--motion-dialog-out: 0ms;
+		--motion-collapse: 0ms;
+	}
 }
 
 [data-theme='dark'] {
@@ -205,7 +246,7 @@
 	--destructive-foreground: #1b1815;
 	--border: #3d372f;
 	--input: #4a433a;
-	--ring: #2db3a3;
+	--ring: #f1ece2;
 
 	--control: #2c2823;
 	--control-hover: #38322b;
@@ -225,43 +266,30 @@
 	--warn-soft: rgba(227, 179, 90, 0.12);
 	--good: #62c391;
 	--good-soft: rgba(98, 195, 145, 0.12);
-	--glow-red: 238, 127, 107;
-	--glow-yellow: 227, 179, 90;
-	--glow-green: 98, 195, 145;
 	--border-strong: #575047;
-	--shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 36px rgba(0, 0, 0, 0.32);
-	--shadow-card-hover: 0 20px 54px rgba(0, 0, 0, 0.42);
-	--shadow-float: 0 26px 76px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.3);
-	/* A visible light edge carries the sheet where a black shadow cannot. */
+	/* At night the lit top edge carries a sheet or key, where a black shadow cannot show. */
+	--catchlight: rgba(255, 238, 210, 0.07);
+	--edge-shadow: rgba(0, 0, 0, 0.6);
+	--drop-shadow: rgba(0, 0, 0, 0.45);
+	--well-shadow: rgba(0, 0, 0, 0.55);
 	--sheet-line: rgba(255, 245, 225, 0.12);
-	--shadow-sheet: 0 1px 1px rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.25), 0 8px 16px -6px rgba(0, 0, 0, 0.35), 0 18px 34px -14px rgba(0, 0, 0, 0.4);
-	--shadow-sheet-hover: 0 1px 1px rgba(0, 0, 0, 0.32), 0 3px 6px rgba(0, 0, 0, 0.3), 0 12px 22px -8px rgba(0, 0, 0, 0.42), 0 24px 42px -16px rgba(0, 0, 0, 0.46);
-	/* Nearly opaque, so the blurred paper cannot flatten the sheet towards the page. */
-	--sheet-frost: color-mix(in srgb, var(--card) 90%, transparent);
 	--sheet-highlight: inset 0 1px 0 rgba(255, 245, 225, 0.1);
+	--shadow-sheet: 0 1px 0 var(--edge-shadow), 0 2px 4px -2px var(--drop-shadow);
+	--shadow-float: 0 0 0 1px var(--sheet-line), 0 12px 28px -10px rgba(0, 0, 0, 0.6);
+	/* Night dims the page further, so the sheet over it still stands out. */
+	--dialog-backdrop: rgb(0 0 0 / 0.55);
 	--paper-blend: screen;
-	--neu-raised: 9px 9px 22px rgba(0, 0, 0, 0.7), -8px -8px 20px rgba(255, 245, 225, 0.09);
-	--neu-raised-hover: 12px 12px 28px rgba(0, 0, 0, 0.75), -10px -10px 26px rgba(255, 245, 225, 0.12);
-	--neu-pressed: inset 6px 6px 14px rgba(0, 0, 0, 0.7), inset -6px -6px 14px rgba(255, 245, 225, 0.08);
-	--neu-raised-sm: 3px 3px 7px rgba(0, 0, 0, 0.8), -3px -3px 7px rgba(255, 245, 225, 0.1);
-	--neu-pressed-sm: inset 3px 3px 6px rgba(0, 0, 0, 0.8), inset -3px -3px 6px rgba(255, 245, 225, 0.08);
-	--paper-emboss: 1.5px 1.5px 3px rgba(0, 0, 0, 0.65), -1px -1px 2px rgba(255, 245, 225, 0.1);
-	--paper-emboss-hover: 2px 2px 5px rgba(0, 0, 0, 0.7), -1.5px -1.5px 3px rgba(255, 245, 225, 0.12);
-	--paper-deboss: inset 2px 2px 5px rgba(0, 0, 0, 0.6), inset -1.5px -1.5px 4px rgba(255, 255, 255, 0.1);
-	--paper-press-tint: rgba(0, 0, 0, 0.22);
+	--paper-emboss: 0 1px 0 var(--edge-shadow), 0 1px 2px var(--drop-shadow);
 	--ink-hover: oklch(from currentcolor calc(l + 0.08) c h);
 	--ink-active: oklch(from currentcolor calc(l + 0.05) c h);
-	--neo-depth: 1.6;
 	/* Raised keys: card stock clearly lighter than the sheet, with a light edge. */
 	--key: #332e27;
 	--key-hover: #3e3830;
 	--key-line: rgba(255, 240, 215, 0.12);
-	--well: #0d0c0b;
+	/* A recess between the page and a sheet, not a hole: fields stay legible as fields. */
+	--well: #1b1916;
 	--shade-dark: rgba(0, 0, 0, 0.85);
-	/* A white catchlight on raised keys and wells; subtle, not a glow. */
 	--shade-light: rgba(255, 238, 210, 0.2);
-	--glass-shade-dark: rgba(0, 0, 0, 0.7);
-	--glass-shade-light: rgba(255, 238, 210, 0.18);
 	--key-blend: screen;
 }
 
@@ -270,15 +298,18 @@
  * (the tokens above, so Casual needs no block). The practice store mirrors the
  * live mode (the Exam / Casual switch) into <html data-mode>, so everything
  * that reads the accent tokens follows it: Start speaking, the empty
- * timeline's mic, the current nav key, links, focus rings, neo's primary, the
- * logo. Exam's red is the app's --error red, as its glare already is.
+ * timeline's mic, the current nav key, links, focus rings, the logo. Exam's red is the app's --error red, as its glare already is.
  */
 :root[data-mode='exam'] {
 	--primary: #c2412d;
 	--primary-foreground: #fff7f4;
-	--ring: #c2412d;
-	--accent: #ecd5cd;
-	--accent-foreground: #5c2114;
+	/*
+	 * Exam's accent is the red pen, so status red steps to a darker brick: a
+	 * mistake, a failed call or a destructive button never reads as the accent.
+	 */
+	--error: #9b2c1c;
+	--error-soft: rgba(155, 44, 28, 0.09);
+	--destructive: #9b2c1c;
 	--brand: #c2412d;
 	--brand-2: #be123c;
 	--brand-3: #9f1239;
@@ -288,9 +319,9 @@
 :root[data-theme='dark'][data-mode='exam'] {
 	--primary: #ee7f6b;
 	--primary-foreground: #2a0c06;
-	--ring: #ee7f6b;
-	--accent: #38322b;
-	--accent-foreground: #f6d9d1;
+	--error: #f6a796;
+	--error-soft: rgba(246, 167, 150, 0.12);
+	--destructive: #f6a796;
 	--brand: #ee7f6b;
 	--brand-2: #fb7185;
 	--brand-3: #f43f5e;
@@ -299,169 +330,39 @@
 }
 
 /*
- * neo-svelte theme bridge. NeoThemeProvider (root layout) marks <html> with
- * [neo-theme-root] and loads the library's own tokens; these overrides point
- * them at onspot's palette so neo components share the paper hierarchy above.
- * `html[...]` out-ranks the library's `[neo-theme-root]` rules, and both the
- * light and the `--neo-dark-*` slots read our tokens, which already switch
- * with `data-theme`.
+ * The page: onspot's type and ink on its paper (the paper texture layer paints
+ * over the colour). Selected text is marked in a light tint of its own ink.
  */
-html[neo-theme-root] {
-	--neo-font-family: 'Inter', 'Noto Naskh Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI';
-	--neo-font-size: 0.875rem;
-	--neo-line-height: 1.5;
-	--neo-border-radius: var(--radius);
-	/* neo pads buttons/cards with an outer margin for their shadow; layouts here space with gap. */
-	--neo-shadow-margin: 0;
-	--neo-shadow-margin-lg: 0;
-
-	--neo-color-primary: var(--primary);
-	--neo-dark-color-primary: var(--primary);
-	--neo-color-secondary: var(--brand-2);
-	--neo-dark-color-secondary: var(--brand-2);
-	--neo-color-error: var(--error);
-	--neo-dark-color-error: var(--error);
-	--neo-color-warning: var(--warn);
-	--neo-dark-color-warning: var(--warn);
-	--neo-color-success: var(--good);
-	--neo-dark-color-success: var(--good);
-	--neo-color-default: var(--foreground);
-	--neo-dark-color-default: var(--foreground);
-
-	--neo-text-color: var(--foreground);
-	--neo-dark-text-color: var(--foreground);
-	--neo-text-color-inverse: var(--primary-foreground);
-	--neo-dark-text-color-inverse: var(--primary-foreground);
+html {
 	/*
-	 * neo's light theme lightens secondary/hover/active text by mixing in white
-	 * (pale text on pale keys); both slots use the app's per-theme ink instead.
+	 * The card stock's grain is drawn at the size it was rendered for, the
+	 * viewport, but moves with its control. Attached to the viewport instead
+	 * (`background-attachment: fixed`), every control inside a scrolling list
+	 * was repainted on each frame of a scroll: Settings scrolled at 110 fps
+	 * with 500+ tiles redrawn per fling on a phone, 120 fps with none.
 	 */
-	--neo-text-color-secondary: var(--muted-foreground);
-	--neo-dark-text-color-secondary: var(--muted-foreground);
-	--neo-text-color-secondary-hover: var(--foreground);
-	--neo-dark-text-color-secondary-hover: var(--foreground);
-	--neo-text-color-secondary-highlight: var(--foreground);
-	--neo-dark-text-color-secondary-highlight: var(--foreground);
-	--neo-text-color-hover: var(--ink-hover);
-	--neo-dark-text-color-hover: var(--ink-hover);
-	--neo-text-color-active: var(--ink-active);
-	--neo-dark-text-color-active: var(--ink-active);
-	--neo-text-color-hover-active: var(--ink-hover);
-	--neo-dark-text-color-hover-active: var(--ink-hover);
-	--neo-text-color-highlight: var(--ink-hover);
-	--neo-dark-text-color-highlight: var(--ink-hover);
-	--neo-text-color-disabled: color-mix(in srgb, currentcolor 70%, transparent);
-	--neo-dark-text-color-disabled: color-mix(in srgb, currentcolor 70%, transparent);
+	--paper-key-size: var(--ui-vw) var(--ui-vh);
+	/* A menu or select-list row (40px under a finger, see the touch block). */
+	--menu-row-height: 36px;
 
-	/* Neumorphic shadows are derived from this, so it must be the paper colour. */
-	--neo-background-color: var(--background);
-	--neo-dark-background-color: var(--background);
-	--neo-background-color-secondary: var(--key);
-	--neo-dark-background-color-secondary: var(--key);
-	--neo-background-color-secondary-hover: var(--key-hover);
-	--neo-dark-background-color-secondary-hover: var(--key-hover);
-
-	/* Stronger, warm relief in both themes (offsets scaled in neo-depth.css). */
-	--neo-shadow-color-dark: var(--shade-dark);
-	--neo-dark-shadow-color-dark: var(--shade-dark);
-	--neo-shadow-color-light: var(--shade-light);
-	--neo-dark-shadow-color-light: var(--shade-light);
-	--neo-glass-shadow-color-dark: var(--glass-shade-dark);
-	--neo-dark-glass-shadow-color-dark: var(--glass-shade-dark);
-	--neo-glass-shadow-color-light: var(--glass-shade-light);
-	--neo-dark-glass-shadow-color-light: var(--glass-shade-light);
-
-	/* Floating surfaces are sheets, not page: they must separate from what they cover. */
-	--neo-tooltip-bg-color: var(--card);
-	--neo-dialog-bg-color: var(--card);
-	--neo-notification-bg-color: var(--card);
-
-	/* The library paints [neo-theme-root]; the paper texture layer does that here. */
 	background-color: var(--background);
 	color: var(--foreground);
 	font-family: var(--font-sans);
 	line-height: 1.5;
 }
-
-/*
- * neo's theme sheet sizes bare h1–h6 unlayered, which beats every layered
- * Tailwind utility. `revert-layer` hands headings back to Tailwind's layers.
- */
-html[neo-theme-root] :is(h1, h2, h3, h4, h5, h6) {
-	margin-bottom: revert-layer;
-	font-size: revert-layer;
-	font-weight: revert-layer;
-	line-height: revert-layer;
-}
-
-/*
- * neo component surfaces. Library rules are scoped (`.neo-x.svelte-hash`, 0,2,0)
- * and unlayered, so these use `html[neo-theme-root]` plus a doubled class.
- *   key   raised buttons: lighter card stock + grain, a hairline edge
- *         (`.solid-action` opts a button with its own fill out, e.g. Start speaking)
- *   well  recessed controls (inputs, selects, sliders, pressed buttons, tab tracks)
- * Flat/text, tinted and glass variants keep the library's own backgrounds.
- */
-/*
- * The card stock's grain is drawn at the size it was rendered for, the
- * viewport (`--paper-key-size`), but moves with its control. Attached to the
- * viewport instead (`background-attachment: fixed`), every control inside a
- * scrolling list was repainted on each frame of a scroll: Settings scrolled at
- * 110 fps with 500+ tiles redrawn per fling on a phone, 120 fps with none.
- */
-html[neo-theme-root] {
-	--paper-key-size: var(--ui-vw) var(--ui-vh);
-}
-html[neo-theme-root] .neo-button.neo-button:not(.neo-flat, .neo-tinted, .neo-glass, .neo-filled, .neo-inset, .neo-tab-button, .neo-list-item-content, .solid-action),
-html[neo-theme-root] .neo-input-group.neo-input-group:not(.neo-flat, .neo-inset, .neo-tinted, .neo-glass) {
-	background-color: var(--key);
-	background-image: var(--paper-key, none);
-	background-size: var(--paper-key-size);
-	background-blend-mode: var(--key-blend);
-	border-color: var(--key-line);
-}
-html[neo-theme-root] .neo-button.neo-button:not(.neo-flat, .neo-tinted, .neo-glass, .neo-filled, .neo-inset, .neo-tab-button, .neo-list-item-content, .solid-action):hover {
-	background-color: var(--key-hover);
-}
-html[neo-theme-root] .neo-button.neo-button.neo-inset:not(.neo-tinted, .neo-glass),
-html[neo-theme-root] .neo-input-group.neo-input-group.neo-inset:not(.neo-tinted, .neo-glass),
-html[neo-theme-root] .neo-range-slider.neo-range-slider:not(.neo-tinted),
-html[neo-theme-root] .neo-tabs .neo-tabs-group.neo-button-group,
-html[neo-theme-root] .neo-button-group.neo-button-group:not(.neo-tinted, .neo-glass, .neo-flat) {
-	background-color: var(--well);
-	background-image: var(--paper-key, none);
-	background-size: var(--paper-key-size);
-	background-blend-mode: var(--key-blend);
-}
-/* The selected tab is the one raised key on its recessed track. */
-html[neo-theme-root] .neo-tab.neo-active {
-	--neo-tab-bg-color: var(--key);
-	--neo-tabs-slide-box-shadow: var(--neo-box-shadow-raised-2);
-}
-/* Every tab track is a recessed channel, so the selected key stands out of it. */
-html[neo-theme-root] .neo-tabs .neo-tabs-group.neo-button-group.neo-button-group,
-html[neo-theme-root] .neo-tabs .neo-tabs-group.neo-button-group.neo-button-group:hover {
-	box-shadow: var(--neo-box-shadow-inset-2);
-}
-/* neo stacks the slide layer in front (it was transparent); keep the label above the opaque key. */
-html[neo-theme-root] .neo-tab .neo-button.neo-tab-button {
-	position: relative;
-	z-index: 2;
-	background: transparent;
+::selection {
+	background-color: oklch(from currentcolor calc(l + 0.3) c h / 20%);
 }
 
 /*
  * Selected state: any selected button or toggle gets an accent (primary) border.
- * It keys off real state, never neo's transient `.neo-pressed`: aria-pressed /
- * aria-checked / aria-current="page", or `.is-selected` for selected-state
- * triggers that aren't toggles. Controls with their own selection colour
- * (Exam/Casual, feedback severities) opt out with `.custom-selection`.
+ * It keys off real state: aria-pressed / aria-checked / aria-current="page", or
+ * `.is-selected` for selected-state triggers that aren't toggles. Controls with
+ * their own selection colour (Exam/Casual, feedback severities) opt out with
+ * `.custom-selection`.
  */
-html[neo-theme-root] :is([aria-pressed='true'], [aria-checked='true'], [aria-current='page'], .is-selected):is(button, a, [role='button'], [role='radio'], .neo-button):not(.custom-selection, .custom-selection *) {
+:is([aria-pressed='true'], [aria-checked='true'], [aria-current='page'], .is-selected):is(button, a, [role='button'], [role='radio']):not(.custom-selection, .custom-selection *) {
 	border-color: var(--primary) !important;
-}
-html[neo-theme-root] .neo-tabs:not(.custom-selection, .custom-selection *) .neo-tab.neo-active {
-	--neo-tab-border-color: var(--primary);
 }
 
 /*
@@ -472,140 +373,37 @@ html[neo-theme-root] .neo-tabs:not(.custom-selection, .custom-selection *) .neo-
  * components' smaller width/height.
  */
 @media (pointer: coarse) {
-	html[neo-theme-root] {
+	:root {
 		--touch-target: 36px;
+		/* Menu and select-list rows are tapped in a column, one above the next: a little taller. */
+		--menu-row-height: 40px;
 	}
-	html[neo-theme-root] :is(.card-icon-button, .icon-button, .coach-action, .filter-key, .session-action, .translate-trigger, .play-button, .segment-button, .search-option, .history-tool).neo-button {
+	:is(.card-icon-button, .icon-button, .session-action, .translate-trigger, .segment-button, .history-tool).ui-button {
 		min-width: var(--touch-target);
 		min-height: var(--touch-target);
 	}
-	/* Selected tab rows (Settings General/Advanced, Exam/Casual) and form fields. */
-	html[neo-theme-root] .neo-tabs .neo-tabs-group.neo-button-group { min-height: var(--touch-target); }
-	/* Tabs fill their track, so the whole key (not just its label) is the target. */
-	html[neo-theme-root] .neo-tabs .neo-tabs-group > .neo-tab { align-self: stretch; }
-	html[neo-theme-root] .neo-tabs .neo-tabs-group > .neo-tab > .neo-button.neo-tab-button { height: 100%; }
-	html[neo-theme-root] .neo-input-group.neo-input-group { min-height: 40px; }
-	html[neo-theme-root] .neo-input-group .neo-button { min-width: 34px; min-height: 34px; }
-	/* Text buttons (Download, Test connection, …); list rows and tab keys size themselves. */
-	html[neo-theme-root] .neo-button:not(.neo-list-item-button, .neo-list-item-content, .neo-tab-button) { min-height: 34px; }
-}
-
-/* Cards are sheets: frosted, lighter than the paper they sit on, with a hairline. */
-html[neo-theme-root] .neo-card.neo-card.neo-glass:not(.neo-tinted) {
-	background-color: var(--sheet-frost);
-	border-color: var(--sheet-line);
-}
-/* Dark: a lit top edge, where the black drop shadow cannot describe the card's surface. */
-[data-theme='dark'] html[neo-theme-root] .neo-card.neo-card.neo-glass:not(.neo-tinted) {
-	border-top-color: rgba(255, 245, 225, 0.16);
-}
-html[neo-theme-root] .neo-card.neo-card.neo-inset:not(.neo-tinted) {
-	background-color: var(--well);
+	/* Text keys (Download, Test connection, …); list rows and tab keys size themselves. */
+	.ui-button {
+		min-height: 34px;
+	}
 }
 
 /*
- * neo transitions run 0.15–1s, some with delays, and most of them on colours,
- * borders and shadows, which the browser must repaint on every frame of the
- * transition. Native controls change state at once. So every neo element (and
- * its pseudo-elements) changes those at once, and animates only what the
- * compositor runs off the main thread (opacity and transforms: a pressed key's
- * slight shrink, a fade), briefly and without delay. Looping loaders are
- * animations, not transitions, so they are unaffected.
+ * The attempt cards are the maintainer's own index cards: their keys stay
+ * round capsules, as they were drawn (ui/Button reads `--key-radius`).
  */
-html[neo-theme-root] [class*='neo-'],
-html[neo-theme-root] [class*='neo-']::before,
-html[neo-theme-root] [class*='neo-']::after {
-	transition-property: opacity, transform, translate, scale, rotate !important;
-	transition-duration: var(--motion-press) !important;
-	transition-timing-function: var(--motion-ease-out) !important;
-	transition-delay: 0s !important;
+.attempt-stage {
+	--key-radius: 2rem;
 }
+
 /*
- * Except the position of neo's floating surfaces (menus, select lists,
- * tooltips), which neo sets with `translate`. Animated, every one slid in from
- * the top-left corner of the page, where it sits before it is placed, and slid
- * again each time it was placed anew (a select's list glided 400 px over a
- * quarter of a second). They appear where they belong; their own pop (a
- * scale and fade, played as an animation) is unaffected.
+ * Keyboard focus: a distinct offset ring in ink shows where the keyboard is
+ * (the accent already means "selected"); pointer clicks (no :focus-visible)
+ * are unaffected.
  */
-html[neo-theme-root] .neo-tooltip {
-	transition-property: opacity, transform, scale, rotate !important;
-	/* neo's frosted glass behind a surface that is opaque here (`--neo-tooltip-bg-color`): nothing shows through, and redoing the blur made each frame of a fade slower. */
-	backdrop-filter: none;
-}
-/*
- * A select's list stays in the page while closed, so it animates through neo's
- * own CSS and not the fade in `neo.ts`. That CSS grows it from 95 %, which drew
- * it in from the side (8 px at 125 %) and made its letters wobble: it fades
- * only, as long as a menu does.
- */
-html[neo-theme-root] .neo-tooltip.neo-fade {
-	--neo-fade-scale-start: 1;
-	transition-duration: 110ms !important;
-}
-/*
- * neo gives every button's label its own compositor layer (`will-change:
- * scale`) for the press shrink; dozens of always-on layers cost the GPU on
- * every frame of every scroll. The shrink is a transition, which gets a layer
- * of its own while it runs.
- */
-html[neo-theme-root] .neo-button .neo-content {
-	will-change: auto;
-}
-/*
- * Touch screens cannot hover: the browser leaves a tapped control in `:hover`
- * until the next tap, so neo's hover look (raised, or inset like a press)
- * stayed on a key after it had done its job, e.g. the bar's Feedback key after
- * its sheet was swiped away. There, a key's hover look is its resting look.
- * Keyboard focus keeps its ring (`:focus-visible` is not hover), and a press
- * still shows (see gestures/pressFeedback.ts).
- */
-@media (hover: none) {
-	html[neo-theme-root] .neo-button {
-		--neo-btn-box-shadow-hover: var(--neo-btn-box-shadow, var(--neo-box-shadow-raised-3)) !important;
-		--neo-btn-text-color-hover: var(--neo-btn-text-color, currentColor) !important;
-		--neo-btn-bg-color-hover: var(--neo-btn-bg-color, transparent) !important;
-	}
-	/* A flat key outlines itself on hover. */
-	html[neo-theme-root] .neo-button.neo-button.neo-flat-hover:hover:not(.neo-pressed, :active) {
-		border-color: transparent;
-	}
-	/* The raised keys' own hover shade (above). */
-	html[neo-theme-root] .neo-button.neo-button:not(.neo-flat, .neo-tinted, .neo-glass, .neo-filled, .neo-inset, .neo-tab-button, .neo-list-item-content, .solid-action):hover {
-		background-color: var(--key);
-	}
-}
-@media (prefers-reduced-motion: reduce) {
-	html[neo-theme-root] [class*='neo-'],
-	html[neo-theme-root] [class*='neo-']::before,
-	html[neo-theme-root] [class*='neo-']::after {
-		transition-duration: 0s !important;
-	}
-}
-/*
- * Keyboard focus. neo's own focus state is a 1px accent outline that reads
- * exactly like "selected" (e.g. a focused navigation key looked like the current
- * page). A distinct offset ring shows where the keyboard is; pointer clicks
- * (no :focus-visible) are unaffected.
- */
-html[neo-theme-root] :is(a, button, [role='button'], [role='radio'], [role='tab'], [role='menuitem'], [role='switch'], summary):focus-visible {
+:is(a, button, [role='button'], [role='radio'], [role='tab'], [role='menuitem'], [role='switch'], summary):focus-visible {
 	outline: 2px solid var(--ring) !important;
-	outline-offset: 3px !important;
-}
-
-/*
- * The tabs' sliding key is a keyframe animation (neo's own, which also sizes
- * the key as it slides; it is one pseudo-element, so it stays): quick, and
- * decelerating into place.
- */
-html[neo-theme-root] .neo-tabs .neo-tab::before {
-	animation-duration: var(--motion-slide) !important;
-	animation-timing-function: var(--motion-ease-out) !important;
-}
-@media (prefers-reduced-motion: reduce) {
-	html[neo-theme-root] .neo-tabs .neo-tab::before {
-		animation-duration: 1ms !important;
-	}
+	outline-offset: 2px !important;
 }
 
 @media (max-width: 640px) {
@@ -735,10 +533,16 @@ html[neo-theme-root] .neo-tabs .neo-tab::before {
 	::-webkit-scrollbar-track {
 		background: transparent;
 	}
+	/*
+	 * The thumb's inset is a transparent border the background stays inside,
+	 * not a border in the page colour: that painted a flat strip over the
+	 * textured paper.
+	 */
 	::-webkit-scrollbar-thumb {
 		background: var(--input);
+		background-clip: padding-box;
 		border-radius: 5px;
-		border: 3px solid var(--background);
+		border: 3px solid transparent;
 	}
 	::-webkit-scrollbar-thumb:hover {
 		background: var(--faint);
@@ -758,16 +562,13 @@ html[neo-theme-root] .neo-tabs .neo-tab::before {
 	}
 
 	/*
-	 * A sheet: the content layer of the colour hierarchy. Frosted: translucent
-	 * sheet colour over a backdrop blur, so the crumpled paper beneath shows
-	 * through softly; a hairline edge, a top highlight and a layered shadow give
-	 * it depth. (Backdrop blur is composited, so scrolling sheets stay smooth.)
+	 * A sheet: the content layer of the colour hierarchy. Opaque card stock on
+	 * the paper, with a hairline edge, a lit top edge and a short shadow.
 	 */
 	.sheet {
-		background-color: var(--sheet-frost);
-		-webkit-backdrop-filter: blur(14px) saturate(125%);
-		backdrop-filter: blur(14px) saturate(125%);
+		background-color: var(--card);
 		border: 1px solid var(--sheet-line);
+		border-radius: var(--radius);
 		box-shadow: var(--sheet-highlight), var(--shadow-sheet);
 	}
 
@@ -779,41 +580,6 @@ html[neo-theme-root] .neo-tabs .neo-tab::before {
 		background-image: var(--paper-page, none);
 		background-size: var(--ui-vw) var(--ui-vh);
 		background-blend-mode: var(--paper-blend);
-	}
-
-	/*
-	 * The brand logo's disc: the card stock of a raised key (the neo buttons'
-	 * colour and grain), raised like one, with a soft glare where the light
-	 * falls (top left). Light in light mode, near-black in dark.
-	 */
-	.logo-tile {
-		--logo-glare: rgba(255, 255, 255, 0.85);
-		border-radius: 9999px;
-		background-color: var(--key);
-		background-image: radial-gradient(circle at 30% 24%, var(--logo-glare), transparent 58%), var(--paper-key, none);
-		background-size: 100% 100%, var(--paper-key-size, 100vw 100vh);
-		background-blend-mode: normal, var(--key-blend);
-		box-shadow: var(--neo-box-shadow-raised-2);
-	}
-	[data-theme='dark'] .logo-tile {
-		--logo-glare: rgba(255, 245, 225, 0.16);
-	}
-	/*
-	 * The logo's art in the accent colour: the icon file (set as mask-image on
-	 * the element) masks the brand ink, so its fades stay and its colour follows
-	 * the session mode.
-	 */
-	.logo-ink {
-		display: block;
-		width: 100%;
-		height: 100%;
-		background-color: var(--brand);
-		-webkit-mask-position: center;
-		mask-position: center;
-		-webkit-mask-size: contain;
-		mask-size: contain;
-		-webkit-mask-repeat: no-repeat;
-		mask-repeat: no-repeat;
 	}
 
 	/*
@@ -841,6 +607,11 @@ html[neo-theme-root] .neo-tabs .neo-tab::before {
 		text-decoration-style: solid;
 	}
 
+	/*
+	 * The attempt card's printed field labels (YOU SAID, DID YOU MEAN TO SAY?),
+	 * part of the maintainer's index card. Everywhere else a section is named
+	 * with `.section-label`, in sentence case.
+	 */
 	.eyebrow {
 		display: flex;
 		align-items: center;
@@ -851,12 +622,109 @@ html[neo-theme-root] .neo-tabs .neo-tab::before {
 		text-transform: uppercase;
 		color: var(--faint);
 	}
+
+	/*
+	 * A link outside the attempt card: written in ink and underlined in
+	 * pencil, darker on hover. The accent is kept for what is current or
+	 * selected. Works on <a> and on a <button> that reads as a link.
+	 */
+	.ink-link {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--foreground);
+		font: inherit;
+		text-decoration: underline;
+		text-decoration-color: var(--muted-foreground);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 3px;
+		cursor: pointer;
+	}
+	.ink-link:hover {
+		text-decoration-color: currentcolor;
+	}
+
+	/* The tick beside the chosen row of a menu (sort order, mode, translation style). */
+	.menu-check {
+		flex-shrink: 0;
+		color: var(--primary);
+	}
+
+	/* A section's name above its sheet: sentence case, quiet ink, closer to its sheet than to the section above. */
+	.section-label {
+		margin: 0 0 0.5rem;
+		padding-inline: 0.25rem;
+		color: var(--muted-foreground);
+		font-size: 0.8125rem;
+		font-weight: 500;
+		line-height: 1.25rem;
+		letter-spacing: 0;
+	}
+
+	/* Figures and meta (times, counts, sizes, model names): small mono in tabular figures. */
+	.meta {
+		color: var(--muted-foreground);
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		line-height: 1rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	/*
+	 * onspot's signature: a strip of masking tape holding a page's one primary
+	 * sheet to the desk, drawn as the attempt stack draws its own (crepe, torn
+	 * ends, a slight lean). Once per page, as the first child of a
+	 * `position: relative` sheet; never on every card.
+	 */
+	.masking-tape {
+		position: absolute;
+		top: -12px;
+		left: 50%;
+		z-index: 1;
+		width: 104px;
+		height: 24px;
+		background-color: var(--tape-color);
+		background-image: url('./lib/textures/tape-crepe.webp'), url('./lib/textures/tape-grain.webp');
+		background-size: 160px 40px, 120px 120px;
+		background-blend-mode: var(--tape-blend), var(--tape-blend);
+		box-shadow: 0 1px 2px var(--tape-shadow);
+		transform: translateX(-50%) rotate(var(--tape-lean, -1.5deg));
+		clip-path: polygon(
+			2% 0%, 98% 2%, 96% 18%, 99% 34%, 97% 52%, 100% 70%, 97% 86%, 99% 100%,
+			1% 98%, 3% 82%, 0% 66%, 2% 48%, 0% 32%, 3% 16%
+		);
+		pointer-events: none;
+	}
+}
+
+/* The tape's colours: the attempt stack's own, so the signature matches the cards. */
+:root {
+	--tape-color: rgb(230 220 190 / 0.68);
+	--tape-blend: multiply;
+	--tape-shadow: rgb(60 45 20 / 0.12);
+}
+[data-theme='dark'] {
+	--tape-color: rgb(200 185 150 / 0.3);
+	--tape-blend: soft-light;
+	--tape-shadow: rgb(0 0 0 / 0.45);
+}
+
+/*
+ * The controls' materials: grey noise centred on 50% (scripts/textures.sh), laid
+ * over a part's own colour with a soft-light or overlay blend, so it adds grain
+ * without changing how light or dark the part is.
+ */
+:root {
+	--tex-grain: url('./lib/textures/hw-grain.webp');
+	--tex-mottle: url('./lib/textures/hw-mottle.webp');
+	--tex-brushed: url('./lib/textures/hw-brushed.webp');
+	--tex-spun: url('./lib/textures/hw-spun.webp');
 }
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
 	animation-duration: 280ms;
-	animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+	animation-timing-function: var(--motion-ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {

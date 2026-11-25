@@ -19,6 +19,8 @@
 	import type { LanguageVoice } from '#lib/languages/index.js';
 	import { LocalVoiceWorker } from '#lib/speech/tts/local/LocalVoiceWorker.js';
 	import { pcmToWavUrl } from '#lib/utils/wav.js';
+	import Checkbox from '#lib/components/ui/Checkbox.svelte';
+	import Select from '#lib/components/ui/Select.svelte';
 
 
 	/** Below this peak a clip is silence (the same threshold the read-back uses). */
@@ -45,6 +47,10 @@
 	}
 
 	const languageCodes = Object.keys(VOICES_BY_LANGUAGE).sort();
+	const languageOptions = [
+		{ value: 'all', label: `All (${languageCodes.length})` },
+		...languageCodes.map((code) => ({ value: code, label: `${code} · ${VOICES_BY_LANGUAGE[code].length} voices` }))
+	];
 	const worker = new LocalVoiceWorker();
 
 	let languageFilter = $state('all');
@@ -135,19 +141,18 @@
 
 	<section>
 		<div class="row wrap">
-			<label class="row">
-				Language
-				<select bind:value={languageFilter} disabled={running}>
-					<option value="all">All ({languageCodes.length})</option>
-					{#each languageCodes as code (code)}
-						<option value={code}>{code} · {VOICES_BY_LANGUAGE[code].length} voices</option>
-					{/each}
-				</select>
-			</label>
-			<label class="row">
-				<input type="checkbox" bind:checked={everySupertonicStyle} disabled={running} />
-				Every Supertonic style (otherwise F1 only)
-			</label>
+			<div class="row">
+				<label for="voice-language">Language</label>
+				<Select
+					id="voice-language"
+					label="Language"
+					options={languageOptions}
+					value={languageFilter}
+					onchange={(next) => (languageFilter = next)}
+					disabled={running}
+				/>
+			</div>
+			<Checkbox bind:checked={everySupertonicStyle} disabled={running}>Every Supertonic style (otherwise F1 only)</Checkbox>
 			<button class="primary" onclick={checkSelected} disabled={running} data-action="check-selected">
 				{running ? 'Checking…' : `Check ${selectedVoices.length} voices`}
 			</button>
@@ -241,8 +246,7 @@
 		border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
 		vertical-align: middle;
 	}
-	button,
-	select {
+	button {
 		font: inherit;
 		color: inherit;
 		background: color-mix(in srgb, currentColor 6%, transparent);

@@ -5,6 +5,8 @@
 	 * Tells the learner when a selected language is one their configured speech
 	 * engines cannot handle (`languageSupportIssues`): which engine, which
 	 * language, and what to choose instead. Nothing shows when all is well.
+	 * It sits under the row it concerns (a row's `below`), spaced as a row's
+	 * own content is.
 	 */
 	import { AlertTriangle } from '@lucide/svelte';
 	import { appSettings } from '#lib/stores/settings.js';
@@ -37,15 +39,15 @@
 	.language-support {
 		display: flex;
 		align-items: flex-start;
-		gap: 0.625rem;
-		margin: 0.75rem 0;
-		padding: 0.75rem 0.875rem;
+		gap: 0.5rem;
+		margin-top: 0.75rem;
+		padding: 0.75rem 1rem;
 		border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
-		border-radius: 12px;
+		border-radius: var(--radius);
 		background: color-mix(in srgb, var(--warn) 10%, transparent);
 		color: var(--foreground);
 		font-size: 0.8125rem;
-		line-height: 1.45;
+		line-height: 1.25rem;
 	}
 	.language-support :global(svg) {
 		margin-top: 0.125rem;
@@ -54,7 +56,7 @@
 	ul {
 		display: flex;
 		flex-direction: column;
-		gap: 0.375rem;
+		gap: 0.25rem;
 		margin: 0;
 		padding: 0;
 		list-style: none;

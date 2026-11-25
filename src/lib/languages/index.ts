@@ -481,11 +481,6 @@ export const LANGUAGES: readonly LanguageDefinition[] = [
 		.map(requestedLanguage)
 ].sort((first, second) => first.name.localeCompare(second.name));
 
-/** True when any processing step must use the cloud for this language. */
-export function isCloudOnly(language: LanguageDefinition): boolean {
-	return !language.local.stt || !language.local.tts || !language.local.correction;
-}
-
 /**
  * A language the app teaches in: the learner reads and hears explanations,
  * translations and word meanings in it. The model writes it, so any language

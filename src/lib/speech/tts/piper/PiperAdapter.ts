@@ -64,7 +64,8 @@ export class PiperAdapter extends BaseTTSAdapter {
 
     try {
       this.setStatus('loading');
-      this.updateProgress('Fetching voice config...', 2);
+      // 0%: the download that follows reports 0–95%, and a bar must never step back.
+      this.updateProgress('Fetching voice config…', 0);
       const cfgResponse = await fetch(`${this.modelUrl}.json`);
       if (!cfgResponse.ok) {
         throw new Error(`Could not fetch the voice config (HTTP ${cfgResponse.status}).`);
@@ -90,7 +91,7 @@ export class PiperAdapter extends BaseTTSAdapter {
         );
       });
 
-      this.updateProgress('Preparing inference session...', 96);
+      this.updateProgress('Preparing inference session…', 96);
       this.session = await ort.InferenceSession.create(buffer, { executionProviders: ['wasm'] });
 
       this.config.sampleRate = cfg.audio.sample_rate;

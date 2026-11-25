@@ -8,7 +8,9 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Arc;
 
 use futures::executor::block_on;
-use onspot_adapter_repo_sql::{migrate, RusqliteDriver, SqlHistoryStore, SqlRecordsStore};
+use onspot_adapter_repo_sql::{
+    migrate, RusqliteDriver, SqlHistoryStore, SqlRecordsStore, SCHEMA_VERSION,
+};
 use onspot_domain::{
     Attempt, FollowUp, Session, SessionSetup, TranslationBreakdownItem, TranslationSet,
 };
@@ -139,7 +141,7 @@ fn an_export_restores_every_row_into_a_fresh_database() {
             "SELECT MAX(version) AS version FROM schema_migrations",
         )
         .await;
-        assert_eq!(version, 12);
+        assert_eq!(version, SCHEMA_VERSION);
     });
 }
 
@@ -162,7 +164,7 @@ fn a_release_schema_9_export_restores_in_the_core() {
             "SELECT MAX(version) AS version FROM schema_migrations",
         )
         .await;
-        assert_eq!(version, 12);
+        assert_eq!(version, SCHEMA_VERSION);
         let sessions = driver
             .select("SELECT COUNT(*) AS total FROM sessions", &[])
             .await

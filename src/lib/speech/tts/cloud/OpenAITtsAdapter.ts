@@ -6,6 +6,7 @@ import { recordCloudCall, recordCloudRefusal } from '#lib/core-client/usage.js';
 import type { ModelProgress, TtsModelConfig } from '#lib/types.js';
 import { OPUS_MIME_TYPE } from '#lib/speech/audioFormat.js';
 import { decodeSpeech } from './speechAudio';
+import { providerFailureMessage } from '#lib/core-client/providers.js';
 
 const OPENAI_BASE_URL = 'https://api.openai.com/v1';
 
@@ -146,9 +147,7 @@ export class OpenAITtsAdapter extends BaseTTSAdapter {
 		if (!response.ok) {
 			const detail = await response.text().catch(() => '');
 			recordCloudRefusal({ url: this.speechUrl(), apiKey: this.apiKey, model: this.model, body: detail });
-			throw new Error(
-				`Speech API failed (HTTP ${response.status})${detail ? `: ${detail.slice(0, 300)}` : ''}`
-			);
+			throw new Error(await providerFailureMessage('Speech API', response.status, detail));
 		}
 
 		recordCloudCall({

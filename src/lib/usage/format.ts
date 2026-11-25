@@ -66,6 +66,17 @@ export function formatQuantity(value: number, unit: UsageUnit): string {
 }
 
 /**
+ * One figure of a meter without its unit's name, for a column whose label
+ * already names the unit ("Tokens today"): "196,400", or "7 h 58 min" for audio.
+ *
+ * @param value The amount.
+ * @param unit What it counts; seconds keep their h/min notation.
+ */
+export function formatAmount(value: number, unit: UsageUnit): string {
+	return unit === 'seconds' ? formatDuration(value) : formatCount(value);
+}
+
+/**
  * A part of a whole, split so the part can be emphasised: "196,400" and
  * "of 200,000 tokens", or "7 h 58 min" and "of 8 h" for audio.
  *

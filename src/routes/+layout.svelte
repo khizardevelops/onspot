@@ -7,7 +7,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { pageHref } from '#lib/pages.js';
-	import { initSettings, appSettings, settingsReady } from '#lib/stores/settings.js';
+	import { initSettings, settingsReady } from '#lib/stores/settings.js';
 	import { initPractice } from '#lib/stores/practice.js';
 	import { llmConfigured } from '#lib/stores/llm.js';
 	import { initReminders } from '#lib/stores/reminders.js';
@@ -21,27 +21,33 @@
 	import { toast } from '#lib/stores/toast.js';
 	import { getCoreClient } from '#lib/core-client/client.js';
 	import Toasts from '#lib/components/Toasts.svelte';
-	import LanguagePicker from '#lib/components/LanguagePicker.svelte';
 	import PermissionsPrompt from '#lib/components/PermissionsPrompt.svelte';
 	import LanguageDownloadBar from '#lib/components/LanguageDownloadBar.svelte';
 	import PwaInstallPrompt from '#lib/components/PwaInstallPrompt.svelte';
 	import PwaUpdate from '#lib/components/PwaUpdate.svelte';
 	import PaperTexture from '#lib/components/PaperTexture.svelte';
-	import NeoThemeSync from '#lib/components/NeoThemeSync.svelte';
 	import WindowBar from '#lib/components/WindowBar.svelte';
+	import TitleTooltips from '#lib/components/TitleTooltips.svelte';
 	import { currentRuntime, isTauri } from '#lib/platform/runtime.js';
+	import { appBar } from '#lib/navigation/appBar.svelte.js';
 	import { trackPageHistory } from '#lib/navigation/back.svelte.js';
-	import { showPressesImmediately } from '#lib/gestures/pressFeedback.js';
 	import type { PaperTextureParams } from '@paper-design/shaders';
-	import { NeoThemeProvider } from '@dvcol/neo-svelte/providers';
+	import { setLucideProps } from '@lucide/svelte';
 
 	let { children } = $props();
-	/* Resolved before the first render: NeoThemeProvider must start on the right theme (see NeoThemeSync). */
+
+	/** Every icon's stroke: lucide's default 2px reads heavier than the 14px text beside it. */
+	const ICON_STROKE_WIDTH = 1.75;
+	setLucideProps({ strokeWidth: ICON_STROKE_WIDTH });
+
+	/* The theme the page opened in; the store has already marked <html> with it. */
 	const initialTheme = theme.current;
 	/* The desktop app draws its own title bar; the browser and the phone apps have none. */
 	const hasWindowBar = currentRuntime() === 'desktop';
 	/* Back (the header's and Android's) returns to the previous onspot page, or to Practice when there is none. */
 	trackPageHistory();
+	/* How tall the overlay dock's cards stand, so toasts can rise above them. */
+	let dockHeight = $state(0);
 
 	/*
 	 * Paper Shaders' paper texture, tuned to gently crumpled paper: soft crumple
@@ -147,44 +153,44 @@
 				void initPractice().catch(() => undefined);
 			});
 	});
-
-	// A finger shows a press on any neo button at once, and lets go at once.
-	onMount(showPressesImmediately);
 </script>
 
 <PaperTexture class="paper-page" params={PAGE[theme.current]} preloadParams={PAGE_PAPERS} publishAs="--paper-page" />
 <PaperTexture class="paper-key" params={KEY[theme.current]} preloadParams={[KEY.light, KEY.dark]} publishAs="--paper-key" />
 
-<!-- The provider's props must never change after mount; NeoThemeSync applies theme switches. -->
-<NeoThemeProvider theme={initialTheme} remember={false} reset={false}>
-	<NeoThemeSync theme={theme.current} />
-	{#if hasWindowBar}
-		<WindowBar />
-	{/if}
-	<!-- Navigation lives in each page's top bar (AppHeader); the page has the rest of the window. -->
-	<main
-		class="app-page paper-surface relative z-[1] min-w-0 overflow-hidden text-foreground"
-		class:under-window-bar={hasWindowBar}
-	>
-		{#key page.url.pathname}
-			<div class="page-enter h-full">
-				{@render children()}
-			</div>
-		{/key}
-	</main>
+{#if hasWindowBar}
+	<WindowBar />
+{/if}
+<!-- Navigation lives in each page's top bar (AppHeader); the page has the rest of the window. -->
+<main
+	class="app-page paper-surface relative z-[1] min-w-0 overflow-hidden text-foreground"
+	class:under-window-bar={hasWindowBar}
+>
+	{#key page.url.pathname}
+		<div class="page-enter h-full">
+			{@render children()}
+		</div>
+	{/key}
+</main>
 
-	<Toasts />
+<!--
+	Cards that wait on the learner (a language download, a new version, the
+	iPhone install steps) share one column above the phone's bar, so they
+	stack instead of covering each other. Wider windows' toasts rise above
+	the column; a phone's come down from the top.
+-->
+<div class="overlay-dock" style:--app-bar-height="{appBar.height}px" bind:offsetHeight={dockHeight}>
 	<LanguageDownloadBar />
 	<PwaUpdate />
 	<PwaInstallPrompt />
+</div>
+<Toasts lift={dockHeight} />
+<TitleTooltips />
 
-	{#if $settingsReady && !$appSettings.targetLanguage}
-		<LanguagePicker />
-	{:else if $settingsReady && page.url.pathname === '/'}
-		<!-- Only where it is needed: Practice records. History, Insights and Settings never ask. -->
-		<PermissionsPrompt />
-	{/if}
-</NeoThemeProvider>
+{#if $settingsReady && page.url.pathname === '/'}
+	<!-- Only where it is needed: Practice records. History, Insights and Settings never ask. -->
+	<PermissionsPrompt />
+{/if}
 
 <style>
 	/* The page texture is a WebGL canvas; the plain colour shows until it renders. */
@@ -223,6 +229,32 @@
 	@media (prefers-reduced-motion: reduce) {
 		.page-enter {
 			animation: none;
+		}
+	}
+	/*
+	 * Phones: just above the bar at the bottom of the screen, however tall it
+	 * stands (Practice has two rows; the measured height includes the safe
+	 * area). Wider windows have their bar at the top: the column sits near the
+	 * bottom edge.
+	 */
+	.overlay-dock {
+		position: fixed;
+		inset-inline: var(--page-gutter);
+		bottom: calc(max(var(--app-bar-height, 0px), env(safe-area-inset-bottom)) + 0.5rem);
+		z-index: 110;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.5rem;
+		pointer-events: none;
+	}
+	.overlay-dock > :global(*) {
+		width: min(36rem, 100%);
+		pointer-events: auto;
+	}
+	@media (min-width: 641px) {
+		.overlay-dock {
+			bottom: 1rem;
 		}
 	}
 	/* Only published as --paper-key; never painted itself. */

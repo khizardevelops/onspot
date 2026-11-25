@@ -120,12 +120,5 @@ export default defineConfig({
 		 * ("error loading dynamically imported module").
 		 */
 		include: ['onnxruntime-web', '@diffusionstudio/piper-wasm', 'piper-plus']
-	},
-	css: {
-		preprocessorOptions: {
-			// neo-svelte's theme stylesheet still uses Sass `if()`; it is the
-			// library's code, compiles correctly, and would warn on every start.
-			scss: { silenceDeprecations: ['if-function'] }
-		}
 	}
 });

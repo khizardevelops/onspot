@@ -1,12 +1,17 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 
 <script lang="ts">
-	import { AlertTriangle, Loader2, Upload } from '@lucide/svelte';
-	import { NeoButton } from '@dvcol/neo-svelte/buttons';
-	import { NeoDialog } from '@dvcol/neo-svelte/floating/dialog';
-	import { quickDialog } from '#lib/neo.js';
+	/**
+	 * Puts an onspot .sqlite backup back on this device: pick the file, confirm
+	 * the replacement, then reload settings and the newest session. Used by
+	 * Settings → Data and by History's empty state.
+	 */
+	import { Loader2, Upload } from '@lucide/svelte';
+	import Button from '#lib/components/ui/Button.svelte';
+	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
 	import { toast } from '#lib/stores/toast.js';
 	import type { SqliteRestoreResult } from '#lib/utils/export.js';
+	import { countLabel } from '#lib/utils/plural.js';
 	import { initSettings } from '#lib/stores/settings.js';
 	import { hydrateLatestSession } from '#lib/stores/practice.js';
 	import {
@@ -14,7 +19,6 @@
 		restoreConfirmCore,
 		restorePickCore
 	} from '#lib/core-client/export.js';
-	import { closeOnBack } from '#lib/platform/backButton.svelte.js';
 
 	interface Props {
 		/** Button text. */
@@ -25,54 +29,56 @@
 
 	let { label = 'Restore .sqlite', onrestored }: Props = $props();
 
+	/** A failed restore carries advice (storage full, what to free): long enough to read it. */
+	const FAILURE_TOAST_MS = 15_000;
+
 	let pendingName = $state<string | null>(null);
 	let corePending = $state(false);
 	let confirmOpen = $state(false);
 	let restoring = $state(false);
-	closeOnBack(() => confirmOpen, () => cancelRestore());
 
-	function announce(result: SqliteRestoreResult): void {
-		const sessions = `${result.sessions} session${result.sessions === 1 ? '' : 's'}`;
-		const attempts = `${result.attempts} take${result.attempts === 1 ? '' : 's'}`;
-		toast(`Restored ${sessions} and ${attempts}.`);
+	function failureMessage(error: unknown): string {
+		return error instanceof Error ? error.message : 'Restore failed';
 	}
 
 	async function beginRestore(): Promise<void> {
 		try {
 			const { fileName } = await restorePickCore();
 			if (!fileName) return;
+
 			pendingName = fileName;
 			corePending = true;
 			confirmOpen = true;
 		} catch (error) {
-			toast(error instanceof Error ? error.message : 'Restore failed', 15000);
+			toast(failureMessage(error), FAILURE_TOAST_MS);
 		}
 	}
 
+	/** Every way out of the question (Keep current data, Escape, Back) lands here, after the dialog has closed. */
 	function cancelRestore(): void {
 		if (corePending) void restoreCancelCore().catch(() => undefined);
-		confirmOpen = false;
 		pendingName = null;
 		corePending = false;
 	}
 
 	async function restore(): Promise<void> {
 		if (!corePending) return;
+
 		// Close the confirm up front so a slow or failed import never leaves
 		// the modal trapping the learner.
 		confirmOpen = false;
 		restoring = true;
+
 		try {
 			const result = await restoreConfirmCore();
 			// The restored settings and newest session must replace the in-memory
 			// copies; the core command deliberately stops before the driver reload.
 			await initSettings();
 			await hydrateLatestSession();
-			announce(result);
+			toast(`Restored ${countLabel(result.sessions, 'session')} and ${countLabel(result.attempts, 'take')}`);
 			await onrestored?.(result);
 		} catch (error) {
-			// Failures carry advice (storage full, what to free): give time to read it.
-			toast(error instanceof Error ? error.message : 'Restore failed', 15000);
+			toast(failureMessage(error), FAILURE_TOAST_MS);
 		} finally {
 			restoring = false;
 			pendingName = null;
@@ -81,41 +87,30 @@
 	}
 </script>
 
-<NeoButton class="restore-db-button" rounded elevation={2} onclick={() => void beginRestore()} disabled={restoring}>
+<Button class="restore-db-button" onclick={() => void beginRestore()} disabled={restoring}>
 	{#snippet icon()}
-		{#if restoring}<Loader2 class="size-4 animate-spin" />{:else}<Upload class="size-4" />{/if}
+		{#if restoring}<Loader2 size={16} class="animate-spin" />{:else}<Upload size={16} />{/if}
 	{/snippet}
 	{restoring ? 'Restoring…' : label}
-</NeoButton>
+</Button>
 
-<!-- Portalled: a frosted (backdrop-filter) ancestor would otherwise trap the fixed dialog. -->
-<NeoDialog
-	{...quickDialog}
+<ConfirmDialog
 	bind:open={confirmOpen}
-	portal
-	filled
-	backdrop
-	rounded
-	elevation={3}
-	width={{ max: 'min(30rem, calc(var(--ui-vw) - 2rem))' }}
-	aria-labelledby="restore-db-title"
-	aria-describedby="restore-db-description"
+	title="Replace this device's database?"
+	description="Every session, recording and setting on this device is replaced by the backup. Export a copy first if you need the current data. API keys and downloaded models stay as they are."
+	cancelLabel="Keep current data"
+	confirmLabel="Replace database"
+	tone="destructive"
+	onconfirm={restore}
+	oncancel={cancelRestore}
 >
-	<div class="restore-db-confirm flex flex-col gap-3 p-1">
-		<div class="flex items-center gap-2.5">
-			<span class="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--error-soft)] text-[var(--error)]">
-				<AlertTriangle class="size-4" />
-			</span>
-			<h2 id="restore-db-title" class="text-base font-semibold">Replace this device's database?</h2>
-		</div>
-		<p id="restore-db-description" class="text-sm leading-relaxed text-muted-foreground">
-			{pendingName ?? 'This backup'} replaces everything currently on this device (sessions,
-			recordings and settings) with the backup's contents. Export a copy first if you need the
-			current data. API keys and downloaded models are not part of a backup.
-		</p>
-		<div class="mt-1 flex flex-wrap justify-end gap-2">
-			<NeoButton rounded elevation={2} onclick={cancelRestore}>Keep current data</NeoButton>
-			<NeoButton rounded elevation={2} color="error" tinted onclick={() => void restore()}>Replace database</NeoButton>
-		</div>
-	</div>
-</NeoDialog>
+	{#if pendingName}<p class="meta backup-name">{pendingName}</p>{/if}
+</ConfirmDialog>
+
+<style>
+	/* The file name is data, not prose: on its own line, in the figures face, never cut. */
+	.backup-name {
+		color: var(--foreground);
+		overflow-wrap: anywhere;
+	}
+</style>

@@ -10,13 +10,26 @@
  * select's list 215 px to the side of its field, over the field itself.
  *
  * The fix measures everything in zoomed pixels (the element's size times the
- * zoom), and divides the result by the zoom where it is applied.
+ * zoom), and divides the result by the zoom where it is applied: see
+ * `components/ui/positioning.ts`, which places every floating part this way.
  */
-import { computePosition, platform, type Middleware, type Platform } from '@floating-ui/dom';
+import { platform, type Platform } from '@floating-ui/dom';
 
-/** The zoom an element is drawn at; 1 where the browser does not report it. */
+/**
+ * The zoom an element is drawn at.
+ *
+ * Safari reports `currentCSSZoom` only from 26.4; before that the interface
+ * scale is read from the root element, the only place onspot sets a zoom.
+ *
+ * @param element Any element on the page.
+ * @returns The zoom factor (1.25 at 125 %); 1 where none can be read.
+ */
 export function cssZoomOf(element: Element): number {
-	return (element as Element & { currentCSSZoom?: number }).currentCSSZoom ?? 1;
+	const reported = (element as Element & { currentCSSZoom?: number }).currentCSSZoom;
+	if (reported !== undefined) return reported;
+
+	const rootZoom = Number.parseFloat(getComputedStyle(element.ownerDocument.documentElement).zoom);
+	return Number.isFinite(rootZoom) && rootZoom > 0 ? rootZoom : 1;
 }
 
 /** floating-ui's measurements with the floating element's size in zoomed pixels, like the rest. */
@@ -29,41 +42,4 @@ export function zoomedPlatform(zoom: number): Platform {
 			return { width: width * zoom, height: height * zoom };
 		}
 	};
-}
-
-/**
- * Positioning that stays right under the interface scale, for a floating
- * element whose positioning cannot be given its own platform (neo-svelte's
- * menus, selects and tooltips: their `useFloating` passes only middleware on).
- * It places the element itself, with the zoom-aware measurements, and hands
- * floating-ui the result in the element's own pixels.
- *
- * @param middleware The positioning to apply, built for a zoom: distances it
- *   takes (offsets, paddings) are in zoomed pixels, so multiply them by it.
- * @returns The middleware to give floating-ui in place of `middleware`.
- */
-export function placedUnderZoom(middleware: (zoom: number) => Middleware[]): Middleware[] {
-	return [
-		{
-			name: 'placedUnderZoom',
-			async fn(state) {
-				const zoom = cssZoomOf(state.elements.floating);
-				const position = await computePosition(state.elements.reference, state.elements.floating, {
-					placement: state.initialPlacement,
-					strategy: state.strategy,
-					middleware: middleware(zoom),
-					platform: zoomedPlatform(zoom)
-				});
-
-				// A flip to the other side is passed on, so the element knows which side it opened on.
-				const flipped = position.placement !== state.placement;
-				return {
-					x: position.x / zoom,
-					y: position.y / zoom,
-					data: position.middlewareData,
-					reset: flipped ? { placement: position.placement } : undefined
-				};
-			}
-		}
-	];
 }

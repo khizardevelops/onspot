@@ -12,7 +12,12 @@ from this file.
 ## Product
 
 - [ ] **Add a streak system.**
-- [ ] add localisation 
+- [ ] add localisation
+- [ ] Fix the svelte ui
+  - [ ] give the svelte code to a high end ai like glm or higher, tell it to fix all the ui issues and make it look better
+  - [ ] unslop it
+  - [ ] use unslopping skills if needed
+- [ ] finalise the designs or revamp them in dev/hardware
 
 ## Models and performance
 

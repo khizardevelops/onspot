@@ -111,3 +111,4 @@ __pycache__/
 
 # ts-rs dependency copies written beside the app crate
 crates/onspot-app/bindings/
+.freebuff/

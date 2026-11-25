@@ -320,11 +320,25 @@ start: number | null, end: number | null, explanation: string, speakText: string
  */
 export type ErrorView = { code: string, message: string, };
 
+/**
+ * One correction as its Feedback card shows it: the stored row and the
+ * heading the core works out for it.
+ */
+export type CorrectionView = {
+/**
+ * The card heading (see [`correction_title`]).
+ */
+title: string, id: string, attemptId: string, category: string, severity: string, label: string, original: string, replacement: string, replacementTranslation: string | null,
+/**
+ * Character offsets of `original` in the attempt transcript.
+ */
+start: number | null, end: number | null, explanation: string, speakText: string | null, examStatus: string | null, formalAlternatives: Array<string>, sortOrder: number, createdAt: string, };
+
 
 /**
  * One take as the card renders it.
  */
-export type AttemptView = { attempt: Attempt, corrections: Array<Correction>, };
+export type AttemptView = { attempt: Attempt, corrections: Array<CorrectionView>, };
 
 /**
  * Recognizer download/load progress as the screen shows it.
@@ -421,6 +435,33 @@ export type TestConnectionResponse = { reply: string, };
  * The chat models an endpoint's key can use.
  */
 export type ListModelsResponse = { models: Array<string>, };
+
+/**
+ * `providers.failure_message` arguments: a cloud request a host engine made
+ * itself (speech-to-text in the webview) that the provider refused.
+ */
+export type FailureMessageRequest = {
+/**
+ * What failed, as the learner knows it ("Groq speech-to-text").
+ */
+service: string,
+/**
+ * The response's HTTP status.
+ */
+status: number,
+/**
+ * The response's body, as the provider sent it.
+ */
+body: string, };
+
+/**
+ * What `providers.failure_message` returns.
+ */
+export type FailureMessageResponse = {
+/**
+ * The learner-facing message: the provider's own words, never its raw JSON.
+ */
+message: string, };
 
 
 /**

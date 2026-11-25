@@ -1,11 +1,18 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 
 <script lang="ts">
-	import { AlertTriangle, CloudDownload, CloudUpload } from '@lucide/svelte';
-	import { NeoButton } from '@dvcol/neo-svelte/buttons';
-	import { NeoDialog } from '@dvcol/neo-svelte/floating/dialog';
-	import { quickDialog } from '#lib/neo.js';
-	import { closeOnBack } from '#lib/platform/backButton.svelte.js';
+	/**
+	 * Which copy to keep when this device and its cloud backup both have data
+	 * the other lacks. Three answers, so it cannot be a ConfirmDialog: each
+	 * copy shows what is known about it with its own button under it, and
+	 * Cancel leaves both untouched. It reads like ConfirmDialog (same title,
+	 * description and actions), and using the cloud copy is the destructive
+	 * answer, filled in the error ink.
+	 */
+	import Button from '#lib/components/ui/Button.svelte';
+	import Dialog from '#lib/components/ui/Dialog.svelte';
+	import { formatBytes } from '#lib/utils/bytes.js';
+	import { formatDateTime, formatLastSync } from '#lib/utils/dateTime.js';
 	import type { SyncChoice, SyncComparison } from '#lib/adapters/sync/index.js';
 
 	interface Props {
@@ -20,40 +27,27 @@
 
 	const isFirstSync = $derived(!comparison?.lastSyncedAt);
 	const hasLocalChanges = $derived(Boolean(comparison?.hasLocalChanges));
-	const title = $derived(
-		isFirstSync
-			? 'Cloud backup found'
-			: hasLocalChanges
-				? 'Both copies changed'
-				: 'The cloud copy changed'
-	);
-	const description = $derived(
-		isFirstSync
-			? 'This device has never synced with this cloud backup. Choose which copy to keep; the other side will be overwritten.'
-			: hasLocalChanges
-				? 'This device and the cloud backup were both edited since the last sync. Choose which copy to keep; the other side will be overwritten.'
-				: 'The cloud backup was edited since the last sync. Keep this device’s copy or use the cloud copy.'
-	);
+	const title = $derived.by(() => {
+		if (isFirstSync) return 'Cloud backup found';
+		return hasLocalChanges ? 'Both copies changed' : 'The cloud copy changed';
+	});
+	const description = $derived.by(() => {
+		if (isFirstSync) return 'This device has not synced with this backup before. Choose the copy to keep; the other is overwritten.';
+		if (hasLocalChanges) return 'This device and the cloud backup were both changed since the last sync. Choose the copy to keep; the other is overwritten.';
+		return 'The cloud backup was changed since the last sync. Keep this device’s copy, or use the cloud copy.';
+	});
 
-	closeOnBack(
-		() => open,
-		() => (open = false)
-	);
+	const localSize = $derived(comparison?.localSize == null ? 'Size unknown' : formatBytes(comparison.localSize));
+	const remoteSize = $derived(comparison?.remote?.size == null ? 'Size unknown' : formatBytes(comparison.remote.size));
+	const remoteChanged = $derived.by(() => {
+		const modifiedAt = comparison?.remote?.modifiedAt;
+		const when = modifiedAt ? formatDateTime(modifiedAt) : null;
+		return when ? `Changed ${when}` : 'Change date unknown';
+	});
 
-	function formatWhen(value: string | null): string {
-		if (!value) return 'never';
-
-		return new Intl.DateTimeFormat(undefined, {
-			dateStyle: 'medium',
-			timeStyle: 'short'
-		}).format(new Date(value));
-	}
-
-	function formatSize(bytes: number | null): string {
-		if (bytes === null) return 'unknown size';
-
-		return `${(bytes / 1e6).toFixed(1)} MB`;
-	}
+	const dialogId = $props.id();
+	const titleId = `${dialogId}-title`;
+	const descriptionId = `${dialogId}-description`;
 
 	function choose(choice: SyncChoice): void {
 		// Close first: a slow download must never leave a modal trapping the app.
@@ -62,85 +56,109 @@
 	}
 </script>
 
-<!-- Portalled: a frosted ancestor would otherwise trap the fixed dialog. -->
-<NeoDialog
-	{...quickDialog}
-	bind:open
-	portal
-	filled
-	backdrop
-	rounded
-	elevation={3}
-	width={{ max: 'min(32rem, calc(var(--ui-vw) - 2rem))' }}
-	aria-labelledby="sync-conflict-title"
-	aria-describedby="sync-conflict-description"
->
-	<div class="sync-conflict flex flex-col gap-3 p-1">
-		<div class="flex items-center gap-2.5">
-			<span
-				class="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--warn-soft)] text-[var(--warn)]"
-			>
-				<AlertTriangle class="size-4" />
-			</span>
-			<h2 id="sync-conflict-title" class="text-base font-semibold">{title}</h2>
+<Dialog bind:open aria-labelledby={titleId} aria-describedby={descriptionId}>
+	<div class="sync-conflict">
+		<h2 id={titleId} class="conflict-title">{title}</h2>
+		<p id={descriptionId} class="conflict-description">{description}</p>
+
+		<div class="copies">
+			<section class="copy" aria-label="This device">
+				<h3 class="copy-name">This device</h3>
+				<p class="meta">{localSize}</p>
+				<p class="meta">{formatLastSync(comparison?.lastSyncedAt ?? null)}</p>
+				<p class="copy-effect">Uploads it over the cloud backup.</p>
+				<Button onclick={() => choose('upload')} disabled={choosing}>Keep this device</Button>
+			</section>
+
+			<section class="copy" aria-label="Cloud copy">
+				<h3 class="copy-name">Cloud copy</h3>
+				<p class="meta">{remoteSize}</p>
+				<p class="meta">{remoteChanged}</p>
+				<p class="copy-effect">Replaces every session, recording and setting on this device.</p>
+				<Button variant="destructive" onclick={() => choose('download')} disabled={choosing}>
+					Use cloud copy
+				</Button>
+			</section>
 		</div>
 
-		<p id="sync-conflict-description" class="text-sm leading-relaxed text-muted-foreground">
-			{description}
-		</p>
-
-		<div class="grid gap-2 text-xs sm:grid-cols-2">
-			<div class="rounded-xl border p-3">
-				<p class="font-medium">This device</p>
-				<p class="mt-1 text-muted-foreground">
-					{comparison?.localSize === null
-						? 'Stored on this device'
-						: formatSize(comparison?.localSize ?? null)}
-				</p>
-				<p class="mt-0.5 text-muted-foreground">
-					Last sync: {formatWhen(comparison?.lastSyncedAt ?? null)}
-				</p>
-			</div>
-			<div class="rounded-xl border p-3">
-				<p class="font-medium">Cloud backup</p>
-				<p class="mt-1 text-muted-foreground">
-					{formatSize(comparison?.remote?.size ?? null)}
-				</p>
-				<p class="mt-0.5 text-muted-foreground">
-					Modified: {formatWhen(comparison?.remote?.modifiedAt ?? null)}
-				</p>
-			</div>
-		</div>
-
-		<p class="text-xs leading-relaxed text-[var(--warn)]">
-			Using the cloud copy replaces every session, recording and setting on this device.
-		</p>
-
-		<div class="mt-1 flex flex-wrap justify-end gap-2">
-			<NeoButton rounded elevation={2} onclick={() => (open = false)} disabled={choosing}>
-				Cancel
-			</NeoButton>
-			<NeoButton
-				rounded
-				elevation={2}
-				onclick={() => choose('upload')}
-				disabled={choosing}
-				loading={choosing}
-			>
-				{#snippet icon()}<CloudUpload class="size-4" />{/snippet}
-				Keep this device
-			</NeoButton>
-			<NeoButton
-				rounded
-				elevation={2}
-				color="error"
-				tinted
-				onclick={() => choose('download')}
-				disabled={choosing}
-			>
-				{#snippet icon()}<CloudDownload class="size-4" />{/snippet}
-				Use cloud copy
-			</NeoButton>
+		<div class="conflict-actions">
+			<Button onclick={() => (open = false)} disabled={choosing}>Cancel</Button>
 		</div>
 	</div>
-</NeoDialog>
+</Dialog>
+
+<style>
+	/* Two copies side by side need more room than a yes/no question; on a phone they stack. */
+	.sync-conflict {
+		width: min(30rem, calc(var(--ui-vw) - 3rem));
+		padding: 0.25rem;
+	}
+
+	/* The title's own size, as ConfirmDialog's. */
+	h2.conflict-title {
+		margin: 0;
+		font-size: 1rem;
+		line-height: 1.5rem;
+		font-weight: 500;
+	}
+	.conflict-description {
+		margin-top: 0.25rem;
+		color: var(--muted-foreground);
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+		text-wrap: pretty;
+	}
+
+	/* No boxes: the two copies are columns split by a hairline, each ending in its own answer. */
+	.copies {
+		display: grid;
+		margin-top: 1rem;
+		border-top: 1px solid var(--border);
+	}
+	.copy {
+		display: flex;
+		flex-direction: column;
+		gap: 0.125rem;
+		padding: 0.75rem 0;
+	}
+	.copy + .copy {
+		border-top: 1px solid var(--border);
+	}
+	@media (min-width: 30rem) {
+		.copies {
+			grid-template-columns: 1fr 1fr;
+		}
+		.copy + .copy {
+			padding-left: 1rem;
+			border-top: 0;
+			border-left: 1px solid var(--border);
+		}
+		.copy:first-child {
+			padding-right: 1rem;
+		}
+	}
+	h3.copy-name {
+		margin: 0 0 0.125rem;
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+		font-weight: 500;
+	}
+	.copy-effect {
+		margin: 0.375rem 0 0.75rem;
+		color: var(--muted-foreground);
+		font-size: 0.8125rem;
+		line-height: 1.25rem;
+		text-wrap: pretty;
+	}
+	/* Both answers sit on one line at the foot of their columns, full column width. */
+	.copy :global(.ui-button) {
+		width: 100%;
+		margin-top: auto;
+	}
+
+	.conflict-actions {
+		display: flex;
+		justify-content: flex-end;
+		margin-top: 0.5rem;
+	}
+</style>

@@ -6,6 +6,8 @@ mod display_backend;
 #[cfg(target_os = "linux")]
 mod microphone;
 mod oauth;
+#[cfg(target_os = "linux")]
+mod page_recovery;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -39,6 +41,8 @@ pub fn run() {
 
             #[cfg(target_os = "linux")]
             microphone::allow_in_main_window(app)?;
+            #[cfg(target_os = "linux")]
+            page_recovery::reload_after_crash(app)?;
 
             // The app's one database connection: the core owns the schema,
             // the migrations and every query. On a fresh install the config

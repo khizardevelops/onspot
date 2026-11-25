@@ -21,6 +21,9 @@
 	import { WorkerWhisperAdapter } from '#lib/speech/stt/transformers/WorkerWhisperAdapter.js';
 	import { LocalVoiceWorker } from '#lib/speech/tts/local/LocalVoiceWorker.js';
 	import { pcmToWavUrl } from '#lib/utils/wav.js';
+	import Checkbox from '#lib/components/ui/Checkbox.svelte';
+	import FileButton from '#lib/components/ui/FileButton.svelte';
+	import Select from '#lib/components/ui/Select.svelte';
 	import WhisperCppWorker from './whispercpp.worker?worker';
 	import WhisperGpuWorker from './whispergpu.worker?worker';
 
@@ -29,6 +32,7 @@
 	const THREADS = 2;
 
 	let languageId = $state(OFFERED_LANGUAGES[0]?.id ?? 'fr');
+	const languageOptions = OFFERED_LANGUAGES.map((entry) => ({ value: entry.id, label: `${entry.name} · ${entry.nativeName}` }));
 	const language = $derived(OFFERED_LANGUAGES.find((entry) => entry.id === languageId)!);
 
 	// ---------------------------------------------------------------- STT ---
@@ -216,6 +220,7 @@
 
 	// Audio sources: record, upload, or a scored eval clip (French only).
 	const evalClips = PRESET_FRENCH_SAMPLES.filter((sample) => sample.referenceText);
+	const clipOptions = evalClips.map((clip) => ({ value: clip.id, label: clip.title }));
 	let clipId = $state('');
 	let audio = $state<{ pcm: Float32Array; durationSec: number; url: string; label: string } | null>(
 		null
@@ -251,10 +256,8 @@
 		}
 	}
 
-	async function uploadFile(event: Event) {
+	async function uploadFile(file: File) {
 		sourceError = '';
-		const file = (event.currentTarget as HTMLInputElement).files?.[0];
-		if (!file) return;
 		try {
 			const { audioData, durationSec } = await resampleAudioTo16kHz(file);
 			setAudio(audioData, durationSec, URL.createObjectURL(file), file.name);
@@ -412,14 +415,10 @@
 			Try model variants yourself and judge them by ear and eye. Nothing here is saved to your
 			sessions. Models download on first load; the whisper.cpp files are cached afterwards.
 		</p>
-		<label class="row">
-			Language
-			<select value={languageId} onchange={(event) => changeLanguage(event.currentTarget.value)}>
-				{#each OFFERED_LANGUAGES as entry (entry.id)}
-					<option value={entry.id}>{entry.name} · {entry.nativeName}</option>
-				{/each}
-			</select>
-		</label>
+		<div class="row">
+			<label for="lab-language">Language</label>
+			<Select id="lab-language" label="Language" options={languageOptions} value={languageId} onchange={changeLanguage} searchable />
+		</div>
 	</header>
 
 	<section>
@@ -463,17 +462,19 @@
 		<h3>Audio</h3>
 		<div class="row wrap">
 			<button onclick={toggleRecording}>{recording ? '■ Stop recording' : '● Record'}</button>
-			<label class="file">
-				Upload audio
-				<input type="file" accept="audio/*,video/*" onchange={uploadFile} />
-			</label>
+			<FileButton accept="audio/*,video/*" onpick={uploadFile}>Upload audio</FileButton>
 			{#if language.id === 'fr'}
-				<select bind:value={clipId} onchange={pickClip}>
-					<option value="">Eval clip (scored)…</option>
-					{#each evalClips as clip (clip.id)}
-						<option value={clip.id}>{clip.title}</option>
-					{/each}
-				</select>
+				<Select
+					id="lab-clip"
+					label="Eval clip"
+					placeholder="Eval clip (scored)"
+					options={clipOptions}
+					value={clipId}
+					onchange={(next) => {
+						clipId = next;
+						void pickClip();
+					}}
+				/>
 			{/if}
 		</div>
 		{#if sourceError}<p class="error">{sourceError}</p>{/if}
@@ -524,10 +525,7 @@
 		</p>
 		<textarea bind:value={ttsText} rows="3"></textarea>
 		<div class="row wrap">
-			<label class="row">
-				<input type="checkbox" bind:checked={applyProfile} />
-				Apply each voice's approved EQ/loudness profile (what the app plays)
-			</label>
+			<Checkbox bind:checked={applyProfile}>Apply each voice's approved EQ/loudness profile (what the app plays)</Checkbox>
 			<button class="primary" onclick={speakAll} disabled={!ttsText.trim()}>Generate all</button>
 		</div>
 
@@ -624,21 +622,16 @@
 		border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
 	}
 	button,
-	select,
-	.file,
 	textarea {
-		font: inherit;
-		color: inherit;
-		background: color-mix(in srgb, currentColor 6%, transparent);
+		box-sizing: border-box;
+		width: 100%;
+		padding: 6px 12px;
 		border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
 		border-radius: 8px;
-		padding: 6px 12px;
-		cursor: pointer;
-	}
-	textarea {
+		background: color-mix(in srgb, currentColor 6%, transparent);
+		color: inherit;
+		font: inherit;
 		cursor: text;
-		width: 100%;
-		box-sizing: border-box;
 	}
 	button:disabled {
 		opacity: 0.5;
@@ -648,9 +641,6 @@
 		justify-self: start;
 		font-weight: 600;
 		background: color-mix(in srgb, currentColor 14%, transparent);
-	}
-	.file input {
-		display: none;
 	}
 	pre {
 		white-space: pre-wrap;

@@ -166,7 +166,7 @@ export function createDownloadProgress(
     // completed while the 209MB decoder had yet to announce itself.
     for (const entry of files.values()) {
       if (entry.total === 0 && !entry.done) {
-        report('Fetching model files...', 0, file);
+        report('Fetching model files…', 0, file);
         return;
       }
     }
@@ -180,7 +180,7 @@ export function createDownloadProgress(
     }
 
     if (total <= 0) {
-      report('Fetching model files...', 0, file);
+      report('Fetching model files…', 0, file);
       return;
     }
 
@@ -190,7 +190,7 @@ export function createDownloadProgress(
     const percent = Math.min(99, (loaded / total) * 99);
     const status =
       loaded >= total
-        ? 'Preparing inference session...'
+        ? 'Preparing inference session…'
         : `Downloading ${formatMB(loaded)} / ${formatMB(total)} MB`;
 
     report(status, percent, file);

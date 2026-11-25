@@ -73,7 +73,7 @@ export class PiperPlusAdapter extends BaseTTSAdapter {
 
 		try {
 			this.setStatus('loading');
-			this.updateProgress('Fetching voice config...', 1);
+			this.updateProgress('Fetching voice config…', 1);
 			const configBytes = await cachedFetch(this.configUrl);
 			const configJson = new TextDecoder().decode(configBytes);
 			const config = JSON.parse(configJson) as PiperPlusConfig;
@@ -100,7 +100,7 @@ export class PiperPlusAdapter extends BaseTTSAdapter {
 				);
 			});
 
-			this.updateProgress('Preparing inference session...', 96);
+			this.updateProgress('Preparing inference session…', 96);
 			// int64 inputs rule out WebGPU (WGSL has no i64); WASM, like every Piper voice.
 			this.session = await ort.InferenceSession.create(buffer, { executionProviders: ['wasm'] });
 

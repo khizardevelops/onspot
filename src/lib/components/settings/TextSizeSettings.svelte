@@ -15,11 +15,10 @@
 		currentTextDevice,
 		resetTextDevice,
 		resetTextScales,
-		textScalesAreDefault,
 		type ChangedTextSize
 	} from '#lib/stores/textSize.svelte.js';
 	import SettingsSection from './SettingsSection.svelte';
-	import { NeoButton } from '@dvcol/neo-svelte/buttons';
+	import Button from '#lib/components/ui/Button.svelte';
 	import { RotateCcw, Type } from '@lucide/svelte';
 
 	const device = $derived(currentTextDevice());
@@ -32,43 +31,59 @@
 			.map((layout) => ({ layout, sizes: changed.filter((size) => size.device === layout.id) }))
 			.filter((group) => group.sizes.length > 0)
 	);
+	/* Each reset shows only when it would change something, and "all" only when it reaches past this layout. */
 	const changedHere = $derived(changed.some((size) => size.device === device));
+	const changedElsewhere = $derived(changed.some((size) => size.device !== device));
 
-	function describe(size: ChangedTextSize): string {
-		const where = size.length ? ` (${size.length} takes)` : '';
-		return `${size.section.label} ${Math.round(size.scale * 100)}%${where}`;
+	function percent(size: ChangedTextSize): string {
+		return `${Math.round(size.scale * 100)}%`;
 	}
 </script>
 
 <SettingsSection id="text-size" title="Text size">
 	<div class="text-size">
 		<p class="text-size-intro">
-			See a session on this screen with sample takes, and tap any text to make it larger or smaller. Phones,
-			tablets and desktops keep their own sizes, and so do short and long takes.
+			Open a sample session and tap any text to resize it. Phones, tablets and desktops keep their own
+			sizes, and so do short and long takes.
 		</p>
 
-		<NeoButton rounded color="primary" elevation={2} class="open-preview" onclick={() => goto(pageHref('/settings/text-size'))}>
+		<Button onclick={() => goto(pageHref('/settings/text-size'))}>
 			{#snippet icon()}<Type size={16} />{/snippet}
 			Open live preview
-		</NeoButton>
+		</Button>
 
 		{#if changedByDevice.length === 0}
-			<p class="text-size-summary">Every part reads at 100%.</p>
+			<p class="text-size-summary">Every part reads at 100%</p>
 		{:else}
 			<ul class="text-size-summary" aria-label="Sizes other than 100%">
 				{#each changedByDevice as group (group.layout.id)}
-					<li><span class="summary-device">{group.layout.label}</span> {group.sizes.map(describe).join(' · ')}</li>
+					<li>
+						<span class="summary-device">{group.layout.label}</span>
+						{#each group.sizes as size, index (`${size.section.id}-${size.length}`)}
+							{#if index > 0}<span aria-hidden="true"> · </span>{/if}
+							<span>{size.section.label} <span class="summary-figure">{percent(size)}</span>{#if size.length}{` (${size.length} takes)`}{/if}</span>
+						{/each}
+					</li>
 				{/each}
 			</ul>
 		{/if}
 
-		<div class="reset-row">
-			<NeoButton text rounded class="reset-button" disabled={!changedHere} onclick={() => resetTextDevice(device)}>
-				{#snippet icon()}<RotateCcw size={14} />{/snippet}
-				Reset {deviceLabel.toLowerCase()} sizes
-			</NeoButton>
-			<NeoButton text rounded class="reset-button" disabled={textScalesAreDefault()} onclick={resetTextScales}>Reset all sizes</NeoButton>
-		</div>
+		{#if changedHere || changedElsewhere}
+			<div class="reset-row">
+				{#if changedHere}
+					<Button variant="text" class="small-button" onclick={() => resetTextDevice(device)}>
+						{#snippet icon()}<RotateCcw size={14} />{/snippet}
+						Reset {deviceLabel.toLowerCase()} sizes
+					</Button>
+				{/if}
+				{#if changedElsewhere}
+					<Button variant="text" class="small-button" onclick={resetTextScales}>
+						{#snippet icon()}<RotateCcw size={14} />{/snippet}
+						Reset all sizes
+					</Button>
+				{/if}
+			</div>
+		{/if}
 	</div>
 </SettingsSection>
 
@@ -77,18 +92,12 @@
 		display: grid;
 		justify-items: start;
 		gap: 0.75rem;
-		padding: 1rem 0 0.75rem;
+		padding-block: 1rem;
 	}
 	.text-size-intro {
 		color: var(--muted-foreground);
 		font-size: 0.8125rem;
-		line-height: 1.5;
-	}
-	.text-size :global(.neo-button.open-preview) {
-		gap: 0.5rem;
-		height: 40px;
-		padding-inline: 1.125rem;
-		font-weight: 600;
+		line-height: 1.25rem;
 	}
 	.text-size-summary {
 		display: grid;
@@ -97,24 +106,32 @@
 		padding: 0;
 		color: var(--muted-foreground);
 		font-size: 0.8125rem;
-		line-height: 1.45;
+		line-height: 1.25rem;
 		list-style: none;
 	}
 	.summary-device {
-		margin-right: 0.25rem;
+		margin-right: 0.375rem;
 		color: var(--foreground);
-		font-weight: 600;
+		font-weight: 500;
 	}
+	.summary-figure {
+		color: var(--foreground);
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		font-variant-numeric: tabular-nums;
+	}
+	/*
+	 * The resets sit together on the left, quiet: they undo, they are not the
+	 * section's action. Pulled left by the text buttons' own padding, so their
+	 * icons line up with the text above.
+	 */
 	.reset-row {
 		display: flex;
 		flex-wrap: wrap;
-		justify-content: space-between;
 		gap: 0.5rem;
-		justify-self: stretch;
+		margin-left: -0.625rem;
 	}
-	.reset-row :global(.neo-button.reset-button) {
-		gap: 0.375rem;
+	.reset-row :global(.ui-button.small-button) {
 		color: var(--muted-foreground);
-		font-size: 0.8125rem;
 	}
 </style>

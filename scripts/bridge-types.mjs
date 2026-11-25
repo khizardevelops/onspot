@@ -57,6 +57,7 @@ const TYPE_ORDER = [
 	'Attempt',
 	'Correction',
 	'ErrorView',
+	'CorrectionView',
 	'AttemptView',
 	'ProgressView',
 	'PracticeSnapshot',
@@ -69,6 +70,8 @@ const TYPE_ORDER = [
 	'AcceptedResponse',
 	'TestConnectionResponse',
 	'ListModelsResponse',
+	'FailureMessageRequest',
+	'FailureMessageResponse',
 	// Record reads and writes outside a practice run.
 	'LatestSetupResponse',
 	'OpenSetupResponse',

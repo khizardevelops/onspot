@@ -1,11 +1,23 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 
 <script lang="ts">
+	/**
+	 * History: every session, written into one ruled exercise-book sheet as an
+	 * index of dated entries. The day sits in the margin, each session is one
+	 * or two ruled lines (title, time · takes · length · mode, the start of
+	 * its latest take), and its rarer actions wait behind one "…" menu.
+	 */
 	import { pageHref } from '#lib/pages.js';
-	import { quickCollapse } from '#lib/neo.js';
-	import { onMount } from 'svelte';
+	import { formatClock } from '#lib/utils/clock.js';
+	import { countLabel } from '#lib/utils/plural.js';
+	import { dayLabel, startOfDay, timeOfDay } from '#lib/utils/days.js';
+	import { onDestroy, onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import AppHeader from '#lib/components/AppHeader.svelte';
+	import ConfirmDialog from '#lib/components/ConfirmDialog.svelte';
+	import NotebookSheet from '#lib/components/NotebookSheet.svelte';
+	import Menu, { type MenuItem } from '#lib/components/ui/Menu.svelte';
+	import RestoreDatabaseButton from '#lib/components/RestoreDatabaseButton.svelte';
 	import type { Attempt, Session } from '#lib/adapters/db/index.js';
 	import { getCoreClient } from '#lib/core-client/client.js';
 	import type {
@@ -13,34 +25,40 @@
 		HistoryResponse,
 		SessionView
 	} from '#lib/core-client/types.gen.js';
+	import { PRACTICE_MODE_LABEL } from '#lib/practice/modes.js';
 	import { exportSessionTranscript } from '#lib/utils/sessionTranscript.js';
 	import { importLegacyJsonBackup } from '#lib/utils/export.js';
-	import { compileMatcher } from '#lib/utils/historySearch.js';
-	import RestoreDatabaseButton from '#lib/components/RestoreDatabaseButton.svelte';
+	import {
+		compileMatcher,
+		markFirstMatch,
+		regexProblem,
+		sessionExcerpt,
+		type MarkedText
+	} from '#lib/utils/historySearch.js';
 	import {
 		hydrateLatestSession,
 		openSession,
 		playStoredAudio
 	} from '#lib/stores/practice.js';
 	import { toast } from '#lib/stores/toast.js';
-	import { NeoButton } from '@dvcol/neo-svelte/buttons';
-	import { NeoCard } from '@dvcol/neo-svelte/cards';
-	import { NeoCollapse } from '@dvcol/neo-svelte/collapse';
-	import { NeoDivider } from '@dvcol/neo-svelte/divider';
-	import type { NeoMenuItem } from '@dvcol/neo-svelte/floating/menu';
-	import PopMenu from '#lib/components/PopMenu.svelte';
-	import { NeoInput } from '@dvcol/neo-svelte/inputs';
-	import { NeoPill } from '@dvcol/neo-svelte/pill';
+	import { audioPlayer, stopAudio } from '#lib/stores/audio.js';
+	import Button from '#lib/components/ui/Button.svelte';
+	import ToggleButton from '#lib/components/ui/ToggleButton.svelte';
+	import TextField from '#lib/components/ui/TextField.svelte';
+	import FileButton from '#lib/components/ui/FileButton.svelte';
 	import {
 		CalendarArrowDown,
 		CalendarArrowUp,
 		CaseSensitive,
+		Check,
 		Download,
+		Ellipsis,
 		Pencil,
 		Play,
 		Regex,
 		Search,
 		SlidersHorizontal,
+		Square,
 		Trash2,
 		Upload
 	} from '@lucide/svelte';
@@ -50,15 +68,12 @@
 	let loading = $state(true);
 	let loadError = $state('');
 	let restoring = $state(false);
-	let restoreInput = $state<HTMLInputElement | null>(null);
-	/** The session whose transcript is being written, so one row shows the work. */
+	/** The session whose transcript is being written, so a second export waits for it. */
 	let exportingSessionId = $state<string | null>(null);
+
 	let query = $state('');
 	let regex = $state(false);
 	let caseSensitive = $state(false);
-	/** Search options are secondary: folded behind a toggle next to the search box. */
-	let optionsOpen = $state(false);
-	const optionsActive = $derived(regex || caseSensitive);
 
 	type SortOrder = 'newest' | 'oldest';
 	const SORT_KEY = 'onspot.history.sort';
@@ -73,13 +88,13 @@
 		}
 	}
 
-	const sortIcons = { newest: CalendarArrowDown, oldest: CalendarArrowUp };
-	const sortItems = $derived<NeoMenuItem[]>(
+	const sortItems = $derived<MenuItem[]>(
 		(['newest', 'oldest'] as const).map((value) => ({
 			value,
 			label: value === 'newest' ? 'Newest first' : 'Oldest first',
-			before: sortIcon,
-			color: sortOrder === value ? 'primary' : undefined
+			after: menuCheck,
+			type: 'radio' as const,
+			checked: sortOrder === value
 		}))
 	);
 
@@ -90,6 +105,45 @@
 		} catch {
 			// Storage may be disabled; the order still applies for this visit.
 		}
+	}
+
+	/*
+	 * Search options are on/off rows in a menu, which stays open so both can be
+	 * set at once. Their key wears the options that are on, so a search that
+	 * behaves unusually says why without opening anything.
+	 */
+	const optionItems = $derived<MenuItem[]>([
+		{
+			value: 'regex',
+			label: 'Regex',
+			before: optionIcon,
+			after: menuCheck,
+			keepOpenOnSelect: true,
+			type: 'checkbox',
+			checked: regex
+		},
+		{
+			value: 'case',
+			label: 'Match case',
+			before: optionIcon,
+			after: menuCheck,
+			keepOpenOnSelect: true,
+			type: 'checkbox',
+			checked: caseSensitive
+		}
+	]);
+
+	const activeOptionNames = $derived([regex ? 'Regex' : '', caseSensitive ? 'Match case' : ''].filter(Boolean));
+
+	function toggleOption(value: string): void {
+		if (value === 'regex') regex = !regex;
+		else if (value === 'case') caseSensitive = !caseSensitive;
+	}
+
+	function isMenuRowChecked(value: unknown): boolean {
+		if (value === 'regex') return regex;
+		if (value === 'case') return caseSensitive;
+		return value === sortOrder;
 	}
 
 	/** Groups takes by session and keeps each session's takes in the order they were made. */
@@ -170,16 +224,13 @@
 		}
 	}
 
-	async function restoreBackup(event: Event): Promise<void> {
-		const input = event.currentTarget as HTMLInputElement;
-		const file = input.files?.[0];
-		input.value = '';
-		if (!file || restoring) return;
+	async function restoreBackup(file: File): Promise<void> {
+		if (restoring) return;
 		restoring = true;
 		try {
 			const restored = await importLegacyJsonBackup(file);
 			await hydrateLatestSession();
-			toast(`Restored ${restored.sessions} sessions and ${restored.attempts} takes.`);
+			toast(`Restored ${countLabel(restored.sessions, 'session')} and ${countLabel(restored.attempts, 'take')}`);
 			await load();
 		} catch (error) {
 			toast(error instanceof Error ? error.message : 'Restore failed');
@@ -192,6 +243,7 @@
 
 	/** The query as one non-global RegExp (literal text is escaped), or an error. */
 	const matcher = $derived(compileMatcher(query, { regex, caseSensitive }));
+	const isSearching = $derived(query.trim() !== '');
 
 	const result = $derived.by((): { sessions: Session[]; error: string } => {
 		const { re, error } = matcher;
@@ -201,31 +253,16 @@
 			sessions: sessions.filter(
 				(session) =>
 					re.test(session.title) ||
-					(attemptsBySession[session.id] ?? []).some((attempt) => re.test(attempt.transcript))
+					attemptsFor(session).some((attempt) => re.test(attempt.transcript))
 			),
 			error: ''
 		};
 	});
 
-	const DAY = 86_400_000;
-	const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'long' });
-	const thisYear = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-	const otherYear = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-	const timeOfDay = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
-
-	function startOfDay(date: Date): number {
-		return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
-	}
-
-	/** "Today", "Yesterday", a weekday within the last week, then the full date. */
-	function dayLabel(day: number): string {
-		const days = Math.round((startOfDay(new Date()) - day) / DAY);
-		if (days === 0) return 'Today';
-		if (days === 1) return 'Yesterday';
-		const date = new Date(day);
-		if (days > 1 && days < 7) return weekday.format(date);
-		return date.getFullYear() === new Date().getFullYear() ? thisYear.format(date) : otherYear.format(date);
-	}
+	/** "3 of 6 sessions" while a valid search is typed; nothing otherwise. */
+	const searchCount = $derived(
+		isSearching && !result.error ? `${result.sessions.length} of ${countLabel(sessions.length, 'session')}` : ''
+	);
 
 	/** Matching sessions in the chosen order, split into one group per calendar day. */
 	const groups = $derived.by(() => {
@@ -233,67 +270,36 @@
 		const ordered = [...result.sessions].sort(
 			(a, b) => direction * (Date.parse(a.createdAt) - Date.parse(b.createdAt))
 		);
-		const out: { day: number; label: string; sessions: Session[] }[] = [];
+
+		const days: { day: number; label: string; sessions: Session[] }[] = [];
 		for (const session of ordered) {
-			const day = startOfDay(new Date(session.createdAt));
-			let group = out.at(-1);
+			const day = startOfDay(session.createdAt);
+			let group = days.at(-1);
 			if (!group || group.day !== day) {
-				group = { day, label: dayLabel(day), sessions: [] };
-				out.push(group);
+				group = { day, label: dayLabel(session.createdAt), sessions: [] };
+				days.push(group);
 			}
 			group.sessions.push(session);
 		}
-		return out;
+		return days;
 	});
 
 	function attemptsFor(session: Session): Attempt[] {
 		return attemptsBySession[session.id] ?? [];
 	}
 
-	function escapeHtml(value: string): string {
-		return value.replace(/[&<>"']/g, (char) =>
-			({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] as string
-		);
+	/** "2 takes · 8:00 · Casual": how many takes, how long they ran in all, and the mode. */
+	function entryMeta(session: Session): string {
+		const takes = attemptsFor(session);
+		const spokenSeconds = takes.reduce((sum, take) => sum + take.durationSec, 0);
+		const modeName = PRACTICE_MODE_LABEL[session.mode] ?? PRACTICE_MODE_LABEL.casual;
+
+		return [countLabel(takes.length, 'take'), formatClock(spokenSeconds), modeName].join(' · ');
 	}
 
-	const SNIPPET = 160;
-
-	/**
-	 * A transcript excerpt with the query match wrapped in <mark>. While searching
-	 * it comes from the take that matched, starting just before the match, so a hit in
-	 * an earlier take or deep in a long one is still visible; otherwise it is the
-	 * start of the latest take.
-	 */
-	function snippetHtml(session: Session): string {
-		const attempts = attemptsFor(session);
-		const re = matcher.re;
-		const match = re
-			? attempts
-					.slice()
-					.reverse()
-					.map((attempt) => ({ text: attempt.transcript, found: re.exec(attempt.transcript) }))
-					.find(({ found }) => found && found[0].length > 0)
-			: undefined;
-		if (!match?.found) {
-			const text = attempts.at(-1)?.transcript ?? '';
-			return escapeHtml(text.length > SNIPPET ? `${text.slice(0, SNIPPET)}…` : text);
-		}
-
-		const { text, found } = match;
-		const at = found.index;
-		const end = at + found[0].length;
-		// The line is truncated to one row, so start a few words before the match
-		// (at a word boundary) to keep it in view even on a phone.
-		const lead = text.slice(0, at).search(/\S+\s+\S*$/);
-		const from = at <= 24 ? 0 : Math.max(lead === -1 ? at : lead, at - 24);
-		const to = Math.max(end, Math.min(text.length, from + SNIPPET));
-		return (
-			(from > 0 ? '…' : '') +
-			escapeHtml(text.slice(from, at)) +
-			`<mark class="rounded bg-[var(--brand-soft)] px-0.5 text-[var(--brand)]">${escapeHtml(text.slice(at, end))}</mark>` +
-			escapeHtml(text.slice(end, to)) +
-			(to < text.length ? '…' : '')
-		);
+	function excerptFor(session: Session): MarkedText {
+		const transcripts = attemptsFor(session).map((take) => take.transcript);
+		return sessionExcerpt(transcripts, matcher.re);
 	}
 
 	function failed(action: string, error: unknown): void {
@@ -321,23 +327,71 @@
 		}
 	}
 
+	/** The take whose recording is playing, if it is a recording (History's replay, or Practice's). */
+	const playingRecordingId = $derived(
+		$audioPlayer.playing && $audioPlayer.track?.kind === 'recording' ? $audioPlayer.track.attemptId : null
+	);
+	/** Takes History started playing: only those are stopped when the page goes. */
+	const replayedHere = new Set<string>();
+
+	function isReplaying(session: Session): boolean {
+		return playingRecordingId !== null && attemptsFor(session).at(-1)?.id === playingRecordingId;
+	}
+
+	onDestroy(() => {
+		if (playingRecordingId && replayedHere.has(playingRecordingId)) stopAudio();
+	});
+
 	async function replay(session: Session) {
+		if (isReplaying(session)) {
+			stopAudio();
+			return;
+		}
 		const last = attemptsFor(session).at(-1);
 		if (!last) {
-			toast('No recording in this session.');
+			toast('No recording in this session');
 			return;
 		}
 		try {
+			replayedHere.add(last.id);
 			await playStoredAudio(last.id);
 		} catch (error) {
 			failed('Playback', error);
 		}
 	}
 
-	async function rename(session: Session) {
-		const title = window.prompt('Session name', session.title)?.trim();
-		// Cancel, an empty name or an unchanged one leaves the session as it is.
-		if (!title || title === session.title) return;
+	/*
+	 * Rename and delete ask in the app's own dialogs. They used `window.prompt`
+	 * and `window.confirm`, which the desktop app's WebKitGTK draws as plain
+	 * GTK dialogs, unlike anything else in the app (2026-11-21).
+	 */
+	let renameOpen = $state(false);
+	let renameTarget = $state<Session | null>(null);
+	let renameValue = $state('');
+	let deleteOpen = $state(false);
+	let deleteTarget = $state<Session | null>(null);
+
+	function rename(session: Session) {
+		renameTarget = session;
+		renameValue = session.title;
+		renameOpen = true;
+	}
+
+	/** Selects the old name once the dialog's field has it, as a rename field in a file manager does. */
+	function selectOnOpen(field: HTMLElement): void {
+		if (!(field instanceof HTMLInputElement)) return;
+		requestAnimationFrame(() => {
+			field.focus();
+			field.select();
+		});
+	}
+
+	async function commitRename() {
+		renameOpen = false;
+		const session = renameTarget;
+		const title = renameValue.trim();
+		// An empty name or an unchanged one leaves the session as it is.
+		if (!session || !title || title === session.title) return;
 		try {
 			const client = await getCoreClient();
 			await client.command('history.rename', { sessionId: session.id, title });
@@ -348,11 +402,15 @@
 		}
 	}
 
-	async function remove(session: Session) {
-		const ok = window.confirm(
-			`Delete "${session.title}" and all its takes? This cannot be undone.`
-		);
-		if (!ok) return;
+	function remove(session: Session) {
+		deleteTarget = session;
+		deleteOpen = true;
+	}
+
+	async function confirmDelete() {
+		deleteOpen = false;
+		const session = deleteTarget;
+		if (!session) return;
 		try {
 			const client = await getCoreClient();
 			await client.command('history.delete', { sessionId: session.id });
@@ -363,10 +421,24 @@
 		await load();
 	}
 
-	/** m:ss from whole seconds, so 59.6 s reads 1:00 rather than 0:60. */
-	function fmtDuration(seconds: number): string {
-		const total = Math.round(seconds);
-		return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+	/** Play stays on the line; the rarer actions share one "…" menu, at every width. */
+	function sessionMenuItems(session: Session): MenuItem[] {
+		return [
+			{
+				value: 'export',
+				label: 'Export transcript',
+				before: sessionMenuIcon,
+				disabled: exportingSessionId !== null
+			},
+			{ value: 'rename', label: 'Rename', before: sessionMenuIcon },
+			{ value: 'delete', label: 'Delete', before: sessionMenuIcon, color: 'error' }
+		];
+	}
+
+	function onSessionMenu(session: Session, item: MenuItem): void {
+		if (item.value === 'export') void exportTranscript(session);
+		else if (item.value === 'rename') rename(session);
+		else if (item.value === 'delete') remove(session);
 	}
 </script>
 
@@ -375,243 +447,455 @@
 <div class="flex h-full flex-col">
 	<AppHeader title="History" />
 	<div class="min-h-0 flex-1 overflow-y-auto">
-		<div class="mx-auto max-w-3xl px-4 py-6 sm:px-8 sm:py-8">
-			<div class="mb-3 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-				<p class="self-center text-sm text-muted-foreground">Your past practice sessions, by day.</p>
-				<div class="history-tools flex w-full items-center gap-2 sm:w-auto">
-					<NeoInput
-						class="history-search"
-						containerProps={{ class: 'history-search-field' }}
-						placeholder="Search title or transcript…"
+		<div class="history-page">
+			<!-- Search and sort only once there is something to search: an empty page has no tools. -->
+			{#if sessions.length > 0}
+				<div class="history-tools" role="search">
+					<TextField
+						class="history-search-field"
+						placeholder="Search sessions"
 						aria-label="Search sessions"
 						bind:value={query}
-						rounded
-						elevation={-2}
 						clearable
+						clearLabel="Clear the search"
 					>
-						{#snippet before()}<Search class="size-4 text-muted-foreground" />{/snippet}
-					</NeoInput>
-					<PopMenu items={sortItems} placement="bottom-end" onSelect={(item) => setSortOrder(String(item.value))} rounded>
-						<NeoButton
+						{#snippet before()}<Search class="search-icon size-4" />{/snippet}
+						{#snippet after()}
+							{#if searchCount}<span class="search-count meta" aria-hidden="true">{searchCount}</span>{/if}
+						{/snippet}
+					</TextField>
+
+					<Menu items={sortItems} placement="bottom-end" onSelect={(item) => setSortOrder(item.value)}>
+						{#snippet trigger(props)}<Button
+							{...props}
 							class="history-tool"
-							rounded
-							elevation={2}
-							aria-label={`Sort by date, ${sortOrder === 'newest' ? 'newest' : 'oldest'} first`}
+							aria-label={`Sort by date, ${sortOrder} first`}
+							title="Sort"
 						>
 							{#snippet icon()}
 								{#if sortOrder === 'newest'}<CalendarArrowDown class="size-4" />{:else}<CalendarArrowUp class="size-4" />{/if}
 							{/snippet}
-							<span class="hidden sm:inline">{sortOrder === 'newest' ? 'Newest' : 'Oldest'}</span>
-						</NeoButton>
-					</PopMenu>
-					<NeoButton
-						class="history-tool options-toggle relative {optionsOpen ? 'is-selected' : ''}"
-						toggle
-						bind:checked={optionsOpen}
-						rounded
-						elevation={2}
-						aria-label="Search options"
-						aria-expanded={optionsOpen}
-						aria-controls="search-options"
-						title="Search options"
-					>
-						{#snippet icon()}<SlidersHorizontal class="size-4" />{/snippet}
-						{#if optionsActive && !optionsOpen}
-							<span class="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-primary" aria-hidden="true"></span>
-						{/if}
-					</NeoButton>
-				</div>
-			</div>
+							<span class="tool-label">{sortOrder === 'newest' ? 'Newest' : 'Oldest'}</span>
+						</Button>{/snippet}
+					</Menu>
 
-			<NeoCollapse transition={quickCollapse} id="search-options" bind:open={optionsOpen}>
-				<div class="flex flex-wrap items-center justify-end gap-2 px-1 pt-1 pb-2">
-					<NeoButton class="search-option" toggle bind:checked={regex} aria-pressed={regex} rounded elevation={1}>
-						{#snippet icon()}<Regex class="size-4" />{/snippet}
-						Regex
-					</NeoButton>
-					<NeoButton class="search-option" toggle bind:checked={caseSensitive} aria-pressed={caseSensitive} rounded elevation={1}>
-						{#snippet icon()}<CaseSensitive class="size-4" />{/snippet}
-						Case sensitive
-					</NeoButton>
+					<Menu items={optionItems} placement="bottom-end" onSelect={(item) => toggleOption(item.value)}>
+						{#snippet trigger(props)}<Button
+							{...props}
+							class="history-tool {activeOptionNames.length > 0 ? 'is-selected' : ''}"
+							aria-label={activeOptionNames.length > 0 ? `Search options: ${activeOptionNames.join(', ')}` : 'Search options'}
+							title="Search options"
+						>
+							{#snippet icon()}
+								{#if activeOptionNames.length === 0}
+									<SlidersHorizontal class="size-4" />
+								{:else}
+									{#if regex}<Regex class="size-4" />{/if}
+									{#if caseSensitive}<CaseSensitive class="size-4" />{/if}
+								{/if}
+							{/snippet}
+							{#if activeOptionNames.length > 0}
+								<span class="tool-label">{activeOptionNames.join(' · ')}</span>
+							{/if}
+						</Button>{/snippet}
+					</Menu>
 				</div>
-			</NeoCollapse>
+				<p class="sr-only" aria-live="polite">{searchCount}</p>
+			{/if}
 
-			<p class="mt-1 mb-5 min-h-4 text-right text-xs {result.error ? 'text-[var(--error)]' : 'text-muted-foreground'}" aria-live="polite">
-				{#if query.trim()}
-					{result.error
-						? `Invalid regex — ${result.error}`
-						: `${result.sessions.length} of ${sessions.length} session${sessions.length === 1 ? '' : 's'} match`}
-				{/if}
-			</p>
-
-			{#if loading}
-				<p class="text-sm text-muted-foreground">Loading…</p>
-			{:else if loadError}
-				<div class="rounded-lg border border-[var(--error)]/35 bg-[var(--error-soft)] p-8 text-center">
-					<p class="font-serif text-lg text-[var(--error)]">History could not be loaded</p>
-					<p class="mx-auto mt-1 max-w-xl text-sm text-muted-foreground">{loadError}</p>
-					<NeoButton class="mt-4" rounded elevation={2} onclick={() => void load()}>Try again</NeoButton>
-				</div>
-			{:else if sessions.length === 0}
-				<div class="rounded-lg border border-dashed p-10 text-center">
-					<p class="font-serif text-lg">No sessions in this device storage</p>
-					<p class="mt-1 text-sm text-muted-foreground">
-						Restore an existing onspot backup here, or start from <a class="text-[var(--brand)] underline" href={pageHref('/')}>Practice</a>.
-					</p>
-					<div class="mt-4 flex flex-wrap items-center justify-center gap-2">
-						<RestoreDatabaseButton label="Restore .sqlite backup" onrestored={() => load()} />
-						<input bind:this={restoreInput} class="sr-only" type="file" accept="application/json,.json" onchange={restoreBackup} />
-						<NeoButton rounded elevation={2} onclick={() => restoreInput?.click()} disabled={restoring} loading={restoring}>
-							{#snippet icon()}<Upload class="size-4" />{/snippet}
-							{restoring ? 'Restoring…' : 'Restore .json backup'}
-						</NeoButton>
+			<NotebookSheet margin>
+				{#if loading}
+					<p class="sheet-text sheet-note">Loading…</p>
+				{:else if loadError}
+					<div class="sheet-text">
+						<p class="sheet-heading">History could not be loaded</p>
+						<p class="sheet-note">{loadError}</p>
+						<div class="sheet-actions">
+							<Button onclick={() => void load()}>Try again</Button>
+						</div>
 					</div>
-				</div>
-			{:else if result.error}
-				<div class="rounded-lg border border-dashed p-10 text-center">
-					<p class="font-serif text-lg text-[var(--error)]">Invalid regular expression</p>
-					<p class="mt-1 text-sm text-muted-foreground">{result.error}</p>
-				</div>
-			{:else if result.sessions.length === 0}
-				<div class="rounded-lg border border-dashed p-10 text-center">
-					<p class="font-serif text-lg">No matches</p>
-					<p class="mt-1 text-sm text-muted-foreground">No session or transcript contains that.</p>
-				</div>
-			{:else}
-				<div class="flex flex-col gap-8 pb-8">
+				{:else if sessions.length === 0}
+					<div class="sheet-text">
+						<p class="sheet-heading">No sessions yet</p>
+						<p class="sheet-note">
+							Answer a prompt on <a class="ink-link" href={pageHref('/')}>Practice</a> and the session is filed here, by day.
+						</p>
+						<p class="sheet-note sheet-gap">Or restore sessions from a backup:</p>
+						<div class="sheet-actions">
+							<RestoreDatabaseButton label="Restore .sqlite backup" onrestored={() => load()} />
+							<FileButton accept="application/json,.json" onpick={restoreBackup} disabled={restoring} loading={restoring}>
+								{#snippet icon()}<Upload class="size-4" />{/snippet}
+								{restoring ? 'Restoring…' : 'Restore .json backup'}
+							</FileButton>
+						</div>
+					</div>
+				{:else if result.error}
+					<p class="sheet-text sheet-note is-error" role="alert">Not a valid regex: {regexProblem(result.error)}</p>
+				{:else if result.sessions.length === 0}
+					<p class="sheet-text sheet-note">
+						Nothing matches “{query.trim()}”.
+						<button type="button" class="ink-link" onclick={() => (query = '')}>Clear search</button>
+					</p>
+				{:else}
 					{#each groups as group (group.day)}
-						<section aria-labelledby={`day-${group.day}`}>
-							<h2 id={`day-${group.day}`} class="day-heading mb-3 flex items-center gap-3 px-1">
-								<span class="text-xs font-semibold tracking-[0.08em] text-muted-foreground uppercase">{group.label}</span>
-								<NeoDivider flex="1" aria-hidden="true" />
-								<span class="text-xs text-faint tabular-nums">
-									{group.sessions.length} session{group.sessions.length === 1 ? '' : 's'}
-								</span>
-							</h2>
-							<div class="session-list flex flex-col gap-2.5">
+						<section class="day" aria-labelledby={`day-${group.day}`}>
+							<h2 id={`day-${group.day}`} class="day-label">{group.label}</h2>
+							<ol class="entries">
 								{#each group.sessions as session (session.id)}
-									{@const attempts = attemptsFor(session)}
-									{@const snippet = snippetHtml(session)}
-									<NeoCard
-										class="session-card"
-										glass
-										rounded="1rem"
-										elevation={2}
-										hover={1}
-										spacing="1rem 1.25rem"
-									>
-										<button type="button" class="session-open min-w-0 flex-1 text-left" onclick={() => open(session)}>
-											<p class="w-full truncate font-serif text-base font-medium">{session.title}</p>
-											<p class="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
-												<span class="tabular-nums">{timeOfDay.format(new Date(session.createdAt))}</span>
-												<span class="text-faint">·</span>
-												<span>{attempts.length} take{attempts.length === 1 ? '' : 's'}</span>
-												<span class="text-faint">·</span>
-												<span class="tabular-nums">{fmtDuration(attempts.reduce((sum, attempt) => sum + attempt.durationSec, 0))}</span>
-												<NeoPill
-													class="mode-pill ml-1"
-													size="small"
-													elevation={0}
-													tinted
-													color={session.mode === 'exam' ? 'error' : 'primary'}
-												>
-													{session.mode === 'exam' ? 'Exam' : session.mode === 'freeflow' ? 'Free Flow' : 'Casual'}
-												</NeoPill>
-											</p>
-											{#if snippet}
-												<p class="mt-1 truncate font-serif text-[0.8125rem] text-muted-foreground" dir="auto">
-													{@html snippet}
-												</p>
-											{/if}
-										</button>
-										<div class="flex shrink-0 items-center gap-0.5">
-											<NeoButton
-												class="session-action"
-												text
-												rounded
-												aria-label={`Replay last recording of ${session.title}`}
-												title="Replay last recording"
-												onclick={() => replay(session)}
-											>
-												{#snippet icon()}<Play class="size-3.5" />{/snippet}
-											</NeoButton>
-											<NeoButton
-												class="session-action"
-												text
-												rounded
-												loading={exportingSessionId === session.id}
-												disabled={exportingSessionId !== null && exportingSessionId !== session.id}
-												aria-label={`Export transcript of ${session.title}`}
-												title="Export transcript (.md)"
-												onclick={() => exportTranscript(session)}
-											>
-												{#snippet icon()}<Download class="size-3.5" />{/snippet}
-											</NeoButton>
-											<NeoButton class="session-action" text rounded aria-label={`Rename ${session.title}`} title="Rename" onclick={() => rename(session)}>
-												{#snippet icon()}<Pencil class="size-3.5" />{/snippet}
-											</NeoButton>
-											<NeoButton
-												class="session-action"
-												text
-												rounded
-												color="error"
-												aria-label={`Delete ${session.title}`}
-												title="Delete"
-												onclick={() => remove(session)}
-											>
-												{#snippet icon()}<Trash2 class="size-3.5" />{/snippet}
-											</NeoButton>
-										</div>
-									</NeoCard>
+									{@render entry(session)}
 								{/each}
-							</div>
+							</ol>
 						</section>
 					{/each}
-				</div>
-			{/if}
+				{/if}
+			</NotebookSheet>
 		</div>
 	</div>
 </div>
 
-{#snippet sortIcon({ item }: { item: { value: unknown } })}
-	{@const Icon = sortIcons[item.value as SortOrder]}
-	<Icon class="size-4" />
+<!--
+	One session on the index: its title opens it (the whole entry is the
+	target), Play replays its latest recording, and "…" holds the rest.
+-->
+{#snippet entry(session: Session)}
+	{@const title = markFirstMatch(session.title, matcher.re)}
+	{@const excerpt = excerptFor(session)}
+	{@const hasExcerpt = excerpt.before !== '' || excerpt.match !== ''}
+	{@const excerptId = `excerpt-${session.id}`}
+	<li class="entry">
+		<button
+			type="button"
+			class="entry-open"
+			aria-describedby={hasExcerpt ? excerptId : undefined}
+			onclick={() => open(session)}
+		>
+			{@render marked(title)}
+		</button>
+		<span class="entry-time meta">{timeOfDay(session.createdAt)}</span>
+		<span class="entry-meta meta">{entryMeta(session)}</span>
+		<span class="entry-actions">
+			<ToggleButton
+				class="session-action"
+				variant="text"
+				bind:pressed={() => isReplaying(session), () => void replay(session)}
+				aria-label={isReplaying(session) ? `Stop the recording of ${session.title}` : `Replay the last recording of ${session.title}`}
+				title={isReplaying(session) ? 'Stop' : 'Replay the last recording'}
+			>
+				{#snippet icon()}
+					{#if isReplaying(session)}<Square class="size-4" />{:else}<Play class="size-4" />{/if}
+				{/snippet}
+			</ToggleButton>
+			<Menu items={sessionMenuItems(session)} placement="bottom-end" onSelect={(item) => onSessionMenu(session, item)}>
+				{#snippet trigger(props)}<Button {...props} class="session-action" variant="text" aria-label={`More actions for ${session.title}`} title="More">
+					{#snippet icon()}<Ellipsis class="size-4" />{/snippet}
+				</Button>{/snippet}
+			</Menu>
+		</span>
+		{#if hasExcerpt}
+			<p id={excerptId} class="entry-excerpt" dir="auto">{@render marked(excerpt)}</p>
+		{/if}
+	</li>
 {/snippet}
 
+<!-- A title or an excerpt with the search's match struck through with a highlighter. -->
+{#snippet marked(text: MarkedText)}{text.before}{#if text.match}<mark class="search-mark">{text.match}</mark>{/if}{text.after}{/snippet}
+
+{#snippet menuCheck({ item }: { item: { value: unknown } })}
+	<Check size={16} class="menu-check {isMenuRowChecked(item.value) ? '' : 'invisible'}" aria-hidden="true" />
+{/snippet}
+
+{#snippet optionIcon({ item }: { item: { value: unknown } })}
+	{#if item.value === 'regex'}<Regex class="size-4" />{:else}<CaseSensitive class="size-4" />{/if}
+{/snippet}
+
+{#snippet sessionMenuIcon({ item }: { item: { value: unknown } })}
+	{#if item.value === 'export'}<Download class="size-4" />{:else if item.value === 'rename'}<Pencil class="size-4" />{:else}<Trash2 class="size-4" />{/if}
+{/snippet}
+
+<ConfirmDialog
+	bind:open={renameOpen}
+	title="Rename session"
+	confirmLabel="Rename"
+	confirmDisabled={renameValue.trim() === ''}
+	onconfirm={commitRename}
+>
+	<TextField bind:value={renameValue} aria-label="Session name" {@attach selectOnOpen} />
+</ConfirmDialog>
+
+<ConfirmDialog
+	bind:open={deleteOpen}
+	title="Delete this session?"
+	description={`“${deleteTarget?.title ?? ''}” and all its takes, corrections and recordings will be removed. This cannot be undone.`}
+	cancelLabel="Keep session"
+	confirmLabel="Delete session"
+	tone="destructive"
+	onconfirm={confirmDelete}
+/>
+
 <style>
-	/*
-	 * Session cards are neo glass cards (frosted over the paper page); neo owns
-	 * their relief and hover lift. Only the row layout is set here.
-	 */
-	.session-list :global(.neo-card.session-card) {
-		width: 100%;
+	/* One reading width for History and Insights' notes: an index, not a dashboard. */
+	.history-page {
+		max-width: 45rem;
+		margin-inline: auto;
+		padding: 1.5rem 1rem 3rem;
+	}
+
+	@media (min-width: 640px) {
+		.history-page {
+			padding: 2rem 2rem 4rem;
+		}
+	}
+
+	/* The tools sit above the sheet, far enough that the tape on its top edge stays clear of them. */
+	.history-tools {
 		display: flex;
-		flex-direction: row;
 		align-items: center;
-		gap: 0.75rem;
+		gap: 0.5rem;
+		margin-bottom: 1.75rem;
 	}
-	.session-open:focus-visible {
-		outline: 2px solid color-mix(in srgb, var(--ring) 60%, transparent);
-		outline-offset: 4px;
-		border-radius: 10px;
-	}
+
 	.history-tools :global(.history-search-field) {
 		flex: 1 1 auto;
 		min-width: 0;
 	}
+
 	@media (min-width: 640px) {
-		.history-tools :global(.history-search-field) { width: 16rem; flex: 0 0 auto; }
+		.history-tools :global(.history-search-field) {
+			flex: 0 1 22rem;
+			margin-right: auto;
+		}
 	}
-	.history-tools :global(.neo-button.history-tool) {
+
+	.history-tools :global(.search-icon) {
+		color: var(--muted-foreground);
+	}
+
+	.search-count {
+		white-space: nowrap;
+		padding-inline: 0.25rem;
+	}
+
+	.history-tools :global(.ui-button.history-tool) {
 		height: 2.25rem;
 		min-width: 2.25rem;
 		flex-shrink: 0;
-		color: var(--on-control);
+		color: var(--foreground);
 	}
-	:global(.neo-button.session-action) {
+
+	/* On a phone the keys are icons only; the menus say the rest. */
+	@media (max-width: 639.98px) {
+		.tool-label {
+			display: none;
+		}
+	}
+
+	/* Out-ranks the sheet's own note colour. */
+	p.sheet-note.is-error {
+		color: var(--error);
+	}
+
+	.sheet-gap {
+		margin-top: var(--rule-gap);
+	}
+
+
+	/*
+	 * A day: its name alone on a line in the margin, which also leaves a gap
+	 * after the day before; then its sessions, each with its time in the margin.
+	 */
+	.day {
+		display: grid;
+		grid-template-columns: var(--sheet-margin) minmax(0, 1fr);
+		column-gap: var(--sheet-margin-gap);
+	}
+
+	.day-label {
+		grid-column: 1;
+		padding-right: 0.75rem;
+		color: var(--muted-foreground);
+		font-size: 0.8125rem;
+		font-weight: 500;
+		line-height: var(--rule-gap);
+		text-align: right;
+		white-space: nowrap;
+	}
+
+	.entries {
+		grid-column: 2;
+		grid-row: 2;
+	}
+
+	/*
+	 * A session: title, meta and keys on the first line, the start of its
+	 * latest take on the second. The whole entry opens the session (the
+	 * title's button stretches over it); the keys sit above that.
+	 */
+	.entry {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto auto;
+		grid-template-areas:
+			'title meta actions'
+			'excerpt excerpt excerpt';
+		column-gap: 0.75rem;
+	}
+
+	/* A faint band under the pointer, a little wider than the text; a finger has no hover to show. */
+	.entry::before {
+		content: '';
+		position: absolute;
+		inset: 0 -0.5rem;
+		border-radius: 4px;
+		pointer-events: none;
+	}
+
+	@media (hover: hover) {
+		.entry:hover::before {
+			background-color: color-mix(in srgb, var(--foreground) 4%, transparent);
+		}
+	}
+
+	.entry-open {
+		grid-area: title;
+		min-width: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--foreground);
+		font-family: var(--font-serif);
+		font-size: 1rem;
+		font-weight: 500;
+		line-height: var(--rule-gap);
+		text-align: left;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		cursor: pointer;
+	}
+
+	.entry-open::after {
+		content: '';
+		position: absolute;
+		inset: 0 -0.5rem;
+		border-radius: 4px;
+	}
+
+	/* The focus ring goes round the whole entry the button stands for, not round its title alone. */
+	.entry-open:focus-visible {
+		outline: none !important;
+	}
+
+	.entry-open:focus-visible::after {
+		outline: 2px solid var(--ring);
+		outline-offset: 2px;
+	}
+
+	/* The time, written in the margin beside its title, right against the red line. */
+	.entry-time {
+		position: absolute;
+		top: 0;
+		right: calc(100% + var(--sheet-margin-gap));
+		width: var(--sheet-margin);
+		padding-right: 0.75rem;
+		line-height: var(--rule-gap);
+		text-align: right;
+	}
+
+	.entry-meta {
+		grid-area: meta;
+		line-height: var(--rule-gap);
+		white-space: nowrap;
+	}
+
+	.entry-actions {
+		grid-area: actions;
+		position: relative;
+		z-index: 1;
+		display: flex;
+		align-items: center;
+		gap: 0.125rem;
+		height: var(--rule-gap);
+	}
+
+	.entry-actions :global(.ui-button.session-action) {
 		width: 2rem;
 		height: 2rem;
 		padding: 0;
-		justify-content: center;
+		color: var(--muted-foreground);
+	}
+
+	.entry-excerpt {
+		grid-area: excerpt;
+		color: var(--muted-foreground);
+		font-family: var(--font-serif);
+		font-size: 0.875rem;
+		line-height: var(--rule-gap);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	/* A search match, struck through with a highlighter as the attempt card marks words (Transcript.svelte). */
+	.search-mark {
+		--highlighter-ink: rgb(255 230 0 / 0.5);
+		padding-inline: 0.1em;
+		margin-inline: -0.1em;
+		border-radius: 2px;
+		background: linear-gradient(transparent 12%, var(--highlighter-ink) 12% 88%, transparent 88%);
+		color: inherit;
+	}
+
+	:global([data-theme='dark']) .search-mark {
+		--highlighter-ink: rgb(250 204 21 / 0.3);
+	}
+
+	/*
+	 * A phone has no room in the margin: the day takes its own line above its
+	 * sessions, after a blank one, and a session gets the width it needs:
+	 * title and keys, then time and meta, then two lines of its latest take.
+	 */
+	@media (max-width: 639.98px) {
+		.day + .day {
+			margin-top: var(--rule-gap);
+		}
+
+		.day-label {
+			grid-column: 2;
+			padding-right: 0;
+			text-align: left;
+		}
+
+		.entry {
+			grid-template-columns: auto minmax(0, 1fr) auto;
+			grid-template-areas:
+				'title title actions'
+				'time meta meta'
+				'excerpt excerpt excerpt';
+			column-gap: 0;
+		}
+
+		.entry-time {
+			grid-area: time;
+			position: static;
+			width: auto;
+			padding-right: 0;
+		}
+
+		.entry-time::after {
+			content: ' · ';
+			white-space: pre;
+		}
+
+		.entry-actions {
+			margin-left: 0.5rem;
+		}
+
+		.entry-excerpt {
+			display: -webkit-box;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 2;
+			line-clamp: 2;
+			white-space: normal;
+		}
 	}
 </style>

@@ -1,5 +1,63 @@
 # Tasks
 
+## Ark UI migration and hardware redesign (2026-11-23, branch `unslop`)
+- [x] Every part on Ark UI; neo-svelte, its theme provider, bridge and packages removed.
+- [x] About page restored to the maintainer's version; GitHub card bugs fixed.
+- [x] svelte-check 0/0, boundaries, SPDX, coupling, build; bundle −8 KiB gzip.
+- [ ] Maintainer picks a hardware design at `/dev/hardware/` (A–D so far; keep adding until chosen).
+- [ ] Put the chosen skin into `src/lib/components/ui/` (hooks are there: `data-variant`,
+      `data-shape`, `data-pressed`, `data-state`, `[data-part='cap']`, lamp spans), then delete the
+      unchosen designs (keep `/dev/hardware/` as a living sheet of the real `ui/` parts).
+- [ ] About: ask whether to correct "the cloud speech provider you choose" (Groq is the only one).
+- [ ] Check a real phone, Android WebView, WebKitGTK/Safari (Ark and the zoom hook are untested there).
+- [ ] Commit when asked (the tree also holds the unslop and phone-audit work).
+
+
+## Unslop pass (2026-11-22, branch `unslop`)
+- [x] Audit every area with the unslop skill (six auditors; reports in the session scratchpad).
+- [x] Shared system: relief, radii, no glass, tokens, labels, tape, primary action, dialog, logo.
+- [x] Pages and their menus/dialogs/expanders: shell, Practice, Settings (both halves), History,
+      Insights, About, Welcome.
+- [ ] Look through it yourself (maintainer) and say what to push further or pull back.
+- [ ] Commit: the tree also holds the uncommitted phone-audit work; `git diff
+      refs/unslop/baseline` separates the unslop changes.
+- [ ] Decide one name for the correction step: Settings says "LLM", Welcome says "coach".
+- [ ] Confirm two About lines: "Built by hand", and "Premade voices work on the free plan".
+- [ ] Core follow-ups in `references/bugs.md` → "Unslop pass: core follow-ups".
+- [ ] Re-check the new look on the phone and in the Linux/Android builds (WebKitGTK, WebView).
+
+## Android phone audit and fixes (2026-11-21/22)
+Findings and every fix: `references/bugs.md` (Fixed → Android phone audit; Active → what remains).
+- [x] Audit every page, menu and dropdown on the phone (dark/light, portrait/landscape).
+- [x] Fix the audit's list, the Linux leftovers that are fixable, and the unspaced-script gloss bug
+      (2026-11-22); svelte-check, clippy, Rust tests, boundaries/SPDX/catalogs/providers/coupling.
+- [x] Debug APK with the fixes built (`src-tauri/gen/android/.../app-universal-debug.apk`).
+- [ ] Install it on the phone and re-check: system bars in light mode, rotation, Back on a
+      dropdown, discard question, landscape sidebar, memory (`dumpsys meminfo`), first-take drop.
+- [ ] Ask whether to delete the seeded "Long takes (simulated)" session on the phone.
+- [ ] Re-measure the Linux take-change stall and theme switch in WebKitGTK 2.50 when the machine
+      is not swapping (it had 1 GB free and 20 GB swap on 2026-11-22).
+- [ ] Commit (not asked yet); the other session's enrichment/gloss work is in the same tree.
+
+## Linux smoothness (2026-11-21)
+Goal from the maintainer: fully smooth, non-glitchy movement on every device, Linux first.
+Details and measurements: `references/bugs.md` (Fixed: the audit; Active: what is left).
+- [x] Audit the `v0.2.4-rust.3` AppImage and Flatpak on a headless GPU compositor (18 findings).
+- [x] Theme switch: transitions suspended for the switch; theme icon without a keyed fade.
+- [x] Take stack: shadows as fixed layers; per-take Feedback list swap in one fade.
+- [x] Practice clicks: word transitions removed; panel slide and reflow sequenced.
+- [x] Paper textures in IndexedDB at screen size; shader warnings and rejected `put`s gone.
+- [x] Recording: mic level in its own store; one-transform waveform.
+- [x] Ambient drift stepped twice a second.
+- [x] Linux shell reloads a crashed page.
+- [x] Visual glitches: download progress, native tooltips and dialogs, punctuation gaps, provider
+      errors in Rust, notices glide, mode switch, timer, scrollbar, About, welcome copy.
+- [ ] Decide: should anything happen about power-saver's 30 fps (honoured for now)?
+- [ ] Web process memory (~0.6–1 GB with two long takes) and OOM crashes under memory pressure.
+- [ ] Store long voice clips piece by piece (simulated 5-minute takes never finish preparing).
+- [ ] Re-measure the take-change stall on WebKitGTK 2.50 on a machine that is not swapping.
+- [ ] Commit (not asked yet); the other session's uncommitted enrichment/gloss work is in the same tree.
+
 ## Migration completion (2026-11-16)
 - [x] Review P0–P8 independently; log defects in `references/bugs.md`.
 - [x] Core-owned usage ledger and LLM pacing; client per-caller options; long-take/translation
@@ -19,7 +77,9 @@
       bump, by request); `main` CI green.
 - [ ] Delete the broken `v0.2.4-rust.1`/`.2` pre-releases (waiting for the maintainer's OK).
 - [ ] Stable release: the maintainer bumps the version, writes `docs/releases/vX.Y.Z.md`, tags.
-- [ ] Optional: word-gloss sections per ~90 words if takes ever exceed a minute.
+- [x] Word-gloss sections per ~90 words (2026-11-20): `onspot-dsp::gloss` packs whole sentences
+      up to 90 words (a sentence over 180 words is windowed); the bridge carries `wordIndex` and
+      `onspot-app` fetches/merges only the hovered section, so POS upgrades also work.
 
 ## Rust/TS parity follow-up (2026-11-15, uncommitted)
 - [x] Port prompt-topic generation/validation to `llm-openai::prompt_topic`; export language
@@ -47,10 +107,14 @@
       `repo-sql` tests. `tests/fixtures/ensure.rs` now rebuilds it from the tracked `v9.sql`
       (lock file + atomic rename for parallel test binaries); verified in a clean `git clone`
       with the binary absent. `scripts/make-fixture.sh` is the manual equivalent.
-- [ ] Remaining host-side product work: direct `adapters/db` view shims (reminders, audio cache,
-      sync metadata, dev checks) and the device-local usage-ledger *persistence*. `SecretStore`
-      (browser localStorage) and the synchronous `stores/llm.ts` composition are permanent
-      web-driver adapters per the plan; their rules are in Rust and pinned by the cross-driver test.
+- [x] Driver leftovers closed (2026-11-20). There are no `adapters/db` view shims left: those
+      reads/writes are core commands (`sessions.*_setup`, `reminders.last_practised`, `audio.get`/
+      `audio.put`, `sync.metadata`) in `src/lib/core-client/records.ts`; only the SQLite engine
+      itself stays in `adapters/db`. The usage ledger already persists through the `DeviceStore`
+      port (`device.read`/`device.write`, key `onspot.usage.v1`), now pinned by a restart test.
+      `SecretStore` (browser localStorage) and the synchronous `stores/llm.ts` composition remain
+      permanent web-driver adapters per the plan; their rules are in Rust and pinned by the
+      cross-driver test.
 - [x] Packaging smoke (this host, 2026-11-15): Android **x86_64 debug APK** built
       (`app-universal-debug.apk`) and run in the `dev_api36` emulator — activity resumed, the
       Svelte welcome screen rendered ("Set up onspot", 16 stylesheets, 9 buttons). Desktop

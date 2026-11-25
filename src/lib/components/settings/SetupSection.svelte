@@ -9,18 +9,11 @@
 	import { pageHref } from '#lib/pages.js';
 	import SettingsSection from './SettingsSection.svelte';
 	import SettingRow from './SettingRow.svelte';
-	import { NeoButton } from '@dvcol/neo-svelte/buttons';
-	import { Compass } from '@lucide/svelte';
+	import Button from '#lib/components/ui/Button.svelte';
 </script>
 
 <SettingsSection id="setup" title="Getting started">
-	<SettingRow
-		label="Setup guide"
-		hint="Walk through the coach key and the voice choice again, with links to create each key."
-	>
-		<NeoButton href={pageHref('/welcome')} rounded>
-			{#snippet icon()}<Compass class="size-4" />{/snippet}
-			Open setup guide
-		</NeoButton>
+	<SettingRow label="Setup guide" hint="Your key and voice again, with a link to get each key">
+		<Button href={pageHref('/welcome')}>Open setup guide</Button>
 	</SettingRow>
 </SettingsSection>

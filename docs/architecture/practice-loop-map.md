@@ -70,7 +70,7 @@ TS adapter; **P3 port** = a host implementation; **P5** = translations/glosses;
 | `translationsCurrent` | `AttemptCard` | translation version/language | — | **P5**; stays TS until then. |
 | `initPractice` | `+layout.svelte` | database, store emptiness, settings | hydrate, first prompt, phase/error | **P3 core** `HydratePractice` + `NextPrompt`; adapter calls it once. |
 | `hydrateLatestSession` | `history`, `export`, `DataSettings` | sessions, settings, attempts, setup | delegate to `openSession` | **P3 core** `ResumeLastSession`; returns bool. |
-| `setTargetLanguage` | `LanguagePicker`, settings, dummy | settings, language registry, store | settings, reset session/view, prompt, recorder/timer, language data refresh | **P3 core** `SetTargetLanguage` + host language refresh intent. |
+| `setTargetLanguage` | settings | settings, language registry, store | settings, reset session/view, prompt, recorder/timer, language data refresh | **P3 core** `SetTargetLanguage` + host language refresh intent. |
 | `setSessionMode` | `PracticeScreen` | `sessionId` | mode, settings | **P3 core** `SetSessionMode` (no-op when a session exists). |
 | `newSession` | `AppHeader`, `PracticeScreen` | store | abandon take, clear view, prompt | **P3 core** `StartSession` (draft). |
 | `requestPrompt` | internal only | settings, LLM readiness, stored prompts, prompt lock | DB prompt + submission, prompt state, toast | **P3 core** `NextPrompt`; generation port decision in §7. |

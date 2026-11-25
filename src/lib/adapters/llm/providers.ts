@@ -39,7 +39,7 @@ export const LLM_PROVIDERS: Record<LlmProviderId, LlmProviderConfig> = {
 		defaultModel: 'openai/gpt-oss-120b',
 		keyUrl: 'https://console.groq.com/keys',
 		modelsUrl: 'https://console.groq.com/docs/models',
-		note: 'Only models your Groq key can actually use are listed. If a model is missing, enable it under Model Permissions in the Groq Console, then Refresh. Some models (e.g. Llama 3.1/3.3) are Enterprise-only and return a 404 for standard accounts.'
+		note: 'The list has the models onspot is tuned for, and any other chat model your Groq key can use after a refresh. If a model is missing, enable it under Model Permissions in the Groq Console, then refresh. Some models (e.g. Llama 3.1/3.3) are Enterprise-only and return a 404 for standard accounts.'
 	},
 	deepseek: {
 		id: 'deepseek',
@@ -77,8 +77,8 @@ export const LLM_MODELS: Record<LlmProviderId, LlmModelOption[]> = {
 		{ id: 'openai/gpt-oss-20b', label: 'GPT-OSS 20B', note: 'Faster' },
 		{ id: 'groq/compound', label: 'Compound', note: '8x rate limit (70k TPM)' },
 		{ id: 'groq/compound-mini', label: 'Compound Mini', note: '8x rate limit (70k TPM)' },
-		{ id: 'qwen/qwen3.8-27b', label: 'Qwen 3.8 27B', note: 'Alternative 27B model' },
-		{ id: 'qwen/qwen3.6-27b', label: 'Qwen 3.6 27B', note: 'Alternative 27B model' }
+		{ id: 'qwen/qwen3.8-27b', label: 'Qwen 3.8 27B', note: 'Newer Qwen, a strong alternative' },
+		{ id: 'qwen/qwen3.6-27b', label: 'Qwen 3.6 27B', note: 'Earlier Qwen, kept as a fallback' }
 	],
 	deepseek: [
 		{ id: 'deepseek-flash', label: 'DeepSeek Flash', note: 'Fast (default)' },

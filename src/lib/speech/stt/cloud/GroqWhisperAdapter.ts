@@ -4,9 +4,12 @@ import { BaseSTTAdapter } from '../BaseSttAdapter';
 import { encodeWav } from '#lib/utils/wav.js';
 import { fetchWithTimeout } from '#lib/platform/fetchWithTimeout.js';
 import { recordCloudCall, recordCloudRefusal } from '#lib/core-client/usage.js';
+import { providerFailureMessage } from '#lib/core-client/providers.js';
 import type { ModelConfig, ModelProgress, TranscribeOptions } from '#lib/types.js';
 
 const GROQ_TRANSCRIPTION_URL = 'https://api.groq.com/openai/v1/audio/transcriptions';
+/** How a refused transcription names what failed. */
+const GROQ_STT_SERVICE = 'Groq speech-to-text';
 
 /** The Groq Whisper model cloud speech-to-text uses. */
 export const GROQ_WHISPER_MODEL = 'whisper-large-v3-turbo';
@@ -77,8 +80,9 @@ export class GroqWhisperAdapter extends BaseSTTAdapter {
 			this.setStatus('error', 'A Groq API key is required for cloud speech-to-text.');
 			throw new Error('A Groq API key is required for cloud speech-to-text.');
 		}
+		// Nothing to download, so no progress: a "Groq ready, 100%" report reached the
+		// recording bar and stood there while the take was still being sent.
 		this.setStatus('ready');
-		this.updateProgress('Groq ready', 100);
 	}
 
 	public async doTranscribe(
@@ -109,9 +113,7 @@ export class GroqWhisperAdapter extends BaseSTTAdapter {
 		if (!response.ok) {
 			const detail = await response.text().catch(() => '');
 			recordCloudRefusal({ url: GROQ_TRANSCRIPTION_URL, apiKey: this.apiKey, model: this.model, body: detail });
-			throw new Error(
-				`Groq speech-to-text failed (HTTP ${response.status})${detail ? `: ${detail.slice(0, 300)}` : ''}`
-			);
+			throw new Error(await providerFailureMessage(GROQ_STT_SERVICE, response.status, detail));
 		}
 
 		// Groq's audio limits count the seconds sent, whatever was said in them.

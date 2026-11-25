@@ -13,9 +13,9 @@
  * The session is not live (see `stores/practiceSession.ts`): it lives in
  * memory only, and the screen does no real work for it.
  */
-import { writable } from 'svelte/store';
-import { TRANSLATION_SET_VERSION, type Correction } from '#lib/adapters/db/index.js';
-import type { AttemptView, PracticeState } from '#lib/stores/practice.js';
+import { readable, writable } from 'svelte/store';
+import { TRANSLATION_SET_VERSION } from '#lib/adapters/db/index.js';
+import type { AttemptView, CorrectionView, PracticeState } from '#lib/stores/practice.js';
 import type { PracticeSession } from '#lib/stores/practiceSession.js';
 import type { TakeLength } from '#lib/stores/textSize.svelte.js';
 
@@ -210,7 +210,7 @@ function correctedText(take: SampleTake): string {
 	return take.mistakes.reduce((text, mistake) => text.replace(mistake.original, mistake.replacement), take.transcript);
 }
 
-function sampleCorrections(take: SampleTake, attemptId: string, createdAt: string): Correction[] {
+function sampleCorrections(take: SampleTake, attemptId: string, createdAt: string): CorrectionView[] {
 	return take.mistakes.map((mistake, position) => {
 		const start = take.transcript.indexOf(mistake.original);
 		return {
@@ -219,6 +219,8 @@ function sampleCorrections(take: SampleTake, attemptId: string, createdAt: strin
 			category: 'grammar',
 			severity: 'error',
 			label: mistake.label,
+			// Sample labels are already written as card headings.
+			title: mistake.label,
 			original: mistake.original,
 			replacement: mistake.replacement,
 			replacementTranslation: mistake.replacementTranslation,
@@ -251,6 +253,8 @@ function sampleAttempt(
 	const corrected = correctedText(take);
 	return {
 		id,
+		// Both sample takes answer the bar's prompt, so neither says which it answered.
+		promptText: SAMPLE_PROMPT.text,
 		transcript: take.transcript,
 		correctedText: corrected,
 		translation: take.idiomatic,
@@ -270,7 +274,9 @@ function sampleAttempt(
 		durationSec: take.durationSec,
 		wordCount: take.transcript.split(/\s+/).length,
 		createdAt,
+		updatedAt: createdAt,
 		audioUrl: null,
+		hasRecording: false,
 		ttsVoice: null
 	};
 }
@@ -301,7 +307,6 @@ export function sampleSession(instructionLanguage: string, targetLanguageId = 'f
 		promptEnglishFallback: false,
 		mode: 'casual',
 		elapsed: 0,
-		level: 0,
 		progress: null,
 		statusText: '',
 		error: null,
@@ -311,6 +316,7 @@ export function sampleSession(instructionLanguage: string, targetLanguageId = 'f
 	});
 	return {
 		state: { subscribe: state.subscribe },
+		micLevel: readable(0),
 		live: false,
 		setActiveAttempt: (id) => state.update((current) => ({ ...current, activeAttemptId: id }))
 	};

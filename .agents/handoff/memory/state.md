@@ -1,5 +1,89 @@
 # State
 
+## Ark UI migration and hardware redesign (2026-11-23, branch `unslop`, uncommitted)
+
+- **neo-svelte is gone.** Every interactive part is on Ark UI (`@ark-ui/svelte` 5.25):
+  `src/lib/components/ui/` holds Button, ToggleButton, TextField, Switch, RadioGroup, Checkbox,
+  Slider, FileButton, Select, Menu, Tooltip, Dialog, Tabs, SegmentedControl, Collapsible, Progress
+  and `positioning.ts` (Zag placement corrected for the CSS-zoom interface scale). Deleted:
+  `src/lib/neo.ts`, `src/neo-depth.css`, `NeoThemeSync.svelte`, `PopMenu.svelte`,
+  `PaperSegmentedControl.svelte`, `settings/SettingToggle.svelte`, the `app.css` neo bridge, and
+  the packages `@dvcol/neo-svelte`, `sass-embedded`, `@skeletonlabs/floating-ui-svelte`.
+- **New tokens**: `src/relief.css` (`--relief-*`, the card-stock scale), `--motion-*` pop/tooltip/
+  dialog/collapse timings (0ms under reduced motion), `--dialog-backdrop`, and the material
+  textures `--tex-grain/-mottle/-brushed/-spun` (`src/lib/textures/hw-*`, `scripts/textures.sh`).
+- **Look**: the `ui/` parts carry placeholder styling (the maintainer hates the old look). The
+  hardware redesign is open: designs A–D at `/dev/hardware/` (dev only), waiting for their pick.
+  The attempt cards are pixel-identical to before.
+- **About** is the maintainer's own pre-unslop page again, with the GitHub card's flicker, hard
+  shine line and sticky phone hover fixed.
+- **Verified**: svelte-check 0/0 (6643 files), boundaries, SPDX, coupling matrix regenerated,
+  production build; selects at zoom 0.8–1.5 desktop and phone; menus, dialogs, tooltips, toasts,
+  tabs, collapses, sliders, switches by keyboard and touch (agents' reports in the session
+  scratchpad `ark/`). Not checked: a real phone, WebKit/Safari, the Tauri builds.
+
+
+## Unslop pass (2026-11-22, branch `unslop`, uncommitted)
+
+- **Branch `unslop`** was cut from `refactor/hex-arch-p0` with the phone-audit work still
+  uncommitted in the tree. `refs/unslop/baseline` is a snapshot of the tree before the pass:
+  `git diff refs/unslop/baseline -- src docs` shows only the unslop changes.
+- **System (app-wide)**: `src/neo-depth.css` is a hand-written card-stock relief scale (no
+  neumorphic pillows); `src/app.css` has radius tokens (`--radius-tag/-control/-dialog`, `--radius`
+  8px), no neo blur anywhere, opaque cards, paper-toned light controls, an ink focus ring, a darker
+  Exam error red, a readable `NeoSwitch`, one menu/select/tooltip/toast look, and the shared classes
+  `.sheet`, `.section-label`, `.meta`, `.ink-link`, `.menu-check`, `.masking-tape`, `.primary-action`.
+- **New pieces**: `ConfirmDialog.svelte` (every confirm/rename), `AppLogo.svelte` (one-ink mark),
+  `NotebookSheet.svelte` (History/Insights ruled sheet), `settings/SettingTextField.svelte`,
+  `settings/settings.css` (shared Settings styles), `navigation/appBar.svelte.ts` (bar height for the
+  overlay dock), `practice/modes.ts` (Exam / Casual / Free Flow names), `utils/plural.ts`
+  (`countLabel`), `utils/days.ts`, `utils/dateTime.ts`, `utils/slipInContext.ts`.
+- **Deleted**: `LanguagePicker.svelte` (unreachable: the core always returns a target language),
+  `settings/WhatOnspotDoes.svelte` (its list now lives on About), `src/routes/dummy/`,
+  `isCloudOnly`, `.logo-tile`/`.logo-ink`, the dead `--neu-*`/`--glow-*`/`--shadow-card*` tokens.
+  Older notes below that mention these describe the past.
+- **Pages**: History is a taped exercise-book index; Insights is one taped sheet of the teacher's
+  notes with each pattern's last red-pen correction; About has one hero card with a real correction;
+  Welcome is one taped sheet of numbered steps with radio rows; Settings is a quiet form with
+  underline tabs; Practice's chrome is quiet (mode switch only in a new session, one setup call to
+  action, solid record button). The attempt card and stack are unchanged (pixel-compared).
+- **Verified**: svelte-check 0/0, `lint:boundaries`, `spdx:check`, `providers:check`,
+  `catalog:check`, coupling matrix regenerated; every page and its menus/dialogs/expanders at 1440
+  and 390 touch, light and dark, Casual and Exam, against a :5199 dev server. Not checked on the
+  phone or in the desktop/Android builds.
+
+## Phone audit fixed (2026-11-22, uncommitted)
+
+- The Android audit's list is fixed in the working tree (bugs.md Fixed → Android phone audit),
+  with schema 13 (hyphen folding), `CorrectionView` in the practice snapshot, a `wordSpans` field
+  on `glosses.ensure`, `LlmProvider::gloss(GlossSection { text, words }, …)`, `MainActivity.SystemBars` and
+  `platform/systemBars.ts`, `practice/layout.ts`, `utils/clock.ts`, `SettingToggle.svelte`.
+- Verified: svelte-check 0/0, clippy `-D warnings`, Rust tests (dsp, llm-openai, onspot-app,
+  bridge, repo-sql), boundaries, SPDX, catalogs, providers, endpoint parity, coupling; wasm core
+  and a debug APK rebuilt. Not yet re-checked on the phone.
+
+## Driver closeout and word-gloss sections (2026-11-20)
+
+- **Last migration checkbox done.** `onspot-dsp::gloss` restores the ~90-word sections from the
+  archived TS glossary: whole sentences share a section up to 90 words, a sentence over 180 words
+  is cut into 90-word windows, and `section_text` runs from the first word start to the last word
+  end. `GlossesRequest.word_index` is now carried over the bridge (it used to be silently ignored),
+  and `onspot-app::enrichment` fetches and merges only the hovered section. Legacy whole-text gloss
+  sets still cover every word and are upgraded in place.
+- **POS bug fixed in passing.** `EnrichTake::glosses` returned saved meanings before checking
+  `with_pos`, so turning on word POS never fetched labels for a text that already had glosses.
+  Readiness now treats a POS request with no saved labels as not-ready and refetches the section.
+- **Driver leftovers verified closed.** `adapters/db/index.ts` exports only the view types plus the
+  browser SQLite engine; every former view shim is a core command in
+  `src/lib/core-client/records.ts` (`sessions.latest_setup`/`open_setup`/`save_setup`,
+  `reminders.last_practised`, `audio.get`/`put`, `sync.metadata`). The usage ledger's persistence
+  was already the `DeviceStore` port (`device.read`/`device.write` → `localStorage`, key
+  `onspot.usage.v1`, `onspot.` prefix guarded); a new restart test pins it.
+- **Verified 2026-11-20:** `cargo fmt`/`clippy --workspace --all-targets --offline -D warnings`/
+  `test --workspace` green; `bun run check` 0 errors; build; `test:practice` (now two 50-word
+  sections, 3 gloss calls: shared cache holds), `test:storage`; boundaries/SPDX/couplings/catalogs/
+  providers/endpoints; `bridge:types` regenerated; wasm bridge rebuilt. No P8 commit (not asked).
+
 ## On main, previewed as v0.2.4-rust.3 (2026-11-16)
 
 - `refactor/hex-arch-p0` fast-forwarded into `main` (it now equals `main`). CI on `main` is green:
@@ -97,9 +181,9 @@
   `promptTopic.ts` moved under mirrored `deprecated/`; `capture-golden.mjs` imports the archived
   copies so fixture regeneration survives. Live `client.ts` still uses `jsonRepair`/`pacing`
   for model listing/connection tests, so those stay.
-- **Still live by design:** `adapters/db` CRUD used by export/reminders/prompt submissions/audio
-  read-back, and `usage/ledger` + `usage/coreMonitor` host-side meter/account probes. Porting them
-  is product work, not P8 deletion; the unused adapter methods stay until that port.
+- **Still live by design:** the browser SQLite engine in `adapters/db` (the core calls it through
+  host commands), and `usage/ledger` + `usage/coreMonitor` host-side meter/account probes. The
+  former CRUD view shims are now core commands (2026-11-20).
 - **Verified 2026-11-15:** `bun run check` 0 errors/9 warnings; production build;
   `test:storage`, `test:practice`, `test:sync`, `test:portability`; boundaries 0 violations; SPDX
   416; catalogs/providers checks; coupling regenerated and `--check` current (306 files, 81 Svelte,
@@ -134,13 +218,13 @@
 - **Version:** left at **0.2.4** — the maintainer bumps it by hand. `docs/releases/v0.2.5.md` was
   drafted and then removed on request; no tag was pushed.
 - **Remaining:** wire `stores/llm.ts` to the Rust resolver (needs the BYOK key synchronously, so it is
-  a permanent `SecretStore` adapter today; the cross-driver test pins its rule), the direct
-  `adapters/db` view shims and usage-ledger *persistence*, the P8 commit, and the unavailable
-  smokes (live keys, real Drive, Windows/macOS, real arm64 device, AppImage locally).
+  a permanent `SecretStore` adapter today; the cross-driver test pins its rule), the P8 commit, and
+  the unavailable smokes (live keys, real Drive, Windows/macOS, real arm64 device, AppImage locally).
 
 - **Still open:** the P8 commit (the maintainer did not ask for one). Android arm64 / live-key /
   real Drive / large-download / physical-device smokes remain blocked here. The direct
-  `adapters/db` view shims and device-local usage ledger remain intentionally driver-side.
+  `adapters/db` view shims and device-local usage-ledger persistence were closed on 2026-11-20
+  (see the top section).
 
 ## Hexagonal migration: P7 closeout ports landed (2026-11-14, uncommitted)
 

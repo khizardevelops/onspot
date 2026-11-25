@@ -1,9 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 
 <script lang="ts">
-	import type { Component } from 'svelte';
-	import { NeoRange, type NeoRangeProps } from '@dvcol/neo-svelte/inputs';
-	import { NeoDivider } from '@dvcol/neo-svelte/divider';
+	import Slider from '#lib/components/ui/Slider.svelte';
 	import type { VoiceTuning } from '#lib/languages/index.js';
 	import { tuningResponseDb, type TuningBand } from '#lib/utils/audioEffects.js';
 
@@ -11,15 +9,12 @@
 		tuning: VoiceTuning;
 		/** Where the voice's profile places each band; faders sit at these frequencies. */
 		bands: TuningBand[];
-		/** The voice preview is playing; the panel lights up. */
+		/** The voice preview is playing, so a change is heard at once: the curve's fill shows at full strength. */
 		playing?: boolean;
 		onchange: (key: keyof VoiceTuning, value: number) => void;
 	}
 
 	let { tuning, bands, playing = false, onchange }: Props = $props();
-	// neo-svelte 1.2.0 marks the validation `context` prop as required in NeoRange's types;
-	// the component fills it itself.
-	const Range = NeoRange as unknown as Component<Partial<NeoRangeProps>, object, 'value'>;
 	const uid = $props.id();
 	const gradientId = `eq-area-${uid}`;
 
@@ -69,6 +64,17 @@
 		return { line, area: `${line} L${VIEW_W},${VIEW_H / 2} L0,${VIEW_H / 2} Z` };
 	});
 
+	/**
+	 * Where each band's mark sits: on the drawn curve at the band's frequency.
+	 * A shelf (bass, treble) reaches only about half its gain at its corner
+	 * frequency, so a mark at the fader's own value floated above the curve.
+	 */
+	const pointDb = $derived(
+		Object.fromEntries(
+			bands.map((band) => [band.key, tuningResponseDb(bands, tuning, Float32Array.of(band.frequency))[0]])
+		) as Record<TuningBand['key'], number>
+	);
+
 	function formatDb(value: number): string {
 		if (value === 0) return '0 dB';
 		return `${value > 0 ? '+' : '−'}${Math.abs(value)} dB`;
@@ -82,28 +88,9 @@
 		if (next !== tuning[key]) onchange(key, next);
 	}
 
-	/** Double-clicking a handle returns that band to 0 dB. */
-	function resetOnHandle(event: MouseEvent, key: keyof VoiceTuning): void {
-		if ((event.target as HTMLElement).closest('.neo-range-handle')) update(key, 0);
-	}
-
-	/**
-	 * NeoRange's handle is a plain button named "Drag to set value"; expose it to
-	 * assistive technology as the slider it is (arrow keys already step it).
-	 */
-	function nameHandle(node: HTMLElement, text: { label: string; value: number }) {
-		const apply = ({ label, value }: { label: string; value: number }) => {
-			const handle = node.querySelector('.neo-range-handle');
-			if (!handle) return;
-			handle.setAttribute('role', 'slider');
-			handle.setAttribute('aria-label', label);
-			handle.setAttribute('aria-valuemin', String(-RANGE));
-			handle.setAttribute('aria-valuemax', String(RANGE));
-			handle.setAttribute('aria-valuenow', String(value));
-			handle.setAttribute('aria-valuetext', formatDb(value));
-		};
-		apply(text);
-		return { update: apply };
+	/** Double-clicking a fader's thumb (Ark's `thumb` part) returns that band to 0 dB. */
+	function resetOnThumb(event: MouseEvent, key: keyof VoiceTuning): void {
+		if ((event.target as HTMLElement).closest('[data-scope="slider"][data-part="thumb"]')) update(key, 0);
 	}
 </script>
 
@@ -114,22 +101,18 @@
 			<span class="name">{label}</span>
 			<span class="hz">{detail}</span>
 		</span>
-		<div
-			class="eq-fader"
-			role="presentation"
-			use:nameHandle={{ label: `${label} adjustment`, value }}
-			ondblclick={(event) => resetOnHandle(event, key)}
-		>
-			<Range
+		<!-- A ±dB fader reads from its 0 dB detent: the fill runs from the middle, and a tick marks 0. -->
+		<div class="eq-fader" role="presentation" ondblclick={(event) => resetOnThumb(event, key)}>
+			<Slider
+				label={`${label} adjustment`}
 				min={-RANGE}
 				max={RANGE}
 				step={1}
-				ticks={[50]}
-				tooltips={false}
-				rounded
-				color="var(--brand)"
-				width="100%"
-				bind:value={() => value, (next) => update(key, typeof next === 'number' ? next : next[0])}
+				origin="center"
+				markers={[0]}
+				{value}
+				valueText={formatDb}
+				onValueChange={(next) => update(key, next)}
 			/>
 		</div>
 		<span class="eq-value" class:changed={value !== 0}>{formatDb(value)}</span>
@@ -180,7 +163,7 @@
 					<span
 						class="eq-point"
 						class:changed={tuning[band.key] !== 0}
-						style="left: {xFor(band.frequency) * 100}%; top: {(yFor(tuning[band.key]) / VIEW_H) * 100}%"
+						style="left: {xFor(band.frequency) * 100}%; top: {(yFor(pointDb[band.key]) / VIEW_H) * 100}%"
 						aria-hidden="true"
 					></span>
 				{/each}
@@ -197,27 +180,17 @@
 		{#each bands as band (band.key)}
 			{@render fader(band.key, BAND_LABELS[band.key], formatHz(band.frequency))}
 		{/each}
-		<div class="my-1"><NeoDivider /></div>
+		<hr class="fader-rule" />
 		{@render fader('volumeDb', 'Volume', 'Output')}
 	</div>
 </div>
 
 <style>
+	/* Drawn straight on the panel it opens in: the graph and faders are the only things on it. */
 	.eq {
 		--eq-stage: 120px;
 		position: relative;
-		border: 1px solid var(--border);
-		border-radius: 16px;
-		background: color-mix(in srgb, var(--surface-2) 70%, var(--card));
-		box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.04);
-		padding: 16px 16px 12px 8px;
-	}
-	.eq.playing {
-		background: color-mix(in srgb, var(--brand) 7%, var(--card));
-		border-color: color-mix(in srgb, var(--brand) 32%, transparent);
-		box-shadow:
-			inset 0 1px 6px color-mix(in srgb, var(--brand) 8%, transparent),
-			0 0 0 3px color-mix(in srgb, var(--brand) 8%, transparent);
+		padding: 4px 0 0;
 	}
 
 	.eq-body {
@@ -257,7 +230,7 @@
 		translate: -50% 0;
 		white-space: nowrap;
 		font-size: 0.75rem;
-		font-weight: 600;
+		font-weight: 500;
 		color: var(--muted-foreground);
 	}
 
@@ -289,10 +262,11 @@
 		vector-effect: non-scaling-stroke;
 	}
 	.eq-graph .area {
+		opacity: 0.6;
 		transition: opacity var(--motion-slide) var(--motion-ease-out);
 	}
 	.eq.playing .eq-graph .area {
-		animation: eq-breathe 2.4s ease-in-out infinite;
+		opacity: 1;
 	}
 	.eq-point {
 		position: absolute;
@@ -315,6 +289,12 @@
 		margin-top: 10px;
 		padding-left: 8px;
 	}
+	/* Sets the volume fader apart from the bands above it. */
+	.fader-rule {
+		margin: 0.25rem 0;
+		border: 0;
+		border-top: 1px solid var(--border);
+	}
 	.eq-row {
 		display: grid;
 		grid-template-columns: 76px minmax(0, 1fr) 56px;
@@ -328,7 +308,7 @@
 	}
 	.eq-name .name {
 		font-size: 0.75rem;
-		font-weight: 600;
+		font-weight: 500;
 		color: var(--foreground);
 	}
 	.eq-name .hz {
@@ -345,58 +325,17 @@
 		color: var(--muted-foreground);
 	}
 	.eq-value.changed {
-		color: var(--brand);
+		color: var(--foreground);
 	}
 
 	.eq-fader {
 		min-width: 0;
 		user-select: none;
 	}
-	/*
-	 * A ±dB fader must read from its 0 dB detent, not from the left edge, so the
-	 * NeoRange left fill is hidden and the rail paints the span between the
-	 * centre and the handle instead. The one tick marks the detent.
-	 */
-	.eq-fader :global(.neo-range-container) {
-		--neo-range-checked-background: transparent;
-		min-width: 0;
-		width: 100%;
-		padding-inline: 0;
-	}
-	.eq-fader :global(.neo-range-slider .neo-range-rail) {
-		background-image: linear-gradient(
-			to right,
-			transparent min(50%, var(--neo-range-progress)),
-			color-mix(in srgb, var(--brand) 45%, transparent) min(50%, var(--neo-range-progress)),
-			color-mix(in srgb, var(--brand) 45%, transparent) max(50%, var(--neo-range-progress)),
-			transparent max(50%, var(--neo-range-progress))
-		);
-	}
-	.eq-fader :global(.neo-range-tick-mark) {
-		width: 2px;
-		height: 10px;
-		border-radius: 1px;
-		background-color: var(--border-strong);
-	}
-	.eq.playing .eq-fader :global(.neo-range-handle) {
-		background: var(--brand);
-		box-shadow: 0 0 12px color-mix(in srgb, var(--brand) 55%, transparent);
-	}
-
-	@keyframes eq-breathe {
-		0%,
-		100% {
-			opacity: 1;
-		}
-		50% {
-			opacity: 0.55;
-		}
-	}
 
 	@media (max-width: 520px) {
 		.eq {
 			--eq-stage: 100px;
-			padding-right: 10px;
 		}
 		.eq-body {
 			grid-template-columns: 22px minmax(0, 1fr);
@@ -412,9 +351,6 @@
 	@media (prefers-reduced-motion: reduce) {
 		.eq-graph .area {
 			transition-duration: 1ms;
-		}
-		.eq.playing .eq-graph .area {
-			animation: none;
 		}
 	}
 </style>

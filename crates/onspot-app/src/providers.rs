@@ -126,6 +126,92 @@ pub fn model_label(model: &str) -> String {
         .unwrap_or_else(|| model.rsplit('/').next().unwrap_or(model).to_owned())
 }
 
+/// A size suffix in a model id ("7b", "22m", "1.5b"), written in capitals.
+static MODEL_SIZE: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r"(?i)^\d+(?:\.\d+)?[bmk]$").expect("model size regex"));
+
+/// A model as a list of models shows it (Usage's model keys): the catalogue's
+/// name, or for a model the catalogue does not know, its id after the vendor
+/// with words capitalised and sizes in capitals (`allam-2-7b` → `Allam 2 7B`).
+/// Error messages keep [`model_label`], the id as the server knows it.
+pub fn readable_model_name(model: &str) -> String {
+    let catalogued = CATALOG
+        .models
+        .values()
+        .flatten()
+        .find(|option| option.id == model);
+    if let Some(option) = catalogued {
+        return option.label.clone();
+    }
+    let name = model.rsplit('/').next().unwrap_or(model);
+    name.split(['-', '_'])
+        .filter(|word| !word.is_empty())
+        .map(|word| {
+            if MODEL_SIZE.is_match(word) {
+                return word.to_uppercase();
+            }
+            let mut characters = word.chars();
+            match characters.next() {
+                Some(first) => first.to_uppercase().chain(characters).collect(),
+                None => String::new(),
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// The most of a provider's own words a failure message carries. Learners read
+/// them, so they get room (a 300-character cut once truncated the actionable
+/// part of Groq's messages), but an error body can be a whole HTML page.
+const MAX_PROVIDER_WORDS: usize = 2_000;
+
+/// The readable part of a provider's error body: the message inside the JSON
+/// providers send (OpenAI-style `error.message`, ElevenLabs' `detail.message`,
+/// or a plain `error`, `detail` or `message` string), otherwise the body
+/// itself, trimmed.
+pub fn provider_said(body: &str) -> String {
+    let message = serde_json::from_str::<serde_json::Value>(body)
+        .ok()
+        .and_then(|value| json_error_message(&value))
+        .unwrap_or_else(|| body.trim().to_owned());
+    message.chars().take(MAX_PROVIDER_WORDS).collect()
+}
+
+/// The first non-empty message among the places providers put one.
+fn json_error_message(value: &serde_json::Value) -> Option<String> {
+    const MESSAGE_PATHS: [&[&str]; 5] = [
+        &["error", "message"],
+        &["detail", "message"],
+        &["error"],
+        &["detail"],
+        &["message"],
+    ];
+    MESSAGE_PATHS.iter().find_map(|path| {
+        let found = path.iter().try_fold(value, |node, key| node.get(key))?;
+        let message = found.as_str()?.trim();
+        (!message.is_empty()).then(|| message.to_owned())
+    })
+}
+
+/// A refused request's message for the learner: what failed, what went wrong
+/// and what the provider said, never its raw JSON.
+///
+/// `service` names what failed: a model ("GPT-OSS 120B") or a service ("Groq
+/// speech-to-text"). A 401 says the key was rejected and where to fix it.
+pub fn failure_message(service: &str, status: u16, body: &str) -> String {
+    let said = provider_said(body);
+    match (status, said.is_empty()) {
+        (401, true) => {
+            format!("{service}: the provider rejected the API key. Check it in Settings.")
+        }
+        (401, false) => {
+            format!("{service}: the provider rejected the API key. Check it in Settings. ({said})")
+        }
+        (_, true) => format!("{service} request failed (HTTP {status})"),
+        (_, false) => format!("{service} request failed (HTTP {status}): {said}"),
+    }
+}
+
 /// The host part of a URL, as the driver's `new URL(url).host` shows it.
 pub fn url_host(url: &str) -> &str {
     let without_scheme = url.split_once("://").map(|(_, rest)| rest).unwrap_or(url);
@@ -312,6 +398,68 @@ pub fn is_configured(settings: &EndpointSettings<'_>) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_unknown_model_gets_a_readable_name_in_lists() {
+        assert_eq!(readable_model_name("allam-2-7b"), "Allam 2 7B");
+        assert_eq!(
+            readable_model_name("meta-llama/llama-4-scout-17b"),
+            "Llama 4 Scout 17B"
+        );
+        assert_eq!(readable_model_name("openai/gpt-oss-120b"), "GPT-OSS 120B");
+    }
+
+    #[test]
+    fn guard_and_safety_models_are_not_chat_models() {
+        assert!(!is_chat_model("meta-llama/llama-prompt-guard-2-22m"));
+        assert!(!is_chat_model("openai/gpt-oss-safeguard-20b"));
+        assert!(is_chat_model("qwen/qwen3.8-27b"));
+    }
+
+    #[test]
+    fn failure_messages_quote_the_provider_never_its_json() {
+        let refused = r#"{"error":{"message":"Invalid API Key","type":"invalid_request_error","code":"invalid_api_key"}}"#;
+        assert_eq!(
+            failure_message("Groq speech-to-text", 401, refused),
+            "Groq speech-to-text: the provider rejected the API key. Check it in Settings. (Invalid API Key)"
+        );
+        assert_eq!(
+            failure_message(
+                "GPT-OSS 120B",
+                429,
+                r#"{"error":{"message":"Rate limit reached"}}"#
+            ),
+            "GPT-OSS 120B request failed (HTTP 429): Rate limit reached"
+        );
+        assert_eq!(
+            failure_message("Groq speech-to-text", 500, "  "),
+            "Groq speech-to-text request failed (HTTP 500)"
+        );
+        assert_eq!(
+            failure_message("Model", 502, "Bad gateway"),
+            "Model request failed (HTTP 502): Bad gateway"
+        );
+        assert_eq!(provider_said(&"x".repeat(5_000)).len(), MAX_PROVIDER_WORDS);
+    }
+
+    #[test]
+    fn provider_messages_are_found_where_each_provider_puts_them() {
+        let eleven_labs = r#"{"detail":{"status":"invalid_api_key","message":"Invalid API key"}}"#;
+        assert_eq!(provider_said(eleven_labs), "Invalid API key");
+        assert_eq!(provider_said(r#"{"detail":"Not Found"}"#), "Not Found");
+        assert_eq!(
+            provider_said(r#"{"error":"invalid_grant"}"#),
+            "invalid_grant"
+        );
+        assert_eq!(
+            provider_said(r#"{"message":"Too many requests"}"#),
+            "Too many requests"
+        );
+        assert_eq!(
+            provider_said(r#"{"error":{"message":"  "},"message":"Fallback"}"#),
+            "Fallback"
+        );
+    }
 
     #[test]
     fn the_catalog_carries_the_three_providers_and_their_models() {

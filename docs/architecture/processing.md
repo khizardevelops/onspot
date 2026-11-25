@@ -144,7 +144,7 @@ without a field would immediately gain (and sync) a default.
 | LLM details | `src/lib/components/settings/CorrectionSettings.svelte` |
 | Speech-to-text details | `src/lib/components/settings/TranscriptionSettings.svelte` |
 | Text-to-speech details | `src/lib/components/settings/ReadbackSettings.svelte` |
-| First-run choices | `src/lib/components/LanguagePicker.svelte` |
+| First-run setup guide | `src/routes/welcome/+page.svelte` |
 | Practice gate | `src/routes/+page.svelte`, `src/lib/stores/practice.ts` |
 
 ## Verification

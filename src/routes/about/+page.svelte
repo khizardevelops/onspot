@@ -3,6 +3,10 @@
 <script lang="ts">
 	import AppHeader from '#lib/components/AppHeader.svelte';
 	import { onMount } from 'svelte';
+	import { isTauri } from '#lib/platform/runtime.js';
+
+	/** Inside the installed app the learner already has it; the download link is for the web page. */
+	const offersDownload = !isTauri();
 
 	let heroCard = $state<HTMLElement | null>(null);
 	let scroller = $state<HTMLElement | null>(null);
@@ -113,6 +117,7 @@
 							</p>
 
 							<nav class="hero-links" aria-label="About links">
+								{#if offersDownload}
 								<a
 									class="text-link"
 									href="https://github.com/khizardevelops/onspot/releases/latest"
@@ -132,6 +137,7 @@
 									</svg>
 								</a>
 								<span class="link-dot" aria-hidden="true"></span>
+								{/if}
 								<a
 									class="text-link"
 									href="https://github.com/khizardevelops/onspot"
@@ -168,8 +174,9 @@
 								<rect x="68" y="50" width="4.5" height="14" rx="2.25" fill="currentColor" />
 							</svg>
 						</div>
+					</div>
 
-						<div class="github-card-wrap">
+					<div class="github-card-wrap">
 						<a
 							class="github-card"
 							href="https://github.com/khizardevelops/onspot"
@@ -181,7 +188,6 @@
 							<span class="github-fillet github-fillet--bl" aria-hidden="true"></span>
 							<span class="github-fillet github-fillet--br" aria-hidden="true"></span>
 
-							<span class="github-glow" aria-hidden="true"></span>
 							<span class="github-glow github-glow--edge" aria-hidden="true"></span>
 
 							<span class="github-shine" aria-hidden="true"></span>
@@ -385,6 +391,14 @@
 		--tape-blend: multiply;
 		--tape-shadow: 0 1px 2px rgb(60 45 20 / 0.1);
 		--mark-tint: color-mix(in srgb, var(--brand) 22%, transparent);
+		/*
+		 * This page keeps the soft depth it was drawn with: its sheets' shadow,
+		 * the embossed marks and the logo badge's relief, pinned here so the
+		 * app-wide relief can change without reshaping the page.
+		 */
+		--shadow-sheet: 0 1px 1px rgba(70, 55, 30, 0.05), 0 2px 4px rgba(70, 55, 30, 0.05), 0 8px 16px -6px rgba(70, 55, 30, 0.11), 0 18px 34px -14px rgba(70, 55, 30, 0.12);
+		--paper-emboss: 1.5px 1.5px 3px rgba(120, 108, 85, 0.32), -1px -1px 2px rgba(255, 255, 255, 0.55);
+		--badge-relief: 0.17rem 0.17rem 0.51rem var(--shade-dark), -0.17rem -0.17rem 0.34rem var(--shade-light);
 
 		position: relative;
 		min-height: 0;
@@ -405,6 +419,9 @@
 		--tape-blend: soft-light;
 		--tape-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
 		--mark-tint: color-mix(in srgb, var(--brand) 16%, transparent);
+		--shadow-sheet: 0 1px 1px rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.25), 0 8px 16px -6px rgba(0, 0, 0, 0.35), 0 18px 34px -14px rgba(0, 0, 0, 0.4);
+		--paper-emboss: 1.5px 1.5px 3px rgba(0, 0, 0, 0.65), -1px -1px 2px rgba(255, 245, 225, 0.1);
+		--badge-relief: 0.16rem 0.16rem 0.48rem var(--shade-dark), -0.16rem -0.16rem 0.32rem var(--shade-light);
 	}
 
 	.about-inner {
@@ -421,7 +438,7 @@
 	.hero-card,
 	.paper-sheet,
 	.scope-card,
-	.github-card-wrap,
+	/* Only the card is card stock: its wrapper is layout, and with this paper and border it drew an empty frame around the card. */
 	.github-card {
 		background-image: var(--paper-key, none);
 		background-position: center;
@@ -522,7 +539,7 @@
 		background-position: center;
 		background-blend-mode: var(--key-blend);
 		box-shadow:
-			var(--neo-box-shadow-raised-2),
+			var(--badge-relief),
 			inset 0 0 0 1px var(--key-line);
 		color: var(--brand);
 		transform: rotate(-4deg) scale(1.02);
@@ -580,7 +597,12 @@
 		text-wrap: pretty;
 	}
 
+	/* A row of links with a dot between each (the dots only take their size in a flex row). */
 	.hero-links {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem;
 		margin-top: 0.25rem;
 	}
 
@@ -1005,18 +1027,23 @@
 		transition: opacity 300ms ease;
 	}
 
-	.github-card:hover {
-		transform: translateY(-4px);
-		border-color: color-mix(in srgb, var(--brand) 55%, var(--sheet-line));
-		box-shadow:
-			var(--sheet-highlight),
-			var(--shadow-sheet),
-			0 0 0 1px color-mix(in srgb, var(--brand) 28%, transparent) inset,
-			0 22px 40px -22px color-mix(in srgb, var(--brand) 60%, transparent),
-			0 0 34px -10px color-mix(in srgb, var(--brand) 35%, transparent);
+	/* Hover looks only where a pointer can hover: a phone kept a tapped card lit until the next tap. */
+	@media (hover: hover) {
+		.github-card-wrap:hover .github-card {
+			transform: translateY(-4px);
+			border-color: color-mix(in srgb, var(--brand) 55%, var(--sheet-line));
+			box-shadow:
+				var(--sheet-highlight),
+				var(--shadow-sheet),
+				0 0 0 1px color-mix(in srgb, var(--brand) 28%, transparent) inset,
+				0 22px 40px -22px color-mix(in srgb, var(--brand) 60%, transparent),
+				0 0 34px -10px color-mix(in srgb, var(--brand) 35%, transparent);
+		}
 	}
-	.github-card:hover::before {
-		opacity: 1;
+	@media (hover: hover) {
+		.github-card-wrap:hover .github-card::before {
+			opacity: 1;
+		}
 	}
 
 	.github-fillet {
@@ -1063,32 +1090,35 @@
 			transparent 75%
 		);
 	}
-	.github-card:hover .github-glow,
-	.github-card:hover .github-glow--edge {
-		opacity: 1;
+	@media (hover: hover) {
+		.github-card-wrap:hover .github-glow--edge {
+			opacity: 1;
+		}
 	}
 
+	/*
+	 * A soft diagonal band of light across the card. It is painted by the
+	 * gradient over the card's whole face: a rotated, blurred box drew its
+	 * own straight sides as a hard line across the top of the card.
+	 */
 	.github-shine {
 		position: absolute;
-		top: -60%;
-		left: -30%;
-		width: 70%;
-		height: 180%;
+		inset: 0;
 		background: linear-gradient(
-			180deg,
-			rgb(255 255 255 / 0) 0%,
-			rgb(255 255 255 / 0.5) 42%,
-			rgb(255 255 255 / 0) 56%
+			112deg,
+			rgb(255 255 255 / 0) 18%,
+			rgb(255 255 255 / 0.45) 32%,
+			rgb(255 255 255 / 0) 48%
 		);
-		transform: rotate(-22deg) skewX(-8deg);
-		filter: blur(5px) saturate(1.2);
 		opacity: 0;
 		mix-blend-mode: overlay;
 		pointer-events: none;
 		transition: opacity 420ms cubic-bezier(0.2, 0, 0, 1);
 	}
-	.github-card:hover .github-shine {
-		opacity: 1;
+	@media (hover: hover) {
+		.github-card-wrap:hover .github-shine {
+			opacity: 1;
+		}
 	}
 
 	.github-stamp {
@@ -1108,11 +1138,13 @@
 		transition: opacity 220ms ease, transform 220ms ease, color 220ms ease;
 		pointer-events: none;
 	}
-	.github-card:hover .github-stamp {
-		opacity: 0.9;
-		transform: rotate(0deg) scale(1.04);
-		color: color-mix(in srgb, var(--brand) 90%, var(--foreground));
-		border-color: color-mix(in srgb, var(--brand) 60%, transparent);
+	@media (hover: hover) {
+		.github-card-wrap:hover .github-stamp {
+			opacity: 0.9;
+			transform: rotate(0deg) scale(1.04);
+			color: color-mix(in srgb, var(--brand) 90%, var(--foreground));
+			border-color: color-mix(in srgb, var(--brand) 60%, transparent);
+		}
 	}
 
 	.github-chip {
@@ -1137,9 +1169,11 @@
 		width: 1.25rem;
 		height: 1.25rem;
 	}
-	.github-card:hover .github-chip {
-		transform: scale(1.06) translateY(-1px);
-		box-shadow: 0 6px 12px -6px rgb(0 0 0 / 0.3), inset 0 0 0 1px color-mix(in srgb, var(--brand) 22%, transparent);
+	@media (hover: hover) {
+		.github-card-wrap:hover .github-chip {
+			transform: scale(1.06) translateY(-1px);
+			box-shadow: 0 6px 12px -6px rgb(0 0 0 / 0.3), inset 0 0 0 1px color-mix(in srgb, var(--brand) 22%, transparent);
+		}
 	}
 
 	.github-body {
@@ -1189,21 +1223,38 @@
 		width: 0.95rem;
 		height: 0.95rem;
 	}
-	.github-card:hover .github-cta {
-		color: var(--brand);
-		background: color-mix(in srgb, var(--brand) 16%, transparent);
-		border-color: color-mix(in srgb, var(--brand) 55%, transparent);
-		transform: translate(1px, -1px);
+	@media (hover: hover) {
+		.github-card-wrap:hover .github-cta {
+			color: var(--brand);
+			background: color-mix(in srgb, var(--brand) 16%, transparent);
+			border-color: color-mix(in srgb, var(--brand) 55%, transparent);
+			transform: translate(1px, -1px);
+		}
 	}
 
+	/* The card's own width, so hovering beside it does nothing; it stays put while the card lifts. */
 	.github-card-wrap {
+		position: relative;
+		width: min(100%, 340px);
+		margin-inline: auto;
 		margin-block: 2.2rem auto;
+	}
+	/*
+	 * The hover zone reaches a little past the card, behind it. The hero tilts
+	 * under a resting pointer, which moved the card's edge out from under it:
+	 * the hover dropped and came back, a flicker along the card's bottom edge.
+	 */
+	.github-card-wrap::after {
+		content: '';
+		position: absolute;
+		inset: -10px;
+		z-index: -1;
 	}
 
 	@media (max-width: 640px) {
 		.github-card-wrap,
 		.github-card,
-		.github-card:hover {
+		.github-card-wrap:hover .github-card {
 			max-width: none;
 			width: 100%;
 			transform: none;
@@ -1235,7 +1286,6 @@
 
 	/* ── Focus ────────────────────────────────────────────────────── */
 	.text-link:focus-visible,
-	.repo-card:focus-visible,
 	.github-card-wrap:focus-visible,
 	.github-card:focus-visible {
 		outline: 2px solid var(--ring);
@@ -1367,9 +1417,7 @@
 			margin-top: 1.2rem;
 		}
 		.scope-card--helps,
-		.scope-card--not,
-		.repo-card,
-		.repo-card:hover {
+		.scope-card--not {
 			transform: none;
 		}
 		.scope-card--helps:hover,
@@ -1378,7 +1426,7 @@
 		}
 		.github-card-wrap,
 		.github-card,
-		.github-card:hover {
+		.github-card-wrap:hover .github-card {
 			transform: none;
 		}
 		.colophon {
@@ -1403,9 +1451,6 @@
 			.step-item,
 			.scope-card,
 			.sheet-no,
-			.repo-card,
-			.repo-clip,
-			.repo-cta,
 			.github-card,
 			.github-fillet,
 			.github-glow,
@@ -1431,13 +1476,10 @@
 		.scope-card--not,
 		.scope-card--not:hover {
 			transform: rotate(-0.6deg);
-		}			.repo-card,
-			.repo-card:hover {
-			transform: rotate(0.3deg);
 		}
 		.github-card-wrap,
 		.github-card,
-		.github-card:hover {
+		.github-card-wrap:hover .github-card {
 			transform: none;
 		}
 	}
