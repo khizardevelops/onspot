@@ -1,5 +1,17 @@
 # Decisions
 
+## Keep the live theme; reject the hardware designs (2026-12-01, R0)
+The maintainer, answering R0 step 1a: "i dont like any of the designs at hardware/ . i prefer the
+current live theme over them all".
+- **No hardware skin is adopted.** Designs A–D (`FlatDraft`, `BakeliteNickel`, `AmpFaceplate`,
+  `LetterpressBrass`) stay rejected; the `ui/` parts keep their current live styling, and the
+  existing tokens (`src/app.css`, `src/relief.css`) remain the look.
+- **`/dev/hardware/` is left in place as a dev-only sheet** until the maintainer asks for it to be
+  removed. It is never mounted by the product layout.
+- **R3's Rune theme port follows this decision**: it ports the existing tokens, not a hardware
+  design. This supersedes the earlier "Maintainer picks a hardware design at `/dev/hardware/`"
+  task in `memory/tasks.md`.
+
 ## Ark UI for every part, neo-svelte removed (2026-11-23, branch `unslop`)
 The plan `docs/prompts/claude_plan_ui_fix.md` approved only a select pilot; the maintainer then said
 "i authorise you for all components, we are shifting to ark ui 100 percent" and "i dont just want to

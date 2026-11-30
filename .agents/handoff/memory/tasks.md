@@ -4,10 +4,9 @@
 - [x] Every part on Ark UI; neo-svelte, its theme provider, bridge and packages removed.
 - [x] About page restored to the maintainer's version; GitHub card bugs fixed.
 - [x] svelte-check 0/0, boundaries, SPDX, coupling, build; bundle −8 KiB gzip.
-- [ ] Maintainer picks a hardware design at `/dev/hardware/` (A–D so far; keep adding until chosen).
-- [ ] Put the chosen skin into `src/lib/components/ui/` (hooks are there: `data-variant`,
-      `data-shape`, `data-pressed`, `data-state`, `[data-part='cap']`, lamp spans), then delete the
-      unchosen designs (keep `/dev/hardware/` as a living sheet of the real `ui/` parts).
+- [x] Maintainer rejected the A–D hardware designs and kept the current live theme (2026-12-01,
+      R0). No skin is ported; `/dev/hardware/` stays as a dev-only sheet until asked to remove it.
+- [ ] Delete `/dev/hardware/` designs if the maintainer asks (kept for now).
 - [ ] About: ask whether to correct "the cloud speech provider you choose" (Groq is the only one).
 - [ ] Check a real phone, Android WebView, WebKitGTK/Safari (Ark and the zoom hook are untested there).
 - [ ] Commit when asked (the tree also holds the unslop and phone-audit work).
