@@ -8,7 +8,8 @@
 - [x] SPIKE-VERDICT.md: framework viable, provisional go for R3 on desktop; macOS/Windows packaging
       + wasm32/WebGPU web pending (D1-D5 for the maintainer).
 - [x] Keep core/shared workspace untouched (I1/I2); gitignore `drivers/rune/target/`; commit + push + PR #9.
-- [ ] Merge PR #9 once checks pass; maintainer go/no-go on SPIKE-VERDICT gates R3+.
+- [x] Merge PR #9 (three checks green on `14c35e9`; merged as `1e5198c`).
+- [ ] Maintainer go/no-go on SPIKE-VERDICT gates R3+ (desktop skeleton); macOS/Windows packaging + wasm32/WebGPU web proof pending.
 
 ## Language tracking L5 dashboard + cadence (2026-12-01, branch `l5/dashboard-cadence`, PR #8)
 - [x] `scripts/language-report.mjs` (`language-report`/`--check`): regenerates

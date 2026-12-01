@@ -9,11 +9,13 @@
   `check_rune_pins.py` (passes). Wrote `SPIKE-VERDICT.md`.
 - **Result.** Rune is viable: builds, renders headlessly, pin recipe works, core untouched. It is
   isolated because Rune needs the 2024 edition + a newer toolchain than onspot's MSRV 1.77.2.
-  Provisional go for R3 on desktop; macOS/Windows packaging + wasm32/WebGPU web pending. PR #9 open.
+  Provisional go for R3 on desktop; macOS/Windows packaging + wasm32/WebGPU web pending.
+  PR #9's three checks passed on `14c35e9` and it merged as `1e5198c`.
 - **Learned.** Rune does not inherit `[patch.crates-io]` from a dependency; the adopting workspace
   must replicate its full list (9 entries, incl. `accesskit_unix`). It must live in its own
   workspace to keep onspot's MSRV/CI green.
-- **Next.** Maintainer go/no-go on the SPIKE-VERDICT gates R3+ (desktop skeleton).
+- **Next.** Maintainer go/no-go on the SPIKE-VERDICT gates R3+ (desktop skeleton); macOS/Windows
+  packaging + wasm32/WebGPU web proof need other hosts.
 
 
 ## 2026-12-01: L5 dashboard + cadence (PR #8)

@@ -1,6 +1,6 @@
 # State
 
-## R2 Rune spike (2026-12-01, branch `r2/rune-spike`, PR #9)
+## R2 Rune spike (2026-12-01, branch `r2/rune-spike`, PR #9 merged as `1e5198c`)
 
 - Built the Plan A R2 spike per the maintainer's note ("build me a Rune app, check your work
   headlessly"). Proved the pre-release Rune framework (github.com/anomalyco/rune) builds and
@@ -15,7 +15,8 @@
 - `SPIKE-VERDICT.md`: framework viable; provisional go for R3 on desktop; D2/D3 (macOS/Windows
   packaging + wasm32/WebGPU web) need other hosts; D1 isolated-workspace decision recorded.
 - `.gitignore` adds `drivers/rune/target/`; the nested 3.7 GB target was deleted (not committed).
-- Committed; PR #9 open (3 checks pending).
+- Committed; PR #9's three checks passed on `14c35e9` and it merged as `1e5198c`. The
+  maintainer's go/no-go on SPIKE-VERDICT gates R3+.
 
 
 ## Language tracking L5 dashboard + cadence (2026-12-01, branch `l5/dashboard-cadence`, PR #8 merged as `2ebb662`)
