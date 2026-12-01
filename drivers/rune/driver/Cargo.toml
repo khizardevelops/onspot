@@ -36,8 +36,13 @@ async-trait = "0.1"
 # Supertonic through the official sherpa-onnx crate, which links the prebuilt
 # release library rather than building sherpa-onnx; rodio (cpal) for the
 # microphone and the speakers; rubato to resample takes to Whisper's 16 kHz.
+#
+# sherpa-onnx links *shared*: its static prebuilt carries onnxruntime's own
+# libstdc++ template code, which clashed with this system's inside one binary
+# (`free(): invalid pointer` in onnxruntime's std::regex at start-up). The
+# shared libraries are copied beside the executable and found by rpath.
 whisper-rs = "0.16"
-sherpa-onnx = "2.0.3"
+sherpa-onnx = { version = "2.0.3", default-features = false, features = ["shared"] }
 rodio = { version = "0.23", default-features = false, features = ["playback", "recording", "mp3", "wav", "vorbis"] }
 hound = "3.5"
 rubato = "0.16"

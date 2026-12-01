@@ -2989,6 +2989,7 @@ dependencies = [
  "onspot-adapter-repo-sql",
  "onspot-app",
  "onspot-bridge",
+ "onspot-domain",
  "onspot-ports",
  "rodio",
  "rubato",
