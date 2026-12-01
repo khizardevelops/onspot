@@ -10,7 +10,9 @@
 - [x] Gates green: `catalog:check`, `catalog:verify`, svelte-check 0/0, `cargo test -p onspot-language`
       (21), build, providers/endpoint/spdx/lint-boundaries, coupling refreshed.
 - [x] Commit `aec1dd2`, push, open PR #5; refresh coupling matrix (`6a50875`) after CI flagged it stale.
-- [ ] Merge PR #5 once all three checks (typescript re-run, bridge, rust) pass; update handoff, then L3.
+- [x] Fix rustfmt on the new binary (`4d6d3e1`); all three checks green on `e6c6ba7`; merged as `a5f3c8e`.
+- [ ] L3: surface the offline verdict in the product (`offline_readiness` + a bridge command, badge on
+      Processing/Language rows; Persian blocked).
 
 ## Language tracking L1 truth gates (2026-12-01, branch `l1/truth-gates`)
 - [x] Add `scripts/verify-language-catalog.mjs` + `catalog:verify`: evidence paths, hashes,

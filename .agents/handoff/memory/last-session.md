@@ -1,5 +1,26 @@
 # Last Session
 
+## 2026-12-01: L2 catalog-driven registry (merged `a5f3c8e`)
+
+- **Ask.** Continue the dual plan: make the TypeScript registry catalog-driven (L2) without
+  demoting or hiding the 35 languages. Also the data partition was 96% full.
+- **How.** Added a Rust `export-language-catalog` binary and exposed `legacy_catalog_json()`;
+  new `scripts/generate-language-catalog.mjs` (`catalog:export`/`catalog:check`) regenerates
+  `catalog.generated.ts` and the legacy `languages.json` from the crate. `index.ts`/`voices.ts`
+  re-export the generated data; `support.ts` uses generated cloud-language sets; `OFFERED_LANGUAGES`
+  is approval-gated with an empty explicit dev opt-in list. For disk: moved `dev-cache` (25G) to
+  `/opt/onspot-dev-cache` (symlink at the old path; updated `android.local.env` + `build.sh`) and
+  deleted the workspace `target/` (32G).
+- **Result.** All 35 stay offered (override honored). Gates green; two CI fixes (stale coupling
+  matrix; rustfmt on the new binary). PR #5's three checks passed on `e6c6ba7` and merged as
+  `a5f3c8e`. `/mnt/data` went from 96% (5.2G free) to 43% (61G free).
+- **Learned.** CI runs `coupling-audit.mjs --check` and `cargo fmt -- --check`, so a change to
+  coupling counts or a new non-fmt-clean file needs the matrix refreshed and rustfmt run locally
+  before the PR. rustup/cargo embed absolute paths in their caches, so a symlink (not a bare move)
+  is the safe way to relocate `dev-cache`.
+- **Next.** L3: surface the offline verdict in the product (`offline_readiness` + a bridge command,
+  badge on Processing/Language rows; Persian surfaces as blocked for local STT).
+
 ## 2026-12-01: L1 truth gates
 
 - **Ask.** Continue the whole dual plan; keep all 35 languages selectable (no demotion) while

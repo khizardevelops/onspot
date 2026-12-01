@@ -1,6 +1,6 @@
 # State
 
-## Language tracking L2 catalog-driven registry (2026-12-01, branch `l2/catalog-driven-registry`, PR #5)
+## Language tracking L2 catalog-driven registry (2026-12-01, branch `l2/catalog-driven-registry`, PR #5 merged as `a5f3c8e`)
 
 - The TypeScript language registry is now generated from the Rust core
   (`crates/onspot-language/assets/catalog.json`) — the driver no longer hand-writes capability
@@ -20,8 +20,9 @@
   (482), `lint:boundaries`, coupling refreshed. Committed `aec1dd2`; coupling matrix refresh
   `6a50875`; PR #5 open.
 - **CI note:** the first PR #5 typescript run failed only because the coupling matrix was stale
-  (CI runs `coupling-audit.mjs --check`); refreshed via `bun run audit:coupling` and pushed as
-  `6a50875`. typescript re-run in flight; bridge/rust pending.
+  (CI runs `coupling-audit.mjs --check`); refreshed via `bun run audit:coupling`. The rust run
+  failed only on `cargo fmt` (the new binary lacked a trailing newline); fixed by `cargo fmt --all`.
+  All three checks then passed on `e6c6ba7` and PR #5 merged as `a5f3c8e`.
 - The maintainer's uncommitted Plan A note (`onspot-rune-ui-master-plan.md`) and its `~` backup
   were kept out of the commits.
 
