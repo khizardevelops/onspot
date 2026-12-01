@@ -1,0 +1,2581 @@
+{
+  "accessibility": {
+    "bounds": [
+      0.0,
+      0.0,
+      960.0,
+      680.0
+    ],
+    "children": [
+      {
+        "bounds": [
+          0.0,
+          0.0,
+          960.0,
+          680.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              0.0,
+              0.0,
+              960.0,
+              680.0
+            ],
+            "children": [
+              {
+                "bounds": [
+                  0.0,
+                  0.0,
+                  200.0,
+                  680.0
+                ],
+                "children": [
+                  {
+                    "bounds": [
+                      0.0,
+                      0.0,
+                      200.0,
+                      52.0
+                    ],
+                    "key": "wordmark",
+                    "name": "onspot",
+                    "role": "label"
+                  },
+                  {
+                    "bounds": [
+                      0.0,
+                      52.0,
+                      200.0,
+                      680.0
+                    ],
+                    "children": [
+                      {
+                        "actions": [
+                          "scroll-up",
+                          "scroll-down",
+                          "set-scroll-offset"
+                        ],
+                        "bounds": [
+                          0.0,
+                          52.0,
+                          200.0,
+                          680.0
+                        ],
+                        "children": [
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              0.0,
+                              52.0,
+                              200.0,
+                              120.0
+                            ],
+                            "children": [
+                              {
+                                "actions": [
+                                  "click",
+                                  "focus",
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  8.0,
+                                  52.0,
+                                  184.0,
+                                  28.0
+                                ],
+                                "key": "screen-settings",
+                                "name": "Settings",
+                                "role": "list-item",
+                                "states": [
+                                  "unselected"
+                                ]
+                              },
+                              {
+                                "actions": [
+                                  "click",
+                                  "focus",
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  8.0,
+                                  80.0,
+                                  184.0,
+                                  28.0
+                                ],
+                                "key": "screen-history",
+                                "name": "History",
+                                "role": "list-item",
+                                "states": [
+                                  "unselected"
+                                ]
+                              },
+                              {
+                                "actions": [
+                                  "click",
+                                  "focus",
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  8.0,
+                                  108.0,
+                                  184.0,
+                                  28.0
+                                ],
+                                "key": "screen-insights",
+                                "name": "Insights",
+                                "role": "list-item",
+                                "states": [
+                                  "selected"
+                                ]
+                              },
+                              {
+                                "actions": [
+                                  "click",
+                                  "focus",
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  8.0,
+                                  136.0,
+                                  184.0,
+                                  28.0
+                                ],
+                                "key": "screen-about",
+                                "name": "About",
+                                "role": "list-item",
+                                "states": [
+                                  "unselected"
+                                ]
+                              }
+                            ],
+                            "key": "sidebar-list",
+                            "name": "Screens",
+                            "role": "list"
+                          }
+                        ],
+                        "key": "sidebar-scroll",
+                        "role": "scroll-view",
+                        "scroll": [
+                          0.0,
+                          0.0,
+                          0.0
+                        ],
+                        "states": [
+                          "clips"
+                        ]
+                      }
+                    ],
+                    "key": "sidebar",
+                    "role": "group"
+                  }
+                ],
+                "key": "sidebar",
+                "role": "group"
+              },
+              {
+                "bounds": [
+                  200.0,
+                  0.0,
+                  760.0,
+                  680.0
+                ],
+                "children": [
+                  {
+                    "actions": [
+                      "scroll-up",
+                      "scroll-down",
+                      "set-scroll-offset"
+                    ],
+                    "bounds": [
+                      200.0,
+                      0.0,
+                      760.0,
+                      680.0
+                    ],
+                    "children": [
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          228.0,
+                          28.0,
+                          704.0,
+                          405.0
+                        ],
+                        "children": [
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              228.0,
+                              28.0,
+                              704.0,
+                              32.0
+                            ],
+                            "key": "title",
+                            "name": "Insights",
+                            "role": "heading"
+                          },
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              228.0,
+                              92.0,
+                              704.0,
+                              80.0
+                            ],
+                            "children": [
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  228.0,
+                                  92.0,
+                                  131.2,
+                                  80.0
+                                ],
+                                "children": [
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      244.0,
+                                      108.0,
+                                      99.2,
+                                      30.0
+                                    ],
+                                    "key": "figure",
+                                    "name": "3",
+                                    "role": "label"
+                                  },
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      244.0,
+                                      140.0,
+                                      99.2,
+                                      16.0
+                                    ],
+                                    "key": "label",
+                                    "name": "Sessions",
+                                    "role": "label"
+                                  }
+                                ],
+                                "key": "sessions",
+                                "role": "group"
+                              },
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  371.2,
+                                  92.0,
+                                  131.2,
+                                  80.0
+                                ],
+                                "children": [
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      387.2,
+                                      108.0,
+                                      99.2,
+                                      30.0
+                                    ],
+                                    "key": "figure",
+                                    "name": "6",
+                                    "role": "label"
+                                  },
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      387.2,
+                                      140.0,
+                                      99.2,
+                                      16.0
+                                    ],
+                                    "key": "label",
+                                    "name": "Takes",
+                                    "role": "label"
+                                  }
+                                ],
+                                "key": "takes",
+                                "role": "group"
+                              },
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  514.4,
+                                  92.0,
+                                  131.2,
+                                  80.0
+                                ],
+                                "children": [
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      530.4,
+                                      108.0,
+                                      99.2,
+                                      30.0
+                                    ],
+                                    "key": "figure",
+                                    "name": "412",
+                                    "role": "label"
+                                  },
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      530.4,
+                                      140.0,
+                                      99.2,
+                                      16.0
+                                    ],
+                                    "key": "label",
+                                    "name": "Words spoken",
+                                    "role": "label"
+                                  }
+                                ],
+                                "key": "words",
+                                "role": "group"
+                              },
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  657.6,
+                                  92.0,
+                                  131.2,
+                                  80.0
+                                ],
+                                "children": [
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      673.6,
+                                      108.0,
+                                      99.2,
+                                      30.0
+                                    ],
+                                    "key": "figure",
+                                    "name": "5 min",
+                                    "role": "label"
+                                  },
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      673.6,
+                                      140.0,
+                                      99.2,
+                                      16.0
+                                    ],
+                                    "key": "label",
+                                    "name": "Speaking time",
+                                    "role": "label"
+                                  }
+                                ],
+                                "key": "speaking",
+                                "role": "group"
+                              },
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  800.8,
+                                  92.0,
+                                  131.2,
+                                  80.0
+                                ],
+                                "children": [
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      816.8,
+                                      108.0,
+                                      99.2,
+                                      30.0
+                                    ],
+                                    "key": "figure",
+                                    "name": "12",
+                                    "role": "label"
+                                  },
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      816.8,
+                                      140.0,
+                                      99.2,
+                                      16.0
+                                    ],
+                                    "key": "label",
+                                    "name": "Corrections",
+                                    "role": "label"
+                                  }
+                                ],
+                                "key": "corrections",
+                                "role": "group"
+                              }
+                            ],
+                            "key": "totals",
+                            "role": "group"
+                          },
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              228.0,
+                              204.0,
+                              704.0,
+                              78.0
+                            ],
+                            "children": [
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  228.0,
+                                  204.0,
+                                  704.0,
+                                  20.0
+                                ],
+                                "key": "heading",
+                                "name": "Register and fillers",
+                                "role": "heading"
+                              },
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  228.0,
+                                  234.0,
+                                  704.0,
+                                  48.0
+                                ],
+                                "children": [
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      244.0,
+                                      238.0,
+                                      672.0,
+                                      40.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          244.0,
+                                          238.0,
+                                          672.0,
+                                          40.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              244.0,
+                                              248.0,
+                                              672.0,
+                                              20.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  244.0,
+                                                  248.0,
+                                                  16.8,
+                                                  20.0
+                                                ],
+                                                "key": "count",
+                                                "name": "3×",
+                                                "role": "label"
+                                              },
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  270.8,
+                                                  248.0,
+                                                  610.1,
+                                                  20.0
+                                                ],
+                                                "key": "label",
+                                                "name": "Filler “euh” between clauses",
+                                                "role": "label"
+                                              },
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  891.0,
+                                                  250.0,
+                                                  25.1,
+                                                  16.0
+                                                ],
+                                                "key": "category",
+                                                "name": "Filler",
+                                                "role": "label"
+                                              }
+                                            ],
+                                            "key": "heading",
+                                            "role": "group"
+                                          }
+                                        ],
+                                        "key": "pattern-filler|euh",
+                                        "name": "Filler “euh” between clauses, 3 times",
+                                        "role": "group"
+                                      }
+                                    ],
+                                    "key": "rows",
+                                    "role": "group"
+                                  }
+                                ],
+                                "key": "sheet",
+                                "role": "group"
+                              }
+                            ],
+                            "key": "habits",
+                            "role": "group"
+                          },
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              228.0,
+                              314.0,
+                              704.0,
+                              119.0
+                            ],
+                            "children": [
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  228.0,
+                                  314.0,
+                                  704.0,
+                                  20.0
+                                ],
+                                "key": "heading",
+                                "name": "Grammar",
+                                "role": "heading"
+                              },
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  228.0,
+                                  344.0,
+                                  704.0,
+                                  89.0
+                                ],
+                                "children": [
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      244.0,
+                                      348.0,
+                                      672.0,
+                                      81.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          244.0,
+                                          348.0,
+                                          672.0,
+                                          40.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              244.0,
+                                              358.0,
+                                              672.0,
+                                              20.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  244.0,
+                                                  358.0,
+                                                  17.2,
+                                                  20.0
+                                                ],
+                                                "key": "count",
+                                                "name": "4×",
+                                                "role": "label"
+                                              },
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  271.2,
+                                                  358.0,
+                                                  644.8,
+                                                  20.0
+                                                ],
+                                                "key": "label",
+                                                "name": "Past participle agreement with être",
+                                                "role": "label"
+                                              }
+                                            ],
+                                            "key": "heading",
+                                            "role": "group"
+                                          }
+                                        ],
+                                        "key": "pattern-grammar|agreement",
+                                        "name": "Past participle agreement with être, 4 times",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          244.0,
+                                          389.0,
+                                          672.0,
+                                          40.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              244.0,
+                                              399.0,
+                                              672.0,
+                                              20.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  244.0,
+                                                  399.0,
+                                                  16.7,
+                                                  20.0
+                                                ],
+                                                "key": "count",
+                                                "name": "2×",
+                                                "role": "label"
+                                              },
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  270.7,
+                                                  399.0,
+                                                  645.3,
+                                                  20.0
+                                                ],
+                                                "key": "label",
+                                                "name": "Subjunctive after “il faut que”",
+                                                "role": "label"
+                                              }
+                                            ],
+                                            "key": "heading",
+                                            "role": "group"
+                                          }
+                                        ],
+                                        "key": "pattern-grammar|subjunctive",
+                                        "name": "Subjunctive after “il faut que”, 2 times",
+                                        "role": "group"
+                                      }
+                                    ],
+                                    "key": "rows",
+                                    "role": "group"
+                                  }
+                                ],
+                                "key": "sheet",
+                                "role": "group"
+                              }
+                            ],
+                            "key": "grammar",
+                            "role": "group"
+                          }
+                        ],
+                        "key": "column",
+                        "role": "group"
+                      }
+                    ],
+                    "key": "insights",
+                    "role": "scroll-view",
+                    "scroll": [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "states": [
+                      "clips"
+                    ]
+                  }
+                ],
+                "key": "content",
+                "role": "group"
+              }
+            ],
+            "key": "frame",
+            "role": "group"
+          }
+        ],
+        "key": "kit-root",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "role": "status",
+        "states": [
+          "live-polite"
+        ]
+      }
+    ],
+    "name": "onspot",
+    "role": "window"
+  },
+  "anim_t": 0.0,
+  "animating": false,
+  "dark_system": false,
+  "elements": [
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "kit-root",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        960.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#efeae0ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "frame",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        960.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#e9e3d6ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sidebar",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        200.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "wordmark",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/wordmark",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        200.0,
+        52.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "onspot",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 17.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sidebar",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        52.0,
+        200.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sidebar-scroll",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        52.0,
+        200.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sidebar-list",
+      "label": "Screens",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        52.0,
+        200.0,
+        120.0
+      ],
+      "role": "list",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "screen-settings",
+      "label": "Settings",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-settings",
+      "radius": 6.0,
+      "rect": [
+        8.0,
+        52.0,
+        184.0,
+        28.0
+      ],
+      "role": "listitem",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-settings/label",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        56.0,
+        168.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Settings",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "screen-history",
+      "label": "History",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-history",
+      "radius": 6.0,
+      "rect": [
+        8.0,
+        80.0,
+        184.0,
+        28.0
+      ],
+      "role": "listitem",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-history/label",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        84.0,
+        168.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "History",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#221f1a14",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "itemSelected": true,
+      "key": "screen-insights",
+      "label": "Insights",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-insights",
+      "radius": 6.0,
+      "rect": [
+        8.0,
+        108.0,
+        184.0,
+        28.0
+      ],
+      "role": "listitem",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-insights/label",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        112.0,
+        168.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Insights",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "screen-about",
+      "label": "About",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-about",
+      "radius": 6.0,
+      "rect": [
+        8.0,
+        136.0,
+        184.0,
+        28.0
+      ],
+      "role": "listitem",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-about/label",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        140.0,
+        168.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "About",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "content",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content",
+      "radius": 0.0,
+      "rect": [
+        200.0,
+        0.0,
+        760.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "insights",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights",
+      "radius": 0.0,
+      "rect": [
+        200.0,
+        0.0,
+        760.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "column",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column",
+      "radius": 0.0,
+      "rect": [
+        228.0,
+        28.0,
+        704.0,
+        405.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/title",
+      "radius": 0.0,
+      "rect": [
+        228.0,
+        28.0,
+        704.0,
+        32.0
+      ],
+      "role": "heading",
+      "scale": 1.0,
+      "text": "Insights",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 32.0,
+        "size": 26.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "totals",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/totals",
+      "radius": 0.0,
+      "rect": [
+        228.0,
+        92.0,
+        704.0,
+        80.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#7864462b",
+      "fill": "#fffcf7ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sessions",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/totals/sessions",
+      "radius": 8.0,
+      "rect": [
+        228.0,
+        92.0,
+        131.2,
+        80.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#ffffffb3",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#46371e29",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 4.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -2.0,
+          "x": 0.0,
+          "y": 2.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "figure",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/totals/sessions/figure",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        108.0,
+        99.2,
+        30.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "3",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 30.0,
+        "size": 24.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/totals/sessions/label",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        140.0,
+        99.2,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Sessions",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#7864462b",
+      "fill": "#fffcf7ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "takes",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/totals/takes",
+      "radius": 8.0,
+      "rect": [
+        371.2,
+        92.0,
+        131.2,
+        80.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#ffffffb3",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#46371e29",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 4.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -2.0,
+          "x": 0.0,
+          "y": 2.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "figure",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/totals/takes/figure",
+      "radius": 0.0,
+      "rect": [
+        387.2,
+        108.0,
+        99.2,
+        30.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "6",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 30.0,
+        "size": 24.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/totals/takes/label",
+      "radius": 0.0,
+      "rect": [
+        387.2,
+        140.0,
+        99.2,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Takes",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#7864462b",
+      "fill": "#fffcf7ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "words",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/totals/words",
+      "radius": 8.0,
+      "rect": [
+        514.41,
+        92.0,
+        131.2,
+        80.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#ffffffb3",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#46371e29",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 4.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -2.0,
+          "x": 0.0,
+          "y": 2.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "figure",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/totals/words/figure",
+      "radius": 0.0,
+      "rect": [
+        530.41,
+        108.0,
+        99.2,
+        30.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "412",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 30.0,
+        "size": 24.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/totals/words/label",
+      "radius": 0.0,
+      "rect": [
+        530.41,
+        140.0,
+        99.2,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Words spoken",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#7864462b",
+      "fill": "#fffcf7ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "speaking",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/totals/speaking",
+      "radius": 8.0,
+      "rect": [
+        657.59,
+        92.0,
+        131.2,
+        80.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#ffffffb3",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#46371e29",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 4.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -2.0,
+          "x": 0.0,
+          "y": 2.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "figure",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/totals/speaking/figure",
+      "radius": 0.0,
+      "rect": [
+        673.59,
+        108.0,
+        99.2,
+        30.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "5 min",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 30.0,
+        "size": 24.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/totals/speaking/label",
+      "radius": 0.0,
+      "rect": [
+        673.59,
+        140.0,
+        99.2,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Speaking time",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#7864462b",
+      "fill": "#fffcf7ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "corrections",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/totals/corrections",
+      "radius": 8.0,
+      "rect": [
+        800.8,
+        92.0,
+        131.2,
+        80.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#ffffffb3",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#46371e29",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 4.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -2.0,
+          "x": 0.0,
+          "y": 2.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "figure",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/totals/corrections/figure",
+      "radius": 0.0,
+      "rect": [
+        816.8,
+        108.0,
+        99.2,
+        30.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "12",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 30.0,
+        "size": 24.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/totals/corrections/label",
+      "radius": 0.0,
+      "rect": [
+        816.8,
+        140.0,
+        99.2,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Corrections",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "habits",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/habits",
+      "radius": 0.0,
+      "rect": [
+        228.0,
+        204.0,
+        704.0,
+        78.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "heading",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/habits/heading",
+      "radius": 0.0,
+      "rect": [
+        228.0,
+        204.0,
+        704.0,
+        20.0
+      ],
+      "role": "heading",
+      "scale": 1.0,
+      "text": "Register and fillers",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 15.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#7864462b",
+      "fill": "#fffcf7ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sheet",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/habits/sheet",
+      "radius": 8.0,
+      "rect": [
+        228.0,
+        234.0,
+        704.0,
+        48.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#ffffffb3",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#46371e29",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 4.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -2.0,
+          "x": 0.0,
+          "y": 2.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "rows",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/habits/sheet/rows",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        238.0,
+        672.0,
+        40.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pattern-filler|euh",
+      "label": "Filler “euh” between clauses, 3 times",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/habits/sheet/rows/pattern-filler|euh",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        238.0,
+        672.0,
+        40.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "heading",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/habits/sheet/rows/pattern-filler|euh/heading",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        248.0,
+        672.0,
+        20.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "count",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/habits/sheet/rows/pattern-filler|euh/heading/count",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        248.0,
+        16.83,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "3×",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/habits/sheet/rows/pattern-filler|euh/heading/label",
+      "radius": 0.0,
+      "rect": [
+        270.83,
+        248.0,
+        610.13,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Filler “euh” between clauses",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "category",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/habits/sheet/rows/pattern-filler|euh/heading/category",
+      "radius": 0.0,
+      "rect": [
+        890.95,
+        250.0,
+        25.05,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Filler",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "grammar",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/grammar",
+      "radius": 0.0,
+      "rect": [
+        228.0,
+        314.0,
+        704.0,
+        119.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "heading",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/grammar/heading",
+      "radius": 0.0,
+      "rect": [
+        228.0,
+        314.0,
+        704.0,
+        20.0
+      ],
+      "role": "heading",
+      "scale": 1.0,
+      "text": "Grammar",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 15.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#7864462b",
+      "fill": "#fffcf7ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sheet",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/grammar/sheet",
+      "radius": 8.0,
+      "rect": [
+        228.0,
+        344.0,
+        704.0,
+        89.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#ffffffb3",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#46371e29",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 4.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -2.0,
+          "x": 0.0,
+          "y": 2.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "rows",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/grammar/sheet/rows",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        348.0,
+        672.0,
+        81.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pattern-grammar|agreement",
+      "label": "Past participle agreement with être, 4 times",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/grammar/sheet/rows/pattern-grammar|agreement",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        348.0,
+        672.0,
+        40.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "heading",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/grammar/sheet/rows/pattern-grammar|agreement/heading",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        358.0,
+        672.0,
+        20.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "count",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/grammar/sheet/rows/pattern-grammar|agreement/heading/count",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        358.0,
+        17.22,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "4×",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/grammar/sheet/rows/pattern-grammar|agreement/heading/label",
+      "radius": 0.0,
+      "rect": [
+        271.22,
+        358.0,
+        644.78,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Past participle agreement with être",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#7864462b",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "rule-0",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/grammar/sheet/rows/rule-0",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        388.0,
+        672.0,
+        1.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pattern-grammar|subjunctive",
+      "label": "Subjunctive after “il faut que”, 2 times",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/grammar/sheet/rows/pattern-grammar|subjunctive",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        389.0,
+        672.0,
+        40.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "heading",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/grammar/sheet/rows/pattern-grammar|subjunctive/heading",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        399.0,
+        672.0,
+        20.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "count",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/grammar/sheet/rows/pattern-grammar|subjunctive/heading/count",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        399.0,
+        16.69,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "2×",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/insights/column/grammar/sheet/rows/pattern-grammar|subjunctive/heading/label",
+      "radius": 0.0,
+      "rect": [
+        270.69,
+        399.0,
+        645.31,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Subjunctive after “il faut que”",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    }
+  ],
+  "reduced_motion": false,
+  "scale": 1.0,
+  "t": 0.0,
+  "time_scale": 1.0,
+  "title": "onspot",
+  "viewport": [
+    960.0,
+    680.0
+  ],
+  "warnings": []
+}
