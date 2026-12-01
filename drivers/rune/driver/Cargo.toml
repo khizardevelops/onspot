@@ -2,9 +2,30 @@
 
 [package]
 name = "onspot-rune-driver"
-version.workspace = true
+# onspot's product version (package.json, tauri.conf.json): the About screen
+# and the core's `app_version` read it.
+version = "0.2.4"
 edition.workspace = true
 license.workspace = true
 
+# The native desktop entry. The wasm entry (`src/bin/web.rs`, R5) joins it later.
+[[bin]]
+name = "onspot-rune"
+path = "src/bin/desktop.rs"
+
 [dependencies]
 rune = { workspace = true }
+rune-kit = { workspace = true }
+
+# The core reached in-process (I2): the bridge dispatcher, the ports traits the
+# host implements, and the native SQL adapter. No Tauri, no webview, no IPC.
+onspot-app = { path = "../../../crates/onspot-app" }
+onspot-bridge = { path = "../../../bindings/onspot-bridge" }
+onspot-ports = { path = "../../../crates/onspot-ports" }
+onspot-adapter-repo-sql = { path = "../../../crates/adapters/repo-sql" }
+
+# The per-OS config folder the Tauri app keeps `onspot.db` in.
+dirs = "7"
+futures = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

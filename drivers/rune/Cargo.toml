@@ -19,11 +19,12 @@ members = ["driver"]
 # migration in .agents/handoff/memory/decisions.md.
 [workspace.package]
 edition = "2024"
-version = "0.1.0"
 license = "AGPL-3.0-or-later"
 
 [workspace.dependencies]
 rune = { git = "https://github.com/anomalyco/rune.git", rev = "71add23e500d76f4fc62802b5b8203ed111c6c03" }
+# Rune's component kit (Select, Switch, Sidebar, ...) at the same rev; no syntax highlighter.
+rune-kit = { git = "https://github.com/anomalyco/rune.git", rev = "71add23e500d76f4fc62802b5b8203ed111c6c03", default-features = false }
 
 # Cargo does not inherit [patch.crates-io] from a dependency, so the adopting
 # workspace must patch Rune's list at the same rev (README "Add it"). Rune's

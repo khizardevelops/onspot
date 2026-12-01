@@ -25,7 +25,7 @@ before committing to the R3+ port (`desktop+web-rune-ui/onspot-rune-ui-master-pl
 | D2 | This environment is **Linux-only**. The macOS + Windows window/installer proof, and the wasm32/WebGPU browser proof, are not run here. | A maintainer or CI runner on macOS/Windows/WebGPU must verify those before R3. |
 | D3 | Packaging (installer per OS) is unproven here (Linux AppImage/deb could be adapted; macOS DMG / Windows NSIS need those hosts). | Pick the packaging toolchain per the plan (R2 task 3) and prove it on each OS. |
 | D4 | The snapshot CI diff needs a runner that can re-render the driver. This is a nested workspace with a newer toolchain than the shared CI. | Decide whether CI gets a dedicated Rune job or snapshots are maintainer-checked locally for now. |
-| D5 | Element-tree (`--tree`) capture is available but the tree dump wasn't committed in the spike; PNG is the primary I6 artifact. | Add tree dumps alongside PNGs when real screens land in R3+. |
+| D5 | Element-tree (`--tree`) capture is available but the tree dump wasn't committed in the spike; PNG is the primary I6 artifact. | **Done in R3:** `snapshots.sh` writes a PNG and a tree per scene; `--check` compares the trees. |
 
 ## Go / no-go
 

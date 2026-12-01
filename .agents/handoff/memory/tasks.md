@@ -1,5 +1,22 @@
 # Tasks
 
+## R3 Rune desktop skeleton (2026-12-01, branch `r3/rune-desktop-skeleton`)
+- [x] Boot the core in-process (`core_host`): same `onspot.db` as the Tauri app, `--db`/`ONSPOT_DB`,
+      in-memory when headless; core on its own thread, `EventSink` → replies → `poll`.
+- [x] Theme: app.css colours/radii + relief.css shadows → rune-kit `Kit` + `Desk`.
+- [x] Error-code → copy table (`copy.rs`); boot failure page; write-failure notice (Escape dismisses).
+- [x] Settings slice: Language rows, Processing modes + offline badge, Reminders.
+- [x] History (list + search), Insights (totals, two pattern groups, red pen), About.
+- [x] Keyboard: sidebar, Ctrl/Cmd+1–4, Escape; text field + IME composition tested.
+- [x] Snapshots for every scene (`snapshots.sh`, `--check` stable); 25 tests; clippy/fmt/pins green.
+- [x] Interop gate on a copy of the real DB (Rune → CLI and CLI → Rune), live window clean.
+- [ ] Commit, push, open the R3 PR; merge when CI is green.
+- [ ] Remaining Settings rows: setup section, zoom, text size, voice pickers, API keys (keyring),
+      usage tab, data tab (export/restore/sync). Some need R4 pieces (secrets, downloads).
+- [ ] Insights pattern detail (every occurrence, take numbers); History open/rename/delete (R4).
+- [ ] Motion tokens (`--motion-*`) into the `Kit`; a CI job for `snapshots.sh --check` (SPIKE D4).
+- [ ] R1 (desktop speech ports) was never run; R4's practice loop needs it first.
+
 ## R2 Rune spike (2026-12-01, branch `r2/rune-spike`, PR #9)
 - [x] Pin RUNE_REV (`71add23e`) + Rune's `[patch.crates-io]` (9 entries incl. accesskit_unix) in an
       isolated `drivers/rune/` workspace (own rust-toolchain 1.99.1); `check_rune_pins.py` passes.

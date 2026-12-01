@@ -1,5 +1,24 @@
 # Decisions
 
+## R3 Rune driver shape (2026-12-01, branch `r3/rune-desktop-skeleton`)
+- **`src/core_host/`, not `src/core.rs`.** The plan's name would shadow Rust's `core` crate inside
+  the driver; the folder holds `database`, `reads` and `worker`.
+- **The core runs on its own thread.** Rune forbids file I/O on the UI thread during frames and
+  every command may touch SQLite. Requests are answered in order (a settings write is never dropped
+  for a newer one, unlike `rune::Latest`); boot reads only settings and the language list.
+- **Same database as the Tauri app.** `<config dir>/app.onspot.desktop/onspot.db` via `dirs`, as the
+  CLI resolves it; `--db`/`ONSPOT_DB` override. Headless runs default to an in-memory DB so
+  snapshots and scripts never touch a learner's file.
+- **rune-kit for every control** (Sidebar, Select, SegmentedControl, Switch, TextInput, Button), at
+  the same `RUNE_REV`, `default-features = false`. The study-desk look comes from a `Kit` built with
+  `Kit::from_palette_focus` and overrides, plus a driver `Desk` for sheets and relief shadows.
+- **Typed reads over bridge JSON.** Where the core type deserialises (`AppSettings`, `Catalog`,
+  `InsightsData`, `OfflineReadiness`) the driver decodes it; `history.list` gets a private mirror.
+- **Support groups are mirrored, not shared.** `languages.rs` copies the Svelte
+  `languageSupportTier`; moving it into `onspot-language` for both drivers is a follow-up.
+- **Driver version = product version** (0.2.4), set in `drivers/rune/driver/Cargo.toml`; no
+  version-sync script exists, so a release bump must touch it too.
+
 ## L1 truth gates without demotion (2026-12-01, branch `l1/truth-gates`)
 The plan's L1 gate says the 32 generated "approved" languages must be honestly demoted to
 `candidate`, and the 2026-12-01 decision above says all 35 stay selectable with approvals and
