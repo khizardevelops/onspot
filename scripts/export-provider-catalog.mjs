@@ -3,7 +3,7 @@
 
 /**
  * Writes the TypeScript LLM provider/model catalog as the core's checked-in
- * JSON, mirroring `scripts/export-language-catalog.mjs`.
+ * JSON, mirroring `scripts/generate-language-catalog.mjs`.
  *
  * Pass `--check` to verify the checked-in file without writing: the parity
  * gate fails when the Rust catalog and the TypeScript registry have drifted.
