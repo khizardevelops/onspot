@@ -41,7 +41,9 @@
 		"endpoint:check": "bun scripts/check-endpoint-parity.mjs --check",
 		"test:readiness": "bun scripts/readiness-browser-check.mjs",
 		"llm:eval": "bun scripts/eval-language-llm.mjs",
-		"llm:record": "bun scripts/record-language-llm-decisions.mjs"
+		"llm:record": "bun scripts/record-language-llm-decisions.mjs",
+		"language-report": "bun scripts/language-report.mjs",
+		"language-report:check": "bun scripts/language-report.mjs --check"
 	},
 	"dependencies": {
 		"@ark-ui/svelte": "^5.25.1",

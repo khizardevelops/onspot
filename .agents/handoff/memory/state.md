@@ -1,4 +1,21 @@
-# State
+ate
+
+## Language tracking L5 dashboard + cadence (2026-12-01, branch `l5/dashboard-cadence`, PR #8)
+
+- `scripts/language-report.mjs` (`language-report` / `--check`): regenerates
+  `docs/generated/language-support.md` — the matrix of all 35 languages (tier, local STT,
+  read-back, LLM decision, voice count) — from `catalog.json` plus the expanded `languages.json`
+  for accurate default-voice and voice counts. Includes a maintainer-ritual note. `--check` gates
+  staleness in CI.
+- `.github/workflows/language-report.yml` (`report` check): on PRs touching the catalog it runs
+  the dashboard as a gate and posts a comment; on push to main it regenerates the dashboard and
+  commits any drift back.
+- `plan.rs`: the `u32` byte clamp is now documented (4.29 GiB per-part cap; widen to `u64` with the
+  driver's `number` fields if a part approaches it).
+- Coverage invariants already replaced the snapshot tripwire (L1); `requestedLanguage`'s forced
+  `local: true` was removed in L2.
+- Gate met: `docs/generated/language-support.md` is the maintained dashboard; hand-written lists
+  are gone. Committed; PR #8 open (4 checks: typescript, report, bridge, rust pending).
 
 ## Language tracking L4 per-language LLM decisions (2026-12-01, branch `l4/llm-decisions`, PR #7 merged as `a64d183`)
 
