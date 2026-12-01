@@ -73,8 +73,11 @@ pub struct LanguagePlanInput {
     pub cached_assets: Vec<String>,
 }
 
-/// The bridge and serde-wasm-bindgen turn `u64` into a JS `bigint`; byte
-/// counts stay `u32` on the wire, which covers every approved download.
+/// The bridge and serde-wasm-bindgen turn `u64` into a JS `bigint`, so byte
+/// counts cross the wire as `u32` (a per-part cap of 4.29 GiB). Every approved
+/// download is well under that; the largest shared model (the Supertonic voice
+/// pack) is ~145 MB. If a part ever approaches the cap, widen `PendingBytes`
+/// to `u64` and the driver's matching `number` fields together.
 fn clamp_bytes(value: u64) -> u32 {
     value.min(u32::MAX as u64) as u32
 }
