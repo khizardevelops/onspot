@@ -569,6 +569,57 @@ export function isCandidate(language: LanguageDefinition): boolean {
 	return language.approval.status !== 'approved';
 }
 
+/** How much of a language's speech loop is available without a cloud provider. */
+export type LanguageSupportTier = 'full' | 'hybrid' | 'online';
+
+/** The dropdown sections, in the order they are shown. */
+export const LANGUAGE_SUPPORT_GROUPS = [
+	{
+		id: 'full',
+		label: 'Full support',
+		description: 'Reviewed recognition and voices; the whole loop works offline.'
+	},
+	{
+		id: 'hybrid',
+		label: 'Offline + online support',
+		description: 'On-device models are available; some reviews are still pending.'
+	},
+	{
+		id: 'online',
+		label: 'Only online support',
+		description: 'Recognition and correction need a cloud provider; read-back may still be on this device.'
+	}
+] as const satisfies readonly { id: LanguageSupportTier; label: string; description: string }[];
+
+/**
+ * The support tier is a classification, not an entitlement: every language
+ * here stays selectable. It only says how much of the loop is reviewed and
+ * available on the device today.
+ */
+export function languageSupportTier(language: LanguageDefinition): LanguageSupportTier {
+	const languageApproved = language.approval.status === 'approved';
+	const sttApproved = language.stt.approval.status === 'approved';
+	const defaultVoice = VOICES_BY_LANGUAGE[language.id]?.find(
+		(voice) => voice.id === language.defaultVoice
+	);
+	const voiceApproved = defaultVoice?.approval.status === 'approved';
+	const fullyLocal = language.local.stt && language.local.tts && language.local.correction;
+	if (fullyLocal && languageApproved && sttApproved && voiceApproved) return 'full';
+	if (language.local.stt) return 'hybrid';
+	return 'online';
+}
+
+/** The dropdown group label for a language, or an empty string for an unknown tier. */
+export function languageSupportGroup(language: LanguageDefinition): string {
+	const tier = languageSupportTier(language);
+	return LANGUAGE_SUPPORT_GROUPS.find((group) => group.id === tier)?.label ?? '';
+}
+
+/** The labels in display order, for a grouped select. */
+export const LANGUAGE_SUPPORT_GROUP_ORDER: readonly string[] = LANGUAGE_SUPPORT_GROUPS.map(
+	(group) => group.label
+);
+
 export const DEFAULT_LANGUAGE_ID = FRENCH.id;
 
 export function getLanguage(id: string | null | undefined): LanguageDefinition | undefined {

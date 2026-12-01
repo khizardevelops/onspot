@@ -1,5 +1,20 @@
 # Decisions
 
+## Keep every language selectable; group the picker (2026-12-01, branch `l1/language-support-groups`)
+The maintainer, after seeing the proposed L1 demotion: "i want all 32 to be selectable and have all
+supports and the option of languages in the app dosnt change, only their classification changes",
+with the picker grouped as full support, offline + online support, and only online support.
+- **No demotion.** `OFFERED_LANGUAGES`, approvals, local flags and voice lists stay as they are.
+  All 35 languages remain choosable; the 32 generated languages are not hidden or disabled.
+- **Classification is derived, not stored.** `languageSupportTier()` reads the existing language
+  approval, STT approval, default-voice approval and local flags. No catalog/JSON/approval edit is
+  needed, and the classification moves automatically when reviews change.
+- **Group rule.** `full` = local STT/TTS/correction and approved STT + default voice; `hybrid` =
+  local STT present (including pending reviews); `online` = no local STT (Persian). The picker
+  shows the three sections in that order; the instruction-language picker keeps its flat list.
+- **This supersedes** the earlier L1 approval to keep only French/Japanese/Persian and demote the
+  other 32.
+
 ## L0 language catalog shape and parity (2026-12-01, branch `l0/language-crate`)
 - **Shared STT rows, per-language reference.** `catalog.json` stores
   `shared.sttModels["whisper-small"]` once and each language carries `stt.localModel` (null for

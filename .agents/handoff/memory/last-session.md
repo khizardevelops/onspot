@@ -1,5 +1,18 @@
 # Last Session
 
+## 2026-12-01: language support grouping
+
+- **Ask.** Keep all languages selectable and group the language dropdown into full support,
+  offline + online support, and only online support; do not change support or options.
+- **How.** Added a derived `languageSupportTier()`/`languageSupportGroup()` classifier, optional
+  `group` support to the shared Select, and grouped the Studying picker. No catalog, approval,
+  voice or offering data changed.
+- **Result.** 35 options remain, 0 disabled; browser-verified groups 1/33/1 (French / generated 32
+  + Japanese / Persian). `bun run check` 0/0 and `bun run build` pass. See state.md, tasks.md and
+  decisions.md.
+- **Next.** Run the remaining gates, commit/push, open the PR, merge after green. L1 truth gates
+  still remain, without demoting the 32.
+
 ## 2026-12-01: language tracking L0
 
 - **Ask.** Continue the dual-plan orchestrator after R0 merged; implement Plan B L0 (core-owned
