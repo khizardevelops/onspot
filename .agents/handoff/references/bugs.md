@@ -4,6 +4,14 @@ Active defects that can be fixed within the current foundational technology.
 
 ## Active
 
+### Rune driver (R3): follow-ups (2026-12-01)
+- **Support-group logic lives in two drivers**: `drivers/rune/driver/src/languages.rs` mirrors the
+  Svelte `languageSupportTier`. Move it into `onspot-language` and have both drivers read it.
+- **Snapshots are not checked in CI** (SPIKE D4): `bash drivers/rune/snapshots.sh --check` runs
+  only locally; the nested toolchain (1.99.1) needs its own CI job.
+- **Pixels depend on the host's fonts**: committed PNGs use system fallbacks for Arabic, Bengali
+  and CJK labels in the open language picker; trees are the stable artifact.
+
 ### Unslop pass: core follow-ups (2026-11-22)
 - **Meters are looked up by label** (`find_meter(meters, "Tokens today")`, `usage_monitor.rs`):
   give each a stable id, then relabel to match the window ("Tokens · last 24 hours").

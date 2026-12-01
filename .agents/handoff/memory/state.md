@@ -1,5 +1,35 @@
 # State
 
+## R3 Rune desktop skeleton, slice 1 (2026-12-01, branch `r3/rune-desktop-skeleton`)
+
+- Go for R3 came from the maintainer's "keep working on this" after the R2 verdict, with the
+  instruction to launch the app in debug mode, read its logs and fix what breaks in a loop.
+- `drivers/rune/driver` is now a lib + `onspot-rune` bin (`src/bin/desktop.rs`); the hello screen,
+  `src/main.rs` and `snapshots/hello.png` are gone. Package version is onspot's product version
+  (0.2.4), so About and the core's `app_version` match the Tauri app.
+- `src/core_host/`: boots the core in-process over the Tauri app's `onspot.db`
+  (`<config dir>/app.onspot.desktop/onspot.db`, same as the CLI; `--db PATH` / `ONSPOT_DB` override;
+  headless runs use an in-memory DB). Boot reads settings + `language.catalog`, then moves the core
+  to an `onspot-core` thread: `Request` in, `Reply` out, `EventSink` events forwarded as replies,
+  the Rune `Waker` wakes `poll`. History/insights load when their screen opens.
+- Screens (rune-kit `Sidebar`, `Select`, `SegmentedControl`, `Switch`, `TextInput`): Settings
+  (Language: studying, explanations in, level, default mode, part of speech; Processing: where
+  STT/LLM/read-back run + offline badge; Reminders), History (list + search, `history.search`),
+  Insights (totals, "Register and fillers" / "Grammar" groups, red-pen latest correction), About.
+  Ctrl/Cmd+1–4 switch screens; Escape dismisses the failure notice.
+- `src/theme.rs` ports app.css colours/radii and relief.css shadows into a rune-kit `Kit` + `Desk`;
+  `src/copy.rs` is the error-code → learner-copy table; `src/languages.rs` mirrors the Svelte
+  support-group picker grouping.
+- I6: `drivers/rune/snapshots.sh` renders 9 scenes (light, 1x) + Settings dark to
+  `driver/snapshots/*.png|json`; `--check` diffs the trees (stable across runs).
+- Verified: 25 driver tests (headless runtime: press → core thread → reply; Ctrl+3; search typing;
+  IME preedit/commit; interop file round-trip), clippy `-D warnings`, fmt, Rune pin checker.
+  Live window opened against a copy of the real DB with clean logs. Interop gate met on that copy:
+  a scripted tap wrote `showWordPos=true` which the CLI read back; the CLI wrote `level=C1` which
+  the Rune tree showed selected.
+- Shared workspace untouched (no file outside `drivers/rune/`, docs and handoff); SPDX, boundaries,
+  coupling `--check` and root fmt green.
+
 ## R2 Rune spike (2026-12-01, branch `r2/rune-spike`, PR #9 merged as `1e5198c`)
 
 - Built the Plan A R2 spike per the maintainer's note ("build me a Rune app, check your work

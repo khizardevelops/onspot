@@ -1,5 +1,22 @@
 # Last Session
 
+## 2026-12-01: R3 Rune desktop skeleton, slice 1
+
+- **Ask.** Continue the dual plan (R3 after the R2 go), and after each change launch the app in
+  debug mode, read logs and errors, fix, repeat.
+- **How.** New branch `r3/rune-desktop-skeleton`. Replaced the hello app with `core_host` (boot +
+  worker thread), `theme`, `copy`, `languages`, `app` (state, poll, keys, sidebar) and four
+  screens on rune-kit. Tested with headless runtime tests, `--snap`/`--tree`/`--script` renders,
+  and a live window against a scratch copy of the real `onspot.db` (never the original).
+- **Found and fixed while testing.** Text overflowed cards (Rune text is one line unless `.wrap()`);
+  a boot-time history/insights load raced the snapshot scenes and replaced their fixtures; the off
+  switch knob was ink-dark on paper; Insights headed "Repeated mistakes" over ×1 patterns (now the
+  Svelte groups); deletions read "x →" (now the red pen); 56 ms of reads in `init` (now on open).
+- **Result.** 25 tests, clippy `-D warnings`, fmt, pins, SPDX, boundaries, coupling green. Interop
+  gate met both ways on the DB copy. Not committed yet at the time of writing this entry.
+- **Next.** Commit + PR; then the remaining Settings rows, Insights detail, motion tokens, a CI
+  snapshot job. R1 (speech ports) must land before R4.
+
 ## 2026-12-01: R2 Rune spike (PR #9)
 
 - **Ask.** Continue Plan A: build a hello Rune app and check it headlessly (the maintainer's note).
