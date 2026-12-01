@@ -6,7 +6,14 @@
 	import { LEVELS, appSettings, setSetting } from '#lib/stores/settings.js';
 	import { setTargetLanguage, setInstructionLanguage } from '#lib/stores/practice.js';
 	import { pageHref } from '#lib/pages.js';
-	import { OFFERED_LANGUAGES, instructionLanguagesFor, isCandidate, requireLanguage } from '#lib/languages/index.js';
+	import {
+		LANGUAGE_SUPPORT_GROUP_ORDER,
+		OFFERED_LANGUAGES,
+		instructionLanguagesFor,
+		isCandidate,
+		languageSupportGroup,
+		requireLanguage
+	} from '#lib/languages/index.js';
 	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
 	import SettingRow from '#lib/components/settings/SettingRow.svelte';
 	import SettingSelect from '#lib/components/settings/SettingSelect.svelte';
@@ -36,6 +43,12 @@
 	const TAB_LABELS: Record<TabId, string> = { learning: 'Learning', usage: 'Usage', data: 'Data' };
 
 	const SETTINGS_TABS: readonly TabItem[] = TAB_IDS.map((id) => ({ value: id, label: TAB_LABELS[id] }));
+
+	const targetLanguageOptions = OFFERED_LANGUAGES.map((entry) => ({
+		value: entry.id,
+		label: `${entry.name} (${entry.nativeName})${isCandidate(entry) ? ' · candidate, not yet approved' : ''}`,
+		group: languageSupportGroup(entry)
+	}));
 
 	const HASH_TABS: Record<string, TabId> = {
 		'#language': 'learning',
@@ -174,10 +187,8 @@
 										id="targetLanguage"
 										searchable
 										label="Language you are studying"
-										options={OFFERED_LANGUAGES.map((entry) => ({
-											value: entry.id,
-											label: `${entry.name} (${entry.nativeName})${isCandidate(entry) ? ' · candidate, not yet approved' : ''}`
-										}))}
+										options={targetLanguageOptions}
+										groupOrder={LANGUAGE_SUPPORT_GROUP_ORDER}
 										value={$appSettings.targetLanguage}
 										onchange={(value) => void setTargetLanguage(value)}
 									/>

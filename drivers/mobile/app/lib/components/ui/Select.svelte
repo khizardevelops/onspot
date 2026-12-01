@@ -9,6 +9,8 @@
 		description?: string;
 		/** Shown greyed out and not choosable (an option this build does not offer yet). */
 		disabled?: boolean;
+		/** Optional section heading in the open list. */
+		group?: string;
 	}
 </script>
 
@@ -52,6 +54,8 @@
 		disabled?: boolean;
 		/** A filter field above the options, for long lists (36 languages). */
 		searchable?: boolean;
+		/** Section headings, in display order, when options carry `group`. */
+		groupOrder?: readonly string[];
 		/** What the closed field says while nothing is chosen. */
 		placeholder?: string;
 	}
@@ -65,6 +69,7 @@
 		class: className = '',
 		disabled = false,
 		searchable = false,
+		groupOrder,
 		placeholder
 	}: Props = $props();
 
@@ -80,7 +85,14 @@
 
 	const search = $derived(query.trim().toLowerCase());
 	const shownOptions = $derived(search ? options.filter((option) => matchesQuery(option, search)) : options);
-	const collection = $derived(createListCollection({ items: shownOptions }));
+	const grouped = $derived(options.some((option) => option.group));
+	const collection = $derived(
+		createListCollection({
+			items: shownOptions,
+			groupBy: grouped ? (option) => option.group ?? '' : undefined,
+			groupSort: groupOrder ? [...groupOrder] : undefined
+		})
+	);
 
 	/** The typing-friendly pointer that gets the filter focused as the list opens. */
 	const finePointer = typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches;
@@ -161,6 +173,20 @@
 	closeOnBack(() => open, closeList);
 </script>
 
+{#snippet optionRow(option: SelectOption)}
+	<Select.Item item={option} class="select-option">
+		<span class="select-option-text">
+			<Select.ItemText class="select-option-label">{option.label}</Select.ItemText>
+			{#if option.description}
+				<span class="select-option-description">{option.description}</span>
+			{/if}
+		</span>
+		<Select.ItemIndicator class="select-option-check">
+			<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 12l3 3l5 -5" /></svg>
+		</Select.ItemIndicator>
+	</Select.Item>
+{/snippet}
+
 <Select.RootProvider class="ui-select {className}" value={select} lazyMount unmountOnExit>
 	<Select.Label class="sr-only">{label}</Select.Label>
 	<Select.Trigger class="select-field">
@@ -189,21 +215,22 @@
 					/>
 				{/if}
 				<Select.List class="select-options">
-					{#each shownOptions as option (option.value)}
-						<Select.Item item={option} class="select-option">
-							<span class="select-option-text">
-								<Select.ItemText class="select-option-label">{option.label}</Select.ItemText>
-								{#if option.description}
-									<span class="select-option-description">{option.description}</span>
-								{/if}
-							</span>
-							<Select.ItemIndicator class="select-option-check">
-								<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 12l3 3l5 -5" /></svg>
-							</Select.ItemIndicator>
-						</Select.Item>
-					{:else}
+					{#if shownOptions.length === 0}
 						<p class="select-empty">No items</p>
-					{/each}
+					{:else if grouped}
+						{#each collection.group() as [group, items] (group)}
+							<Select.ItemGroup class="select-group">
+								{#if group}<Select.ItemGroupLabel class="select-group-label">{group}</Select.ItemGroupLabel>{/if}
+								{#each items as option (option.value)}
+									{@render optionRow(option)}
+								{/each}
+							</Select.ItemGroup>
+						{/each}
+					{:else}
+						{#each shownOptions as option (option.value)}
+							{@render optionRow(option)}
+						{/each}
+					{/if}
 				</Select.List>
 			</Select.Content>
 		</Select.Positioner>
@@ -304,6 +331,20 @@
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		outline: none;
+	}
+	:global(.select-group) {
+		padding-block: 0.25rem;
+	}
+	:global(.select-group + .select-group) {
+		border-top: 1px solid var(--border);
+	}
+	:global(.select-group-label) {
+		padding: 0.25rem 0.625rem 0.125rem;
+		color: var(--muted-foreground);
+		font-size: 0.6875rem;
+		font-weight: 600;
+		letter-spacing: 0.055em;
+		text-transform: uppercase;
 	}
 	/* An option is at most 22rem wide; a long caption wraps under its label instead of stretching the list. */
 	:global(.select-option) {

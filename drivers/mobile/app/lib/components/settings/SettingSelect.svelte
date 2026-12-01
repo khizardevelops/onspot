@@ -18,6 +18,8 @@
 		disabled?: boolean;
 		/** A filter field above the options, for long lists (36 languages). */
 		searchable?: boolean;
+		/** Section headings, in display order, when options carry `group`. */
+		groupOrder?: readonly string[];
 	}
 
 	let { class: className = CONTROL_WIDTH_CLASS, ...select }: Props = $props();

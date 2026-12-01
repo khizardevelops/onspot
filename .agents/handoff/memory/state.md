@@ -1,5 +1,23 @@
 # State
 
+## Language support grouping (2026-12-01, branch `l1/language-support-groups`)
+
+- The maintainer overrode L1's demotion gate: every language stays selectable (including all 32
+  generated ones); only the Studying picker's classification changes. Support and options are
+  unchanged. The earlier "keep French/Japanese/Persian, demote 32" approval is superseded.
+- Added one derived classifier in `drivers/mobile/app/lib/languages/index.ts`:
+  `languageSupportTier()` returns `full` (fully local and reviewed), `hybrid` (local STT available,
+  reviews pending) or `online` (no local STT). It reads existing flags/approvals; it changes no
+  language, voice or approval data. Current split: 1 full (`fr`), 33 hybrid (the generated 32 plus
+  `ja`), 1 online (`fa`).
+- `SelectOption` now accepts an optional `group`, and `ui/Select.svelte` renders labelled
+  `Select.ItemGroup`s when any option carries one (`groupOrder` sets section order). Settings'
+  Studying picker uses `LANGUAGE_SUPPORT_GROUP_ORDER`; the instruction picker is unchanged.
+- Browser-verified against a dev server: the open picker shows `Full support` (1), `Offline +
+  online support` (33), `Only online support` (Persian, 1), 35 total, 0 disabled. The flat Level
+  picker still renders its 4 options without groups. `bun run check` 0/0 and `bun run build` pass.
+  Implementation is ready for commit/PR.
+
 ## Language tracking L0 (2026-12-01, PR #2 merged as `ba63d1c`)
 
 - Added the pure `crates/onspot-language` crate and `assets/catalog.json`

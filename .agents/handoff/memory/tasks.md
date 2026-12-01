@@ -1,5 +1,15 @@
 # Tasks
 
+## Language support grouping (2026-12-01, branch `l1/language-support-groups`)
+- [x] Derive `full` / `hybrid` / `online` support tiers from the existing catalog flags; keep all
+      languages selectable and change no support/options.
+- [x] Extend `ui/Select.svelte` (and `SettingSelect`) with optional labelled groups and use them in
+      the Studying language picker.
+- [x] Verify 35 options, 0 disabled, groups 1/33/1; run `bun run check` and `bun run build`.
+- [ ] Run the remaining repo gates, commit/push, open the PR, and merge after green.
+- [ ] L1 truth gates (`catalog:verify`, approval contradiction/BUG-003, `catalog:measure`) still
+      remain; do not demote or hide the 32 generated languages.
+
 ## Language tracking L0 (2026-12-01, merged as `ba63d1c`)
 - [x] Create `crates/onspot-language`, add it to the workspace and app dependency, and author
       `assets/catalog.json` (`language-catalog.v1`): 35 languages, shared Whisper/Supertonic facts,
