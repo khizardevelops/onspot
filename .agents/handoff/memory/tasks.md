@@ -4,7 +4,9 @@
 - [x] Host requests (capture, STT local/cloud, TTS, HTTP with keys), keychain keys, device store.
 - [x] Practice screen, Space shortcut, recording tick, read-back, explanation highlights, keys UI.
 - [x] Tests with fake devices/LLM; real take through Groq; live window clean on a DB copy.
-- [ ] Commit + PR + merge.
+- [x] Commit + push + open PR #12 (`r4/practice-loop`); not merged yet: check its CI, then merge.
+- [x] Start-up resumes the latest same-language session (else a new prompt); a language change
+      starts a new session; History rows open their session in Practice.
 - [ ] Downloads UI (`language.download_*` host requests + progress), voice picker, usage monitor.
 - [ ] Session list/resume (`practice.resume_last_session`, open/rename/delete), recording playback.
 - [ ] Cloud read-back (ElevenLabs/OpenAI) and `usage.record_call` for cloud STT.

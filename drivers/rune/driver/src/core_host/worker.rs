@@ -14,7 +14,10 @@ use std::thread;
 use futures::executor::block_on;
 use onspot_app::{AppSettings, InsightsData, PracticeSnapshot};
 use onspot_bridge::language::LANGUAGE_READINESS;
-use onspot_bridge::practice::{INSIGHTS_BUILD, PRACTICE_CONFIGURE};
+use onspot_bridge::practice::{
+    INSIGHTS_BUILD, PRACTICE_CONFIGURE, PRACTICE_NEXT_PROMPT, PRACTICE_OPEN_SESSION,
+};
+use onspot_bridge::records::SESSIONS_LATEST_SETUP;
 use onspot_bridge::storage::{HISTORY_LIST, HISTORY_SEARCH, SETTINGS_LOAD, SETTINGS_PATCH};
 use onspot_bridge::{Core, EventSink, UiEvent};
 use onspot_ports::{SpeechPiece, SpeechTrack};
@@ -57,6 +60,10 @@ pub enum Request {
     LoadOfflineBadge { language_id: String },
     /// (Re)configures the practice loop from the settings and the stored keys.
     ConfigurePractice(Box<AppSettings>),
+    /// Configures the loop and opens where the learner left off: the latest
+    /// session when it was in the same languages, and a prompt if none is set
+    /// (the Svelte store's hydration, in order on the core thread).
+    StartPractice(Box<AppSettings>),
     /// Runs one `practice.*` command; the snapshot comes back.
     Practice {
         command: &'static str,
@@ -191,6 +198,9 @@ fn answer(core: &Core, host: &Host, request: Request) -> Reply {
             let response = command(core, PRACTICE_CONFIGURE, json!({ "config": config }));
             Reply::Practice(response.and_then(reads::practice_snapshot).map(Box::new))
         }
+        Request::StartPractice(settings) => {
+            Reply::Practice(start_practice(core, host, &settings).map(Box::new))
+        }
         Request::Practice {
             command: name,
             payload,
@@ -222,6 +232,35 @@ fn answer(core: &Core, host: &Host, request: Request) -> Reply {
             Reply::Spoken(Ok(()))
         }
     }
+}
+
+fn start_practice(
+    core: &Core,
+    host: &Host,
+    settings: &AppSettings,
+) -> Result<PracticeSnapshot, CoreError> {
+    let config = practice::config(settings, host.keys());
+    let mut snapshot = command(core, PRACTICE_CONFIGURE, json!({ "config": config }))
+        .and_then(reads::practice_snapshot)?;
+
+    if snapshot.session_id.is_none() && snapshot.attempts.is_empty() {
+        let latest = command(core, SESSIONS_LATEST_SETUP, Value::Null)?;
+        let same_languages = latest["setup"]["targetLanguage"] == json!(settings.target_language)
+            && latest["setup"]["instructionLanguage"] == json!(settings.instruction_language);
+        if let Some(session_id) = latest["sessionId"].as_str().filter(|_| same_languages) {
+            let opened = command(
+                core,
+                PRACTICE_OPEN_SESSION,
+                json!({ "sessionId": session_id }),
+            );
+            snapshot = opened.and_then(reads::practice_snapshot)?;
+        }
+    }
+    if snapshot.prompt.id.is_empty() {
+        snapshot =
+            command(core, PRACTICE_NEXT_PROMPT, Value::Null).and_then(reads::practice_snapshot)?;
+    }
+    Ok(snapshot)
 }
 
 /// Which key slots hold a key (the keys themselves never leave the store).

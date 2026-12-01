@@ -102,9 +102,16 @@ fn session(theme: &Theme, entry: &HistoryEntry) -> El {
             .color(theme.desk.muted)
     });
 
+    let session_id = entry.id.clone();
     sheet(theme, &format!("session-{}", entry.id))
         .py(space::SHEET_PADDING)
         .gap(6.0)
+        .role("button")
+        .label(format!("Open {}", entry.title))
+        .focusable(true)
+        .hover(theme.kit.c.hover)
+        .press(theme.kit.c.pressed)
+        .on_press(move |state: &mut State| state.open_session(&session_id))
         .child(heading)
         .child(caption(theme, "facts", &facts.join(" · ")))
         .children(preview)

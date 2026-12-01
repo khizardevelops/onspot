@@ -17,8 +17,13 @@
   Better + Hear it (native Supertonic → rodio), explanation highlights via the core's
   `parse_explanation`, next question. Recording is held back until an LLM is configured (as Svelte).
   Settings gained an API keys section (Groq, DeepSeek).
-- Verified: 51 tests (fake devices + fake LLM end to end, UI Space→take→feedback), and a real take
-  (`examples/take`: eval2 clip → native Whisper → live Groq → 3 corrections, 15.8 s for 42 s).
+- Verified: 52 tests (fake devices + fake LLM end to end, UI Space→take→feedback, resume), and a
+  real take (`examples/take`: eval2 clip → native Whisper → live Groq → 3 corrections, 15.8 s for 42 s).
+- Start-up (`Request::StartPractice`) configures, reopens the latest session when its languages
+  match (`sessions.latest_setup` → `practice.open_session`), else asks for a prompt; a language
+  change opens a new session first. History rows open their session in Practice.
+- **Save point (2026-12-01, maintainer paused the run):** R1 merged (PR #11); R4 slice 1 is on
+  PR #12, pushed, CI to check, not merged.
 
 ## R1 desktop speech ports (2026-12-01, branch `r1/desktop-speech-ports`)
 

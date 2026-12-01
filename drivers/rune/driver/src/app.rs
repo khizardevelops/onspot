@@ -9,7 +9,8 @@ use std::time::Duration;
 
 use onspot_app::{AppSettings, InsightsData, PracticePhase, PracticeSnapshot, UiEvent};
 pub use onspot_bridge::practice::{
-    PRACTICE_CANCEL_RECORDING as CANCEL_RECORDING, PRACTICE_NEXT_PROMPT as NEXT_PROMPT,
+    PRACTICE_CANCEL_RECORDING as CANCEL_RECORDING, PRACTICE_NEW_SESSION as NEW_SESSION,
+    PRACTICE_NEXT_PROMPT as NEXT_PROMPT, PRACTICE_OPEN_SESSION as OPEN_SESSION,
     PRACTICE_START_RECORDING as START_RECORDING, PRACTICE_STOP_AND_ANALYZE as STOP_AND_ANALYZE,
     PRACTICE_TICK as TICK,
 };
@@ -130,8 +131,10 @@ pub struct State {
     pub key_status: BTreeMap<String, bool>,
     /// Keys being typed in Settings, by slot, until saved.
     pub key_drafts: BTreeMap<&'static str, TextEdit>,
-    /// A prompt was asked for once already.
-    pub prompt_requested: bool,
+    /// The languages the practice loop was last started in.
+    pub practice_languages: Option<(String, String)>,
+    /// The loop has been started once (a later language change opens a new session).
+    pub practice_languages_seen: bool,
     /// When the last `practice.tick` went out (poll's clock).
     pub last_tick: Option<f64>,
 }
@@ -156,7 +159,7 @@ impl State {
     }
 
     pub fn booted(client: CoreClient, snapshot: core_host::Snapshot) -> Self {
-        let state = Self {
+        let mut state = Self {
             core: Some(client),
             languages: LanguageChoices::from_catalog(&snapshot.catalog),
             settings: snapshot.settings,
@@ -167,7 +170,7 @@ impl State {
             language_id: state.settings.target_language.clone(),
         });
         state.send(Request::LoadKeyStatus);
-        state.configure_practice();
+        state.follow_languages();
         state
     }
 
@@ -354,7 +357,7 @@ impl State {
         match reply {
             Reply::Settings(Ok(settings)) => {
                 self.settings = *settings;
-                self.configure_practice();
+                self.follow_languages();
             }
             Reply::Settings(Err(error)) => {
                 eprintln!("[onspot-rune] a settings write failed: {error}");
@@ -393,18 +396,41 @@ impl State {
         }
     }
 
-    /// Adopts the core's practice snapshot; asks for a prompt the first time
-    /// none is set (as the Svelte store's hydration does).
+    /// Keeps the practice loop on the current languages: a language change
+    /// starts afresh (a new session, then the latest session in the new
+    /// languages or a new prompt); any other change only reconfigures.
+    fn follow_languages(&mut self) {
+        let languages = (
+            self.settings.target_language.clone(),
+            self.settings.instruction_language.clone(),
+        );
+        if self.practice_languages.as_ref() == Some(&languages) {
+            self.configure_practice();
+            return;
+        }
+        self.practice_languages = Some(languages);
+        if self.practice_languages_seen {
+            self.practice_command(NEW_SESSION);
+        }
+        self.practice_languages_seen = true;
+        self.send(Request::StartPractice(Box::new(self.settings.clone())));
+    }
+
+    /// Adopts the core's practice snapshot.
     fn take_practice(&mut self, snapshot: PracticeSnapshot) {
         if snapshot.phase != PracticePhase::Recording {
             self.level = 0.0;
         }
-        let needs_prompt = snapshot.prompt.id.is_empty() && !self.prompt_requested;
         self.practice = Some(snapshot);
-        if needs_prompt {
-            self.prompt_requested = true;
-            self.practice_command(NEXT_PROMPT);
-        }
+    }
+
+    /// Opens a past session in Practice, where its takes can be read and heard.
+    pub fn open_session(&mut self, session_id: &str) {
+        self.send(Request::Practice {
+            command: OPEN_SESSION,
+            payload: serde_json::json!({ "sessionId": session_id }),
+        });
+        self.show(Screen::Practice);
     }
 
     /// Whether a take is recording.

@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 
 use onspot_app::{PracticePhase, PracticeSnapshot};
 use onspot_bridge::practice::{
-    PRACTICE_NEXT_PROMPT, PRACTICE_START_RECORDING, PRACTICE_STOP_AND_ANALYZE,
+    PRACTICE_NEW_SESSION, PRACTICE_NEXT_PROMPT, PRACTICE_START_RECORDING, PRACTICE_STOP_AND_ANALYZE,
 };
 use serde_json::Value;
 
@@ -90,4 +90,26 @@ fn without_an_llm_key_the_loop_says_it_is_not_configured() {
     let configured = practice(&client, Request::ConfigurePractice(Box::default()));
 
     assert_eq!(configured.phase, PracticePhase::Idle);
+}
+
+#[test]
+fn starting_again_reopens_the_latest_session_in_the_same_languages() {
+    let llm = Arc::new(FakeLlm::default());
+    let (client, snapshot) = boot_with(
+        &DatabaseLocation::InMemory,
+        fake_engines(llm, Some("gsk_test")),
+    )
+    .expect("boot");
+    let settings = snapshot.settings;
+    practice(&client, Request::StartPractice(Box::new(settings.clone())));
+    practice(&client, command(PRACTICE_START_RECORDING));
+    let saved = practice(&client, command(PRACTICE_STOP_AND_ANALYZE));
+    let session = saved.session_id.clone().expect("the take opened a session");
+
+    practice(&client, command(PRACTICE_NEW_SESSION));
+    let resumed = practice(&client, Request::StartPractice(Box::new(settings)));
+
+    assert_eq!(resumed.session_id.as_deref(), Some(session.as_str()));
+    assert_eq!(resumed.attempts.len(), 1);
+    assert!(!resumed.prompt.id.is_empty());
 }
