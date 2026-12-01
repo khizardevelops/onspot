@@ -239,7 +239,7 @@
 									</span>
 									<span class="voice-facts">
 										{#if figures}<span class="meta">{figures}</span>{/if}
-										<span>{voice.approval.status === 'approved' ? 'Listening-tested' : 'Not reviewed yet'}</span>
+										<span>{voice.approval.status === 'approved' ? 'Approved' : 'Not reviewed yet'}</span>
 										{#if !group.sharedDownload && installed}
 											<span class="installed">On this device</span>
 										{/if}

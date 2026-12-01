@@ -1,5 +1,22 @@
 # Decisions
 
+## L1 truth gates without demotion (2026-12-01, branch `l1/truth-gates`)
+The plan's L1 gate says the 32 generated "approved" languages must be honestly demoted to
+`candidate`, and the 2026-12-01 decision above says all 35 stay selectable with approvals and
+options unchanged. The later maintainer decision wins:
+- **No approval demotion or offering change.** L1 adds machine-checked truth instead of changing
+  the candidate set: evidence paths exist, hashes/URLs are valid, local flags agree with model
+  references, defaults resolve, LLM decisions are real provider models, and coverage tiers hold.
+- **Evidence is a path, not prose.** Parenthetical notes are removed from `evidence` arrays (the
+  explanatory prose stays in `decidedBy`), so `catalog:verify` can resolve every entry.
+- **Download sizes are measured.** `catalog:measure` records live bytes from Hugging Face and
+  unpkg; the legacy `languages.json` is regenerated from the TypeScript registry so L0 parity
+  remains exact.
+- **BUG-003** is fixed at the display layer: an approved voice reads "Approved", not
+  "Listening-tested", because approval status names a decision, not a listening test.
+- **CI split.** Per-push CI runs `catalog:verify` (offline); a weekly workflow link-checks the
+  downloadable assets (network).
+
 ## Keep every language selectable; group the picker (2026-12-01, branch `l1/language-support-groups`)
 The maintainer, after seeing the proposed L1 demotion: "i want all 32 to be selectable and have all
 supports and the option of languages in the app dosnt change, only their classification changes",

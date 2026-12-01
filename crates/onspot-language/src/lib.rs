@@ -819,15 +819,44 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_catalog_has_the_approved_languages_and_voices() {
-        assert_eq!(catalog().languages.len(), 35);
+    fn the_catalog_covers_every_support_tier() {
+        use std::collections::BTreeSet;
+
+        let languages = &catalog().languages;
+        assert!(!languages.is_empty());
+        let ids: BTreeSet<_> = languages.iter().map(|entry| entry.id.as_str()).collect();
+        assert_eq!(ids.len(), languages.len(), "language ids are unique");
         assert_eq!(
-            language("fr").map(|entry| entry.name.as_str()),
-            Some("French")
+            catalog().instruction_languages.len(),
+            languages.len(),
+            "every study language has one instruction-language row"
         );
-        assert!(!voices_for("fr").is_empty());
-        assert!(default_voice("fr").is_some());
-        assert!(language("en").is_some());
+
+        let default = language(default_language_id()).expect("the default language exists");
+        assert!(default.local.stt && default.local.tts && default.local.correction);
+        assert_eq!(
+            default.stt.as_ref().map(|stt| stt.approval.status),
+            Some(ApprovalStatus::Approved)
+        );
+        assert_eq!(
+            default_voice(default_language_id()).map(|voice| voice.approval.status),
+            Some(ApprovalStatus::Approved)
+        );
+
+        assert!(languages
+            .iter()
+            .all(|entry| !entry.tts.voices.is_empty() && entry.default_voice.is_some()));
+        assert!(languages
+            .iter()
+            .all(|entry| entry.stt.as_ref().is_some_and(|stt| !stt.code.is_empty())));
+        assert!(
+            languages.iter().any(|entry| entry.local.stt),
+            "at least one language has local recognition"
+        );
+        assert!(
+            languages.iter().any(|entry| !entry.local.stt),
+            "at least one language is cloud-only"
+        );
     }
 
     #[test]

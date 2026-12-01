@@ -1,0 +1,28 @@
+# Weekly truth check for the language catalog's downloadable assets.
+#
+# Network jobs stay out of per-push CI. This only checks that every model URL
+# still resolves to a non-empty file; sizes and hashes are authoring-time facts
+# measured by `bun run catalog:measure`.
+name: Language links
+
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Language asset links resolve
+        run: node scripts/check-language-links.mjs

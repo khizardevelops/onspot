@@ -52,6 +52,15 @@ Active defects that can be fixed within the current foundational technology.
 
 ## Fixed
 
+### BUG-003: approved voices were labelled "Listening-tested" (found 2026-12-01, fixed 2026-12-01)
+- **Symptom**: the Settings voice library called every voice with `approval.status === 'approved'`
+  "Listening-tested", even when the language's approval prose says its voices were not reviewed.
+- **Cause**: `VoiceLibraryPanel.svelte` equated the approval status with a listening test. The
+  status says whether the decision is final; it does not name the evidence that decided it.
+- **Fix**: the row now says "Approved" for an approved decision and "Not reviewed yet" for a
+  candidate. No approval status, voice, language or offering data changed (the L1 no-demotion
+  decision), and `catalog:verify` now gates the catalog's evidence instead.
+
 ### Word indices for unspaced scripts did not match the transcript UI (found 2026-11-20, fixed 2026-11-22)
 - **Symptom**: in Japanese/Chinese a word gloss could attach to the wrong token, and a hovered
   index could fall outside the core's word list (whole-text fallback).

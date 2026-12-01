@@ -1,5 +1,39 @@
 # State
 
+## Language tracking L1 truth gates (2026-12-01, branch `l1/truth-gates`)
+
+- The maintainer's no-demotion decision still wins over the plan's L1 gate: all 35 languages stay
+  offered, approved and selectable. L1 therefore adds truth checks without changing the candidate
+  set or any support/options.
+- New `catalog:verify` (`scripts/verify-language-catalog.mjs`) checks: schema; unique language and
+  voice ids; identity fields; every approval's `decidedBy`/`decidedAt`/evidence paths; HTTPS hosts
+  (Hugging Face, unpkg); 64-character hashes; shared STT/Supertonic/Piper facts; `local.stt` agrees
+  with `stt.localModel`; `local.correction` needs local STT; every default voice resolves after
+  Supertonic expansion; LLM decisions are in the provider catalog; and coverage assertions replace
+  the old "exactly 35" tripwire. It reports 35 languages / 330 voices / 1 full / 33 hybrid / 1
+  online.
+- Evidence strings are now pure repo paths (the parenthetical prose was removed); all four
+  distinct paths exist. The checked-in legacy `languages.json` was regenerated from the TypeScript
+  registry so L0's strict parity test still passes.
+- New `catalog:measure` (`scripts/measure-language-catalog.mjs`) asks the live hosts for real
+  byte sizes (Hugging Face redirect-following HEAD, unpkg `?meta` plus its SHA-256 integrity),
+  supports `--write` and `--check`, and now agrees with all 29 downloadable assets. 17 Piper/
+  piper-plus sizes changed from round estimates to measured bytes; hashes and the shared Whisper/
+  Supertonic/g2p sizes matched.
+- **BUG-003 fixed**: the Settings voice library now says "Approved" for an approved decision
+  instead of claiming every approved voice was "Listening-tested". No approval status, voice,
+  language or offering data changed; the bug is recorded in `references/bugs.md`.
+- CI: the Architecture TypeScript job runs `catalog:verify`; a new weekly `Language links` workflow
+  runs `scripts/check-language-links.mjs` (29 URLs, HEAD with unpkg/range fallback). Network checks
+  stay out of per-push CI.
+- The Rust catalog test no longer asserts `languages.len() == 35`; it asserts unique ids, one
+  instruction row per language, a fully local default language with approved STT/default voice,
+  every language has voices/default/STT code, and both local and cloud-only languages exist.
+- Gates green: `catalog:verify`, `catalog:check`, `providers:check`, `endpoint:check`,
+  `catalog:measure --check`, link check, `bun run check` 0/0, build, boundaries, SPDX (480),
+  coupling `--check`, `cargo fmt`, clippy on `onspot-language`, and `cargo test --workspace`
+  (after clearing 5.6 GB of incremental artifacts for disk space). Not yet committed.
+
 ## Language support grouping (2026-12-01, branch `l1/language-support-groups`)
 
 - The maintainer overrode L1's demotion gate: every language stays selectable (including all 32

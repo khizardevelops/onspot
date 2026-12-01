@@ -909,7 +909,7 @@
 					"status": "candidate",
 					"by": "Not yet tested — needs a human listening test / transcript review",
 					"at": "2026-09-25",
-					"evidence": "docs/benchmarks/tts.md, docs/benchmarks/stt.md (Japanese sections to be added)"
+					"evidence": "docs/benchmarks/tts.md, docs/benchmarks/stt.md"
 				}
 			},
 			"defaultVoice": "piper-plus-css10-ja",
@@ -1906,7 +1906,7 @@
 				"voicePath": "fr/fr_FR/tom/medium/fr_FR-tom-medium.onnx",
 				"samplePath": "fr/fr_FR/tom/medium/samples/speaker_0.mp3",
 				"downloadSize": "~64 MB · 44 kHz",
-				"downloadBytes": 64000000,
+				"downloadBytes": 63511038,
 				"processing": {
 					"lowShelf": {
 						"frequency": 200,
@@ -1943,8 +1943,8 @@
 				"assets": [
 					{
 						"url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/tom/medium/fr_FR-tom-medium.onnx",
-						"bytes": 64000000,
-						"transferBytes": 64000000
+						"bytes": 63511038,
+						"transferBytes": 63511038
 					}
 				]
 			},
@@ -1955,7 +1955,7 @@
 				"voicePath": "fr/fr_FR/upmc/medium/fr_FR-upmc-medium.onnx",
 				"samplePath": "fr/fr_FR/upmc/medium/samples/speaker_0.mp3",
 				"downloadSize": "~77 MB · 22 kHz · 2 speakers",
-				"downloadBytes": 77000000,
+				"downloadBytes": 76753841,
 				"processing": null,
 				"approval": {
 					"status": "approved",
@@ -1966,8 +1966,8 @@
 				"assets": [
 					{
 						"url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/upmc/medium/fr_FR-upmc-medium.onnx",
-						"bytes": 77000000,
-						"transferBytes": 77000000
+						"bytes": 76753841,
+						"transferBytes": 76753841
 					}
 				]
 			},
@@ -1978,7 +1978,7 @@
 				"voicePath": "fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx",
 				"samplePath": "fr/fr_FR/siwis/medium/samples/speaker_0.mp3",
 				"downloadSize": "~63 MB · 22 kHz",
-				"downloadBytes": 63000000,
+				"downloadBytes": 63221984,
 				"processing": null,
 				"approval": {
 					"status": "approved",
@@ -1989,8 +1989,8 @@
 				"assets": [
 					{
 						"url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx",
-						"bytes": 63000000,
-						"transferBytes": 63000000
+						"bytes": 63221984,
+						"transferBytes": 63221984
 					}
 				]
 			},
@@ -2001,7 +2001,7 @@
 				"voicePath": "fr/fr_FR/mls/medium/fr_FR-mls-medium.onnx",
 				"samplePath": "fr/fr_FR/mls/medium/samples/speaker_0.mp3",
 				"downloadSize": "~77 MB · 22 kHz · 125 speakers",
-				"downloadBytes": 77000000,
+				"downloadBytes": 76733750,
 				"processing": null,
 				"approval": {
 					"status": "approved",
@@ -2012,8 +2012,8 @@
 				"assets": [
 					{
 						"url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/mls/medium/fr_FR-mls-medium.onnx",
-						"bytes": 77000000,
-						"transferBytes": 77000000
+						"bytes": 76733750,
+						"transferBytes": 76733750
 					}
 				]
 			},
@@ -2030,7 +2030,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -2083,7 +2083,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -2136,7 +2136,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -2189,7 +2189,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -2242,7 +2242,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -2295,7 +2295,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -2348,7 +2348,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -2401,7 +2401,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -2454,7 +2454,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -2507,7 +2507,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -2556,7 +2556,7 @@
 				"voicePath": "en/en_US/ryan/medium/en_US-ryan-medium.onnx",
 				"samplePath": "en/en_US/ryan/medium/samples/speaker_0.mp3",
 				"downloadSize": "~63 MB · 22 kHz",
-				"downloadBytes": 63200000,
+				"downloadBytes": 63221984,
 				"processing": null,
 				"approval": {
 					"status": "candidate",
@@ -2567,8 +2567,8 @@
 				"assets": [
 					{
 						"url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/medium/en_US-ryan-medium.onnx",
-						"bytes": 63200000,
-						"transferBytes": 63200000
+						"bytes": 63221984,
+						"transferBytes": 63221984
 					}
 				]
 			},
@@ -2579,7 +2579,7 @@
 				"voicePath": "en/en_US/lessac/medium/en_US-lessac-medium.onnx",
 				"samplePath": "en/en_US/lessac/medium/samples/speaker_0.mp3",
 				"downloadSize": "~63 MB · 22 kHz",
-				"downloadBytes": 63200000,
+				"downloadBytes": 63201294,
 				"processing": null,
 				"approval": {
 					"status": "candidate",
@@ -2590,8 +2590,8 @@
 				"assets": [
 					{
 						"url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx",
-						"bytes": 63200000,
-						"transferBytes": 63200000
+						"bytes": 63201294,
+						"transferBytes": 63201294
 					}
 				]
 			},
@@ -2602,7 +2602,7 @@
 				"voicePath": "en/en_GB/alan/medium/en_GB-alan-medium.onnx",
 				"samplePath": "en/en_GB/alan/medium/samples/speaker_0.mp3",
 				"downloadSize": "~63 MB · 22 kHz",
-				"downloadBytes": 63200000,
+				"downloadBytes": 63201294,
 				"processing": null,
 				"approval": {
 					"status": "candidate",
@@ -2613,8 +2613,8 @@
 				"assets": [
 					{
 						"url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/alan/medium/en_GB-alan-medium.onnx",
-						"bytes": 63200000,
-						"transferBytes": 63200000
+						"bytes": 63201294,
+						"transferBytes": 63201294
 					}
 				]
 			},
@@ -2625,7 +2625,7 @@
 				"voicePath": "en/en_GB/alba/medium/en_GB-alba-medium.onnx",
 				"samplePath": "en/en_GB/alba/medium/samples/speaker_0.mp3",
 				"downloadSize": "~63 MB · 22 kHz",
-				"downloadBytes": 63200000,
+				"downloadBytes": 63221984,
 				"processing": null,
 				"approval": {
 					"status": "candidate",
@@ -2636,8 +2636,8 @@
 				"assets": [
 					{
 						"url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/alba/medium/en_GB-alba-medium.onnx",
-						"bytes": 63200000,
-						"transferBytes": 63200000
+						"bytes": 63221984,
+						"transferBytes": 63221984
 					}
 				]
 			},
@@ -2654,7 +2654,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -2707,7 +2707,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -2760,7 +2760,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -2813,7 +2813,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -2866,7 +2866,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -2919,7 +2919,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -2972,7 +2972,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -3025,7 +3025,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -3078,7 +3078,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -3131,7 +3131,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -3179,20 +3179,20 @@
 				"engine": "piper-plus",
 				"voicePath": "https://huggingface.co/ayousanz/piper-plus-css10-ja-6lang/resolve/main/css10-ja-6lang-fp16.onnx",
 				"downloadSize": "~40 MB voice + 20 MB Japanese dictionary · 22 kHz",
-				"downloadBytes": 99777874,
+				"downloadBytes": 99730591,
 				"modelLanguage": "ja",
 				"processing": null,
 				"approval": {
 					"status": "candidate",
 					"by": "Not yet tested — needs a human listening test / transcript review. Dataset: CSS10 Japanese (public-domain audiobook)",
 					"at": "2026-09-25",
-					"evidence": "docs/benchmarks/tts.md, docs/benchmarks/stt.md (Japanese sections to be added)"
+					"evidence": "docs/benchmarks/tts.md, docs/benchmarks/stt.md"
 				},
 				"assets": [
 					{
 						"url": "https://huggingface.co/ayousanz/piper-plus-css10-ja-6lang/resolve/main/css10-ja-6lang-fp16.onnx",
-						"bytes": 39700000,
-						"transferBytes": 39700000
+						"bytes": 39652717,
+						"transferBytes": 39652717
 					},
 					{
 						"url": "https://unpkg.com/piper-plus@0.7.0/dist/rust-wasm/piper_plus_wasm_bg.wasm",
@@ -3207,20 +3207,20 @@
 				"engine": "piper-plus",
 				"voicePath": "https://huggingface.co/kizuna-intelligence/piper-plus-mera-multilingual/resolve/main/mera-multilingual.onnx",
 				"downloadSize": "~39 MB voice + 20 MB Japanese dictionary · 22 kHz",
-				"downloadBytes": 99477874,
+				"downloadBytes": 99492196,
 				"modelLanguage": "ja",
 				"processing": null,
 				"approval": {
 					"status": "candidate",
 					"by": "Not yet tested — needs a human listening test / transcript review. Licence: Apache-2.0",
 					"at": "2026-09-25",
-					"evidence": "docs/benchmarks/tts.md, docs/benchmarks/stt.md (Japanese sections to be added)"
+					"evidence": "docs/benchmarks/tts.md, docs/benchmarks/stt.md"
 				},
 				"assets": [
 					{
 						"url": "https://huggingface.co/kizuna-intelligence/piper-plus-mera-multilingual/resolve/main/mera-multilingual.onnx",
-						"bytes": 39400000,
-						"transferBytes": 39400000
+						"bytes": 39414322,
+						"transferBytes": 39414322
 					},
 					{
 						"url": "https://unpkg.com/piper-plus@0.7.0/dist/rust-wasm/piper_plus_wasm_bg.wasm",
@@ -3235,20 +3235,20 @@
 				"engine": "piper-plus",
 				"voicePath": "https://huggingface.co/ayousanz/piper-plus-tsukuyomi-chan/resolve/main/tsukuyomi-chan-6lang-fp16.onnx",
 				"downloadSize": "~40 MB voice + 20 MB Japanese dictionary · 22 kHz",
-				"downloadBytes": 99777874,
+				"downloadBytes": 99730591,
 				"modelLanguage": "ja",
 				"processing": null,
 				"approval": {
 					"status": "candidate",
 					"by": "Not yet tested — needs a human listening test / transcript review. Licence: Tsukuyomi-chan corpus terms (credit required)",
 					"at": "2026-09-25",
-					"evidence": "docs/benchmarks/tts.md, docs/benchmarks/stt.md (Japanese sections to be added)"
+					"evidence": "docs/benchmarks/tts.md, docs/benchmarks/stt.md"
 				},
 				"assets": [
 					{
 						"url": "https://huggingface.co/ayousanz/piper-plus-tsukuyomi-chan/resolve/main/tsukuyomi-chan-6lang-fp16.onnx",
-						"bytes": 39700000,
-						"transferBytes": 39700000
+						"bytes": 39652717,
+						"transferBytes": 39652717
 					},
 					{
 						"url": "https://unpkg.com/piper-plus@0.7.0/dist/rust-wasm/piper_plus_wasm_bg.wasm",
@@ -3270,7 +3270,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -3323,7 +3323,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -3376,7 +3376,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -3429,7 +3429,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -3482,7 +3482,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -3535,7 +3535,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -3588,7 +3588,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -3641,7 +3641,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -3694,7 +3694,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -3747,7 +3747,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -3796,7 +3796,7 @@
 				"voicePath": "fa/fa_IR/amir/medium/fa_IR-amir-medium.onnx",
 				"samplePath": "fa/fa_IR/amir/medium/samples/speaker_0.mp3",
 				"downloadSize": "~63 MB · 22 kHz",
-				"downloadBytes": 63200000,
+				"downloadBytes": 63221984,
 				"processing": null,
 				"approval": {
 					"status": "candidate",
@@ -3807,8 +3807,8 @@
 				"assets": [
 					{
 						"url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fa/fa_IR/amir/medium/fa_IR-amir-medium.onnx",
-						"bytes": 63200000,
-						"transferBytes": 63200000
+						"bytes": 63221984,
+						"transferBytes": 63221984
 					}
 				]
 			},
@@ -3818,8 +3818,8 @@
 				"engine": "piper",
 				"voicePath": "fa/fa_IR/ganji/medium/fa_IR-ganji-medium.onnx",
 				"samplePath": "fa/fa_IR/ganji/medium/samples/speaker_0.mp3",
-				"downloadSize": "~63 MB · 22 kHz",
-				"downloadBytes": 63200000,
+				"downloadSize": "~64 MB · 22 kHz",
+				"downloadBytes": 63516050,
 				"processing": null,
 				"approval": {
 					"status": "candidate",
@@ -3830,8 +3830,8 @@
 				"assets": [
 					{
 						"url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fa/fa_IR/ganji/medium/fa_IR-ganji-medium.onnx",
-						"bytes": 63200000,
-						"transferBytes": 63200000
+						"bytes": 63516050,
+						"transferBytes": 63516050
 					}
 				]
 			},
@@ -3841,8 +3841,8 @@
 				"engine": "piper",
 				"voicePath": "fa/fa_IR/ganji_adabi/medium/fa_IR-ganji_adabi-medium.onnx",
 				"samplePath": "fa/fa_IR/ganji_adabi/medium/samples/speaker_0.mp3",
-				"downloadSize": "~63 MB · 22 kHz",
-				"downloadBytes": 63200000,
+				"downloadSize": "~64 MB · 22 kHz",
+				"downloadBytes": 63516050,
 				"processing": null,
 				"approval": {
 					"status": "candidate",
@@ -3853,8 +3853,8 @@
 				"assets": [
 					{
 						"url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fa/fa_IR/ganji_adabi/medium/fa_IR-ganji_adabi-medium.onnx",
-						"bytes": 63200000,
-						"transferBytes": 63200000
+						"bytes": 63516050,
+						"transferBytes": 63516050
 					}
 				]
 			},
@@ -3865,7 +3865,7 @@
 				"voicePath": "fa/fa_IR/gyro/medium/fa_IR-gyro-medium.onnx",
 				"samplePath": "fa/fa_IR/gyro/medium/samples/speaker_0.mp3",
 				"downloadSize": "~63 MB · 22 kHz",
-				"downloadBytes": 63200000,
+				"downloadBytes": 63122309,
 				"processing": null,
 				"approval": {
 					"status": "candidate",
@@ -3876,8 +3876,8 @@
 				"assets": [
 					{
 						"url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fa/fa_IR/gyro/medium/fa_IR-gyro-medium.onnx",
-						"bytes": 63200000,
-						"transferBytes": 63200000
+						"bytes": 63122309,
+						"transferBytes": 63122309
 					}
 				]
 			},
@@ -3887,8 +3887,8 @@
 				"engine": "piper",
 				"voicePath": "fa/fa_IR/reza_ibrahim/medium/fa_IR-reza_ibrahim-medium.onnx",
 				"samplePath": "fa/fa_IR/reza_ibrahim/medium/samples/speaker_0.mp3",
-				"downloadSize": "~63 MB · 22 kHz",
-				"downloadBytes": 63200000,
+				"downloadSize": "~64 MB · 22 kHz",
+				"downloadBytes": 63511038,
 				"processing": null,
 				"approval": {
 					"status": "candidate",
@@ -3899,8 +3899,8 @@
 				"assets": [
 					{
 						"url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fa/fa_IR/reza_ibrahim/medium/fa_IR-reza_ibrahim-medium.onnx",
-						"bytes": 63200000,
-						"transferBytes": 63200000
+						"bytes": 63511038,
+						"transferBytes": 63511038
 					}
 				]
 			}
@@ -3913,7 +3913,7 @@
 				"voicePath": "zh/zh_CN/huayan/medium/zh_CN-huayan-medium.onnx",
 				"samplePath": "zh/zh_CN/huayan/medium/samples/speaker_0.mp3",
 				"downloadSize": "~63 MB · 22 kHz",
-				"downloadBytes": 63200000,
+				"downloadBytes": 63201294,
 				"processing": null,
 				"approval": {
 					"status": "candidate",
@@ -3924,8 +3924,8 @@
 				"assets": [
 					{
 						"url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/zh/zh_CN/huayan/medium/zh_CN-huayan-medium.onnx",
-						"bytes": 63200000,
-						"transferBytes": 63200000
+						"bytes": 63201294,
+						"transferBytes": 63201294
 					}
 				]
 			}
@@ -4017,7 +4017,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -4070,7 +4070,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -4123,7 +4123,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -4176,7 +4176,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -4229,7 +4229,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -4282,7 +4282,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -4335,7 +4335,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -4388,7 +4388,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -4441,7 +4441,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -4494,7 +4494,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -4549,7 +4549,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -4602,7 +4602,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -4655,7 +4655,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -4708,7 +4708,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -4761,7 +4761,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -4814,7 +4814,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -4867,7 +4867,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -4920,7 +4920,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -4973,7 +4973,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -5026,7 +5026,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -5081,7 +5081,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -5134,7 +5134,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -5187,7 +5187,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -5240,7 +5240,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -5293,7 +5293,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -5346,7 +5346,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -5399,7 +5399,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -5452,7 +5452,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -5505,7 +5505,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -5558,7 +5558,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -5613,7 +5613,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -5666,7 +5666,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -5719,7 +5719,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -5772,7 +5772,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -5825,7 +5825,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -5878,7 +5878,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -5931,7 +5931,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -5984,7 +5984,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -6037,7 +6037,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -6090,7 +6090,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -6145,7 +6145,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -6198,7 +6198,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -6251,7 +6251,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -6304,7 +6304,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -6357,7 +6357,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -6410,7 +6410,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -6463,7 +6463,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -6516,7 +6516,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -6569,7 +6569,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -6622,7 +6622,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -6677,7 +6677,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -6730,7 +6730,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -6783,7 +6783,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -6836,7 +6836,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -6889,7 +6889,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -6942,7 +6942,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -6995,7 +6995,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -7048,7 +7048,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -7101,7 +7101,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -7154,7 +7154,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -7209,7 +7209,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -7262,7 +7262,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -7315,7 +7315,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -7368,7 +7368,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -7421,7 +7421,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -7474,7 +7474,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -7527,7 +7527,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -7580,7 +7580,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -7633,7 +7633,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -7686,7 +7686,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -7741,7 +7741,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -7794,7 +7794,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -7847,7 +7847,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -7900,7 +7900,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -7953,7 +7953,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -8006,7 +8006,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -8059,7 +8059,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -8112,7 +8112,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -8165,7 +8165,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -8218,7 +8218,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -8273,7 +8273,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -8326,7 +8326,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -8379,7 +8379,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -8432,7 +8432,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -8485,7 +8485,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -8538,7 +8538,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -8591,7 +8591,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -8644,7 +8644,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -8697,7 +8697,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -8750,7 +8750,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -8805,7 +8805,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -8858,7 +8858,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -8911,7 +8911,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -8964,7 +8964,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -9017,7 +9017,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -9070,7 +9070,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -9123,7 +9123,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -9176,7 +9176,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -9229,7 +9229,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -9282,7 +9282,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -9337,7 +9337,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -9390,7 +9390,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -9443,7 +9443,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -9496,7 +9496,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -9549,7 +9549,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -9602,7 +9602,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -9655,7 +9655,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -9708,7 +9708,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -9761,7 +9761,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -9814,7 +9814,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -9869,7 +9869,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -9922,7 +9922,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -9975,7 +9975,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -10028,7 +10028,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -10081,7 +10081,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -10134,7 +10134,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -10187,7 +10187,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -10240,7 +10240,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -10293,7 +10293,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -10346,7 +10346,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -10401,7 +10401,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -10454,7 +10454,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -10507,7 +10507,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -10560,7 +10560,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -10613,7 +10613,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -10666,7 +10666,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -10719,7 +10719,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -10772,7 +10772,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -10825,7 +10825,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -10878,7 +10878,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -10933,7 +10933,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -10986,7 +10986,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -11039,7 +11039,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -11092,7 +11092,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -11145,7 +11145,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -11198,7 +11198,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -11251,7 +11251,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -11304,7 +11304,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -11357,7 +11357,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -11410,7 +11410,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -11465,7 +11465,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -11518,7 +11518,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -11571,7 +11571,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -11624,7 +11624,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -11677,7 +11677,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -11730,7 +11730,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -11783,7 +11783,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -11836,7 +11836,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -11889,7 +11889,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -11942,7 +11942,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -11997,7 +11997,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -12050,7 +12050,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -12103,7 +12103,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -12156,7 +12156,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -12209,7 +12209,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -12262,7 +12262,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -12315,7 +12315,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -12368,7 +12368,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -12421,7 +12421,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -12474,7 +12474,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -12529,7 +12529,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -12582,7 +12582,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -12635,7 +12635,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -12688,7 +12688,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -12741,7 +12741,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -12794,7 +12794,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -12847,7 +12847,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -12900,7 +12900,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -12953,7 +12953,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -13006,7 +13006,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -13061,7 +13061,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -13114,7 +13114,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -13167,7 +13167,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -13220,7 +13220,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -13273,7 +13273,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -13326,7 +13326,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -13379,7 +13379,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -13432,7 +13432,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -13485,7 +13485,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -13538,7 +13538,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -13593,7 +13593,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -13646,7 +13646,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -13699,7 +13699,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -13752,7 +13752,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -13805,7 +13805,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -13858,7 +13858,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -13911,7 +13911,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -13964,7 +13964,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -14017,7 +14017,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -14070,7 +14070,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -14125,7 +14125,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -14178,7 +14178,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -14231,7 +14231,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -14284,7 +14284,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -14337,7 +14337,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -14390,7 +14390,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -14443,7 +14443,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -14496,7 +14496,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -14549,7 +14549,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -14602,7 +14602,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -14657,7 +14657,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -14710,7 +14710,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -14763,7 +14763,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -14816,7 +14816,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -14869,7 +14869,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -14922,7 +14922,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -14975,7 +14975,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -15028,7 +15028,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -15081,7 +15081,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -15134,7 +15134,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -15189,7 +15189,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -15242,7 +15242,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -15295,7 +15295,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -15348,7 +15348,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -15401,7 +15401,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -15454,7 +15454,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -15507,7 +15507,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -15560,7 +15560,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -15613,7 +15613,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -15666,7 +15666,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -15721,7 +15721,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -15774,7 +15774,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -15827,7 +15827,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -15880,7 +15880,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -15933,7 +15933,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -15986,7 +15986,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -16039,7 +16039,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -16092,7 +16092,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -16145,7 +16145,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -16198,7 +16198,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -16253,7 +16253,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -16306,7 +16306,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -16359,7 +16359,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -16412,7 +16412,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -16465,7 +16465,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -16518,7 +16518,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -16571,7 +16571,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -16624,7 +16624,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -16677,7 +16677,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -16730,7 +16730,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -16785,7 +16785,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -16838,7 +16838,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -16891,7 +16891,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -16944,7 +16944,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -16997,7 +16997,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -17050,7 +17050,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -17103,7 +17103,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -17156,7 +17156,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -17209,7 +17209,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -17262,7 +17262,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -17317,7 +17317,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -17370,7 +17370,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -17423,7 +17423,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -17476,7 +17476,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -17529,7 +17529,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -17582,7 +17582,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -17635,7 +17635,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -17688,7 +17688,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -17741,7 +17741,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -17794,7 +17794,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -17849,7 +17849,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -17902,7 +17902,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -17955,7 +17955,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -18008,7 +18008,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -18061,7 +18061,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -18114,7 +18114,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -18167,7 +18167,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -18220,7 +18220,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -18273,7 +18273,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -18326,7 +18326,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -18381,7 +18381,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -18434,7 +18434,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -18487,7 +18487,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -18540,7 +18540,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -18593,7 +18593,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -18646,7 +18646,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -18699,7 +18699,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -18752,7 +18752,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -18805,7 +18805,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
@@ -18858,7 +18858,7 @@
 					"status": "candidate",
 					"by": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
 					"at": "2026-11-08",
-					"evidence": "docs/benchmarks/tts.md (Supertonic 3)"
+					"evidence": "docs/benchmarks/tts.md"
 				},
 				"assets": [
 					{
