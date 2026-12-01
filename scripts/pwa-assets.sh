@@ -6,7 +6,7 @@
 # scripts/brand-assets.sh reruns this after the brand icon changes. Requires
 # ImageMagick 7 (`magick`) and resvg.
 #
-# The splash list must stay in step with the media queries in src/app.html:
+# The splash list must stay in step with the media queries in drivers/mobile/app/app.html:
 # iOS only uses an apple-touch-startup-image whose media query matches the
 # device exactly.
 

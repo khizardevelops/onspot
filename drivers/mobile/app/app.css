@@ -7,10 +7,10 @@
  * scan to app code so notes, lab data and generated bundles never reload the
  * dev server while they are being written.
  */
-@source not '../docs';
-@source not '../.agents';
-@source not '../eval';
-@source not '../repomix';
+@source not '../../../docs';
+@source not '../../../.agents';
+@source not '../../../eval';
+@source not '../../../repomix';
 
 /* Self-hosted fonts — no third-party font CDN in a privacy-focused app. */
 @import '@fontsource/inter/latin-400.css';

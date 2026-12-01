@@ -4,7 +4,7 @@
 // Packs one or more pages of the app (or any folder/file "section") into a repomix bundle.
 // Starting from the page's route files, it follows local imports (#lib, relative, ?worker,
 // new URL(..., import.meta.url), CSS @import) so the bundle carries everything the page uses.
-// Pages are discovered from src/routes, so a new route is exportable without any setup.
+// Pages are discovered from drivers/mobile/app/routes, so a new route is exportable without any setup.
 // Run `bun run bundle -- --help` for usage.
 
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -13,7 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ROUTES = 'src/routes';
+const ROUTES = 'drivers/mobile/app/routes';
 const OUT_DIR = 'repomix';
 
 const TEXT_FILE = /\.(svelte|ts|js|mjs|cjs|css|json|html|md)$/;
@@ -36,8 +36,8 @@ Usage: bun run bundle -- <target...> [options] [-- <extra repomix args>]
 
 Targets
   <page>             A route name (see --list), e.g. settings, history, home
-  <path>             Any file or folder, e.g. src/lib/adapters/tts
-  <glob>             A quoted glob, e.g. "src/lib/stores/*.ts"
+  <path>             Any file or folder, e.g. drivers/mobile/app/lib/adapters/tts
+  <glob>             A quoted glob, e.g. "drivers/mobile/app/lib/stores/*.ts"
   --all              Every page
 
 Options
@@ -46,7 +46,7 @@ Options
   --no-deps          Only the targets' own files (same as --depth 0)
   --layout           Also include the parent +layout files (the app shell) and their imports
   --ui               Keep only markup and styles (.svelte, .css, .html)
-  --exclude <glob>   Drop matching files; repeatable, e.g. --exclude "src/lib/components/ui/**"
+  --exclude <glob>   Drop matching files; repeatable, e.g. --exclude "drivers/mobile/app/lib/components/ui/**"
   --style <type>     xml (default), markdown, json or plain
   -o, --out <file>   Output file (single bundle only; default repomix/<targets>-bundle.<ext>)
   --dry-run          Print the file list instead of running repomix
@@ -56,8 +56,8 @@ Examples
   bun run bundle -- settings
   bun run bundle -- settings history
   bun run bundle -- --all --separate
-  bun run bundle -- home --ui --exclude "src/lib/components/ui/**"
-  bun run bundle -- src/lib/adapters/tts --depth 1
+  bun run bundle -- home --ui --exclude "drivers/mobile/app/lib/components/ui/**"
+  bun run bundle -- drivers/mobile/app/lib/adapters/tts --depth 1
   bun run bundle -- insights -- --compress --copy`;
 
 function fail(message) {
@@ -214,7 +214,7 @@ function importsOf(file) {
 function resolveImport(spec, fromFile, fileSet) {
 	const bare = spec.split('?')[0];
 	let base;
-	if (bare === '#lib' || bare.startsWith('#lib/')) base = `src/lib${bare.slice(4)}`;
+	if (bare === '#lib' || bare.startsWith('#lib/')) base = `drivers/mobile/app/lib${bare.slice(4)}`;
 	else if (bare.startsWith('.')) base = path.posix.join(path.posix.dirname(fromFile), bare);
 	else return null;
 	const candidates = RESOLVE_SUFFIXES.map((suffix) => base + suffix);
@@ -267,7 +267,7 @@ function collect(group, fileSet, opts) {
 
 function slug(label) {
 	return label
-		.replace(/^src\//, '')
+		.replace(/^drivers\/mobile\/app\//, '')
 		.replace(/[*?]+/g, 'x')
 		.replace(/[^a-zA-Z0-9_-]+/g, '-')
 		.replace(/^-+|-+$/g, '');
@@ -312,7 +312,7 @@ const routes = discoverRoutes(files);
 if (opts.list) {
 	console.log('Pages:');
 	for (const [name, dir] of routes.pages) console.log(`  ${name.padEnd(14)} ${dir}`);
-	console.log('\nAny file, folder or quoted glob also works as a target, e.g. src/lib/adapters/tts');
+	console.log('\nAny file, folder or quoted glob also works as a target, e.g. drivers/mobile/app/lib/adapters/tts');
 	process.exit(0);
 }
 

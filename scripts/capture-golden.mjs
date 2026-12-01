@@ -24,11 +24,11 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { MAX_ATTEMPT_WORDS, capWords } from '../src/lib/config.ts';
-import { sameWords } from '../src/lib/utils/words.ts';
-import { sentenceChunks } from '../src/lib/utils/textChunks.ts';
-import { compileMatcher } from '../src/lib/utils/historySearch.ts';
-import * as usageFormat from '../src/lib/usage/format.ts';
+import { MAX_ATTEMPT_WORDS, capWords } from '../drivers/mobile/app/lib/config.ts';
+import { sameWords } from '../drivers/mobile/app/lib/utils/words.ts';
+import { sentenceChunks } from '../drivers/mobile/app/lib/utils/textChunks.ts';
+import { compileMatcher } from '../drivers/mobile/app/lib/utils/historySearch.ts';
+import * as usageFormat from '../drivers/mobile/app/lib/usage/format.ts';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -48,7 +48,7 @@ const captures = [
 	{
 		crate: 'crates/onspot-app',
 		module: 'history_search',
-		source: 'src/lib/utils/historySearch.ts',
+		source: 'drivers/mobile/app/lib/utils/historySearch.ts',
 		fn: 'compileMatcher',
 		cases: [
 			{ name: 'empty query matches everything', input: { query: '   ', regex: false, caseSensitive: false } },
@@ -78,7 +78,7 @@ const captures = [
 	{
 		crate: 'crates/onspot-dsp',
 		module: 'capWords',
-		source: 'src/lib/config.ts',
+		source: 'drivers/mobile/app/lib/config.ts',
 		fn: 'capWords',
 		cases: [
 			{ name: 'text below the cap is unchanged', input: { text: 'Bonjour, je vais bien.', maxWords: MAX_ATTEMPT_WORDS } },
@@ -93,7 +93,7 @@ const captures = [
 	{
 		crate: 'crates/onspot-dsp',
 		module: 'sameWords',
-		source: 'src/lib/utils/words.ts',
+		source: 'drivers/mobile/app/lib/utils/words.ts',
 		fn: 'sameWords',
 		cases: [
 			{ name: 'punctuation and case do not matter', input: { first: 'Je vais bien merci', second: 'je vais bien, merci.' } },
@@ -109,7 +109,7 @@ const captures = [
 	{
 		crate: 'crates/onspot-app',
 		module: 'usageFormat',
-		source: 'src/lib/usage/format.ts',
+		source: 'drivers/mobile/app/lib/usage/format.ts',
 		fn: 'formatCount / formatDuration / formatQuantity / formatPortion / formatReset',
 		cases: [
 			{ name: 'count 0', input: { kind: 'count', value: 0 } },
@@ -136,7 +136,7 @@ const captures = [
 	{
 		crate: 'crates/onspot-dsp',
 		module: 'sentenceChunks',
-		source: 'src/lib/utils/textChunks.ts',
+		source: 'drivers/mobile/app/lib/utils/textChunks.ts',
 		fn: 'sentenceChunks',
 		cases: [
 			{ name: 'empty text has no chunk', input: { text: '', maxWords: 40 } },

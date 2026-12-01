@@ -3,7 +3,7 @@
 #
 # Builds the web bridge package (P1) into static/core-bridge/, which is
 # gitignored. The Svelte driver loads it at runtime through
-# src/lib/core-client/transport.ts, so the app builds and runs without it while
+# drivers/mobile/app/lib/core-client/transport.ts, so the app builds and runs without it while
 # the legacy backend is the default.
 #
 # Needs:

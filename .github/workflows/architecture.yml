@@ -121,9 +121,9 @@ jobs:
       - name: Generated TypeScript types are current
         run: |
           bun run bridge:types
-          if [ -n "$(git status --porcelain -- src/lib/core-client)" ]; then
+          if [ -n "$(git status --porcelain -- drivers/mobile/app/lib/core-client)" ]; then
             echo "::error::bridge types changed; run `bun run bridge:types` and commit the result"
-            git --no-pager diff -- src/lib/core-client
+            git --no-pager diff -- drivers/mobile/app/lib/core-client
             exit 1
           fi
 

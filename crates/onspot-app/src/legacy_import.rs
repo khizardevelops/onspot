@@ -23,7 +23,10 @@ use crate::settings::{DEFAULT_TARGET_SPEECH_PACE, SPEECH_PACES};
 
 /// Counts after a format-1 JSON backup has been merged.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct LegacyImportResult {
     pub sessions: u32,

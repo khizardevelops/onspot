@@ -23,7 +23,10 @@ pub const PING_COMMAND: &str = "core.ping";
 /// `core.ping` arguments. `note` is echoed back, so a driver can prove that its
 /// own payload crossed the boundary unchanged.
 #[derive(Debug, Clone, Default, Deserialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct PingRequest {
     /// Free text echoed in the response; no behaviour depends on it.
@@ -33,7 +36,10 @@ pub struct PingRequest {
 
 /// What `core.ping` returns.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct PingResponse {
     /// The app version the driver reported at boot.
@@ -48,7 +54,10 @@ pub struct PingResponse {
 
 /// What a driver gets back from `init_core` (and from `system.init` later).
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct InitResponse {
     /// The app version the driver reported at boot.

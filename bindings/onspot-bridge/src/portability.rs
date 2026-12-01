@@ -39,7 +39,10 @@ const BASE64: base64::engine::general_purpose::GeneralPurpose =
 
 /// What an export wrote, or that the save dialog was cancelled.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct ExportDatabaseResponse {
     /// True only after the file was saved.
@@ -50,7 +53,10 @@ pub struct ExportDatabaseResponse {
 
 /// The file waiting for the learner's restore confirmation.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct RestorePickResponse {
     /// `None` when the learner cancelled the picker.
@@ -59,7 +65,10 @@ pub struct RestorePickResponse {
 
 /// What a confirmed restore put back on the device.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct RestoreConfirmResponse {
     /// Sessions in the restored database.
@@ -70,7 +79,10 @@ pub struct RestoreConfirmResponse {
 
 /// Whether a staged restore was discarded.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct RestoreCancelResponse {
     /// Always true: cancelling is idempotent.

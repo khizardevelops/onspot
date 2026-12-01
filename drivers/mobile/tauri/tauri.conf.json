@@ -1,13 +1,20 @@
 {
-  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "$schema": "../../../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "onspot",
   "version": "0.2.4",
   "identifier": "app.onspot.desktop",
   "build": {
-    "frontendDist": "../build",
+    "frontendDist": "../../../build",
     "devUrl": "http://localhost:5173",
-    "beforeDevCommand": "bun run dev",
-    "beforeBuildCommand": "bun run build"
+    "beforeDevCommand": {
+      "script": "bun run dev",
+      "cwd": "../../..",
+      "wait": false
+    },
+    "beforeBuildCommand": {
+      "script": "bun run build",
+      "cwd": "../../.."
+    }
   },
   "app": {
     "windows": [

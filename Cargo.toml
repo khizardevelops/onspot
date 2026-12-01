@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # The onspot Rust workspace: the hexagonal core under crates/, the driver
-# bridge under bindings/, and the existing Tauri shell in src-tauri/.
+# bridge under bindings/, and the mobile Tauri shell under drivers/mobile/.
 # Layout, dependency direction and the phase that fills each crate are in
 # docs/architecture/hexagonal-blueprint.md (decision: ADR-001).
 
@@ -18,9 +18,16 @@ members = [
 	"crates/adapters/sync-webdav",
 	"bindings/onspot-bridge",
 	"drivers/cli",
-	"src-tauri",
-	"src-tauri/plugins/speech",
+	"drivers/mobile/tauri",
+	"drivers/mobile/tauri/plugins/speech",
 ]
+
+[workspace.dependencies]
+# Path deps shared by the mobile Tauri shell. Declared at the workspace root so
+# moving the shell under drivers/mobile/ does not change how it finds the core.
+onspot-bridge = { path = "bindings/onspot-bridge" }
+onspot-adapter-repo-sql = { path = "crates/adapters/repo-sql" }
+onspot-ports = { path = "crates/onspot-ports" }
 
 [workspace.package]
 version = "0.1.0"
@@ -31,8 +38,8 @@ license = "AGPL-3.0-or-later"
 
 # Release builds for desktop and Android. This table lives at the workspace
 # root because Cargo ignores a [profile.*] table declared inside a workspace
-# member; the values are src-tauri's, moved here unchanged so release output
-# (size, LTO, stripping) stays identical.
+# member; the values are the mobile Tauri shell's, moved here unchanged so
+# release output (size, LTO, stripping) stays identical.
 [profile.release]
 opt-level = "s"
 lto = true

@@ -9,7 +9,7 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import initSqlite from '@sqlite.org/sqlite-wasm';
-	import fixtureUrl from '../../../../crates/adapters/repo-sql/tests/fixtures/onspot-v0.2.4.sqlite?url';
+	import fixtureUrl from '../../../../../../crates/adapters/repo-sql/tests/fixtures/onspot-v0.2.4.sqlite?url';
 	import { openBrowserDatabase } from '#lib/adapters/db/index.js';
 	import { getCoreClient } from '#lib/core-client/client.js';
 
@@ -22,7 +22,7 @@
 	 * Opens the checked-in v9 fixture in an in-memory SQLite instance, hands it
 	 * to the wasm bridge as the SQL host, and lets the Rust migration run. This
 	 * is the browser half of the P2 fixture gate: the legacy file must reach
-	 * schema 12 without losing rows. The host is the same shape the worker
+	 * schema 13 without losing rows. The host is the same shape the worker
 	 * supplies, so no test-only code exists in the production bridge.
 	 */
 	async function checkFixtureMigration(): Promise<string> {
@@ -92,7 +92,7 @@
 			const sessions = await scalar('SELECT COUNT(*) AS value FROM sessions');
 			const attempts = await scalar('SELECT COUNT(*) AS value FROM attempts');
 			const corrections = await scalar('SELECT COUNT(*) AS value FROM corrections');
-			if (version !== 12) throw new Error(`fixture migrated to schema ${version}, expected 12`);
+			if (version !== 13) throw new Error(`fixture migrated to schema ${version}, expected 13`);
 			if (sessions !== 2 || attempts !== 3 || corrections !== 1) {
 				throw new Error(
 					`fixture rows changed: ${sessions} sessions, ${attempts} attempts, ${corrections} corrections`

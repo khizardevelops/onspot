@@ -11,7 +11,10 @@ use ts_rs::TS;
 /// copy. `message` is a diagnostic for logs and tests, never a replacement for
 /// the driver's copy.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 pub struct BridgeError {
     /// Stable machine code, e.g. `bridge.unknown_command`.
     pub code: String,

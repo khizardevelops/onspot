@@ -35,7 +35,10 @@ pub struct LanguageDownloadRequest {
 
 /// The download's state when it ends.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct LanguageDownloadResponse {
     /// `ready` or `cancelled`; failures reject the command.
@@ -70,7 +73,10 @@ pub struct LanguageProgressRequest {
 
 /// Whether the progress reading found a running download.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct LanguageProgressResponse {
     pub accepted: bool,
@@ -78,7 +84,10 @@ pub struct LanguageProgressResponse {
 
 /// Whether a cancellation request was delivered.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct LanguageCancelResponse {
     pub cancelled: bool,

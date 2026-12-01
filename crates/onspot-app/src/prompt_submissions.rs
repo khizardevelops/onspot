@@ -30,7 +30,10 @@ const MAX_RESPONSE_DETAIL_CHARS: usize = 300;
 
 /// What one flush did.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct SubmissionFlushResult {
     /// Prompts accepted and removed from the outbox.

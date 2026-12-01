@@ -10,7 +10,7 @@
 #    (monochrome) layer, the glyph. `tauri icon` would put the whole circle icon in the foreground,
 #    and the launcher would draw its shape around the icon's own ring.
 # 3. Installer images: the NSIS header and sidebar, the WiX banner and dialog, the DMG
-#    background (src-tauri/icons/installer/, referenced from tauri.conf.json).
+#    background (drivers/mobile/tauri/icons/installer/, referenced from tauri.conf.json).
 # 4. The web: the favicon and the in-app logo files in static/, then the PWA icons and the iOS
 #    launch images (scripts/pwa-assets.sh).
 #
@@ -22,11 +22,11 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
 V2="$ROOT/brand-assets/v2"
 PLATFORM="$V2/platform"
-# The icon's disc: the raised keys' card stock (--key in src/app.css, light theme).
+# The icon's disc: the raised keys' card stock (--key in drivers/mobile/app/app.css, light theme).
 DISC='#faf6ef'
 
-ANDROID_RES="$ROOT/src-tauri/gen/android/app/src/main/res"
-INSTALLER_OUT="$ROOT/src-tauri/icons/installer"
+ANDROID_RES="$ROOT/drivers/mobile/tauri/gen/android/app/src/main/res"
+INSTALLER_OUT="$ROOT/drivers/mobile/tauri/icons/installer"
 
 # Adaptive icon layers are 108 dp square; pixels per density bucket.
 declare -A ADAPTIVE_LAYER_PX=([mdpi]=108 [hdpi]=162 [xhdpi]=216 [xxhdpi]=324 [xxxhdpi]=432)
@@ -96,4 +96,4 @@ render_android_adaptive_icon
 render_installer_images
 copy_web_assets
 echo "Rendered the app icons, the Android adaptive icon, installer images and web assets from brand-assets/v2/."
-echo "If the icon changed, bump ?v= on its links in src/app.html and static/manifest.webmanifest: browsers keep icons by URL."
+echo "If the icon changed, bump ?v= on its links in drivers/mobile/app/app.html and static/manifest.webmanifest: browsers keep icons by URL."

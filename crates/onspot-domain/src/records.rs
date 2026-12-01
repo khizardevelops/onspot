@@ -14,7 +14,10 @@ use ts_rs::TS;
 /// A speaking prompt: a bundled catalogue entry or one generated for a learner.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 pub struct Prompt {
     pub id: String,
     pub title: String,
@@ -30,7 +33,10 @@ pub struct Prompt {
 /// One token/morpheme mapping inside a translation set.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 pub struct TranslationBreakdownItem {
     pub source: String,
     pub target: String,
@@ -39,7 +45,10 @@ pub struct TranslationBreakdownItem {
 /// The three ways to render the learner's sentence, plus the token mapping.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 pub struct TranslationSet {
     /// Format version; missing on attempts from before the stricter prompt.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -57,7 +66,10 @@ pub struct TranslationSet {
 /// The follow-up question and its meaning.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 pub struct FollowUp {
     pub question: String,
     pub translation: String,
@@ -66,7 +78,10 @@ pub struct FollowUp {
 /// The meaning of several words read together; `end` is inclusive.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 pub struct PhraseGloss {
     pub start: i64,
     pub end: i64,
@@ -77,7 +92,10 @@ pub struct PhraseGloss {
 
 /// A range of a text's word tokens; `end` inclusive.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 pub struct GlossedRange {
     pub start: i64,
     pub end: i64,
@@ -86,7 +104,10 @@ pub struct GlossedRange {
 /// One text's hover translations: a meaning per word token, and its phrases.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 pub struct TextGlosses {
     pub words: Vec<String>,
     pub phrases: Vec<PhraseGloss>,
@@ -107,7 +128,10 @@ pub type WordGlosses = BTreeMap<String, TextGlosses>;
 /// One recorded answer inside a session.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 pub struct Attempt {
     pub id: String,
     pub session_id: String,
@@ -132,7 +156,10 @@ pub struct Attempt {
 /// One correction the LLM produced for an attempt.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 pub struct Correction {
     pub id: String,
     pub attempt_id: String,
@@ -159,7 +186,10 @@ pub struct Correction {
 /// Stored microphone audio. Base64 text keeps both drivers portable.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 pub struct AudioAsset {
     pub key: String,
     pub attempt_id: Option<String>,
@@ -171,7 +201,10 @@ pub struct AudioAsset {
 /// A generated prompt waiting to be sent to the shared prompt database.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 pub struct PromptSubmission {
     pub id: String,
     pub title: String,
@@ -189,7 +222,10 @@ pub struct PromptSubmission {
 /// Sync bookkeeping for one BYOC provider.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 pub struct SyncMetadata {
     pub provider: String,
     pub remote_file_id: Option<String>,

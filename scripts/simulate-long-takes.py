@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Builds two simulated long takes (3 and 5 minutes of spoken French) with planted mistakes, for
-src/lib/dev/longTakes.json (the /dev/long-takes/ page adds them to the app, to test long cards).
+drivers/mobile/app/lib/dev/longTakes.json (the /dev/long-takes/ page adds them to the app, to test long cards).
 
 Each sentence marks a mistake as {wrong|right}: the transcript uses the wrong form, the correct
 version the right one, and the correction list is built from the same marks, so the three agree.
@@ -157,6 +157,6 @@ takes = [
 ]
 for take in takes:
     print(take["title"], take["stats"])
-OUT = __import__("pathlib").Path(__file__).resolve().parent.parent / "src/lib/dev/longTakes.json"
+OUT = __import__("pathlib").Path(__file__).resolve().parent.parent / "drivers/mobile/app/lib/dev/longTakes.json"
 json.dump(takes, open(OUT, "w"), ensure_ascii=False, indent=1)
 print("wrote", OUT)

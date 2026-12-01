@@ -1,5 +1,21 @@
 # Tasks
 
+## R0 mobile restructure (2026-12-01, branch `r0/mobile-restructure`)
+- [x] Step 1: push `main` + `unslop`; delete `refactor/hex-arch-p0` and the broken
+      `v0.2.4-rust.1`/`.2` tags (local and remote).
+- [x] Step 2: `git mv src → drivers/mobile/app`, `src-tauri → drivers/mobile/tauri`; SvelteKit
+      `files.src`, Tauri config/hooks, Cargo workspace deps, ts-rs export paths, scripts/CI.
+- [x] Regenerate the coupling matrix, language/provider/prompt catalogues, bridge types and
+      Android `gen`.
+- [x] Local gates: svelte-check, build, boundaries, SPDX, catalog/providers/endpoint, coupling,
+      storage/sync/portability/practice browser checks, sync/portability desktop checks,
+      cargo fmt/clippy/test, release build, Android release APK.
+- [x] Push `r0/mobile-restructure` and open PR #1; its 3 PR checks are green at `d33c280`.
+- [ ] Merge PR #1 so main runs the 5 workflows.
+- [ ] Install the APK on the test phone; deploy the web build to Workers staging (not possible
+      from this environment).
+- [ ] Next: Step 2, L0 (`onspot-language` crate, catalog schema, parity migration).
+
 ## Ark UI migration and hardware redesign (2026-11-23, branch `unslop`)
 - [x] Every part on Ark UI; neo-svelte, its theme provider, bridge and packages removed.
 - [x] About page restored to the maintainer's version; GitHub card bugs fixed.

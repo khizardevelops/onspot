@@ -18,7 +18,10 @@ use crate::practice::PracticeSnapshot;
 /// Something a driver shows or records. Serialized with a `event` tag, e.g.
 /// `{ "event": "pong", "seq": 2 }`.
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(tag = "event", rename_all = "snake_case")]
 pub enum UiEvent {
     /// The bridge is alive; `seq` increases with every event the core emits.
@@ -99,7 +102,10 @@ pub enum UiEvent {
 
 /// An LLM request paused for room under a provider's per-minute limit.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct PacingWait {
     /// Whose limit it is waiting for, e.g. `Groq`.

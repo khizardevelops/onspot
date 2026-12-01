@@ -70,7 +70,7 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: src-tauri -> target
+          workspaces: drivers/mobile/tauri -> target
           key: android-aarch64
 
       - name: Use the runner's Android NDK
@@ -93,7 +93,7 @@ jobs:
             echo "keyAlias=$KEY_ALIAS"
             echo "password=$KEY_PASSWORD"
             echo "storeFile=$keystore"
-          } > src-tauri/gen/android/keystore.properties
+          } > drivers/mobile/tauri/gen/android/keystore.properties
           echo "signed=true" >> "$GITHUB_OUTPUT"
 
       - name: Build APK
@@ -105,9 +105,9 @@ jobs:
       - name: Collect APK
         id: apk
         run: |
-          version="$(node -p "require('./src-tauri/tauri.conf.json').version")"
+          version="$(node -p "require('./drivers/mobile/tauri/tauri.conf.json').version")"
           name="onspot-${version}-${GITHUB_SHA::7}-arm64.apk"
-          apk="$(find src-tauri/gen/android/app/build/outputs/apk -name '*release*.apk' | head -1)"
+          apk="$(find drivers/mobile/tauri/gen/android/app/build/outputs/apk -name '*release*.apk' | head -1)"
           [[ -n "$apk" ]] || { echo "::error::No APK was produced"; exit 1; }
           mkdir -p dist && cp "$apk" "dist/$name"
           echo "path=dist/$name" >> "$GITHUB_OUTPUT"
@@ -132,4 +132,4 @@ jobs:
 
       - name: Remove signing material
         if: always()
-        run: rm -f src-tauri/gen/android/keystore.properties "$RUNNER_TEMP/onspot-release.jks"
+        run: rm -f drivers/mobile/tauri/gen/android/keystore.properties "$RUNNER_TEMP/onspot-release.jks"

@@ -1,5 +1,5 @@
 {
-	"capturedFrom": "src/lib/adapters/llm/providers.ts",
+	"capturedFrom": "drivers/mobile/app/lib/adapters/llm/providers.ts",
 	"automaticModel": "auto",
 	"providers": [
 		{

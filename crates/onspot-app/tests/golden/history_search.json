@@ -1,6 +1,6 @@
 {
 	"capturedFrom": "v0.2.4 working tree, 2026-11-12 (P0)",
-	"source": "src/lib/utils/historySearch.ts",
+	"source": "drivers/mobile/app/lib/utils/historySearch.ts",
 	"function": "compileMatcher",
 	"context": {
 		"sessions": [

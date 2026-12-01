@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Renders the paper and hardware textures in src/lib/textures/ from their SVG sources to WebP.
+# Renders the paper and hardware textures in drivers/mobile/app/lib/textures/ from their SVG sources to WebP.
 #
 #   scripts/textures.sh
 #
@@ -22,7 +22,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TEXTURES="$(cd "$HERE/../src/lib/textures" && pwd)"
+TEXTURES="$(cd "$HERE/../drivers/mobile/app/lib/textures" && pwd)"
 WEBP_QUALITY=80
 
 # name: width and height in px of the rendered image (twice the size the CSS draws it at).
@@ -43,7 +43,7 @@ for name in "${!RENDER_SIZE[@]}"; do
 	echo "$name.webp  ${width}x${height}  $(du -h "$TEXTURES/$name.webp" | cut -f1)"
 done
 
-# ── Hardware materials (src/lib/components/ui/) ─────────────────────────────
+# ── Hardware materials (drivers/mobile/app/lib/components/ui/) ─────────────────────────────
 # Grey noise that the controls blend over their own colours (soft-light/overlay), so
 # each one is shifted to a mean of exactly 50% grey: a blend then adds texture
 # without lightening or darkening the surface it lies on.

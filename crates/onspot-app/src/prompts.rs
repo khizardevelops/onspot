@@ -10,7 +10,10 @@ use ts_rs::TS;
 
 /// One reviewed prompt, written in its instruction language.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct CataloguePrompt {
     pub id: String,

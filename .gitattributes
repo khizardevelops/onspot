@@ -6,11 +6,11 @@ deprecated/** linguist-detectable=false
 
 # Generated from the Rust types by `bun run bridge:types` (ts-rs); also
 # collapsed in pull-request diffs.
-src/lib/core-client/bindings/** linguist-generated
-src/lib/core-client/types.gen.ts linguist-generated
+drivers/mobile/app/lib/core-client/bindings/** linguist-generated
+drivers/mobile/app/lib/core-client/types.gen.ts linguist-generated
 
 # The Android project Tauri generates.
-src-tauri/gen/** linguist-generated
+drivers/mobile/tauri/gen/** linguist-generated
 
 # Static design mockups, not app code.
 prototype/** linguist-documentation

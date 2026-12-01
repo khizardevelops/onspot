@@ -15,12 +15,12 @@ import {
 	AUTOMATIC_MODEL,
 	LLM_MODELS,
 	LLM_PROVIDERS
-} from '../src/lib/adapters/llm/providers.ts';
+} from '../drivers/mobile/app/lib/adapters/llm/providers.ts';
 
 const OUTPUT = 'crates/onspot-app/assets/providers.json';
 
 const output = {
-	capturedFrom: 'src/lib/adapters/llm/providers.ts',
+	capturedFrom: 'drivers/mobile/app/lib/adapters/llm/providers.ts',
 	automaticModel: AUTOMATIC_MODEL,
 	providers: Object.values(LLM_PROVIDERS),
 	models: LLM_MODELS,

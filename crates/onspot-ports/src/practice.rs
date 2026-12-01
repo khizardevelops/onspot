@@ -56,7 +56,10 @@ pub struct ModelProgress {
 
 /// Whether a speech engine runs on the device or through a BYOK endpoint.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "snake_case")]
 pub enum EngineMode {
     Local,

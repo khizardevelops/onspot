@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Android build pipeline for onspot (Tauri v2).
 #
-#   scripts/android.sh init                 generate src-tauri/gen/android (once)
+#   scripts/android.sh init                 generate drivers/mobile/tauri/gen/android (once)
 #   scripts/android.sh dev                  run on a connected device / emulator with hot reload
 #   scripts/android.sh build [tauri args]   build (default: release APK for arm64 phones)
 #   scripts/android.sh emulator-apk         debug APK for x86_64 emulators
@@ -27,7 +27,7 @@ if [[ -z "${NDK_HOME:-}" ]]; then
 	NDK_HOME="$(ls -d "$ANDROID_HOME"/ndk/* 2>/dev/null | sort -V | tail -1 || true)"
 fi
 export NDK_HOME
-# whisper.cpp (src-tauri/plugins/speech) is C++ built through CMake, with Rust
+# whisper.cpp (drivers/mobile/tauri/plugins/speech) is C++ built through CMake, with Rust
 # bindings from bindgen. Point both at the NDK, per Android target only, so
 # desktop builds are unaffected.
 for pair in aarch64-linux-android:arm64-v8a x86_64-linux-android:x86_64; do

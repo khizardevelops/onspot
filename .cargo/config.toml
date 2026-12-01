@@ -7,9 +7,9 @@
 # look for a linker named `x86_64-linux-gnu-gcc`, which does not exist here.
 # Pinning the linker to `gcc` avoids that without a system-wide change.
 #
-# This configuration moved from src-tauri/.cargo/ when the workspace root was
+# This configuration moved from drivers/mobile/tauri/.cargo/ when the workspace root was
 # created (P0): Cargo reads the closest `.cargo/config.toml` walking up from
 # the working directory, so one file at the root serves both `cargo` run at
-# the repo root and `cargo` run inside src-tauri/.
+# the repo root and `cargo` run inside drivers/mobile/tauri/.
 [target.x86_64-unknown-linux-gnu]
 linker = "gcc"

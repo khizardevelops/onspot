@@ -12,7 +12,7 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"bundle": "node repomix/bundle.mjs",
-		"bundle:ui": "bunx repomix --include \"src/routes/ui-sandbox/**/*.svelte\" --output \"repomix/ui-sandbox-bundle.xml\"",
+		"bundle:ui": "bunx repomix --include \"drivers/mobile/app/routes/ui-sandbox/**/*.svelte\" --output \"repomix/ui-sandbox-bundle.xml\"",
 		"spdx": "node scripts/spdx.mjs",
 		"spdx:check": "node scripts/spdx.mjs --check",
 		"audit:coupling": "node scripts/coupling-audit.mjs",
@@ -84,7 +84,7 @@
 		"vite": "^8.3.2"
 	},
 	"imports": {
-		"#lib": "./src/lib/index.js",
-		"#lib/*": "./src/lib/*"
+		"#lib": "./drivers/mobile/app/lib/index.js",
+		"#lib/*": "./drivers/mobile/app/lib/*"
 	}
 }

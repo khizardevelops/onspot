@@ -107,7 +107,7 @@ async function waitForPractice(page) {
 /** One session and one take written through the core (the same merge a JSON backup uses). */
 async function seedHistory(page) {
 	return page.evaluate(async () => {
-		const { getCoreClient } = await import('/src/lib/core-client/client.ts');
+		const { getCoreClient } = await import('/drivers/mobile/app/lib/core-client/client.ts');
 		const client = await getCoreClient();
 		const now = new Date().toISOString();
 		const backup = {
@@ -143,7 +143,7 @@ async function exportThroughCore(page, destination) {
 	let outcome;
 	try {
 		outcome = await page.evaluate(async () => {
-			const { exportDatabaseCore } = await import('/src/lib/core-client/export.ts');
+			const { exportDatabaseCore } = await import('/drivers/mobile/app/lib/core-client/export.ts');
 			return exportDatabaseCore();
 		});
 	} catch (error) {
@@ -162,7 +162,7 @@ async function restoreThroughCore(page, backupPath) {
 	const chooserPromise = page.waitForEvent('filechooser', { timeout: 60_000 });
 	const pickPromise = page.evaluate(async () => {
 		const { restorePickCore, restoreConfirmCore } = await import(
-			'/src/lib/core-client/export.ts'
+			'/drivers/mobile/app/lib/core-client/export.ts'
 		);
 		const picked = await restorePickCore();
 		return { picked, restored: picked.fileName ? await restoreConfirmCore() : null };
@@ -203,7 +203,7 @@ async function exportRestoreCheck(browser, profile) {
 		await waitForPractice(second.page);
 
 		const before = await second.page.evaluate(async () => {
-			const { getCoreClient } = await import('/src/lib/core-client/client.ts');
+			const { getCoreClient } = await import('/drivers/mobile/app/lib/core-client/client.ts');
 			const client = await getCoreClient();
 			const history = await client.command('history.list', null);
 			return history.sessions.length;
@@ -217,7 +217,7 @@ async function exportRestoreCheck(browser, profile) {
 		}
 
 		const restored = await second.page.evaluate(async (sessionId) => {
-			const { getCoreClient } = await import('/src/lib/core-client/client.ts');
+			const { getCoreClient } = await import('/drivers/mobile/app/lib/core-client/client.ts');
 			const client = await getCoreClient();
 			const history = await client.command('history.list', null);
 			const markdown = await client.command('export.session_markdown', { sessionId });
@@ -242,7 +242,7 @@ async function onboardingCheck(browser) {
 		await page.waitForURL((url) => !url.pathname.includes('/welcome'), { timeout: 60_000 });
 
 		const result = await page.evaluate(async () => {
-			const { shouldOfferOnboarding } = await import('/src/lib/onboarding.ts');
+			const { shouldOfferOnboarding } = await import('/drivers/mobile/app/lib/onboarding.ts');
 			return {
 				stored: localStorage.getItem('onspot.onboarding.v1'),
 				offers: await shouldOfferOnboarding()
@@ -284,13 +284,13 @@ async function reminderCheck(browser) {
 				new Date(Date.now() - 2 * 86_400_000).toISOString()
 			);
 
-			const { appSettings } = await import('/src/lib/stores/settings.ts');
+			const { appSettings } = await import('/drivers/mobile/app/lib/stores/settings.ts');
 			let current;
 			const stopSettings = appSettings.subscribe((value) => (current = value));
 			stopSettings();
 			appSettings.set({ ...current, practiceReminders: true, reminderFrequency: 'frequent' });
 
-			const { reminders, refreshReminders } = await import('/src/lib/stores/reminders.ts');
+			const { reminders, refreshReminders } = await import('/drivers/mobile/app/lib/stores/reminders.ts');
 			// The boot check may still be in flight; the second call runs after it.
 			await refreshReminders();
 			await new Promise((resolve) => setTimeout(resolve, 300));
