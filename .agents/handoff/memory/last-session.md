@@ -15,8 +15,9 @@
 - **Learned.** L0 parity is a hard constraint: any catalog truth edit must be mirrored in the
   TypeScript registry and `languages.json` regenerated, or the recursive parity test fails. unpkg's
   file metadata lives on its directory `?meta` endpoint and carries a usable SHA-256 integrity.
-- **Next.** L2: generate the TypeScript registry from the Rust catalog and make
-  `OFFERED_LANGUAGES` catalog-driven, without demoting the 35 languages.
+- **Next.** L2 is underway on branch `l2/catalog-driven-registry` (PR #5): the TypeScript registry is
+  now generated from the Rust catalog. Merge PR #5 once its three checks pass (typescript re-run was
+  needed after a stale coupling matrix), then continue to L3.
 
 ## 2026-12-01: language support grouping
 

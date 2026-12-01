@@ -1,5 +1,17 @@
 # Tasks
 
+## Language tracking L2 catalog-driven registry (2026-12-01, branch `l2/catalog-driven-registry`, PR #5)
+- [x] Add Rust bin `export-language-catalog` + exposed `legacy_catalog_json()` (expanded + `--legacy` views).
+- [x] Add `scripts/generate-language-catalog.mjs` (`catalog:export`/`catalog:check`); regenerate
+      `catalog.generated.ts` and legacy `languages.json` from the crate; flip `catalog:check` to the diff.
+- [x] Make `index.ts`/`voices.ts` re-export generated data; `support.ts` uses generated cloud-language sets.
+- [x] `OFFERED_LANGUAGES` approval-gated with explicit (empty) dev opt-in list; all 35 stay offered.
+- [x] Remove old `export-language-catalog.mjs`; update ADR-014 + provider script comment.
+- [x] Gates green: `catalog:check`, `catalog:verify`, svelte-check 0/0, `cargo test -p onspot-language`
+      (21), build, providers/endpoint/spdx/lint-boundaries, coupling refreshed.
+- [x] Commit `aec1dd2`, push, open PR #5; refresh coupling matrix (`6a50875`) after CI flagged it stale.
+- [ ] Merge PR #5 once all three checks (typescript re-run, bridge, rust) pass; update handoff, then L3.
+
 ## Language tracking L1 truth gates (2026-12-01, branch `l1/truth-gates`)
 - [x] Add `scripts/verify-language-catalog.mjs` + `catalog:verify`: evidence paths, hashes,
       HTTPS hosts, default voices, local/model agreement, provider decisions, coverage tiers.

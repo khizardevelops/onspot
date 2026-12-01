@@ -13,7 +13,7 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-DEV_CACHE="${DEV_CACHE:-/mnt/data/not_synced/dev-cache}"
+DEV_CACHE="${DEV_CACHE:-/opt/onspot-dev-cache}"
 EMSDK="${EMSDK_DIR:-$DEV_CACHE/emsdk}"
 WHISPER="${WHISPER_DIR:-$DEV_CACHE/whisper.cpp}"
 BUILD="${BUILD_DIR:-$DEV_CACHE/whisper-webgpu-build}"

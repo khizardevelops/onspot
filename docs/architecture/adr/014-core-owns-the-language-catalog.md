@@ -10,7 +10,7 @@
 
 The language facts live in two places with opposite authority. The TypeScript
 registry under `drivers/mobile/app/lib/languages/` is hand-written and is what
-the UI reads. `scripts/export-language-catalog.mjs` copies it into
+the UI reads. `scripts/generate-language-catalog.mjs` copies it into
 `crates/onspot-app/assets/languages.json`, which the Rust core reads through
 `include_str!`. The generated file is the core's input, but the TS file is the
 actual source, so `providers.rs` claiming the core owns the catalog is not true.

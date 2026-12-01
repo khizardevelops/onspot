@@ -1,25 +1,29 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
- * Supported-language registry.
+ * Supported-language registry (driver view).
  *
- * This is the single source of truth for what the app can teach. Adding a
- * language means adding one `LanguageDefinition` here after its local STT and
- * TTS candidates have passed a **manual quality test** (a human listening to /
- * reading the model output), then pointing `approval` at that evidence. Its
- * on-device voices live in `./voices.ts`, by language code.
+ * The single source of truth for the language catalog is the Rust core:
+ * `crates/onspot-language/assets/catalog.json`. This file and `voices.ts`
+ * consume the generated `./catalog.generated.ts` (rebuild with
+ * `bun run catalog:export`); nothing here hand-writes capability facts.
  *
  * Rules carried from the model lab (see .agents/handoff):
  * - No model is listed as approved until a human has tested its output and the
  *   evidence file exists under `docs/`.
  * - A language with `approval.status !== 'approved'` is not shown to users of
- *   production builds (see `OFFERED_LANGUAGES`; dev builds show candidates so
- *   they can be tested).
+ *   production builds (see `OFFERED_LANGUAGES`; dev builds show only candidates
+ *   an explicit opt-in list names, so they can be tested).
  * - Nothing here is hosted by the app. Every entry is a download descriptor;
  *   the bytes are fetched from the public model hosts by the user's device.
  */
 
-import { JAPANESE_PENDING, VOICE_SAMPLE_SENTENCES, VOICES_BY_LANGUAGE } from './voices';
+import {
+	LANGUAGES as CATALOG_LANGUAGES,
+	INSTRUCTION_LANGUAGES as CATALOG_INSTRUCTION_LANGUAGES,
+	DEFAULT_LANGUAGE_ID as CATALOG_DEFAULT_LANGUAGE_ID,
+	VOICES_BY_LANGUAGE
+} from './catalog.generated';
 
 export interface LanguageApproval {
 	status: 'approved' | 'candidate';
@@ -244,242 +248,21 @@ export interface LanguageDefinition {
 }
 
 /**
- * Recorded for the languages offered because the user asked for every
- * language the on-device voices speak. Like Persian's, it says what was
- * decided and what was not: nothing about these models has been reviewed yet.
+ * Every language a learner can study, expanded from the Rust core catalog.
+ * The hand-authored facts live in `crates/onspot-language/assets/catalog.json`;
+ * this file only re-exports what the generator produced.
  */
-const REQUESTED_LANGUAGE_APPROVAL: LanguageApproval = {
-	status: 'approved',
-	by: "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
-	at: '2026-11-08',
-	evidence: 'docs/architecture/supported-languages.md'
-};
-
-const WHISPER_NOT_REVIEWED: LanguageApproval = {
-	status: 'candidate',
-	by: 'Whisper lists this language; its accuracy on learner speech is not measured',
-	at: '2026-11-08',
-	evidence: 'docs/benchmarks/stt.md'
-};
-
-const FRENCH: LanguageDefinition = {
-	id: 'fr',
-	locale: 'fr',
-	writing: 'spaced',
-	direction: 'ltr',
-	scripts: ['Latin'],
-	local: { stt: true, tts: true, correction: true },
-	name: 'French',
-	nativeName: 'Français',
-	webTextPercent: 4.76,
-	approval: {
-		status: 'approved',
-		by: 'Human WER review + listening test (model lab)',
-		at: '2026-09-13',
-		evidence: 'docs/benchmarks/stt.md, docs/benchmarks/tts.md'
-	},
-	stt: {
-		models: WHISPER_SMALL,
-		decoderLanguage: 'french',
-		code: 'fr',
-		approval: {
-			status: 'approved',
-			by: 'Human transcript review (aggregate WER 5.5%)',
-			at: '2026-09-13',
-			evidence: 'docs/benchmarks/stt.md'
-		}
-	},
-	defaultVoice: 'piper-tom-medium',
-	preview:
-		"Bonjour ! Voici un aperçu de la voix qui vous accompagnera pendant vos séances d'oral, avec la prononciation et le rythme corrigés après chaque prise."
-};
-
-const JAPANESE: LanguageDefinition = {
-	id: 'ja',
-	locale: 'ja',
-	writing: 'unspaced',
-	direction: 'ltr',
-	scripts: ['Han', 'Hiragana', 'Katakana'],
-	local: { stt: true, tts: true, correction: true },
-	name: 'Japanese',
-	nativeName: '日本語',
-	webTextPercent: 4.89,
-	approval: REQUESTED_LANGUAGE_APPROVAL,
-	stt: {
-		models: WHISPER_SMALL,
-		decoderLanguage: 'japanese',
-		code: 'ja',
-		approval: JAPANESE_PENDING
-	},
-	defaultVoice: 'piper-plus-css10-ja',
-	preview:
-		'こんにちは。これから一緒に話す練習をする声です。毎回の録音のあとで、発音とリズムを直した文を読み上げます。'
-};
-
-/**
- * Persian recognition and correction are cloud-only: the learner uses Groq
- * Whisper for speech-to-text and the configured cloud LLM for corrections. No
- * local recognition or correction model has passed the human quality gates
- * yet, so those local options stay off; the registry's `local` flags enforce
- * that everywhere. Read-back can run on the device since 2026-11-08: Piper's
- * five Persian voices load and speak in the browser voice check, and the
- * learner auditions them (they are candidates).
- */
-const PERSIAN_APPROVAL: LanguageApproval = {
-	status: 'approved',
-	by: "Requested by the user; Groq Whisper + cloud LLM, read-back by a cloud voice or Piper's Persian voices",
-	at: '2026-11-08',
-	evidence: 'docs/architecture/languages.md'
-};
-
-const PERSIAN: LanguageDefinition = {
-	id: 'fa',
-	locale: 'fa',
-	writing: 'spaced',
-	direction: 'rtl',
-	scripts: ['Arabic'],
-	// Read-back can run on the device (Piper's Persian voices); recognition and correction stay cloud.
-	local: { stt: false, tts: true, correction: false },
-	name: 'Persian',
-	nativeName: 'فارسی',
-	webTextPercent: 0.62,
-	approval: PERSIAN_APPROVAL,
-	stt: {
-		models: WHISPER_SMALL,
-		decoderLanguage: 'persian',
-		code: 'fa',
-		approval: {
-			...PERSIAN_APPROVAL,
-			by: 'Groq whisper-large-v3-turbo (language fa); no local model offered'
-		}
-	},
-	// Piper's Persian voices (`./voices.ts`); the learner auditions them (candidates).
-	defaultVoice: 'piper-fa-amir-medium',
-	preview:
-		'سلام! این نمونهٔ صدای همراه شماست. بعد از هر تمرین، جملهٔ اصلاحشده را با لحن طبیعی برایتان میخوانم.',
-};
-
-/** What onspot needs to know about a language, whatever role it plays. */
-interface LanguageFacts {
-	/** English name, as the prompts name it. */
-	name: string;
-	/** Endonym, shown under the English name. */
-	nativeName: string;
-	/** Share of the web in this language, in percent of pages (Common Crawl CC-MAIN-2026-43). */
-	webTextPercent: number;
-	/** The language name Whisper expects. */
-	whisperLanguage: string;
-	writing: WritingSystem;
-	direction: TextDirection;
-	/** The Unicode scripts its letters are written in, as `\p{Script=…}` names them. */
-	scripts: readonly string[];
-}
-
-function facts(name: string, nativeName: string, webTextPercent: number, whisperLanguage: string, extra: Partial<LanguageFacts> = {}): LanguageFacts {
-	return { name, nativeName, webTextPercent, whisperLanguage, writing: 'spaced', direction: 'ltr', scripts: ['Latin'], ...extra };
-}
-
-const ARABIC_SCRIPT = ['Arabic'];
-const CYRILLIC_SCRIPT = ['Cyrillic'];
-
-/**
- * Every language onspot knows, by ISO 639-1 code: the languages the on-device
- * voices speak (`./voices.ts`). A language here without voices would be a
- * language of instruction only, explained by a cloud voice. Web shares from
- * Common Crawl's CC-MAIN-2026-43 language table.
- */
-const LANGUAGE_FACTS: Readonly<Record<string, LanguageFacts>> = {
-	ar: facts('Arabic', 'العربية', 0.67, 'arabic', { direction: 'rtl', scripts: ARABIC_SCRIPT }),
-	bg: facts('Bulgarian', 'Български', 0.24, 'bulgarian', { scripts: CYRILLIC_SCRIPT }),
-	bn: facts('Bengali', 'বাংলা', 0.11, 'bengali', { scripts: ['Bengali'] }),
-	cs: facts('Czech', 'Čeština', 1.15, 'czech'),
-	da: facts('Danish', 'Dansk', 0.52, 'danish'),
-	de: facts('German', 'Deutsch', 5.77, 'german'),
-	el: facts('Greek', 'Ελληνικά', 0.51, 'greek', { scripts: ['Greek'] }),
-	en: facts('English', 'English', 42.56, 'english'),
-	es: facts('Spanish', 'Español', 4.74, 'spanish'),
-	et: facts('Estonian', 'Eesti', 0.15, 'estonian'),
-	fa: facts('Persian', 'فارسی', 0.62, 'persian', { direction: 'rtl', scripts: ARABIC_SCRIPT }),
-	fi: facts('Finnish', 'Suomi', 0.38, 'finnish'),
-	fr: facts('French', 'Français', 4.76, 'french'),
-	hi: facts('Hindi', 'हिन्दी', 0.21, 'hindi', { scripts: ['Devanagari'] }),
-	hr: facts('Croatian', 'Hrvatski', 0.22, 'croatian'),
-	hu: facts('Hungarian', 'Magyar', 0.53, 'hungarian'),
-	id: facts('Indonesian', 'Bahasa Indonesia', 1.06, 'indonesian'),
-	it: facts('Italian', 'Italiano', 2.58, 'italian'),
-	ja: facts('Japanese', '日本語', 4.89, 'japanese', { writing: 'unspaced', scripts: ['Han', 'Hiragana', 'Katakana'] }),
-	ko: facts('Korean', '한국어', 0.88, 'korean', { scripts: ['Hangul', 'Han'] }),
-	lt: facts('Lithuanian', 'Lietuvių', 0.17, 'lithuanian'),
-	lv: facts('Latvian', 'Latviešu', 0.09, 'latvian'),
-	nl: facts('Dutch', 'Nederlands', 1.75, 'dutch'),
-	pl: facts('Polish', 'Polski', 1.89, 'polish'),
-	pt: facts('Portuguese', 'Português', 2.47, 'portuguese'),
-	ro: facts('Romanian', 'Română', 0.58, 'romanian'),
-	ru: facts('Russian', 'Русский', 6.3, 'russian', { scripts: CYRILLIC_SCRIPT }),
-	sk: facts('Slovak', 'Slovenčina', 0.4, 'slovak'),
-	sl: facts('Slovenian', 'Slovenščina', 0.16, 'slovenian'),
-	sv: facts('Swedish', 'Svenska', 0.71, 'swedish'),
-	tr: facts('Turkish', 'Türkçe', 1.14, 'turkish'),
-	uk: facts('Ukrainian', 'Українська', 0.79, 'ukrainian', { scripts: CYRILLIC_SCRIPT }),
-	ur: facts('Urdu', 'اردو', 0.03, 'urdu', { direction: 'rtl', scripts: ARABIC_SCRIPT }),
-	vi: facts('Vietnamese', 'Tiếng Việt', 0.98, 'vietnamese'),
-	zh: facts('Chinese (Simplified)', '简体中文', 4.37, 'chinese', { writing: 'unspaced', scripts: ['Han'] })
-};
+export const LANGUAGES: readonly LanguageDefinition[] = CATALOG_LANGUAGES;
 
 /** The Unicode scripts a known language is written in (`\p{Script=…}` names), or undefined for an unknown code. */
 export function writingScriptsOf(languageId: string): readonly string[] | undefined {
-	return LANGUAGE_FACTS[languageId]?.scripts;
+	return CATALOG_LANGUAGES.find((language) => language.id === languageId)?.scripts;
 }
 
 /** A known language's ISO 639-1 code from the English name the prompts use ("Persian" → `fa`). */
 export function languageIdByName(name: string): string | undefined {
-	return Object.keys(LANGUAGE_FACTS).find((id) => LANGUAGE_FACTS[id].name === name);
+	return CATALOG_LANGUAGES.find((language) => language.name === name)?.id;
 }
-
-/** The voice a new learner of a language hears: Supertonic's first style where it speaks the language, else the language's first voice. */
-function firstChoiceVoice(code: string): string {
-	const voices = VOICES_BY_LANGUAGE[code] ?? [];
-	const supertonic = voices.find((voice) => voice.engine === 'supertonic' && voice.style === 0);
-	return (supertonic ?? voices[0])?.id ?? '';
-}
-
-/**
- * A language offered for study with the shared defaults: Whisper small on the
- * device, its voices from `./voices.ts`, and its voice sample sentence as the
- * Settings preview (speaking prompts live in `practice/promptCatalogue.ts`).
- */
-function requestedLanguage(code: string): LanguageDefinition {
-	const known = LANGUAGE_FACTS[code];
-	return {
-		id: code,
-		locale: code,
-		writing: known.writing,
-		direction: known.direction,
-		scripts: known.scripts,
-		local: { stt: true, tts: true, correction: true },
-		name: known.name,
-		nativeName: known.nativeName,
-		webTextPercent: known.webTextPercent,
-		approval: REQUESTED_LANGUAGE_APPROVAL,
-		stt: { models: WHISPER_SMALL, decoderLanguage: known.whisperLanguage, code, approval: WHISPER_NOT_REVIEWED },
-		defaultVoice: firstChoiceVoice(code),
-		preview: VOICE_SAMPLE_SENTENCES[code] ?? ''
-	};
-}
-
-/** French, Japanese and Persian have their own definitions above (reviews, voices). */
-const DEFINED_LANGUAGES: readonly LanguageDefinition[] = [FRENCH, JAPANESE, PERSIAN];
-
-/**
- * Every language a learner can study: one per language the on-device voices
- * speak, plus Persian (cloud recognition), sorted by English name.
- */
-export const LANGUAGES: readonly LanguageDefinition[] = [
-	...DEFINED_LANGUAGES,
-	...Object.keys(VOICES_BY_LANGUAGE)
-		.filter((code) => LANGUAGE_FACTS[code] && !DEFINED_LANGUAGES.some((language) => language.id === code))
-		.map(requestedLanguage)
-].sort((first, second) => first.name.localeCompare(second.name));
 
 /**
  * A language the app teaches in: the learner reads and hears explanations,
@@ -499,9 +282,7 @@ export interface InstructionLanguage {
 }
 
 /** Every known language can be taught in: the model writes it; explanations are spoken by its voices, or the cloud. */
-export const INSTRUCTION_LANGUAGES: readonly InstructionLanguage[] = Object.entries(LANGUAGE_FACTS)
-	.map(([id, known]) => ({ id, name: known.name, nativeName: known.nativeName, webTextPercent: known.webTextPercent }))
-	.sort((first, second) => (first.id === 'en' ? -1 : second.id === 'en' ? 1 : first.name.localeCompare(second.name)));
+export const INSTRUCTION_LANGUAGES: readonly InstructionLanguage[] = CATALOG_INSTRUCTION_LANGUAGES;
 
 export const DEFAULT_INSTRUCTION_LANGUAGE_ID = 'en';
 
@@ -556,14 +337,18 @@ export const APPROVED_LANGUAGES: readonly LanguageDefinition[] = LANGUAGES.filte
 );
 
 /**
- * Languages the app offers. Production builds offer approved languages only.
- * Development builds also offer candidates, marked as such, so the human
- * listening test / transcript review that approval needs can be run in the
- * real app (docs/architecture/languages.md, step 5).
+ * Languages the app offers. Approval-gated: every approved language is shown.
+ * Dev builds also include any candidate explicitly listed here (marked as a
+ * candidate) so the human listening test / transcript review that approval
+ * needs can run in the real app (docs/architecture/languages.md, step 5).
  */
-export const OFFERED_LANGUAGES: readonly LanguageDefinition[] = import.meta.env.DEV
-	? LANGUAGES
-	: APPROVED_LANGUAGES;
+const DEV_CANDIDATE_LANGUAGE_IDS = new Set<string>([]);
+
+export const OFFERED_LANGUAGES: readonly LanguageDefinition[] = LANGUAGES.filter(
+	(language) =>
+		language.approval.status === 'approved' ||
+		(import.meta.env.DEV && DEV_CANDIDATE_LANGUAGE_IDS.has(language.id))
+);
 
 export function isCandidate(language: LanguageDefinition): boolean {
 	return language.approval.status !== 'approved';
@@ -620,7 +405,7 @@ export const LANGUAGE_SUPPORT_GROUP_ORDER: readonly string[] = LANGUAGE_SUPPORT_
 	(group) => group.label
 );
 
-export const DEFAULT_LANGUAGE_ID = FRENCH.id;
+export const DEFAULT_LANGUAGE_ID: string = CATALOG_DEFAULT_LANGUAGE_ID;
 
 export function getLanguage(id: string | null | undefined): LanguageDefinition | undefined {
 	if (!id) return undefined;

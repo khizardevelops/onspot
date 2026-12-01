@@ -40,9 +40,9 @@ mod number {
 pub mod plan;
 pub mod readiness;
 
-#[cfg(test)]
 mod legacy;
 
+pub use legacy::legacy_catalog_json;
 pub use plan::{plan_language_data, LanguageParts, LanguagePlan, LanguagePlanInput, PendingBytes};
 pub use readiness::{offline_readiness, LlmReadiness, OfflineReadiness, Readiness};
 

@@ -155,6 +155,12 @@ fn legacy_catalog() -> LegacyCatalog {
     }
 }
 
+/// The legacy `languages.json` view of the expanded catalog, as pretty JSON.
+pub fn legacy_catalog_json() -> String {
+    serde_json::to_string_pretty(&legacy_catalog()).expect("the legacy view serializes")
+}
+
+#[cfg(test)]
 fn first_difference(
     actual: &serde_json::Value,
     expected: &serde_json::Value,
