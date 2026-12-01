@@ -1,5 +1,22 @@
 # Tasks
 
+## Language tracking L0 (2026-12-01, branch `l0/language-crate`)
+- [x] Create `crates/onspot-language`, add it to the workspace and app dependency, and author
+      `assets/catalog.json` (`language-catalog.v1`): 35 languages, shared Whisper/Supertonic facts,
+      51 voice specs.
+- [x] Move planner types and `plan_language_data()` behaviour-identically; add the catalog loader,
+      accessors and `offline_readiness()`.
+- [x] Replace `onspot-app::language` with a re-export; keep the bridge/use-case paths intact.
+- [x] Add ADR-014; delete `docs/architecture/models_lang_support_list.md`; add the crate to the
+      boundary guard and blueprint.
+- [x] Add the strict legacy `languages.json` parity test; fix whole-number `f64` serialization
+      (`500.0` vs `500`) and the comparison helper's missing/extra-key loophole.
+- [x] Run the L0 gates: fmt, clippy, workspace tests, svelte-check, build, boundaries, SPDX,
+      catalogs, providers, endpoints, coupling, goldens, wasm bridge, storage and practice checks.
+- [ ] Commit/push/open the L0 PR when the user asks (the maintainer's Plan A note stays out).
+- [ ] Next: L1 truth gates (`catalog:verify`, approval contradiction/BUG-003, `catalog:measure`).
+      Do not start L1 until L0 is committed and its CI is green.
+
 ## R0 mobile restructure (2026-12-01, branch `r0/mobile-restructure`)
 - [x] Step 1: push `main` + `unslop`; delete `refactor/hex-arch-p0` and the broken
       `v0.2.4-rust.1`/`.2` tags (local and remote).
@@ -10,8 +27,9 @@
 - [x] Local gates: svelte-check, build, boundaries, SPDX, catalog/providers/endpoint, coupling,
       storage/sync/portability/practice browser checks, sync/portability desktop checks,
       cargo fmt/clippy/test, release build, Android release APK.
-- [x] Push `r0/mobile-restructure` and open PR #1; its 3 PR checks are green at `d33c280`.
-- [ ] Merge PR #1 so main runs the 5 workflows.
+- [x] Push `r0/mobile-restructure` and open PR #1; its 3 PR checks were green at `75e4a86`.
+- [x] Merge PR #1 (`5737cca`); main's Architecture, Android APK, GitHub Pages and Cloudflare
+      workflows are green (`Release` is tag-only).
 - [ ] Install the APK on the test phone; deploy the web build to Workers staging (not possible
       from this environment).
 - [ ] Next: Step 2, L0 (`onspot-language` crate, catalog schema, parity migration).

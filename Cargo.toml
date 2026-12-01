@@ -11,6 +11,7 @@ members = [
 	"crates/onspot-domain",
 	"crates/onspot-ports",
 	"crates/onspot-app",
+	"crates/onspot-language",
 	"crates/onspot-dsp",
 	"crates/adapters/llm-openai",
 	"crates/adapters/repo-sql",

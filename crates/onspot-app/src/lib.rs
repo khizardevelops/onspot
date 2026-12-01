@@ -48,9 +48,10 @@ pub use host_rpc::HostRpc;
 pub use hosts::HostAdapters;
 pub use insights::{compute_insights, take_numbers, InsightsData, Pattern};
 pub use language::{
-    catalog, default_language_id, default_voice, language, plan_language_data, resource_level,
-    voices_for, Catalog, InstructionLanguage, Language, LanguageParts, LanguagePlan,
-    LanguagePlanInput, PendingBytes, Voice,
+    catalog, default_language_id, default_voice, language, offline_readiness, plan_language_data,
+    resource_level, voices_for, Catalog, InstructionLanguage, Language, LanguageParts,
+    LanguagePlan, LanguagePlanInput, LlmReadiness, OfflineReadiness, PendingBytes, Readiness,
+    Voice,
 };
 pub use language_download::{LanguageDownloadSnapshot, RunLanguageDownload};
 pub use legacy_import::{import_legacy_json, LegacyImportError, LegacyImportResult};

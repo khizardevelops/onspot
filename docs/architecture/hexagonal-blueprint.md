@@ -44,8 +44,9 @@ Exact per-file coupling, ordering and offenders: `coupling-matrix.md`.
 ├── crates/
 │   ├── onspot-domain/            # entities, value objects, error taxonomy; serde+thiserror only
 │   ├── onspot-ports/             # object-safe async port traits; depends on domain
-│   ├── onspot-app/               # use cases; depends on domain, ports, dsp
+│   ├── onspot-app/               # use cases; depends on domain, ports, dsp, language
 │   ├── onspot-dsp/               # pure signal/text helpers
+│   ├── onspot-language/          # language catalog, planner and readiness
 │   └── adapters/
 │       ├── llm-openai/           # package onspot-adapter-llm-openai
 │       ├── repo-sql/             # package onspot-adapter-repo-sql
@@ -74,6 +75,7 @@ drivers (src/, src-tauri/, drivers/cli) -> bindings/onspot-bridge -> onspot-app 
                                                                        ^
 crates/adapters/*  ------------- implement ports ----------------------┘
 crates/onspot-dsp  ------------- pure helpers, used by app --------------┘
+crates/onspot-language --------- catalog, planner, readiness -----------┘
 ```
 
 Rules:
@@ -84,7 +86,7 @@ Rules:
    only ones it may gain.
 3. `onspot-ports` may only depend on `onspot-domain`. A port's signature uses
    domain types and `CancelToken`, never a driver type.
-4. `onspot-app` may depend on domain, ports and dsp. It emits
+4. `onspot-app` may depend on domain, ports, dsp and language. It emits
    `UiEvent` through the `EventSink` port; it never touches a store.
 5. Adapters depend on ports (and domain for their data shapes). An adapter never
    imports another adapter.
@@ -97,7 +99,7 @@ Rules:
 ### Enforcement
 
 - `scripts/check-boundaries.mjs` runs `cargo tree -e normal --no-dedupe -p
-  <core crate>` for the four core crates and fails on `tauri`, `wasm-bindgen`,
+  <core crate>` for the five core crates and fails on `tauri`, `wasm-bindgen`,
   `js-sys`, `web-sys`, `reqwest`, `tokio` or `svelte` anywhere in the normal
   tree. Dev-dependencies are excluded, which is why test-only helpers are
   allowed.

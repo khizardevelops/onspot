@@ -1,0 +1,3102 @@
+{
+	"schema": "language-catalog.v1",
+	"capturedFrom": "drivers/mobile/app/lib/languages/index.ts",
+	"defaultLanguageId": "fr",
+	"instructionLanguages": [
+		{
+			"id": "en",
+			"name": "English",
+			"nativeName": "English",
+			"webTextPercent": 42.56
+		},
+		{
+			"id": "ar",
+			"name": "Arabic",
+			"nativeName": "العربية",
+			"webTextPercent": 0.67
+		},
+		{
+			"id": "bn",
+			"name": "Bengali",
+			"nativeName": "বাংলা",
+			"webTextPercent": 0.11
+		},
+		{
+			"id": "bg",
+			"name": "Bulgarian",
+			"nativeName": "Български",
+			"webTextPercent": 0.24
+		},
+		{
+			"id": "zh",
+			"name": "Chinese (Simplified)",
+			"nativeName": "简体中文",
+			"webTextPercent": 4.37
+		},
+		{
+			"id": "hr",
+			"name": "Croatian",
+			"nativeName": "Hrvatski",
+			"webTextPercent": 0.22
+		},
+		{
+			"id": "cs",
+			"name": "Czech",
+			"nativeName": "Čeština",
+			"webTextPercent": 1.15
+		},
+		{
+			"id": "da",
+			"name": "Danish",
+			"nativeName": "Dansk",
+			"webTextPercent": 0.52
+		},
+		{
+			"id": "nl",
+			"name": "Dutch",
+			"nativeName": "Nederlands",
+			"webTextPercent": 1.75
+		},
+		{
+			"id": "et",
+			"name": "Estonian",
+			"nativeName": "Eesti",
+			"webTextPercent": 0.15
+		},
+		{
+			"id": "fi",
+			"name": "Finnish",
+			"nativeName": "Suomi",
+			"webTextPercent": 0.38
+		},
+		{
+			"id": "fr",
+			"name": "French",
+			"nativeName": "Français",
+			"webTextPercent": 4.76
+		},
+		{
+			"id": "de",
+			"name": "German",
+			"nativeName": "Deutsch",
+			"webTextPercent": 5.77
+		},
+		{
+			"id": "el",
+			"name": "Greek",
+			"nativeName": "Ελληνικά",
+			"webTextPercent": 0.51
+		},
+		{
+			"id": "hi",
+			"name": "Hindi",
+			"nativeName": "हिन्दी",
+			"webTextPercent": 0.21
+		},
+		{
+			"id": "hu",
+			"name": "Hungarian",
+			"nativeName": "Magyar",
+			"webTextPercent": 0.53
+		},
+		{
+			"id": "id",
+			"name": "Indonesian",
+			"nativeName": "Bahasa Indonesia",
+			"webTextPercent": 1.06
+		},
+		{
+			"id": "it",
+			"name": "Italian",
+			"nativeName": "Italiano",
+			"webTextPercent": 2.58
+		},
+		{
+			"id": "ja",
+			"name": "Japanese",
+			"nativeName": "日本語",
+			"webTextPercent": 4.89
+		},
+		{
+			"id": "ko",
+			"name": "Korean",
+			"nativeName": "한국어",
+			"webTextPercent": 0.88
+		},
+		{
+			"id": "lv",
+			"name": "Latvian",
+			"nativeName": "Latviešu",
+			"webTextPercent": 0.09
+		},
+		{
+			"id": "lt",
+			"name": "Lithuanian",
+			"nativeName": "Lietuvių",
+			"webTextPercent": 0.17
+		},
+		{
+			"id": "fa",
+			"name": "Persian",
+			"nativeName": "فارسی",
+			"webTextPercent": 0.62
+		},
+		{
+			"id": "pl",
+			"name": "Polish",
+			"nativeName": "Polski",
+			"webTextPercent": 1.89
+		},
+		{
+			"id": "pt",
+			"name": "Portuguese",
+			"nativeName": "Português",
+			"webTextPercent": 2.47
+		},
+		{
+			"id": "ro",
+			"name": "Romanian",
+			"nativeName": "Română",
+			"webTextPercent": 0.58
+		},
+		{
+			"id": "ru",
+			"name": "Russian",
+			"nativeName": "Русский",
+			"webTextPercent": 6.3
+		},
+		{
+			"id": "sk",
+			"name": "Slovak",
+			"nativeName": "Slovenčina",
+			"webTextPercent": 0.4
+		},
+		{
+			"id": "sl",
+			"name": "Slovenian",
+			"nativeName": "Slovenščina",
+			"webTextPercent": 0.16
+		},
+		{
+			"id": "es",
+			"name": "Spanish",
+			"nativeName": "Español",
+			"webTextPercent": 4.74
+		},
+		{
+			"id": "sv",
+			"name": "Swedish",
+			"nativeName": "Svenska",
+			"webTextPercent": 0.71
+		},
+		{
+			"id": "tr",
+			"name": "Turkish",
+			"nativeName": "Türkçe",
+			"webTextPercent": 1.14
+		},
+		{
+			"id": "uk",
+			"name": "Ukrainian",
+			"nativeName": "Українська",
+			"webTextPercent": 0.79
+		},
+		{
+			"id": "ur",
+			"name": "Urdu",
+			"nativeName": "اردو",
+			"webTextPercent": 0.03
+		},
+		{
+			"id": "vi",
+			"name": "Vietnamese",
+			"nativeName": "Tiếng Việt",
+			"webTextPercent": 0.98
+		}
+	],
+	"shared": {
+		"sttModels": {
+			"whisper-small": {
+				"whisperCpp": {
+					"file": "ggml-small-q5_1.bin",
+					"url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small-q5_1.bin",
+					"sha256": "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb",
+					"bytes": 190085487
+				},
+				"transformers": {
+					"repo": "onnx-community/whisper-small",
+					"dtype": "q4",
+					"bytes": 299000000
+				}
+			}
+		},
+		"supertonic": {
+			"files": [
+				{
+					"role": "durationPredictor",
+					"name": "duration_predictor.int8.onnx",
+					"url": "https://huggingface.co/csukuangfj2/sherpa-onnx-supertonic-3-tts-int8-2026-05-11/resolve/cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4/duration_predictor.int8.onnx",
+					"bytes": 3700147,
+					"sha256": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db"
+				},
+				{
+					"role": "textEncoder",
+					"name": "text_encoder.int8.onnx",
+					"url": "https://huggingface.co/csukuangfj2/sherpa-onnx-supertonic-3-tts-int8-2026-05-11/resolve/cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4/text_encoder.int8.onnx",
+					"bytes": 36416150,
+					"sha256": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff"
+				},
+				{
+					"role": "vectorEstimator",
+					"name": "vector_estimator.int8.onnx",
+					"url": "https://huggingface.co/csukuangfj2/sherpa-onnx-supertonic-3-tts-int8-2026-05-11/resolve/cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4/vector_estimator.int8.onnx",
+					"bytes": 78400833,
+					"sha256": "20cd86fa5c6effedfda0e7cffe5b0569ca401c440a0c3a1d72bf39286c0db3fd"
+				},
+				{
+					"role": "vocoder",
+					"name": "vocoder.int8.onnx",
+					"url": "https://huggingface.co/csukuangfj2/sherpa-onnx-supertonic-3-tts-int8-2026-05-11/resolve/cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4/vocoder.int8.onnx",
+					"bytes": 25991073,
+					"sha256": "e923d60f53f95eb1ce235f1dc33ec56d9c057823c96fa6f8acf98f32b0da6152"
+				},
+				{
+					"role": "ttsJson",
+					"name": "tts.json",
+					"url": "https://huggingface.co/csukuangfj2/sherpa-onnx-supertonic-3-tts-int8-2026-05-11/resolve/cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4/tts.json",
+					"bytes": 8253,
+					"sha256": "42078d3aef1cd43ab43021f3c54f47d2d75ceb4e75f627f118890128b06a0d09"
+				},
+				{
+					"role": "unicodeIndexer",
+					"name": "unicode_indexer.bin",
+					"url": "https://huggingface.co/csukuangfj2/sherpa-onnx-supertonic-3-tts-int8-2026-05-11/resolve/cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4/unicode_indexer.bin",
+					"bytes": 262144,
+					"sha256": "8402ca48e5189a8950138580b0fff64db6f072f24ac07cd54ba8b2fbb9883b30"
+				},
+				{
+					"role": "voiceStyle",
+					"name": "voice.bin",
+					"url": "https://huggingface.co/csukuangfj2/sherpa-onnx-supertonic-3-tts-int8-2026-05-11/resolve/cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4/voice.bin",
+					"bytes": 517168,
+					"sha256": "67d5209b0ee8ce6c74105ffbe12fe6a7628aea3b4ba2fcb308a4a67938a93ce8"
+				}
+			],
+			"styles": [
+				{
+					"code": "F1",
+					"description": "female"
+				},
+				{
+					"code": "F2",
+					"description": "female"
+				},
+				{
+					"code": "F3",
+					"description": "female"
+				},
+				{
+					"code": "F4",
+					"description": "female"
+				},
+				{
+					"code": "F5",
+					"description": "female"
+				},
+				{
+					"code": "M1",
+					"description": "male"
+				},
+				{
+					"code": "M2",
+					"description": "male"
+				},
+				{
+					"code": "M3",
+					"description": "male"
+				},
+				{
+					"code": "M4",
+					"description": "male"
+				},
+				{
+					"code": "M5",
+					"description": "male"
+				}
+			],
+			"downloadSize": "~145 MB, shared by all Supertonic voices · 44 kHz",
+			"approval": {
+				"status": "candidate",
+				"decidedBy": "Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"steps": 8,
+			"speed": 1.05,
+			"license": "Supertone OpenRAIL-M (use restrictions, attribution)"
+		},
+		"piper": {
+			"baseUrl": "https://huggingface.co/rhasspy/piper-voices/resolve/main/",
+			"defaultDownloadBytes": 63200000,
+			"sampleRateKhz": 22
+		},
+		"piperPlus": {
+			"g2p": {
+				"url": "https://unpkg.com/piper-plus@0.7.0/dist/rust-wasm/piper_plus_wasm_bg.wasm",
+				"bytes": 60077874,
+				"transferBytes": 19806684,
+				"sha256": "f94f140761e3b4733a339cab6c1cbe077788c7de8f5a014888082c94856ebca0"
+			}
+		}
+	},
+	"languages": [
+		{
+			"id": "ar",
+			"locale": "ar",
+			"writing": "spaced",
+			"direction": "rtl",
+			"scripts": [
+				"Arabic"
+			],
+			"name": "Arabic",
+			"nativeName": "العربية",
+			"webTextPercent": {
+				"value": 0.67,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "arabic",
+				"code": "ar",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "ar"
+					}
+				],
+				"defaultVoice": "supertonic-ar-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "مرحبا، سنتدرب اليوم على التحدث معا."
+		},
+		{
+			"id": "bn",
+			"locale": "bn",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Bengali"
+			],
+			"name": "Bengali",
+			"nativeName": "বাংলা",
+			"webTextPercent": {
+				"value": 0.11,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "bengali",
+				"code": "bn",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "piper",
+						"id": "piper-bn-google-medium",
+						"name": "Piper Google (Bangladesh)",
+						"voicePath": "bn/bn_BD/google/medium/bn_BD-google-medium.onnx",
+						"downloadBytes": 76782515,
+						"approval": {
+							"status": "candidate",
+							"decidedBy": "Not yet tested — the learner auditions the samples in Settings and picks one",
+							"decidedAt": "2026-11-01",
+							"evidence": [
+								"docs/benchmarks/tts.md"
+							]
+						},
+						"samplePath": "bn/bn_BD/google/medium/samples/speaker_0.mp3",
+						"sampleRateKhz": 22
+					}
+				],
+				"defaultVoice": "piper-bn-google-medium",
+				"cloud": {
+					"elevenlabs": false,
+					"openai": false
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "হ্যালো, আজ আমরা একসাথে কথা বলার অনুশীলন করব।"
+		},
+		{
+			"id": "bg",
+			"locale": "bg",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Cyrillic"
+			],
+			"name": "Bulgarian",
+			"nativeName": "Български",
+			"webTextPercent": {
+				"value": 0.24,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "bulgarian",
+				"code": "bg",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "bg"
+					}
+				],
+				"defaultVoice": "supertonic-bg-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Здравейте, днес ще се упражняваме да говорим заедно."
+		},
+		{
+			"id": "zh",
+			"locale": "zh",
+			"writing": "unspaced",
+			"direction": "ltr",
+			"scripts": [
+				"Han"
+			],
+			"name": "Chinese (Simplified)",
+			"nativeName": "简体中文",
+			"webTextPercent": {
+				"value": 4.37,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "chinese",
+				"code": "zh",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "piper",
+						"id": "piper-zh-huayan-medium",
+						"name": "Piper Huayan",
+						"voicePath": "zh/zh_CN/huayan/medium/zh_CN-huayan-medium.onnx",
+						"downloadBytes": 63200000,
+						"approval": {
+							"status": "candidate",
+							"decidedBy": "Not yet tested — the learner auditions the samples in Settings and picks one",
+							"decidedAt": "2026-11-01",
+							"evidence": [
+								"docs/benchmarks/tts.md"
+							]
+						},
+						"samplePath": "zh/zh_CN/huayan/medium/samples/speaker_0.mp3",
+						"sampleRateKhz": 22
+					}
+				],
+				"defaultVoice": "piper-zh-huayan-medium",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "你好，今天我们一起练习说话。"
+		},
+		{
+			"id": "hr",
+			"locale": "hr",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Latin"
+			],
+			"name": "Croatian",
+			"nativeName": "Hrvatski",
+			"webTextPercent": {
+				"value": 0.22,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "croatian",
+				"code": "hr",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "hr"
+					}
+				],
+				"defaultVoice": "supertonic-hr-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Bok, danas ćemo zajedno vježbati govor."
+		},
+		{
+			"id": "cs",
+			"locale": "cs",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Latin"
+			],
+			"name": "Czech",
+			"nativeName": "Čeština",
+			"webTextPercent": {
+				"value": 1.15,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "czech",
+				"code": "cs",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "cs"
+					}
+				],
+				"defaultVoice": "supertonic-cs-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Dobrý den, dnes si spolu procvičíme mluvení."
+		},
+		{
+			"id": "da",
+			"locale": "da",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Latin"
+			],
+			"name": "Danish",
+			"nativeName": "Dansk",
+			"webTextPercent": {
+				"value": 0.52,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "danish",
+				"code": "da",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "da"
+					}
+				],
+				"defaultVoice": "supertonic-da-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Hej, i dag øver vi os i at tale sammen."
+		},
+		{
+			"id": "nl",
+			"locale": "nl",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Latin"
+			],
+			"name": "Dutch",
+			"nativeName": "Nederlands",
+			"webTextPercent": {
+				"value": 1.75,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "dutch",
+				"code": "nl",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "nl"
+					}
+				],
+				"defaultVoice": "supertonic-nl-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Hallo, vandaag gaan we samen spreken oefenen."
+		},
+		{
+			"id": "en",
+			"locale": "en",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Latin"
+			],
+			"name": "English",
+			"nativeName": "English",
+			"webTextPercent": {
+				"value": 42.56,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "english",
+				"code": "en",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "piper",
+						"id": "piper-en-ryan-medium",
+						"name": "Piper Ryan (M, US)",
+						"voicePath": "en/en_US/ryan/medium/en_US-ryan-medium.onnx",
+						"downloadBytes": 63200000,
+						"approval": {
+							"status": "candidate",
+							"decidedBy": "Not yet tested — the learner auditions the samples in Settings and picks one",
+							"decidedAt": "2026-11-01",
+							"evidence": [
+								"docs/benchmarks/tts.md"
+							]
+						},
+						"samplePath": "en/en_US/ryan/medium/samples/speaker_0.mp3",
+						"sampleRateKhz": 22
+					},
+					{
+						"engine": "piper",
+						"id": "piper-en-lessac-medium",
+						"name": "Piper Lessac (F, US)",
+						"voicePath": "en/en_US/lessac/medium/en_US-lessac-medium.onnx",
+						"downloadBytes": 63200000,
+						"approval": {
+							"status": "candidate",
+							"decidedBy": "Not yet tested — the learner auditions the samples in Settings and picks one",
+							"decidedAt": "2026-11-01",
+							"evidence": [
+								"docs/benchmarks/tts.md"
+							]
+						},
+						"samplePath": "en/en_US/lessac/medium/samples/speaker_0.mp3",
+						"sampleRateKhz": 22
+					},
+					{
+						"engine": "piper",
+						"id": "piper-en-alan-medium",
+						"name": "Piper Alan (M, UK)",
+						"voicePath": "en/en_GB/alan/medium/en_GB-alan-medium.onnx",
+						"downloadBytes": 63200000,
+						"approval": {
+							"status": "candidate",
+							"decidedBy": "Not yet tested — the learner auditions the samples in Settings and picks one",
+							"decidedAt": "2026-11-01",
+							"evidence": [
+								"docs/benchmarks/tts.md"
+							]
+						},
+						"samplePath": "en/en_GB/alan/medium/samples/speaker_0.mp3",
+						"sampleRateKhz": 22
+					},
+					{
+						"engine": "piper",
+						"id": "piper-en-alba-medium",
+						"name": "Piper Alba (F, UK)",
+						"voicePath": "en/en_GB/alba/medium/en_GB-alba-medium.onnx",
+						"downloadBytes": 63200000,
+						"approval": {
+							"status": "candidate",
+							"decidedBy": "Not yet tested — the learner auditions the samples in Settings and picks one",
+							"decidedAt": "2026-11-01",
+							"evidence": [
+								"docs/benchmarks/tts.md"
+							]
+						},
+						"samplePath": "en/en_GB/alba/medium/samples/speaker_0.mp3",
+						"sampleRateKhz": 22
+					},
+					{
+						"engine": "supertonic",
+						"language": "en"
+					}
+				],
+				"defaultVoice": "supertonic-en-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md",
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Hello, today we will practise speaking together."
+		},
+		{
+			"id": "et",
+			"locale": "et",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Latin"
+			],
+			"name": "Estonian",
+			"nativeName": "Eesti",
+			"webTextPercent": {
+				"value": 0.15,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "estonian",
+				"code": "et",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "et"
+					}
+				],
+				"defaultVoice": "supertonic-et-f1",
+				"cloud": {
+					"elevenlabs": false,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Tere, täna harjutame koos rääkimist."
+		},
+		{
+			"id": "fi",
+			"locale": "fi",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Latin"
+			],
+			"name": "Finnish",
+			"nativeName": "Suomi",
+			"webTextPercent": {
+				"value": 0.38,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "finnish",
+				"code": "fi",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "fi"
+					}
+				],
+				"defaultVoice": "supertonic-fi-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Hei, tänään harjoittelemme puhumista yhdessä."
+		},
+		{
+			"id": "fr",
+			"locale": "fr",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Latin"
+			],
+			"name": "French",
+			"nativeName": "Français",
+			"webTextPercent": {
+				"value": 4.76,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Human WER review + listening test (model lab)",
+				"decidedAt": "2026-09-13",
+				"evidence": [
+					"docs/benchmarks/stt.md",
+					"docs/benchmarks/tts.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "french",
+				"code": "fr",
+				"approval": {
+					"status": "approved",
+					"decidedBy": "Human transcript review (aggregate WER 5.5%)",
+					"decidedAt": "2026-09-13",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "piper",
+						"id": "piper-tom-medium",
+						"name": "Piper Tom (M, medium)",
+						"voicePath": "fr/fr_FR/tom/medium/fr_FR-tom-medium.onnx",
+						"downloadBytes": 64000000,
+						"approval": {
+							"status": "approved",
+							"decidedBy": "Human listening test — ranked 1st",
+							"decidedAt": "2026-09-13",
+							"evidence": [
+								"docs/benchmarks/tts.md"
+							]
+						},
+						"samplePath": "fr/fr_FR/tom/medium/samples/speaker_0.mp3",
+						"processing": {
+							"lowShelf": {
+								"frequency": 200,
+								"gainDb": 0
+							},
+							"body": {
+								"frequency": 500,
+								"gainDb": 0,
+								"q": 1
+							},
+							"presence": {
+								"frequency": 1200,
+								"gainDb": 0,
+								"q": 0.9
+							},
+							"highShelf": {
+								"frequency": 3200,
+								"gainDb": 5
+							},
+							"dynamics": {
+								"threshold": -20,
+								"knee": 6,
+								"ratio": 8,
+								"attack": 0.003,
+								"release": 0.25
+							}
+						},
+						"sampleRateKhz": 44
+					},
+					{
+						"engine": "piper",
+						"id": "piper-upmc-medium",
+						"name": "Piper UPMC (medium)",
+						"voicePath": "fr/fr_FR/upmc/medium/fr_FR-upmc-medium.onnx",
+						"downloadBytes": 77000000,
+						"approval": {
+							"status": "approved",
+							"decidedBy": "Human listening test — ranked 2nd (jessica)",
+							"decidedAt": "2026-09-13",
+							"evidence": [
+								"docs/benchmarks/tts.md"
+							]
+						},
+						"samplePath": "fr/fr_FR/upmc/medium/samples/speaker_0.mp3",
+						"sampleRateKhz": 22,
+						"speakers": 2
+					},
+					{
+						"engine": "piper",
+						"id": "piper-siwis-medium",
+						"name": "Piper Siwis (F, medium)",
+						"voicePath": "fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx",
+						"downloadBytes": 63000000,
+						"approval": {
+							"status": "approved",
+							"decidedBy": "Human listening test — ranked 3rd",
+							"decidedAt": "2026-09-13",
+							"evidence": [
+								"docs/benchmarks/tts.md"
+							]
+						},
+						"samplePath": "fr/fr_FR/siwis/medium/samples/speaker_0.mp3",
+						"sampleRateKhz": 22
+					},
+					{
+						"engine": "piper",
+						"id": "piper-mls-medium",
+						"name": "Piper MLS (medium)",
+						"voicePath": "fr/fr_FR/mls/medium/fr_FR-mls-medium.onnx",
+						"downloadBytes": 77000000,
+						"approval": {
+							"status": "approved",
+							"decidedBy": "Listening test — kept unranked for later auditioning",
+							"decidedAt": "2026-09-13",
+							"evidence": [
+								"docs/benchmarks/tts.md"
+							]
+						},
+						"samplePath": "fr/fr_FR/mls/medium/samples/speaker_0.mp3",
+						"sampleRateKhz": 22,
+						"speakers": 125
+					},
+					{
+						"engine": "supertonic",
+						"language": "fr"
+					}
+				],
+				"defaultVoice": "piper-tom-medium",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md",
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Bonjour ! Voici un aperçu de la voix qui vous accompagnera pendant vos séances d'oral, avec la prononciation et le rythme corrigés après chaque prise."
+		},
+		{
+			"id": "de",
+			"locale": "de",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Latin"
+			],
+			"name": "German",
+			"nativeName": "Deutsch",
+			"webTextPercent": {
+				"value": 5.77,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "german",
+				"code": "de",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "de"
+					}
+				],
+				"defaultVoice": "supertonic-de-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Hallo, heute üben wir gemeinsam das Sprechen."
+		},
+		{
+			"id": "el",
+			"locale": "el",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Greek"
+			],
+			"name": "Greek",
+			"nativeName": "Ελληνικά",
+			"webTextPercent": {
+				"value": 0.51,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "greek",
+				"code": "el",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "el"
+					}
+				],
+				"defaultVoice": "supertonic-el-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Γεια σας, σήμερα θα εξασκηθούμε στην ομιλία μαζί."
+		},
+		{
+			"id": "hi",
+			"locale": "hi",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Devanagari"
+			],
+			"name": "Hindi",
+			"nativeName": "हिन्दी",
+			"webTextPercent": {
+				"value": 0.21,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "hindi",
+				"code": "hi",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "hi"
+					}
+				],
+				"defaultVoice": "supertonic-hi-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "नमस्ते, आज हम साथ में बोलने का अभ्यास करेंगे।"
+		},
+		{
+			"id": "hu",
+			"locale": "hu",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Latin"
+			],
+			"name": "Hungarian",
+			"nativeName": "Magyar",
+			"webTextPercent": {
+				"value": 0.53,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "hungarian",
+				"code": "hu",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "hu"
+					}
+				],
+				"defaultVoice": "supertonic-hu-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Szia, ma együtt gyakoroljuk a beszédet."
+		},
+		{
+			"id": "id",
+			"locale": "id",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Latin"
+			],
+			"name": "Indonesian",
+			"nativeName": "Bahasa Indonesia",
+			"webTextPercent": {
+				"value": 1.06,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "indonesian",
+				"code": "id",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "id"
+					}
+				],
+				"defaultVoice": "supertonic-id-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Halo, hari ini kita akan berlatih berbicara bersama."
+		},
+		{
+			"id": "it",
+			"locale": "it",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Latin"
+			],
+			"name": "Italian",
+			"nativeName": "Italiano",
+			"webTextPercent": {
+				"value": 2.58,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "italian",
+				"code": "it",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "it"
+					}
+				],
+				"defaultVoice": "supertonic-it-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Ciao, oggi ci eserciteremo a parlare insieme."
+		},
+		{
+			"id": "ja",
+			"locale": "ja",
+			"writing": "unspaced",
+			"direction": "ltr",
+			"scripts": [
+				"Han",
+				"Hiragana",
+				"Katakana"
+			],
+			"name": "Japanese",
+			"nativeName": "日本語",
+			"webTextPercent": {
+				"value": 4.89,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "japanese",
+				"code": "ja",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Not yet tested — needs a human listening test / transcript review",
+					"decidedAt": "2026-09-25",
+					"evidence": [
+						"docs/benchmarks/tts.md",
+						"docs/benchmarks/stt.md (Japanese sections to be added)"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/tts.md",
+					"docs/benchmarks/stt.md (Japanese sections to be added)"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "piper-plus",
+						"id": "piper-plus-css10-ja",
+						"name": "CSS10 (F) · piper-plus",
+						"voicePath": "https://huggingface.co/ayousanz/piper-plus-css10-ja-6lang/resolve/main/css10-ja-6lang-fp16.onnx",
+						"downloadBytes": 99777874,
+						"approval": {
+							"status": "candidate",
+							"decidedBy": "Not yet tested — needs a human listening test / transcript review. Dataset: CSS10 Japanese (public-domain audiobook)",
+							"decidedAt": "2026-09-25",
+							"evidence": [
+								"docs/benchmarks/tts.md",
+								"docs/benchmarks/stt.md (Japanese sections to be added)"
+							]
+						},
+						"modelLanguage": "ja",
+						"modelBytes": 39700000
+					},
+					{
+						"engine": "piper-plus",
+						"id": "piper-plus-mera",
+						"name": "Mera (F) · piper-plus",
+						"voicePath": "https://huggingface.co/kizuna-intelligence/piper-plus-mera-multilingual/resolve/main/mera-multilingual.onnx",
+						"downloadBytes": 99477874,
+						"approval": {
+							"status": "candidate",
+							"decidedBy": "Not yet tested — needs a human listening test / transcript review. Licence: Apache-2.0",
+							"decidedAt": "2026-09-25",
+							"evidence": [
+								"docs/benchmarks/tts.md",
+								"docs/benchmarks/stt.md (Japanese sections to be added)"
+							]
+						},
+						"modelLanguage": "ja",
+						"modelBytes": 39400000
+					},
+					{
+						"engine": "piper-plus",
+						"id": "piper-plus-tsukuyomi",
+						"name": "Tsukuyomi-chan (F) · piper-plus",
+						"voicePath": "https://huggingface.co/ayousanz/piper-plus-tsukuyomi-chan/resolve/main/tsukuyomi-chan-6lang-fp16.onnx",
+						"downloadBytes": 99777874,
+						"approval": {
+							"status": "candidate",
+							"decidedBy": "Not yet tested — needs a human listening test / transcript review. Licence: Tsukuyomi-chan corpus terms (credit required)",
+							"decidedAt": "2026-09-25",
+							"evidence": [
+								"docs/benchmarks/tts.md",
+								"docs/benchmarks/stt.md (Japanese sections to be added)"
+							]
+						},
+						"modelLanguage": "ja",
+						"modelBytes": 39700000
+					},
+					{
+						"engine": "supertonic",
+						"language": "ja"
+					}
+				],
+				"defaultVoice": "piper-plus-css10-ja",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md",
+					"docs/benchmarks/stt.md (Japanese sections to be added)",
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "こんにちは。これから一緒に話す練習をする声です。毎回の録音のあとで、発音とリズムを直した文を読み上げます。"
+		},
+		{
+			"id": "ko",
+			"locale": "ko",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Hangul",
+				"Han"
+			],
+			"name": "Korean",
+			"nativeName": "한국어",
+			"webTextPercent": {
+				"value": 0.88,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "korean",
+				"code": "ko",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "ko"
+					}
+				],
+				"defaultVoice": "supertonic-ko-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "안녕하세요, 오늘은 함께 말하기 연습을 해요."
+		},
+		{
+			"id": "lv",
+			"locale": "lv",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Latin"
+			],
+			"name": "Latvian",
+			"nativeName": "Latviešu",
+			"webTextPercent": {
+				"value": 0.09,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "latvian",
+				"code": "lv",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "lv"
+					}
+				],
+				"defaultVoice": "supertonic-lv-f1",
+				"cloud": {
+					"elevenlabs": false,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Sveiki, šodien mēs kopā vingrināsimies runāt."
+		},
+		{
+			"id": "lt",
+			"locale": "lt",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Latin"
+			],
+			"name": "Lithuanian",
+			"nativeName": "Lietuvių",
+			"webTextPercent": {
+				"value": 0.17,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "lithuanian",
+				"code": "lt",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "lt"
+					}
+				],
+				"defaultVoice": "supertonic-lt-f1",
+				"cloud": {
+					"elevenlabs": false,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Labas, šiandien kartu mokysimės kalbėti."
+		},
+		{
+			"id": "fa",
+			"locale": "fa",
+			"writing": "spaced",
+			"direction": "rtl",
+			"scripts": [
+				"Arabic"
+			],
+			"name": "Persian",
+			"nativeName": "فارسی",
+			"webTextPercent": {
+				"value": 0.62,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Requested by the user; Groq Whisper + cloud LLM, read-back by a cloud voice or Piper's Persian voices",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": null,
+				"decoderLanguage": "persian",
+				"code": "fa",
+				"approval": {
+					"status": "approved",
+					"decidedBy": "Groq whisper-large-v3-turbo (language fa); no local model offered",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/architecture/languages.md"
+					]
+				},
+				"werEvidence": [
+					"docs/architecture/languages.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "piper",
+						"id": "piper-fa-amir-medium",
+						"name": "Piper Amir",
+						"voicePath": "fa/fa_IR/amir/medium/fa_IR-amir-medium.onnx",
+						"downloadBytes": 63200000,
+						"approval": {
+							"status": "candidate",
+							"decidedBy": "Not yet tested — the learner auditions the samples in Settings and picks one",
+							"decidedAt": "2026-11-01",
+							"evidence": [
+								"docs/benchmarks/tts.md"
+							]
+						},
+						"samplePath": "fa/fa_IR/amir/medium/samples/speaker_0.mp3",
+						"sampleRateKhz": 22
+					},
+					{
+						"engine": "piper",
+						"id": "piper-fa-ganji-medium",
+						"name": "Piper Ganji",
+						"voicePath": "fa/fa_IR/ganji/medium/fa_IR-ganji-medium.onnx",
+						"downloadBytes": 63200000,
+						"approval": {
+							"status": "candidate",
+							"decidedBy": "Not yet tested — the learner auditions the samples in Settings and picks one",
+							"decidedAt": "2026-11-01",
+							"evidence": [
+								"docs/benchmarks/tts.md"
+							]
+						},
+						"samplePath": "fa/fa_IR/ganji/medium/samples/speaker_0.mp3",
+						"sampleRateKhz": 22
+					},
+					{
+						"engine": "piper",
+						"id": "piper-fa-ganji-adabi-medium",
+						"name": "Piper Ganji Adabi",
+						"voicePath": "fa/fa_IR/ganji_adabi/medium/fa_IR-ganji_adabi-medium.onnx",
+						"downloadBytes": 63200000,
+						"approval": {
+							"status": "candidate",
+							"decidedBy": "Not yet tested — the learner auditions the samples in Settings and picks one",
+							"decidedAt": "2026-11-01",
+							"evidence": [
+								"docs/benchmarks/tts.md"
+							]
+						},
+						"samplePath": "fa/fa_IR/ganji_adabi/medium/samples/speaker_0.mp3",
+						"sampleRateKhz": 22
+					},
+					{
+						"engine": "piper",
+						"id": "piper-fa-gyro-medium",
+						"name": "Piper Gyro",
+						"voicePath": "fa/fa_IR/gyro/medium/fa_IR-gyro-medium.onnx",
+						"downloadBytes": 63200000,
+						"approval": {
+							"status": "candidate",
+							"decidedBy": "Not yet tested — the learner auditions the samples in Settings and picks one",
+							"decidedAt": "2026-11-01",
+							"evidence": [
+								"docs/benchmarks/tts.md"
+							]
+						},
+						"samplePath": "fa/fa_IR/gyro/medium/samples/speaker_0.mp3",
+						"sampleRateKhz": 22
+					},
+					{
+						"engine": "piper",
+						"id": "piper-fa-reza-ibrahim-medium",
+						"name": "Piper Reza Ibrahim",
+						"voicePath": "fa/fa_IR/reza_ibrahim/medium/fa_IR-reza_ibrahim-medium.onnx",
+						"downloadBytes": 63200000,
+						"approval": {
+							"status": "candidate",
+							"decidedBy": "Not yet tested — the learner auditions the samples in Settings and picks one",
+							"decidedAt": "2026-11-01",
+							"evidence": [
+								"docs/benchmarks/tts.md"
+							]
+						},
+						"samplePath": "fa/fa_IR/reza_ibrahim/medium/samples/speaker_0.mp3",
+						"sampleRateKhz": 22
+					}
+				],
+				"defaultVoice": "piper-fa-amir-medium",
+				"cloud": {
+					"elevenlabs": false,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": "No local correction model has passed the quality gates; cloud LLM only."
+			},
+			"local": {
+				"stt": false,
+				"tts": true,
+				"correction": false
+			},
+			"preview": "سلام! این نمونهٔ صدای همراه شماست. بعد از هر تمرین، جملهٔ اصلاحشده را با لحن طبیعی برایتان میخوانم."
+		},
+		{
+			"id": "pl",
+			"locale": "pl",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Latin"
+			],
+			"name": "Polish",
+			"nativeName": "Polski",
+			"webTextPercent": {
+				"value": 1.89,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "polish",
+				"code": "pl",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "pl"
+					}
+				],
+				"defaultVoice": "supertonic-pl-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Cześć, dzisiaj razem poćwiczymy mówienie."
+		},
+		{
+			"id": "pt",
+			"locale": "pt",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Latin"
+			],
+			"name": "Portuguese",
+			"nativeName": "Português",
+			"webTextPercent": {
+				"value": 2.47,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "portuguese",
+				"code": "pt",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "pt"
+					}
+				],
+				"defaultVoice": "supertonic-pt-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Olá, hoje vamos praticar a conversação juntos."
+		},
+		{
+			"id": "ro",
+			"locale": "ro",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Latin"
+			],
+			"name": "Romanian",
+			"nativeName": "Română",
+			"webTextPercent": {
+				"value": 0.58,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "romanian",
+				"code": "ro",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "ro"
+					}
+				],
+				"defaultVoice": "supertonic-ro-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Bună, astăzi vom exersa vorbitul împreună."
+		},
+		{
+			"id": "ru",
+			"locale": "ru",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Cyrillic"
+			],
+			"name": "Russian",
+			"nativeName": "Русский",
+			"webTextPercent": {
+				"value": 6.3,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "russian",
+				"code": "ru",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "ru"
+					}
+				],
+				"defaultVoice": "supertonic-ru-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Здравствуйте, сегодня мы вместе потренируемся говорить."
+		},
+		{
+			"id": "sk",
+			"locale": "sk",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Latin"
+			],
+			"name": "Slovak",
+			"nativeName": "Slovenčina",
+			"webTextPercent": {
+				"value": 0.4,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "slovak",
+				"code": "sk",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "sk"
+					}
+				],
+				"defaultVoice": "supertonic-sk-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Dobrý deň, dnes si spolu precvičíme rozprávanie."
+		},
+		{
+			"id": "sl",
+			"locale": "sl",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Latin"
+			],
+			"name": "Slovenian",
+			"nativeName": "Slovenščina",
+			"webTextPercent": {
+				"value": 0.16,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "slovenian",
+				"code": "sl",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "sl"
+					}
+				],
+				"defaultVoice": "supertonic-sl-f1",
+				"cloud": {
+					"elevenlabs": false,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Pozdravljeni, danes bomo skupaj vadili govorjenje."
+		},
+		{
+			"id": "es",
+			"locale": "es",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Latin"
+			],
+			"name": "Spanish",
+			"nativeName": "Español",
+			"webTextPercent": {
+				"value": 4.74,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "spanish",
+				"code": "es",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "es"
+					}
+				],
+				"defaultVoice": "supertonic-es-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Hola, hoy vamos a practicar la conversación juntos."
+		},
+		{
+			"id": "sv",
+			"locale": "sv",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Latin"
+			],
+			"name": "Swedish",
+			"nativeName": "Svenska",
+			"webTextPercent": {
+				"value": 0.71,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "swedish",
+				"code": "sv",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "sv"
+					}
+				],
+				"defaultVoice": "supertonic-sv-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Hej, i dag övar vi på att prata tillsammans."
+		},
+		{
+			"id": "tr",
+			"locale": "tr",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Latin"
+			],
+			"name": "Turkish",
+			"nativeName": "Türkçe",
+			"webTextPercent": {
+				"value": 1.14,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "turkish",
+				"code": "tr",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "tr"
+					}
+				],
+				"defaultVoice": "supertonic-tr-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Merhaba, bugün birlikte konuşma pratiği yapacağız."
+		},
+		{
+			"id": "uk",
+			"locale": "uk",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Cyrillic"
+			],
+			"name": "Ukrainian",
+			"nativeName": "Українська",
+			"webTextPercent": {
+				"value": 0.79,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "ukrainian",
+				"code": "uk",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "uk"
+					}
+				],
+				"defaultVoice": "supertonic-uk-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Привіт, сьогодні ми разом потренуємося говорити."
+		},
+		{
+			"id": "ur",
+			"locale": "ur",
+			"writing": "spaced",
+			"direction": "rtl",
+			"scripts": [
+				"Arabic"
+			],
+			"name": "Urdu",
+			"nativeName": "اردو",
+			"webTextPercent": {
+				"value": 0.03,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "urdu",
+				"code": "ur",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "piper",
+						"id": "piper-ur-fasih-medium",
+						"name": "Piper Fasih (M)",
+						"voicePath": "ur/ur_PK/fasih/medium/ur_PK-fasih-medium.onnx",
+						"downloadBytes": 64832023,
+						"approval": {
+							"status": "candidate",
+							"decidedBy": "Not yet tested — the learner auditions the samples in Settings and picks one",
+							"decidedAt": "2026-11-01",
+							"evidence": [
+								"docs/benchmarks/tts.md"
+							]
+						},
+						"samplePath": "ur/ur_PK/fasih/medium/samples/speaker_0.mp3",
+						"sampleRateKhz": 22
+					},
+					{
+						"engine": "piper",
+						"id": "piper-ur-aegis-female-medium",
+						"name": "Piper Aegis (F)",
+						"voicePath": "ur/ur_PK/aegis_female/medium/ur_PK-aegis_female-medium.onnx",
+						"downloadBytes": 63515589,
+						"approval": {
+							"status": "candidate",
+							"decidedBy": "Not yet tested — the learner auditions the samples in Settings and picks one",
+							"decidedAt": "2026-11-01",
+							"evidence": [
+								"docs/benchmarks/tts.md"
+							]
+						},
+						"samplePath": "ur/ur_PK/aegis_female/medium/samples/speaker_0.mp3",
+						"sampleRateKhz": 22
+					}
+				],
+				"defaultVoice": "piper-ur-fasih-medium",
+				"cloud": {
+					"elevenlabs": false,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "السلام علیکم، آج ہم مل کر بات چیت کی مشق کریں گے۔"
+		},
+		{
+			"id": "vi",
+			"locale": "vi",
+			"writing": "spaced",
+			"direction": "ltr",
+			"scripts": [
+				"Latin"
+			],
+			"name": "Vietnamese",
+			"nativeName": "Tiếng Việt",
+			"webTextPercent": {
+				"value": 0.98,
+				"source": "Common Crawl CC-MAIN-2026-43 language table",
+				"capturedAt": "2026-11-08"
+			},
+			"approval": {
+				"status": "approved",
+				"decidedBy": "Offered at the user's request with every language the on-device voices speak (2026-11-08). Speech recognition and voices not yet reviewed for this language",
+				"decidedAt": "2026-11-08",
+				"evidence": [
+					"docs/architecture/supported-languages.md"
+				]
+			},
+			"stt": {
+				"cloudModel": "Groq whisper-large-v3-turbo",
+				"localModel": "whisper-small",
+				"decoderLanguage": "vietnamese",
+				"code": "vi",
+				"approval": {
+					"status": "candidate",
+					"decidedBy": "Whisper lists this language; its accuracy on learner speech is not measured",
+					"decidedAt": "2026-11-08",
+					"evidence": [
+						"docs/benchmarks/stt.md"
+					]
+				},
+				"werEvidence": [
+					"docs/benchmarks/stt.md"
+				]
+			},
+			"tts": {
+				"voices": [
+					{
+						"engine": "supertonic",
+						"language": "vi"
+					}
+				],
+				"defaultVoice": "supertonic-vi-f1",
+				"cloud": {
+					"elevenlabs": true,
+					"openai": true
+				},
+				"listeningEvidence": [
+					"docs/benchmarks/tts.md (Supertonic 3)"
+				]
+			},
+			"llm": {
+				"cloudDecision": null,
+				"localServer": "unknown",
+				"note": null
+			},
+			"local": {
+				"stt": true,
+				"tts": true,
+				"correction": true
+			},
+			"preview": "Xin chào, hôm nay chúng ta sẽ cùng nhau luyện nói."
+		}
+	]
+}

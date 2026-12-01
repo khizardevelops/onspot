@@ -1,5 +1,21 @@
 # Last Session
 
+## 2026-12-01: language tracking L0
+
+- **Ask.** Continue the dual-plan orchestrator after R0 merged; implement Plan B L0 (core-owned
+  language crate and parity migration).
+- **How.** Read the active handoff and L0 plan, then migrated the legacy facts into
+  `crates/onspot-language/assets/catalog.json`; moved the planner into the crate; added
+  `offline_readiness()`; made `onspot-app::language` a re-export; added ADR-014 and the boundary
+  guard entry; rebuilt the legacy JSON in a strict parity test.
+- **Result.** See state.md → "Language tracking L0" and tasks.md. All L0 gates pass, including
+  `test:storage` and `test:practice`; the parity test is 21/21 with the full crate suite.
+- **Learned.** Legacy parity is a strict JSON comparison, not a spot check: the first helper
+  silently passed on missing keys and array-length mismatches. `f64` values that are whole
+  numbers serialize as `500.0` unless a private serializer emits `i64`; the old JSON has `500`.
+- **Next.** Commit/push/open the L0 PR when asked, wait for CI, then L1 truth gates. Do not include
+  the maintainer's uncommitted Plan A note or its `~` backup.
+
 ## 2026-12-01: R0 mobile restructure
 
 - **Ask.** Continue the dual-plan orchestrator prompt; R0 step 2 approved ("Proceed with the
@@ -11,7 +27,9 @@
 - **Result.** See state.md → "R0 mobile restructure" and decisions.md → "R0 path corrections".
   All local gates and both desktop checks pass; the Android release APK built.
 - **CI.** PR #1's typescript check first failed on stale golden `source` paths; regenerated the
-  five fixtures (`d33c280`) and all 3 PR checks are green.
+  five fixtures (`d33c280`) and all 3 PR checks passed. PR #1 merged as `5737cca`; main's
+  Architecture, Android APK, GitHub Pages and Cloudflare workflows are green (`Release` is
+  tag-only).
 - **Learned.** Moving the SvelteKit root one level deeper breaks every relative import that
   escaped `src/` (the dev storage fixture needed two more `../`); `files.src` avoids rewriting
   every `files.*`; Tauri hook `cwd` is relative to the Tauri dir, not the repo root; Svelte 5.57
