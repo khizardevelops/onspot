@@ -18,15 +18,15 @@ Score = Svelte × 3 + Tauri × 3 + browser globals × 1 + cross-layer × 6.
 The score ranks where to start, not correctness: a view that uses stores and the DOM to draw
 something is doing its job.
 
-Totals across 349 files: 98 Svelte imports, 14 Tauri imports,
+Totals across 352 files: 100 Svelte imports, 14 Tauri imports,
 208 browser-global references, 0 cross-layer imports.
 
 ## Before and after the migration
 
 | Metric | P0/P3 baseline (`baa6f5f`) | Final (`9a08523` + P8 cutover) |
 |---|---:|---:|
-| Source files counted | 232 | 349 |
-| Svelte imports | 78 | 98 |
+| Source files counted | 232 | 352 |
+| Svelte imports | 78 | 100 |
 | Tauri imports | 16 | 14 |
 | Browser-global references | 215 | 208 |
 | Cross-layer imports | 0 | 0 |
