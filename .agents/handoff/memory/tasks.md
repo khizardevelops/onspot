@@ -10,7 +10,7 @@
 - [x] Keyboard: sidebar, Ctrl/Cmd+1–4, Escape; text field + IME composition tested.
 - [x] Snapshots for every scene (`snapshots.sh`, `--check` stable); 25 tests; clippy/fmt/pins green.
 - [x] Interop gate on a copy of the real DB (Rune → CLI and CLI → Rune), live window clean.
-- [ ] Commit, push, open the R3 PR; merge when CI is green.
+- [x] Commit, push, open PR #10; three checks green on `8bba8c6`; merged as `eba83ca`.
 - [ ] Remaining Settings rows: setup section, zoom, text size, voice pickers, API keys (keyring),
       usage tab, data tab (export/restore/sync). Some need R4 pieces (secrets, downloads).
 - [ ] Insights pattern detail (every occurrence, take numbers); History open/rename/delete (R4).

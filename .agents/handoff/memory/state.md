@@ -1,6 +1,6 @@
 # State
 
-## R3 Rune desktop skeleton, slice 1 (2026-12-01, branch `r3/rune-desktop-skeleton`)
+## R3 Rune desktop skeleton, slice 1 (2026-12-01, branch `r3/rune-desktop-skeleton`, PR #10 merged as `eba83ca`)
 
 - Go for R3 came from the maintainer's "keep working on this" after the R2 verdict, with the
   instruction to launch the app in debug mode, read its logs and fix what breaks in a loop.
@@ -28,7 +28,8 @@
   a scripted tap wrote `showWordPos=true` which the CLI read back; the CLI wrote `level=C1` which
   the Rune tree showed selected.
 - Shared workspace untouched (no file outside `drivers/rune/`, docs and handoff); SPDX, boundaries,
-  coupling `--check` and root fmt green.
+  coupling `--check` and root fmt green. PR #10's three checks passed on `8bba8c6`; merged as
+  `eba83ca`.
 
 ## R2 Rune spike (2026-12-01, branch `r2/rune-spike`, PR #9 merged as `1e5198c`)
 

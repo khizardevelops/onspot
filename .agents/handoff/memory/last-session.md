@@ -13,8 +13,11 @@
   switch knob was ink-dark on paper; Insights headed "Repeated mistakes" over ×1 patterns (now the
   Svelte groups); deletions read "x →" (now the red pen); 56 ms of reads in `init` (now on open).
 - **Result.** 25 tests, clippy `-D warnings`, fmt, pins, SPDX, boundaries, coupling green. Interop
-  gate met both ways on the DB copy. Not committed yet at the time of writing this entry.
-- **Next.** Commit + PR; then the remaining Settings rows, Insights detail, motion tokens, a CI
+  gate met both ways on the DB copy. PR #10's three checks passed on `8bba8c6`; merged as `eba83ca`.
+- **Learned.** The HTTPS remote has no credential helper; push with
+  `git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push` (T3's PR tool
+  cannot push here either).
+- **Next.** The remaining Settings rows, Insights detail, motion tokens, a CI
   snapshot job. R1 (speech ports) must land before R4.
 
 ## 2026-12-01: R2 Rune spike (PR #9)
