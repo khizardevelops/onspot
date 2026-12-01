@@ -13,7 +13,7 @@
 - [x] Wire `catalog:verify` into Architecture CI and add the weekly `Language links` workflow.
 - [x] Gates: catalog/providers/endpoints, verify/measure, links, svelte-check, build, boundaries,
       SPDX, coupling, fmt, clippy, `cargo test --workspace`.
-- [ ] Commit/push/open the L1 PR, wait for green, merge, then start L2.
+- [x] Commit `e619c10`, push, open PR #4 (green), merge as `8f2b1c3`, then start L2.
 
 ## Language support grouping (2026-12-01, branch `l1/language-support-groups`)
 - [x] Derive `full` / `hybrid` / `online` support tiers from the existing catalog flags; keep all

@@ -32,7 +32,8 @@
 - Gates green: `catalog:verify`, `catalog:check`, `providers:check`, `endpoint:check`,
   `catalog:measure --check`, link check, `bun run check` 0/0, build, boundaries, SPDX (480),
   coupling `--check`, `cargo fmt`, clippy on `onspot-language`, and `cargo test --workspace`
-  (after clearing 5.6 GB of incremental artifacts for disk space). Not yet committed.
+  (after clearing 5.6 GB of incremental artifacts for disk space). Committed as `e619c10`;
+  PR #4 passed all three checks and merged as `8f2b1c3`.
 
 ## Language support grouping (2026-12-01, branch `l1/language-support-groups`)
 

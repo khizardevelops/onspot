@@ -11,11 +11,12 @@
 - **Result.** See state.md → "Language tracking L1 truth gates". Verify reports 35 languages,
   330 voices, 1 full / 33 hybrid / 1 online; 17 Piper/piper-plus sizes are now measured; every
   gate passes, including `cargo test --workspace` after clearing 5.6 GB of incremental artifacts
-  for disk space. Not yet committed.
+  for disk space. Committed as `e619c10`; PR #4's three checks passed and it merged as `8f2b1c3`.
 - **Learned.** L0 parity is a hard constraint: any catalog truth edit must be mirrored in the
   TypeScript registry and `languages.json` regenerated, or the recursive parity test fails. unpkg's
   file metadata lives on its directory `?meta` endpoint and carries a usable SHA-256 integrity.
-- **Next.** Commit/push/open the L1 PR, merge after green, then L2 (catalog-driven registry).
+- **Next.** L2: generate the TypeScript registry from the Rust catalog and make
+  `OFFERED_LANGUAGES` catalog-driven, without demoting the 35 languages.
 
 ## 2026-12-01: language support grouping
 
