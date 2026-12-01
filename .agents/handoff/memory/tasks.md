@@ -1,6 +1,6 @@
 # Tasks
 
-## Language tracking L0 (2026-12-01, branch `l0/language-crate`)
+## Language tracking L0 (2026-12-01, merged as `ba63d1c`)
 - [x] Create `crates/onspot-language`, add it to the workspace and app dependency, and author
       `assets/catalog.json` (`language-catalog.v1`): 35 languages, shared Whisper/Supertonic facts,
       51 voice specs.
@@ -13,7 +13,8 @@
       (`500.0` vs `500`) and the comparison helper's missing/extra-key loophole.
 - [x] Run the L0 gates: fmt, clippy, workspace tests, svelte-check, build, boundaries, SPDX,
       catalogs, providers, endpoints, coupling, goldens, wasm bridge, storage and practice checks.
-- [ ] Commit/push/open the L0 PR when the user asks (the maintainer's Plan A note stays out).
+- [x] Commit/push/open the L0 PR; PR #2's three checks passed and it merged as `ba63d1c`
+      (the maintainer's Plan A note stayed out).
 - [ ] Next: L1 truth gates (`catalog:verify`, approval contradiction/BUG-003, `catalog:measure`).
       Do not start L1 until L0 is committed and its CI is green.
 

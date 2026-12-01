@@ -1,6 +1,6 @@
 # State
 
-## Language tracking L0 (2026-12-01, branch `l0/language-crate`, uncommitted)
+## Language tracking L0 (2026-12-01, PR #2 merged as `ba63d1c`)
 
 - Added the pure `crates/onspot-language` crate and `assets/catalog.json`
   (`language-catalog.v1`). The hand-authored catalog is 76 KB against the legacy 752 KB
@@ -26,7 +26,9 @@
   `bun run check` (0/0), `bun run build`, boundaries (five core crates), SPDX 477,
   catalog/providers/endpoint checks, coupling matrix (348 files), `golden:capture` unchanged,
   `bridge:wasm`, `test:storage` (v9→13) and `test:practice`.
-- Not committed. The maintainer's uncommitted Plan A note and its `~` backup remain untouched.
+- Committed as `48caac3`; PR #2 (https://github.com/khizardevelops/onspot/pull/2) passed all
+  three checks and merged as `ba63d1c`. The maintainer's uncommitted Plan A note and its `~`
+  backup remain untouched.
 
 ## R0 mobile restructure (2026-12-01, branch `r0/mobile-restructure`)
 

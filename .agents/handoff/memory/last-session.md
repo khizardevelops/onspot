@@ -9,7 +9,8 @@
   `offline_readiness()`; made `onspot-app::language` a re-export; added ADR-014 and the boundary
   guard entry; rebuilt the legacy JSON in a strict parity test.
 - **Result.** See state.md → "Language tracking L0" and tasks.md. All L0 gates pass, including
-  `test:storage` and `test:practice`; the parity test is 21/21 with the full crate suite.
+  `test:storage` and `test:practice`; the parity test is 21/21 with the full crate suite. Committed
+  as `48caac3`; PR #2's three checks passed and it merged as `ba63d1c`.
 - **Learned.** Legacy parity is a strict JSON comparison, not a spot check: the first helper
   silently passed on missing keys and array-length mismatches. `f64` values that are whole
   numbers serialize as `500.0` unless a private serializer emits `i64`; the old JSON has `500`.
