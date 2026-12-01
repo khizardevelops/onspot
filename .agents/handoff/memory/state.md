@@ -1,6 +1,6 @@
 # State
 
-## Language tracking L4 per-language LLM decisions (2026-12-01, branch `l4/llm-decisions`, PR #7)
+## Language tracking L4 per-language LLM decisions (2026-12-01, branch `l4/llm-decisions`, PR #7 merged as `a64d183`)
 
 - New `scripts/eval-language-llm.mjs` (`bun run llm:eval`): a Groq-only harness (never reads
   another key under `~/.keys/`) that runs a fixed ~10-prompt set per language through Groq
@@ -19,8 +19,8 @@
 - Only the Groq key (`~/.keys/groq_api.txt`) was used; the DeepSeek key has no balance and no
   other key under `~/.keys/` was read (per the user's shared-account instruction).
 - Gates green: `cargo test --workspace`, `catalog:verify` (35/330), `catalog:check`, svelte-check
-  0/0, build, SPDX (487), boundaries, coupling `--check`, fmt, `test:readiness`. Committed;
-  PR #7 open (3 checks pending).
+  0/0, build, SPDX (487), boundaries, coupling `--check`, fmt, `test:readiness`. Committed; the readiness test needed a rustfmt pass (`3264db0`); all three checks green on
+  `3264db0` and PR #7 merged as `a64d183`.
 
 ## Language tracking L3 offline-readiness verdict (2026-12-01, branch `l3/offline-readiness-badge`, PR #6 merged as `ca9e566`)
 

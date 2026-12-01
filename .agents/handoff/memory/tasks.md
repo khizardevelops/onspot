@@ -10,7 +10,8 @@
       readiness test (`complete: true` now).
 - [x] Gates: `cargo test --workspace`, `catalog:verify`/`check`, svelte-check 0/0, build, SPDX (487),
       boundaries, coupling, fmt, `test:readiness`. Commit + push + open PR #7.
-- [ ] Merge PR #7 once all three checks pass; update handoff, then L5.
+- [x] Merge PR #7 (readiness test rustfmt `3264db0`); three checks green; merged as `a64d183`.
+- [ ] L5: dashboard + cadence (`language-report` in CI; `docs/generated/language-support.md` is the maintained dashboard).
 
 ## Language tracking L3 offline-readiness verdict (2026-12-01, branch `l3/offline-readiness-badge`, PR #6)
 - [x] Add bridge command `language.readiness` returning the core's `OfflineReadiness`; add

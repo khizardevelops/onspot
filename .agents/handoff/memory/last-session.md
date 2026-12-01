@@ -9,12 +9,13 @@
   `scripts/record-language-llm-decisions.mjs` to set `cloud_decision` for the top-10 and
   `local_server` = allowed/not_recommended (Persian). Updated the catalog + regenerated artifacts.
 - **Result.** Gate met: every approved language has STT+TTS decided; LLM decided for the top-10.
-  Persian `local_server: not_recommended`. Gates green; committed and pushed as PR #7.
+  Persian `local_server: not_recommended`. Gates green; PR #7's readiness test needed a rustfmt
+  pass (`3264db0`) after CI flagged it; three checks green on `3264db0`; merged as `a64d183`.
 - **Learned.** Only the user's Groq key is usable (the DeepSeek key has no balance, and the other
   `~/.keys/` entries are shared with a sibling — never read them). Record LLM decisions in the
   catalog and keep the readiness test in step (French is now fully offline-ready).
 - **Next.** L5: dashboard + cadence (`language-report` in CI; `docs/generated/language-support.md`
-  is the maintained dashboard).
+  is the maintained dashboard; remove hand-written language lists).
 
 ## 2026-12-01: L3 offline-readiness verdict (PR #6)
 
