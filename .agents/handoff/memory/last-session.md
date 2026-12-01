@@ -1,5 +1,21 @@
 # Last Session
 
+## 2026-12-01: L4 per-language LLM decisions (PR #7)
+
+- **Ask.** Continue the dual plan: record per-language LLM decisions via a lightweight BYOK eval.
+- **How.** Built `scripts/eval-language-llm.mjs` (Groq-only, fixed 10-prompt set, deterministic
+  scoring, retry-on-rate-limit) and ran it for the top-10 languages by web_text_percent — all
+  scored 100/100 via Groq `openai/gpt-oss-120b`, writing `docs/benchmarks/llm/<lang>.md`. Built
+  `scripts/record-language-llm-decisions.mjs` to set `cloud_decision` for the top-10 and
+  `local_server` = allowed/not_recommended (Persian). Updated the catalog + regenerated artifacts.
+- **Result.** Gate met: every approved language has STT+TTS decided; LLM decided for the top-10.
+  Persian `local_server: not_recommended`. Gates green; committed and pushed as PR #7.
+- **Learned.** Only the user's Groq key is usable (the DeepSeek key has no balance, and the other
+  `~/.keys/` entries are shared with a sibling — never read them). Record LLM decisions in the
+  catalog and keep the readiness test in step (French is now fully offline-ready).
+- **Next.** L5: dashboard + cadence (`language-report` in CI; `docs/generated/language-support.md`
+  is the maintained dashboard).
+
 ## 2026-12-01: L3 offline-readiness verdict (PR #6)
 
 - **Ask.** Continue the dual plan: surface the core's offline-readiness verdict in the product, with
