@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The Rune desktop + web driver, as an ISOLATED workspace.
+#
+# Rune (github.com/anomalyco/rune) is pre-release and requires the Rust 2024
+# edition with a toolchain much newer than the shared workspace's MSRV
+# (1.77.2). Merging it into the root workspace would raise the whole build's
+# MSRV and drag every core crate up with it (I1, I2). It therefore lives in its
+# own nested workspace: its own Cargo.lock, its own rust-toolchain.toml, and the
+# core crates reached by path dependency (which build fine on the newer rustc).
+#
+# See drivers/rune/SPIKE-VERDICT.md for the R2 verdict and this decision.
+
+[workspace]
+resolver = "2"
+members = ["driver"]
+
+# The single RUNE_REV marker (I5). Bump this in a dedicated commit and note the
+# migration in .agents/handoff/memory/decisions.md.
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+license = "AGPL-3.0-or-later"
+
+[workspace.dependencies]
+rune = { git = "https://github.com/anomalyco/rune.git", rev = "71add23e500d76f4fc62802b5b8203ed111c6c03" }
+
+# Cargo does not inherit [patch.crates-io] from a dependency, so the adopting
+# workspace must patch Rune's list at the same rev (README "Add it"). Rune's
+# vendored forks are reached through its own git repo as the patch source.
+[patch.crates-io]
+winit = { git = "https://github.com/anomalyco/rune.git", rev = "71add23e500d76f4fc62802b5b8203ed111c6c03" }
+sctk-adwaita = { git = "https://github.com/anomalyco/rune.git", rev = "71add23e500d76f4fc62802b5b8203ed111c6c03" }
+parley_engine = { git = "https://github.com/anomalyco/rune.git", rev = "71add23e500d76f4fc62802b5b8203ed111c6c03" }
+wgpu-hal = { git = "https://github.com/anomalyco/rune.git", rev = "71add23e500d76f4fc62802b5b8203ed111c6c03" }
+naga = { git = "https://github.com/anomalyco/rune.git", rev = "71add23e500d76f4fc62802b5b8203ed111c6c03" }
+accesskit_windows = { git = "https://github.com/anomalyco/rune.git", rev = "71add23e500d76f4fc62802b5b8203ed111c6c03" }
+accesskit_macos = { git = "https://github.com/anomalyco/rune.git", rev = "71add23e500d76f4fc62802b5b8203ed111c6c03" }
+accesskit_atspi_common = { git = "https://github.com/anomalyco/rune.git", rev = "71add23e500d76f4fc62802b5b8203ed111c6c03" }
+accesskit_unix = { git = "https://github.com/anomalyco/rune.git", rev = "71add23e500d76f4fc62802b5b8203ed111c6c03" }
