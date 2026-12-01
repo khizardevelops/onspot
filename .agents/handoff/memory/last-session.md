@@ -11,7 +11,9 @@
 - **Result.** See state.md → "R0 mobile restructure" and decisions.md → "R0 path corrections".
   All local gates and both desktop checks pass; the Android release APK built.
 - **CI.** PR #1's typescript check first failed on stale golden `source` paths; regenerated the
-  five fixtures (`d33c280`) and all 3 PR checks are green.
+  five fixtures (`d33c280`) and all 3 PR checks passed. PR #1 merged as `5737cca`; main's
+  Architecture, Android APK, GitHub Pages and Cloudflare workflows are green (`Release` is
+  tag-only).
 - **Learned.** Moving the SvelteKit root one level deeper breaks every relative import that
   escaped `src/` (the dev storage fixture needed two more `../`); `files.src` avoids rewriting
   every `files.*`; Tauri hook `cwd` is relative to the Tauri dir, not the repo root; Svelte 5.57

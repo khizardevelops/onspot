@@ -10,8 +10,9 @@
 - [x] Local gates: svelte-check, build, boundaries, SPDX, catalog/providers/endpoint, coupling,
       storage/sync/portability/practice browser checks, sync/portability desktop checks,
       cargo fmt/clippy/test, release build, Android release APK.
-- [x] Push `r0/mobile-restructure` and open PR #1; its 3 PR checks are green at `d33c280`.
-- [ ] Merge PR #1 so main runs the 5 workflows.
+- [x] Push `r0/mobile-restructure` and open PR #1; its 3 PR checks were green at `75e4a86`.
+- [x] Merge PR #1 (`5737cca`); main's Architecture, Android APK, GitHub Pages and Cloudflare
+      workflows are green (`Release` is tag-only).
 - [ ] Install the APK on the test phone; deploy the web build to Workers staging (not possible
       from this environment).
 - [ ] Next: Step 2, L0 (`onspot-language` crate, catalog schema, parity migration).

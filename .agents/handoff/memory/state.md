@@ -31,9 +31,12 @@
   `tauri build --no-bundle`; `test:sync:desktop` and `test:portability:desktop` under Xvfb;
   Android release APK at
   `drivers/mobile/tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk`.
-- PR #1 (https://github.com/khizardevelops/onspot/pull/1) has its 3 PR checks green at
-  `d33c280` (typescript, rust, android); main's 5 workflows run after merge. The typescript
-  check first failed on stale golden `source` paths; regenerating the five fixtures fixed it.
+- PR #1 (https://github.com/khizardevelops/onspot/pull/1) merged as `5737cca`. Its 3 PR checks
+  were green at `75e4a86`, and main's push workflows are green on `5737cca`: Architecture,
+  Android APK, GitHub Pages, Cloudflare. `Release` is tag-only and was not triggered.
+- The typescript check first failed on stale golden `source` paths; regenerating the five
+  fixtures fixed it. The previous main `Architecture` failure (schema 13 + stale coupling) is
+  also fixed by this merge.
 - Not verified here: real-phone install, Workers staging deploy, WebKit/Safari/Android WebView.
   The maintainer's added R2 note in
   `docs/prompts/.../onspot-rune-ui-master-plan.md` (and its `~` backup) is intentionally left
