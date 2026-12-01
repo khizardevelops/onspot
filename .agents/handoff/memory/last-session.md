@@ -8,10 +8,11 @@
   `group` support to the shared Select, and grouped the Studying picker. No catalog, approval,
   voice or offering data changed.
 - **Result.** 35 options remain, 0 disabled; browser-verified groups 1/33/1 (French / generated 32
-  + Japanese / Persian). `bun run check` 0/0 and `bun run build` pass. See state.md, tasks.md and
-  decisions.md.
-- **Next.** Run the remaining gates, commit/push, open the PR, merge after green. L1 truth gates
-  still remain, without demoting the 32.
+  + Japanese / Persian); flat Level picker still works. `bun run check` 0/0, build, boundaries,
+  SPDX, catalog and provider checks pass. PR #3 passed its three checks on `f6507a0` and merged
+  as `998fcfe`. Main workflows on `998fcfe` were still running at handoff.
+- **Next.** Check main's workflows on `998fcfe`; then L1 truth gates still remain, without
+  demoting the 32.
 
 ## 2026-12-01: language tracking L0
 

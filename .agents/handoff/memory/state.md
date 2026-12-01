@@ -16,7 +16,9 @@
 - Browser-verified against a dev server: the open picker shows `Full support` (1), `Offline +
   online support` (33), `Only online support` (Persian, 1), 35 total, 0 disabled. The flat Level
   picker still renders its 4 options without groups. `bun run check` 0/0 and `bun run build` pass.
-  Implementation is ready for commit/PR.
+  PR #3 passed all three checks on `f6507a0` and merged as `998fcfe`. Main workflows on
+  `998fcfe` were still in progress at handoff (Architecture, Android APK, GitHub Pages,
+  Cloudflare); the previous `cd2e3d2` Architecture run is green.
 
 ## Language tracking L0 (2026-12-01, PR #2 merged as `ba63d1c`)
 

@@ -6,7 +6,9 @@
 - [x] Extend `ui/Select.svelte` (and `SettingSelect`) with optional labelled groups and use them in
       the Studying language picker.
 - [x] Verify 35 options, 0 disabled, groups 1/33/1; run `bun run check` and `bun run build`.
-- [ ] Run the remaining repo gates, commit/push, open the PR, and merge after green.
+- [x] Run the remaining repo gates, commit/push, open PR #3, and merge as `998fcfe` after green.
+- [ ] Check main's Architecture/Android/Pages/Cloudflare runs on `998fcfe` (in progress at
+      handoff; the PR's three checks are green).
 - [ ] L1 truth gates (`catalog:verify`, approval contradiction/BUG-003, `catalog:measure`) still
       remain; do not demote or hide the 32 generated languages.
 
