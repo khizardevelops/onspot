@@ -10,9 +10,10 @@
   touching the catalog, regenerate/commit on main. Documented the `u32` byte clamp in `plan.rs`.
 - **Result.** Gate met: the dashboard is the maintained matrix; hand-written lists are gone.
   Coverage invariants were already in place (L1); `requestedLanguage` was removed in L2. Gates
-  green; committed and pushed as PR #8 (4 checks: typescript, report, bridge, rust).
-- **Next.** With L5 merged, the Plan B language-support tracking phases (L0-L5) and the Plan A
-  Rune UI migration (R0-R6) are the whole dual plan; L5 merge completes the language-tracking leg.
+  green; PR #8's four checks passed on `0f59b0b` and it merged as `2ebb662`.
+- **Result.** This completes the Plan B language-support tracking leg (L0-L5).
+- **Next.** The remaining work in the whole dual plan is the Plan A Rune UI migration (R0-R6),
+  per `desktop+web-rune-ui/onspot-rune-ui-master-plan.md`.
 
 ## 2026-12-01: L4 per-language LLM decisions (PR #7)
 

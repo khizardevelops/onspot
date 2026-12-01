@@ -10,7 +10,8 @@
 - [x] Gate: `docs/generated/language-support.md` is the maintained dashboard; hand-written lists gone.
 - [x] Gates: `cargo test --workspace`, fmt, svelte-check 0/0, build, catalog:verify/check, SPDX (488),
       boundaries, coupling, `language-report:check`. Commit + push + open PR #8.
-- [ ] Merge PR #8 once its four checks pass; update handoff; mark the dual plan L1-L5 complete.
+- [x] Merge PR #8 (four checks green on `0f59b0b`; merged as `2ebb662`) — Plan B language-support
+      tracking (L0-L5) is now complete.
 
 
 ## Language tracking L4 per-language LLM decisions (2026-12-01, branch `l4/llm-decisions`, PR #7)

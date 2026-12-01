@@ -1,6 +1,6 @@
 ate
 
-## Language tracking L5 dashboard + cadence (2026-12-01, branch `l5/dashboard-cadence`, PR #8)
+## Language tracking L5 dashboard + cadence (2026-12-01, branch `l5/dashboard-cadence`, PR #8 merged as `2ebb662`)
 
 - `scripts/language-report.mjs` (`language-report` / `--check`): regenerates
   `docs/generated/language-support.md` — the matrix of all 35 languages (tier, local STT,
@@ -15,7 +15,8 @@ ate
 - Coverage invariants already replaced the snapshot tripwire (L1); `requestedLanguage`'s forced
   `local: true` was removed in L2.
 - Gate met: `docs/generated/language-support.md` is the maintained dashboard; hand-written lists
-  are gone. Committed; PR #8 open (4 checks: typescript, report, bridge, rust pending).
+  are gone. Committed; PR #8's four checks passed on `0f59b0b` and it merged as `2ebb662`. This
+  completes the Plan B language-support tracking leg (L0-L5).
 
 ## Language tracking L4 per-language LLM decisions (2026-12-01, branch `l4/llm-decisions`, PR #7 merged as `a64d183`)
 
