@@ -1,5 +1,36 @@
 # State
 
+## Language tracking L2 catalog-driven registry (2026-12-01, branch `l2/catalog-driven-registry`, PR #5)
+
+- The TypeScript language registry is now generated from the Rust core
+  (`crates/onspot-language/assets/catalog.json`) — the driver no longer hand-writes capability
+  facts. New Rust bin `export-language-catalog` prints the expanded catalog (and `--legacy`
+  view); `legacy_catalog_json()` is exposed. New `scripts/generate-language-catalog.mjs`
+  (`catalog:export` / `catalog:check`) rewrites both `catalog.generated.ts` (35 languages, 330
+  voices, shared model facts, cloud-language sets) and the legacy `languages.json`.
+- `index.ts` and `voices.ts` re-export the generated data; `support.ts` uses the generated
+  `STT_LANGUAGES` / `ELEVENLABS_LANGUAGES` / `OPENAI_SPEECH_LANGUAGES` sets instead of hand-maintained
+  provider lists. `OFFERED_LANGUAGES` is approval-gated with an explicit dev opt-in list
+  (`DEV_CANDIDATE_LANGUAGE_IDS`, empty) — all 35 stay offered per the standing override; none
+  demoted or hidden. Old `scripts/export-language-catalog.mjs` removed; ADR-014 + provider script
+  comments updated.
+- L2 gates green locally: `catalog:check` (generated-TS + legacy diff), `catalog:verify` (35/330,
+  1 full/33 hybrid/1 online), `bun run check` (svelte-check 0/0), `cargo test -p onspot-language`
+  (21, incl. legacy parity), `bun run build`, `providers:check`, `endpoint:check`, `spdx:check`
+  (482), `lint:boundaries`, coupling refreshed. Committed `aec1dd2`; coupling matrix refresh
+  `6a50875`; PR #5 open.
+- **CI note:** the first PR #5 typescript run failed only because the coupling matrix was stale
+  (CI runs `coupling-audit.mjs --check`); refreshed via `bun run audit:coupling` and pushed as
+  `6a50875`. typescript re-run in flight; bridge/rust pending.
+- The maintainer's uncommitted Plan A note (`onspot-rune-ui-master-plan.md`) and its `~` backup
+  were kept out of the commits.
+
+## Disk (2026-12-01)
+- Moved `dev-cache` (25G) from `/mnt/data/not_synced/dev-cache` to `/opt/onspot-dev-cache` on the
+  root partition, left a symlink at the old path, and updated `scripts/android.local.env` and
+  `tools/whisper-webgpu/build.sh` to the new path. Deleted the workspace `target/` (32G) — cargo
+  rebuilds cold now. `/mnt/data` went from 96% (5.2G free) to 43% (61G free).
+
 ## Language tracking L1 truth gates (2026-12-01, branch `l1/truth-gates`)
 
 - The maintainer's no-demotion decision still wins over the plan's L1 gate: all 35 languages stay
