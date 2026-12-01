@@ -1,5 +1,17 @@
 # Tasks
 
+## Language tracking L4 per-language LLM decisions (2026-12-01, branch `l4/llm-decisions`, PR #7)
+- [x] `scripts/eval-language-llm.mjs` (`llm:eval`): Groq-only harness, fixed 10-prompt set,
+      deterministic scoring, retry on 429/5xx, writes `docs/benchmarks/llm/<lang>.md`.
+- [x] Run the top-10 by web_text_percent (en, ru, de, ja, fr, es, zh, it, pt, pl); all 100/100 via Groq gpt-oss-120b.
+- [x] `scripts/record-language-llm-decisions.mjs` (`llm:record`): `cloud_decision` for the top-10,
+      `local_server` allowed/not_recommended (Persian).
+- [x] Update the catalog; regenerate `catalog.generated.ts` + `languages.json`; update the French
+      readiness test (`complete: true` now).
+- [x] Gates: `cargo test --workspace`, `catalog:verify`/`check`, svelte-check 0/0, build, SPDX (487),
+      boundaries, coupling, fmt, `test:readiness`. Commit + push + open PR #7.
+- [ ] Merge PR #7 once all three checks pass; update handoff, then L5.
+
 ## Language tracking L3 offline-readiness verdict (2026-12-01, branch `l3/offline-readiness-badge`, PR #6)
 - [x] Add bridge command `language.readiness` returning the core's `OfflineReadiness`; add
       `LanguageReadinessResponse` binding and dispatch tests (French ready, Persian blocked on STT).

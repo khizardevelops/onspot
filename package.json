@@ -39,7 +39,9 @@
 		"android:emulator-apk": "scripts/android.sh emulator-apk",
 		"endpoint:capture": "bun scripts/check-endpoint-parity.mjs",
 		"endpoint:check": "bun scripts/check-endpoint-parity.mjs --check",
-		"test:readiness": "bun scripts/readiness-browser-check.mjs"
+		"test:readiness": "bun scripts/readiness-browser-check.mjs",
+		"llm:eval": "bun scripts/eval-language-llm.mjs",
+		"llm:record": "bun scripts/record-language-llm-decisions.mjs"
 	},
 	"dependencies": {
 		"@ark-ui/svelte": "^5.25.1",

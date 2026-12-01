@@ -410,7 +410,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -491,7 +491,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -559,7 +559,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -639,8 +639,14 @@
 				]
 			},
 			"llm": {
-				"cloudDecision": null,
-				"localServer": "unknown",
+				"cloudDecision": {
+					"provider": "groq",
+					"modelId": "openai/gpt-oss-120b",
+					"evalEvidence": [
+						"docs/benchmarks/llm/zh.md"
+					]
+				},
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -708,7 +714,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -776,7 +782,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -844,7 +850,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -912,7 +918,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -1048,8 +1054,14 @@
 				]
 			},
 			"llm": {
-				"cloudDecision": null,
-				"localServer": "unknown",
+				"cloudDecision": {
+					"provider": "groq",
+					"modelId": "openai/gpt-oss-120b",
+					"evalEvidence": [
+						"docs/benchmarks/llm/en.md"
+					]
+				},
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -1117,7 +1129,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -1185,7 +1197,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -1351,8 +1363,14 @@
 				]
 			},
 			"llm": {
-				"cloudDecision": null,
-				"localServer": "unknown",
+				"cloudDecision": {
+					"provider": "groq",
+					"modelId": "openai/gpt-oss-120b",
+					"evalEvidence": [
+						"docs/benchmarks/llm/fr.md"
+					]
+				},
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -1419,8 +1437,14 @@
 				]
 			},
 			"llm": {
-				"cloudDecision": null,
-				"localServer": "unknown",
+				"cloudDecision": {
+					"provider": "groq",
+					"modelId": "openai/gpt-oss-120b",
+					"evalEvidence": [
+						"docs/benchmarks/llm/de.md"
+					]
+				},
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -1488,7 +1512,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -1556,7 +1580,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -1624,7 +1648,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -1692,7 +1716,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -1759,8 +1783,14 @@
 				]
 			},
 			"llm": {
-				"cloudDecision": null,
-				"localServer": "unknown",
+				"cloudDecision": {
+					"provider": "groq",
+					"modelId": "openai/gpt-oss-120b",
+					"evalEvidence": [
+						"docs/benchmarks/llm/it.md"
+					]
+				},
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -1887,8 +1917,14 @@
 				]
 			},
 			"llm": {
-				"cloudDecision": null,
-				"localServer": "unknown",
+				"cloudDecision": {
+					"provider": "groq",
+					"modelId": "openai/gpt-oss-120b",
+					"evalEvidence": [
+						"docs/benchmarks/llm/ja.md"
+					]
+				},
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -1957,7 +1993,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -2025,7 +2061,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -2093,7 +2129,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -2242,7 +2278,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "not_recommended",
 				"note": "No local correction model has passed the quality gates; cloud LLM only."
 			},
 			"local": {
@@ -2309,8 +2345,14 @@
 				]
 			},
 			"llm": {
-				"cloudDecision": null,
-				"localServer": "unknown",
+				"cloudDecision": {
+					"provider": "groq",
+					"modelId": "openai/gpt-oss-120b",
+					"evalEvidence": [
+						"docs/benchmarks/llm/pl.md"
+					]
+				},
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -2377,8 +2419,14 @@
 				]
 			},
 			"llm": {
-				"cloudDecision": null,
-				"localServer": "unknown",
+				"cloudDecision": {
+					"provider": "groq",
+					"modelId": "openai/gpt-oss-120b",
+					"evalEvidence": [
+						"docs/benchmarks/llm/pt.md"
+					]
+				},
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -2446,7 +2494,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -2513,8 +2561,14 @@
 				]
 			},
 			"llm": {
-				"cloudDecision": null,
-				"localServer": "unknown",
+				"cloudDecision": {
+					"provider": "groq",
+					"modelId": "openai/gpt-oss-120b",
+					"evalEvidence": [
+						"docs/benchmarks/llm/ru.md"
+					]
+				},
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -2582,7 +2636,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -2650,7 +2704,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -2717,8 +2771,14 @@
 				]
 			},
 			"llm": {
-				"cloudDecision": null,
-				"localServer": "unknown",
+				"cloudDecision": {
+					"provider": "groq",
+					"modelId": "openai/gpt-oss-120b",
+					"evalEvidence": [
+						"docs/benchmarks/llm/es.md"
+					]
+				},
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -2786,7 +2846,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -2854,7 +2914,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -2922,7 +2982,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -3020,7 +3080,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {
@@ -3088,7 +3148,7 @@
 			},
 			"llm": {
 				"cloudDecision": null,
-				"localServer": "unknown",
+				"localServer": "allowed",
 				"note": null
 			},
 			"local": {

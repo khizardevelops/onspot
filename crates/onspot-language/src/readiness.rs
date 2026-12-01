@@ -156,7 +156,14 @@ mod tests {
         let readiness = offline_readiness("fr");
         assert_eq!(readiness.stt, Readiness::Ready);
         assert_eq!(readiness.tts, Readiness::Ready);
-        assert!(!readiness.complete, "the LLM decision is still missing");
+        assert_eq!(
+            readiness.llm,
+            LlmReadiness::Decided {
+                cloud: true,
+                local: true
+            }
+        );
+        assert!(readiness.complete);
     }
 
     #[test]

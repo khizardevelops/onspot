@@ -1,5 +1,27 @@
 # State
 
+## Language tracking L4 per-language LLM decisions (2026-12-01, branch `l4/llm-decisions`, PR #7)
+
+- New `scripts/eval-language-llm.mjs` (`bun run llm:eval`): a Groq-only harness (never reads
+  another key under `~/.keys/`) that runs a fixed ~10-prompt set per language through Groq
+  `openai/gpt-oss-120b`, scores deterministically (language adherence, non-empty, in-script for
+  non-Latin), retries 429/5xx with backoff, and writes `docs/benchmarks/llm/<lang>.md`
+  (date, model, score, transcript). Ran for the top-10 by web_text_percent (en, ru, de, ja, fr,
+  es, zh, it, pt, pl); all scored 100/100.
+- New `scripts/record-language-llm-decisions.mjs` (`bun run llm:record`): sets
+  `llm.cloudDecision = { provider: groq, modelId: openai/gpt-oss-120b, evalEvidence:
+  docs/benchmarks/llm/<id>.md }` for the top-10, and `llm.localServer` = `allowed` where local
+  correction is offered, `not_recommended` for Persian (cloud-only correction).
+- Catalog updated; `catalog.generated.ts` + `languages.json` regenerated. `localServer` is now
+  34 `allowed` / 1 `not_recommended`; `cloudDecision` 10 decided / 25 undecided.
+- Readiness test updated: French is now fully offline-ready (`complete: true`) since its LLM is
+  decided; the Persian blocked-on-STT test is unchanged. L3's browser check still passes.
+- Only the Groq key (`~/.keys/groq_api.txt`) was used; the DeepSeek key has no balance and no
+  other key under `~/.keys/` was read (per the user's shared-account instruction).
+- Gates green: `cargo test --workspace`, `catalog:verify` (35/330), `catalog:check`, svelte-check
+  0/0, build, SPDX (487), boundaries, coupling `--check`, fmt, `test:readiness`. Committed;
+  PR #7 open (3 checks pending).
+
 ## Language tracking L3 offline-readiness verdict (2026-12-01, branch `l3/offline-readiness-badge`, PR #6 merged as `ca9e566`)
 
 - New bridge command `language.readiness` (`bindings/onspot-bridge/src/language.rs`): takes
