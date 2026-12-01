@@ -10,10 +10,11 @@
 - [x] Local gates: svelte-check, build, boundaries, SPDX, catalog/providers/endpoint, coupling,
       storage/sync/portability/practice browser checks, sync/portability desktop checks,
       cargo fmt/clippy/test, release build, Android release APK.
-- [ ] Push `r0/mobile-restructure`, open a PR and run the 5 CI workflows when asked.
+- [x] Push `r0/mobile-restructure` and open PR #1; its 3 PR checks are green at `d33c280`.
+- [ ] Merge PR #1 so main runs the 5 workflows.
 - [ ] Install the APK on the test phone; deploy the web build to Workers staging (not possible
       from this environment).
-- [ ] R1 next: define the `drivers/rune/` skeleton (no UI yet).
+- [ ] Next: Step 2, L0 (`onspot-language` crate, catalog schema, parity migration).
 
 ## Ark UI migration and hardware redesign (2026-11-23, branch `unslop`)
 - [x] Every part on Ark UI; neo-svelte, its theme provider, bridge and packages removed.

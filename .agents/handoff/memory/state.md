@@ -31,8 +31,11 @@
   `tauri build --no-bundle`; `test:sync:desktop` and `test:portability:desktop` under Xvfb;
   Android release APK at
   `drivers/mobile/tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk`.
-- Not verified here: real-phone install, Workers staging deploy, CI (5 workflows),
-  WebKit/Safari/Android WebView. The maintainer's added R2 note in
+- PR #1 (https://github.com/khizardevelops/onspot/pull/1) has its 3 PR checks green at
+  `d33c280` (typescript, rust, android); main's 5 workflows run after merge. The typescript
+  check first failed on stale golden `source` paths; regenerating the five fixtures fixed it.
+- Not verified here: real-phone install, Workers staging deploy, WebKit/Safari/Android WebView.
+  The maintainer's added R2 note in
   `docs/prompts/.../onspot-rune-ui-master-plan.md` (and its `~` backup) is intentionally left
   out of the R0 commit.
 
