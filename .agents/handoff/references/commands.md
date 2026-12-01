@@ -67,9 +67,10 @@ installed. After switching to a branch with different dependencies, run
   `app.onspot.desktop.debug` beside the release app (`adb install -r …/universal/debug/…apk`).
 
 ## Core bridge (P1)
-- `bun run bridge:types` — regenerate `src/lib/core-client/types.gen.ts` and its per-type
-  `bindings/` files from the Rust types (`cargo test -p onspot-app -p onspot-bridge export_bindings`
-  then `scripts/bridge-types.mjs`). Commit the result; CI fails on a diff.
+- `bun run bridge:types` — regenerate `drivers/mobile/app/lib/core-client/types.gen.ts` and its
+  per-type `bindings/` files from the Rust types
+  (`cargo test -p onspot-language -p onspot-app -p onspot-bridge export_bindings` then
+  `scripts/bridge-types.mjs`). Commit the result; CI fails on a diff.
 - `bun run catalog:export` / `bun run catalog:check` — regenerate or verify
   `crates/onspot-app/assets/languages.json` from `src/lib/languages/` (languages, instruction
   languages, voices and each voice's asset list). `catalog:check` is the generation-diff gate, like

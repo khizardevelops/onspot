@@ -60,7 +60,7 @@ const TAURI_ALLOWED = [
 ];
 
 /** Crates that must stay framework-free (invariant I2). */
-const CORE_CRATES = ['onspot-domain', 'onspot-ports', 'onspot-app', 'onspot-dsp'];
+const CORE_CRATES = ['onspot-domain', 'onspot-ports', 'onspot-app', 'onspot-dsp', 'onspot-language'];
 
 /** Crate names that may never appear in a core crate's normal dependency tree. */
 const FORBIDDEN_CRATES = ['tauri', 'wasm-bindgen', 'js-sys', 'web-sys', 'reqwest', 'tokio', 'svelte'];

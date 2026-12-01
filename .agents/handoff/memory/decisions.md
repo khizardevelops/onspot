@@ -1,5 +1,27 @@
 # Decisions
 
+## L0 language catalog shape and parity (2026-12-01, branch `l0/language-crate`)
+- **Shared STT rows, per-language reference.** `catalog.json` stores
+  `shared.sttModels["whisper-small"]` once and each language carries `stt.localModel` (null for
+  cloud-only Persian). The loader resolves that reference into the public `LanguageStt.local`
+  and still fills `LanguageStt.models` from the shared row so the legacy exporter/planner sees
+  the old shape.
+- **Supertonic is authored once per language.** A voice spec is
+  `{ "engine": "supertonic", "language": "ar" }`; Rust expands it into the ten F1–F5/M1–M5
+  voices with shared files and approval. The 310 duplicated rows are gone from the source.
+- **Piper facts stay split where they are shared.** The Piper base URL and sample rate are
+  top-level shared facts; Piper-plus G2P (URL, bytes, transfer bytes) is shared. Each voice keeps
+  its own path/id/approval/profile because those are genuinely per voice.
+- **Parity is exact, not sampled.** The test rebuilds the legacy `languages.json` and compares
+  every object/array recursively; missing and extra keys and length mismatches fail. Whole-number
+  `f64` values use a private `number` serializer so `500` stays `500`, not `500.0`.
+- **Ready types are generated but not bridge commands yet.** `Readiness`, `LlmReadiness` and
+  `OfflineReadiness` produce per-type binding files; `types.gen.ts` stays on the same 67-type
+  list because the bridge does not expose them until L3.
+- **Legacy files stay for L0.** `crates/onspot-app/assets/languages.json` and the hand-written TS
+  registry remain; L2 flips codegen and L3 makes the command live. L0 only proves the new crate
+  can reproduce the old data.
+
 ## R0 path corrections and branch name (2026-12-01, branch `r0/mobile-restructure`)
 - **Branch** renamed from `rune/r0-mobile-layout` to `r0/mobile-restructure`: R0 moves the
   existing Svelte/Tauri mobile app; it does not put Rune on mobile. Rune desktop lives in

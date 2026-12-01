@@ -18,7 +18,7 @@
 		"audit:coupling": "node scripts/coupling-audit.mjs",
 		"lint:boundaries": "node scripts/check-boundaries.mjs",
 		"golden:capture": "bun scripts/capture-golden.mjs",
-		"bridge:types": "cargo test -q -p onspot-app -p onspot-bridge export_bindings && node scripts/bridge-types.mjs",
+		"bridge:types": "cargo test -q -p onspot-language -p onspot-app -p onspot-bridge export_bindings && node scripts/bridge-types.mjs",
 		"bridge:wasm": "scripts/bridge-wasm.sh",
 		"catalog:export": "bun scripts/export-language-catalog.mjs",
 		"catalog:check": "bun scripts/export-language-catalog.mjs --check",

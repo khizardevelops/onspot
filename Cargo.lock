@@ -2962,6 +2962,7 @@ dependencies = [
  "onspot-adapter-repo-sql",
  "onspot-domain",
  "onspot-dsp",
+ "onspot-language",
  "onspot-ports",
  "regex",
  "serde",
@@ -3034,6 +3035,16 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "onspot-language"
+version = "0.1.0"
+dependencies = [
+ "once_cell",
+ "serde",
+ "serde_json",
+ "ts-rs",
 ]
 
 [[package]]

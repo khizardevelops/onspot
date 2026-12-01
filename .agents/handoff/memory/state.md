@@ -1,5 +1,33 @@
 # State
 
+## Language tracking L0 (2026-12-01, branch `l0/language-crate`, uncommitted)
+
+- Added the pure `crates/onspot-language` crate and `assets/catalog.json`
+  (`language-catalog.v1`). The hand-authored catalog is 76 KB against the legacy 752 KB
+  `languages.json`: 35 languages, 51 voice specs, shared Whisper weights once, shared Supertonic
+  files/styles once. One Supertonic spec per language expands to the ten F1–F5/M1–M5 voices;
+  Persian (`fa`) keeps `localModel: null`.
+- The crate owns the catalog types/loader, `plan_language_data()` and its planner types (moved
+  behaviour-identically), `offline_readiness()`, and the legacy exporter. `onspot-app::language`
+  is now a re-export; `onspot_app` also re-exports the readiness types.
+- `catalog.json` stores shared `sttModels["whisper-small"]` plus a per-language `localModel`
+  reference; the public `LanguageStt.models` is still filled for legacy parity and `local` is the
+  resolved model (absent for cloud-only Persian).
+- ADR-014 records the core-owned catalog. Deleted the stale
+  `docs/architecture/models_lang_support_list.md`. `onspot-language` is in `CORE_CRATES` and the
+  blueprint target tree.
+- `bridge:types` now runs `-p onspot-language`; the generated `Readiness`, `LlmReadiness` and
+  `OfflineReadiness` binding files are present, while `types.gen.ts` only has the documented
+  comment change (they are not bridge commands yet).
+- The L0 parity test rebuilds the old `languages.json` from the expanded catalog and compares it
+  recursively. Strict comparison caught a missing/extra-key loophole in the first helper; the
+  earlier `500.0` vs `500` mismatch is fixed by a private whole-number `f64` serializer.
+- Gates green: `cargo fmt --check`, clippy `-D warnings`, `cargo test --workspace`,
+  `bun run check` (0/0), `bun run build`, boundaries (five core crates), SPDX 477,
+  catalog/providers/endpoint checks, coupling matrix (348 files), `golden:capture` unchanged,
+  `bridge:wasm`, `test:storage` (v9→13) and `test:practice`.
+- Not committed. The maintainer's uncommitted Plan A note and its `~` backup remain untouched.
+
 ## R0 mobile restructure (2026-12-01, branch `r0/mobile-restructure`)
 
 - Moved the mobile app under `drivers/mobile/`: `src` → `drivers/mobile/app`, `src-tauri` →
