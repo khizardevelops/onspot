@@ -1,6 +1,6 @@
 {
 	"capturedFrom": "v0.2.4 working tree, 2026-11-12 (P0)",
-	"source": "src/lib/utils/textChunks.ts",
+	"source": "drivers/mobile/app/lib/utils/textChunks.ts",
 	"function": "sentenceChunks",
 	"cases": [
 		{
