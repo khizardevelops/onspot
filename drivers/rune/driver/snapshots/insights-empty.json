@@ -71,7 +71,7 @@
                               0.0,
                               52.0,
                               200.0,
-                              120.0
+                              148.0
                             ],
                             "children": [
                               {
@@ -83,6 +83,25 @@
                                 "bounds": [
                                   8.0,
                                   52.0,
+                                  184.0,
+                                  28.0
+                                ],
+                                "key": "screen-practice",
+                                "name": "Practice",
+                                "role": "list-item",
+                                "states": [
+                                  "unselected"
+                                ]
+                              },
+                              {
+                                "actions": [
+                                  "click",
+                                  "focus",
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  8.0,
+                                  80.0,
                                   184.0,
                                   28.0
                                 ],
@@ -101,7 +120,7 @@
                                 ],
                                 "bounds": [
                                   8.0,
-                                  80.0,
+                                  108.0,
                                   184.0,
                                   28.0
                                 ],
@@ -120,7 +139,7 @@
                                 ],
                                 "bounds": [
                                   8.0,
-                                  108.0,
+                                  136.0,
                                   184.0,
                                   28.0
                                 ],
@@ -139,7 +158,7 @@
                                 ],
                                 "bounds": [
                                   8.0,
-                                  136.0,
+                                  164.0,
                                   184.0,
                                   28.0
                                 ],
@@ -479,7 +498,7 @@
         0.0,
         52.0,
         200.0,
-        120.0
+        148.0
       ],
       "role": "list",
       "scale": 1.0
@@ -492,12 +511,12 @@
       "focusable": true,
       "focused": false,
       "inert": false,
-      "key": "screen-settings",
-      "label": "Settings",
+      "key": "screen-practice",
+      "label": "Practice",
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-settings",
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-practice",
       "radius": 6.0,
       "rect": [
         8.0,
@@ -521,11 +540,68 @@
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-settings/label",
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-practice/label",
       "radius": 0.0,
       "rect": [
         16.0,
         56.0,
+        168.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Practice",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "screen-settings",
+      "label": "Settings",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-settings",
+      "radius": 6.0,
+      "rect": [
+        8.0,
+        80.0,
+        184.0,
+        28.0
+      ],
+      "role": "listitem",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-settings/label",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        84.0,
         168.0,
         20.0
       ],
@@ -558,7 +634,7 @@
       "radius": 6.0,
       "rect": [
         8.0,
-        80.0,
+        108.0,
         184.0,
         28.0
       ],
@@ -582,7 +658,7 @@
       "radius": 0.0,
       "rect": [
         16.0,
-        84.0,
+        112.0,
         168.0,
         20.0
       ],
@@ -616,7 +692,7 @@
       "radius": 6.0,
       "rect": [
         8.0,
-        108.0,
+        136.0,
         184.0,
         28.0
       ],
@@ -640,7 +716,7 @@
       "radius": 0.0,
       "rect": [
         16.0,
-        112.0,
+        140.0,
         168.0,
         20.0
       ],
@@ -673,7 +749,7 @@
       "radius": 6.0,
       "rect": [
         8.0,
-        136.0,
+        164.0,
         184.0,
         28.0
       ],
@@ -697,7 +773,7 @@
       "radius": 0.0,
       "rect": [
         16.0,
-        140.0,
+        168.0,
         168.0,
         20.0
       ],

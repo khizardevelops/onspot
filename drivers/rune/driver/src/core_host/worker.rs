@@ -12,16 +12,30 @@ use std::sync::{Arc, Mutex, PoisonError, mpsc};
 use std::thread;
 
 use futures::executor::block_on;
-use onspot_app::{AppSettings, InsightsData};
+use onspot_app::{AppSettings, InsightsData, PracticeSnapshot};
 use onspot_bridge::language::LANGUAGE_READINESS;
-use onspot_bridge::practice::INSIGHTS_BUILD;
+use onspot_bridge::practice::{INSIGHTS_BUILD, PRACTICE_CONFIGURE};
 use onspot_bridge::storage::{HISTORY_LIST, HISTORY_SEARCH, SETTINGS_LOAD, SETTINGS_PATCH};
 use onspot_bridge::{Core, EventSink, UiEvent};
+use onspot_ports::{SpeechPiece, SpeechTrack};
 use rune::Waker;
 use serde_json::{Value, json};
 
 use super::CoreError;
+use super::practice;
 use super::reads::{self, HistoryEntry, OfflineBadge};
+use crate::host::Host;
+use crate::host::keys::KeySlot;
+
+/// Every key slot the Settings screen shows, in its order.
+pub const KEY_SLOTS: [&str; 6] = [
+    "groq",
+    "deepseek",
+    "custom",
+    "local",
+    "elevenlabs",
+    "openai-tts",
+];
 
 /// The worker thread's name, as debuggers and crash reports show it.
 const WORKER_THREAD_NAME: &str = "onspot-core";
@@ -41,6 +55,25 @@ pub enum Request {
     LoadInsights,
     /// Asks whether a language works fully offline.
     LoadOfflineBadge { language_id: String },
+    /// (Re)configures the practice loop from the settings and the stored keys.
+    ConfigurePractice(Box<AppSettings>),
+    /// Runs one `practice.*` command; the snapshot comes back.
+    Practice {
+        command: &'static str,
+        payload: Value,
+    },
+    /// Stores (or, when blank, removes) one API key, then reports every slot.
+    SaveKey { slot: String, key: String },
+    /// Reports which key slots hold a key.
+    LoadKeyStatus,
+    /// Reads a take's text aloud (synthesized, then played natively).
+    Speak {
+        piece: Box<SpeechPiece>,
+        attempt_id: String,
+        track: SpeechTrack,
+    },
+    /// Stops the read-back.
+    StopSpeaking,
 }
 
 /// What the core answers, in request order, and the events it emits.
@@ -54,6 +87,12 @@ pub enum Reply {
         language_id: String,
         badge: Result<OfflineBadge, CoreError>,
     },
+    /// Boxed: a snapshot carries every take of the session.
+    Practice(Result<Box<PracticeSnapshot>, CoreError>),
+    /// Which key slots hold a key.
+    Keys(Result<BTreeMap<String, bool>, CoreError>),
+    /// Whether a read-back started.
+    Spoken(Result<(), CoreError>),
     Event(UiEvent),
 }
 
@@ -65,8 +104,9 @@ pub struct CoreClient {
 }
 
 impl CoreClient {
-    /// Moves `core` onto its own thread and forwards its events as replies.
-    pub(super) fn spawn(core: Arc<Core>) -> Result<Self, CoreError> {
+    /// Moves `core` onto its own thread, forwards its events as replies and
+    /// hands its host requests to `host`.
+    pub(super) fn spawn(core: Arc<Core>, host: Arc<Host>) -> Result<Self, CoreError> {
         let (request_sender, request_receiver) = mpsc::channel::<Request>();
         let (reply_sender, reply_receiver) = mpsc::channel::<Reply>();
         let waker = WindowWaker::default();
@@ -74,6 +114,7 @@ impl CoreClient {
         core.add_sink(Arc::new(ReplySink {
             replies: Mutex::new(reply_sender.clone()),
             waker: waker.clone(),
+            host: host.clone(),
         }));
 
         let thread_waker = waker.clone();
@@ -81,7 +122,7 @@ impl CoreClient {
             .name(String::from(WORKER_THREAD_NAME))
             .spawn(move || {
                 for request in request_receiver {
-                    let reply = answer(&core, request);
+                    let reply = answer(&core, &host, request);
                     if reply_sender.send(reply).is_err() {
                         return; // The window has closed.
                     }
@@ -120,7 +161,7 @@ pub(super) fn command(core: &Core, name: &str, payload: Value) -> Result<Value, 
     block_on(onspot_bridge::dispatch(core, name, payload)).map_err(CoreError::from)
 }
 
-fn answer(core: &Core, request: Request) -> Reply {
+fn answer(core: &Core, host: &Host, request: Request) -> Reply {
     match request {
         Request::LoadSettings => {
             let settings = command(core, SETTINGS_LOAD, Value::Null).and_then(reads::settings);
@@ -145,7 +186,60 @@ fn answer(core: &Core, request: Request) -> Reply {
             let badge = command(core, LANGUAGE_READINESS, payload).and_then(reads::offline_badge);
             Reply::OfflineBadge { language_id, badge }
         }
+        Request::ConfigurePractice(settings) => {
+            let config = practice::config(&settings, host.keys());
+            let response = command(core, PRACTICE_CONFIGURE, json!({ "config": config }));
+            Reply::Practice(response.and_then(reads::practice_snapshot).map(Box::new))
+        }
+        Request::Practice {
+            command: name,
+            payload,
+        } => {
+            let response = command(core, name, payload);
+            Reply::Practice(response.and_then(reads::practice_snapshot).map(Box::new))
+        }
+        Request::SaveKey { slot, key } => {
+            let saved = KeySlot::new(&slot)
+                .ok_or_else(|| CoreError::new("driver.key_slot", format!("not a key slot: {slot}")))
+                .and_then(|slot| {
+                    host.keys()
+                        .write(&slot, &key)
+                        .map_err(|error| CoreError::new("http.keys_unavailable", error))
+                });
+            Reply::Keys(saved.and_then(|()| key_status(host)))
+        }
+        Request::LoadKeyStatus => Reply::Keys(key_status(host)),
+        Request::Speak {
+            piece,
+            attempt_id,
+            track,
+        } => Reply::Spoken(
+            host.speak(&piece, &attempt_id, track)
+                .map_err(CoreError::from),
+        ),
+        Request::StopSpeaking => {
+            host.stop_speaking();
+            Reply::Spoken(Ok(()))
+        }
     }
+}
+
+/// Which key slots hold a key (the keys themselves never leave the store).
+fn key_status(host: &Host) -> Result<BTreeMap<String, bool>, CoreError> {
+    KEY_SLOTS
+        .iter()
+        .filter_map(|id| KeySlot::new(id))
+        .map(|slot| {
+            let stored = host
+                .keys()
+                .read(&slot)
+                .map_err(|error| CoreError::new("http.keys_unavailable", error))?;
+            Ok((
+                slot.id().to_owned(),
+                stored.is_some_and(|key| !key.trim().is_empty()),
+            ))
+        })
+        .collect()
 }
 
 /// The window's waker, set once the window exists (`AppSpec::setup`).
@@ -169,14 +263,25 @@ impl WindowWaker {
     }
 }
 
-/// Forwards the core's events to the UI as replies.
+/// Forwards the core's events to the UI as replies, and its host requests to
+/// the host (answered on threads of their own: the core waits for them).
 struct ReplySink {
     replies: Mutex<mpsc::Sender<Reply>>,
     waker: WindowWaker,
+    host: Arc<Host>,
 }
 
 impl EventSink for ReplySink {
     fn emit(&self, event: &UiEvent) {
+        if let UiEvent::HostRequest {
+            id,
+            method,
+            payload,
+        } = event
+        {
+            self.host.handle(*id, method.clone(), payload.clone());
+            return;
+        }
         let sent = self
             .replies
             .lock()

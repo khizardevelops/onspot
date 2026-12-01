@@ -7,8 +7,8 @@
 //! API keys, model downloads, voices and the usage monitor arrive with the
 //! practice loop (R4).
 
-use rune::{El, Tx};
-use rune_kit::{SegmentedControl, Select, Switch};
+use rune::{El, TextEdit, Tx, row};
+use rune_kit::{Button, ButtonVariant, SegmentedControl, Select, Switch, TextInput};
 use serde_json::Value;
 
 use super::parts::{Tone, badge, page, section, setting_row};
@@ -59,6 +59,7 @@ pub fn view(state: &State, theme: &Theme, overlays: &mut Vec<El>) -> El {
         [
             language_section(state, theme, overlays),
             processing_section(state, theme),
+            keys_section(state, theme),
             reminders_section(state, theme, overlays),
         ],
     )
@@ -384,4 +385,79 @@ fn picker(select: Select, state: &State, key: &'static str) -> Select {
             };
         })
         .on_close(|state: &mut State| state.open_picker = None)
+}
+
+/// The cloud keys onspot can use, in the order the section lists them: slot,
+/// label, and what the key is for.
+const KEY_ROWS: [(&str, &str, &str); 2] = [
+    (
+        "groq",
+        "Groq API key",
+        "Groq's LLM, and speech-to-text in the cloud",
+    ),
+    ("deepseek", "DeepSeek API key", "DeepSeek's LLM"),
+];
+
+/// API keys: typed here, kept in the system's credential store, never in the
+/// database and never sent to the core (the host adds them to requests).
+fn keys_section(state: &State, theme: &Theme) -> El {
+    let rows = KEY_ROWS
+        .iter()
+        .map(|&(slot, label, hint)| key_row(state, theme, slot, label, hint))
+        .collect();
+    section(
+        theme,
+        "keys",
+        "API keys",
+        Some(
+            "Kept in this computer's keychain. Keys never sync and never enter your practice data.",
+        ),
+        rows,
+    )
+}
+
+fn key_row(state: &State, theme: &Theme, slot: &'static str, label: &str, hint: &str) -> El {
+    let saved = state.key_status.get(slot).copied().unwrap_or(false);
+    let empty = TextEdit::default();
+    let draft = state.key_drafts.get(slot).unwrap_or(&empty);
+    let typing = !draft.text.trim().is_empty();
+
+    let field = TextInput::new(draft)
+        .secure()
+        .label(label)
+        .placeholder(if saved {
+            "Saved · paste a new key to replace it"
+        } else {
+            "Paste your key"
+        })
+        .width(Some(260.0))
+        .on_edit(move |state: &mut State| state.key_drafts.entry(slot).or_default())
+        .on_submit(move |state: &mut State, _: &mut Tx| state.save_key(slot))
+        .build(&theme.kit)
+        .key(format!("key-{slot}"));
+
+    let mut controls = row().key("controls").gap(8.0).center_y().child(field);
+    if typing {
+        controls = controls.child(
+            Button::new("Save")
+                .on_press(move |state: &mut State| state.save_key(slot))
+                .build(&theme.kit)
+                .key("save"),
+        );
+    } else if saved {
+        controls = controls.child(
+            Button::new("Remove")
+                .variant(ButtonVariant::Ghost)
+                .on_press(move |state: &mut State| state.save_key(slot))
+                .build(&theme.kit)
+                .key("remove"),
+        );
+    }
+    setting_row(
+        theme,
+        &format!("row-key-{slot}"),
+        label,
+        Some(hint),
+        controls,
+    )
 }

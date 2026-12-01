@@ -4,11 +4,13 @@
 //! to the core thread, and the reply lands in the view. Every test boots over
 //! an in-memory database, never the learner's file.
 
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use rune::{App, Env, Ime, Key, KeyEvent, Mods, Runtime};
 
 use super::*;
+use crate::host::fakes::{CORRECTED, FakeLlm, fake_engines};
 
 /// How long a test waits for the core thread before failing.
 const REPLY_TIMEOUT: Duration = Duration::from_secs(10);
@@ -60,6 +62,7 @@ fn press_key(runtime: &mut Runtime<State>, key: &str) {
 #[test]
 fn choosing_a_level_is_stored_by_the_core() {
     let mut runtime = runtime();
+    press_key(&mut runtime, Screen::Settings.key());
 
     press_text(&mut runtime, "C1");
     // Shown at once, before the core answers.
@@ -74,6 +77,7 @@ fn choosing_a_level_is_stored_by_the_core() {
 #[test]
 fn flipping_a_switch_round_trips_through_the_core() {
     let mut runtime = runtime();
+    press_key(&mut runtime, Screen::Settings.key());
     assert!(!runtime.state.settings.show_word_pos);
 
     press_key(&mut runtime, "show-word-pos");
@@ -102,11 +106,11 @@ fn the_sidebar_and_the_keyboard_open_screens() {
         matches!(state.history, Loaded::Ready(_))
     });
 
-    let command_three = KeyEvent {
-        key: Key::Command('3'),
+    let command_four = KeyEvent {
+        key: Key::Command('4'),
         mods: Mods::default(),
     };
-    runtime.key(command_three);
+    runtime.key(command_four);
     runtime.frame(0.0);
     assert_eq!(runtime.state.screen, Screen::Insights);
 }
@@ -195,4 +199,93 @@ fn every_scene_builds() {
             "scene {name} draws the frame"
         );
     }
+}
+
+/// The app over fake devices and a fake LLM with a Groq key stored.
+fn practice_runtime() -> Runtime<State> {
+    let mut spec = spec();
+    spec.init = || {
+        let engines = fake_engines(Arc::new(FakeLlm::default()), Some("gsk_test"));
+        let (client, snapshot) =
+            core_host::boot_with(&DatabaseLocation::InMemory, engines).expect("boot");
+        State::booted(client, snapshot)
+    };
+    let mut runtime = App::new(spec).headless_runtime(WINDOW_SIZE, Env::new(false, 1.0));
+    runtime.frame(0.0);
+    runtime
+}
+
+fn press_space(runtime: &mut Runtime<State>) {
+    runtime.key(KeyEvent {
+        key: Key::Text(String::from(" ")),
+        mods: Mods::default(),
+    });
+    runtime.frame(0.0);
+}
+
+#[test]
+fn space_records_a_take_and_its_feedback_appears() {
+    let mut runtime = practice_runtime();
+    assert_eq!(runtime.state.screen, Screen::Practice);
+    frame_until(&mut runtime, |state| {
+        state.llm_ready()
+            && state
+                .practice
+                .as_ref()
+                .is_some_and(|practice| !practice.prompt.id.is_empty())
+    });
+
+    press_space(&mut runtime);
+    frame_until(&mut runtime, State::recording);
+    press_space(&mut runtime);
+    frame_until(&mut runtime, |state| {
+        state.practice.as_ref().is_some_and(|practice| {
+            practice.phase == PracticePhase::Idle && practice.attempts.len() == 1
+        })
+    });
+
+    let take = &runtime.state.practice.as_ref().unwrap().attempts[0];
+    assert_eq!(take.attempt.corrected_text.as_deref(), Some(CORRECTED));
+    runtime.frame(0.0);
+    assert!(
+        runtime.find("hear-corrected").is_some(),
+        "the take card offers read-back"
+    );
+
+    // Read-back goes to the (silent) speakers without a notice.
+    press_key(&mut runtime, "hear-corrected");
+    for _ in 0..20 {
+        runtime.frame(1.0 / 60.0);
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert!(runtime.state.notice.is_none(), "{:?}", runtime.state.notice);
+}
+
+#[test]
+fn without_a_key_recording_is_held_back_and_settings_are_offered() {
+    let mut runtime = runtime();
+    frame_until(&mut runtime, |state| state.practice.is_some());
+
+    press_space(&mut runtime);
+    runtime.frame(0.0);
+
+    assert!(!runtime.state.recording());
+    assert!(runtime.find("open-settings").is_some());
+}
+
+#[test]
+fn choosing_the_current_value_writes_nothing() {
+    let mut runtime = runtime();
+    press_key(&mut runtime, Screen::Settings.key());
+    let level = runtime.state.settings.level.clone();
+
+    press_text(&mut runtime, &level);
+    for _ in 0..10 {
+        runtime.frame(1.0 / 60.0);
+        std::thread::sleep(Duration::from_millis(5));
+    }
+
+    // A write would have come back as a settings reply and a SettingsChanged event.
+    assert_eq!(runtime.state.settings.level, level);
+    assert!(runtime.state.notice.is_none());
 }

@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 /// The only phases a take can be in.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(
     export,
     export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
@@ -55,7 +55,7 @@ impl From<&Prompt> for PromptView {
 }
 
 /// One take as the card renders it.
-#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(
     export,
     export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
@@ -78,7 +78,7 @@ impl AttemptView {
 
 /// One correction as its Feedback card shows it: the stored row and the
 /// heading the core works out for it.
-#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(
     export,
     export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
@@ -100,7 +100,7 @@ impl From<Correction> for CorrectionView {
 }
 
 /// A learner-facing error with its stable code.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(
     export,
     export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
@@ -112,7 +112,7 @@ pub struct ErrorView {
 }
 
 /// Recognizer download/load progress as the screen shows it.
-#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(
     export,
     export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
@@ -135,7 +135,7 @@ impl From<onspot_ports::ModelProgress> for ProgressView {
 }
 
 /// The complete practice snapshot.
-#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(
     export,
     export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
@@ -187,5 +187,21 @@ impl PracticeSnapshot {
     pub fn with_prompt(mut self, prompt: PromptView) -> Self {
         self.prompt = prompt;
         self
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A Rust driver reads snapshots back from the bridge's JSON.
+    #[test]
+    fn a_snapshot_round_trips_through_the_bridge_json() {
+        let snapshot = PracticeSnapshot::empty("exam");
+
+        let json = serde_json::to_value(&snapshot).expect("serialise");
+        let back: PracticeSnapshot = serde_json::from_value(json).expect("deserialise");
+
+        assert_eq!(back, snapshot);
     }
 }

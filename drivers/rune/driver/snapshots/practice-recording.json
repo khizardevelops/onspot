@@ -1,0 +1,1530 @@
+{
+  "accessibility": {
+    "bounds": [
+      0.0,
+      0.0,
+      960.0,
+      680.0
+    ],
+    "children": [
+      {
+        "bounds": [
+          0.0,
+          0.0,
+          960.0,
+          680.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              0.0,
+              0.0,
+              960.0,
+              680.0
+            ],
+            "children": [
+              {
+                "bounds": [
+                  0.0,
+                  0.0,
+                  200.0,
+                  680.0
+                ],
+                "children": [
+                  {
+                    "bounds": [
+                      0.0,
+                      0.0,
+                      200.0,
+                      52.0
+                    ],
+                    "key": "wordmark",
+                    "name": "onspot",
+                    "role": "label"
+                  },
+                  {
+                    "bounds": [
+                      0.0,
+                      52.0,
+                      200.0,
+                      680.0
+                    ],
+                    "children": [
+                      {
+                        "actions": [
+                          "scroll-up",
+                          "scroll-down",
+                          "set-scroll-offset"
+                        ],
+                        "bounds": [
+                          0.0,
+                          52.0,
+                          200.0,
+                          680.0
+                        ],
+                        "children": [
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              0.0,
+                              52.0,
+                              200.0,
+                              148.0
+                            ],
+                            "children": [
+                              {
+                                "actions": [
+                                  "click",
+                                  "focus",
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  8.0,
+                                  52.0,
+                                  184.0,
+                                  28.0
+                                ],
+                                "key": "screen-practice",
+                                "name": "Practice",
+                                "role": "list-item",
+                                "states": [
+                                  "selected"
+                                ]
+                              },
+                              {
+                                "actions": [
+                                  "click",
+                                  "focus",
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  8.0,
+                                  80.0,
+                                  184.0,
+                                  28.0
+                                ],
+                                "key": "screen-settings",
+                                "name": "Settings",
+                                "role": "list-item",
+                                "states": [
+                                  "unselected"
+                                ]
+                              },
+                              {
+                                "actions": [
+                                  "click",
+                                  "focus",
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  8.0,
+                                  108.0,
+                                  184.0,
+                                  28.0
+                                ],
+                                "key": "screen-history",
+                                "name": "History",
+                                "role": "list-item",
+                                "states": [
+                                  "unselected"
+                                ]
+                              },
+                              {
+                                "actions": [
+                                  "click",
+                                  "focus",
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  8.0,
+                                  136.0,
+                                  184.0,
+                                  28.0
+                                ],
+                                "key": "screen-insights",
+                                "name": "Insights",
+                                "role": "list-item",
+                                "states": [
+                                  "unselected"
+                                ]
+                              },
+                              {
+                                "actions": [
+                                  "click",
+                                  "focus",
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  8.0,
+                                  164.0,
+                                  184.0,
+                                  28.0
+                                ],
+                                "key": "screen-about",
+                                "name": "About",
+                                "role": "list-item",
+                                "states": [
+                                  "unselected"
+                                ]
+                              }
+                            ],
+                            "key": "sidebar-list",
+                            "name": "Screens",
+                            "role": "list"
+                          }
+                        ],
+                        "key": "sidebar-scroll",
+                        "role": "scroll-view",
+                        "scroll": [
+                          0.0,
+                          0.0,
+                          0.0
+                        ],
+                        "states": [
+                          "clips"
+                        ]
+                      }
+                    ],
+                    "key": "sidebar",
+                    "role": "group"
+                  }
+                ],
+                "key": "sidebar",
+                "role": "group"
+              },
+              {
+                "bounds": [
+                  200.0,
+                  0.0,
+                  760.0,
+                  680.0
+                ],
+                "children": [
+                  {
+                    "actions": [
+                      "scroll-up",
+                      "scroll-down",
+                      "set-scroll-offset"
+                    ],
+                    "bounds": [
+                      200.0,
+                      0.0,
+                      760.0,
+                      680.0
+                    ],
+                    "children": [
+                      {
+                        "actions": [
+                          "scroll-into-view"
+                        ],
+                        "bounds": [
+                          228.0,
+                          28.0,
+                          704.0,
+                          235.0
+                        ],
+                        "children": [
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              228.0,
+                              28.0,
+                              704.0,
+                              32.0
+                            ],
+                            "key": "title",
+                            "name": "Practice",
+                            "role": "heading"
+                          },
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              228.0,
+                              92.0,
+                              704.0,
+                              83.0
+                            ],
+                            "children": [
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  244.0,
+                                  108.0,
+                                  672.0,
+                                  24.0
+                                ],
+                                "children": [
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      244.0,
+                                      109.5,
+                                      559.8,
+                                      21.0
+                                    ],
+                                    "key": "title",
+                                    "name": "Le week-end",
+                                    "role": "label"
+                                  },
+                                  {
+                                    "actions": [
+                                      "click",
+                                      "focus",
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      815.8,
+                                      108.0,
+                                      100.2,
+                                      24.0
+                                    ],
+                                    "key": "new-prompt",
+                                    "name": "New prompt",
+                                    "role": "button"
+                                  }
+                                ],
+                                "key": "heading",
+                                "role": "group"
+                              },
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  244.0,
+                                  138.0,
+                                  672.0,
+                                  21.0
+                                ],
+                                "key": "text",
+                                "name": "Racontez votre dernier week-end : où êtes-vous allé, avec qui, et qu'avez-vous fait ?",
+                                "role": "label"
+                              }
+                            ],
+                            "key": "prompt",
+                            "role": "group"
+                          },
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              228.0,
+                              207.0,
+                              704.0,
+                              56.0
+                            ],
+                            "children": [
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  244.0,
+                                  223.0,
+                                  672.0,
+                                  24.0
+                                ],
+                                "children": [
+                                  {
+                                    "actions": [
+                                      "click",
+                                      "focus",
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      244.0,
+                                      223.0,
+                                      120.5,
+                                      24.0
+                                    ],
+                                    "key": "stop",
+                                    "name": "Stop and check",
+                                    "role": "button"
+                                  },
+                                  {
+                                    "actions": [
+                                      "click",
+                                      "focus",
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      376.5,
+                                      223.0,
+                                      67.2,
+                                      24.0
+                                    ],
+                                    "key": "cancel",
+                                    "name": "Cancel",
+                                    "role": "button"
+                                  },
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      455.7,
+                                      225.0,
+                                      63.6,
+                                      20.0
+                                    ],
+                                    "key": "clock",
+                                    "name": "0:12 / 1:00",
+                                    "role": "label"
+                                  },
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      531.3,
+                                      231.0,
+                                      220.0,
+                                      8.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          531.3,
+                                          231.0,
+                                          136.4,
+                                          8.0
+                                        ],
+                                        "key": "level",
+                                        "role": "group"
+                                      }
+                                    ],
+                                    "key": "meter",
+                                    "name": "Microphone level",
+                                    "role": "group"
+                                  }
+                                ],
+                                "key": "controls",
+                                "role": "group"
+                              }
+                            ],
+                            "key": "recorder",
+                            "role": "group"
+                          }
+                        ],
+                        "key": "column",
+                        "role": "group"
+                      }
+                    ],
+                    "key": "practice",
+                    "role": "scroll-view",
+                    "scroll": [
+                      0.0,
+                      0.0,
+                      0.0
+                    ],
+                    "states": [
+                      "clips"
+                    ]
+                  }
+                ],
+                "key": "content",
+                "role": "group"
+              }
+            ],
+            "key": "frame",
+            "role": "group"
+          }
+        ],
+        "key": "kit-root",
+        "role": "group"
+      },
+      {
+        "bounds": [
+          0.0,
+          0.0,
+          1.0,
+          1.0
+        ],
+        "role": "status",
+        "states": [
+          "live-polite"
+        ]
+      }
+    ],
+    "name": "onspot",
+    "role": "window"
+  },
+  "anim_t": 0.0,
+  "animating": false,
+  "dark_system": false,
+  "elements": [
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "kit-root",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        960.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#efeae0ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "frame",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        960.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#e9e3d6ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sidebar",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        200.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "wordmark",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/wordmark",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        200.0,
+        52.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "onspot",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 17.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sidebar",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        52.0,
+        200.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sidebar-scroll",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        52.0,
+        200.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sidebar-list",
+      "label": "Screens",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        52.0,
+        200.0,
+        148.0
+      ],
+      "role": "list",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#221f1a14",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "itemSelected": true,
+      "key": "screen-practice",
+      "label": "Practice",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-practice",
+      "radius": 6.0,
+      "rect": [
+        8.0,
+        52.0,
+        184.0,
+        28.0
+      ],
+      "role": "listitem",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-practice/label",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        56.0,
+        168.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Practice",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "screen-settings",
+      "label": "Settings",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-settings",
+      "radius": 6.0,
+      "rect": [
+        8.0,
+        80.0,
+        184.0,
+        28.0
+      ],
+      "role": "listitem",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-settings/label",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        84.0,
+        168.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Settings",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "screen-history",
+      "label": "History",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-history",
+      "radius": 6.0,
+      "rect": [
+        8.0,
+        108.0,
+        184.0,
+        28.0
+      ],
+      "role": "listitem",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-history/label",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        112.0,
+        168.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "History",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "screen-insights",
+      "label": "Insights",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-insights",
+      "radius": 6.0,
+      "rect": [
+        8.0,
+        136.0,
+        184.0,
+        28.0
+      ],
+      "role": "listitem",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-insights/label",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        140.0,
+        168.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Insights",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "screen-about",
+      "label": "About",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-about",
+      "radius": 6.0,
+      "rect": [
+        8.0,
+        164.0,
+        184.0,
+        28.0
+      ],
+      "role": "listitem",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-about/label",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        168.0,
+        168.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "About",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "content",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content",
+      "radius": 0.0,
+      "rect": [
+        200.0,
+        0.0,
+        760.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "practice",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/practice",
+      "radius": 0.0,
+      "rect": [
+        200.0,
+        0.0,
+        760.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "column",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/practice/column",
+      "radius": 0.0,
+      "rect": [
+        228.0,
+        28.0,
+        704.0,
+        235.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/practice/column/title",
+      "radius": 0.0,
+      "rect": [
+        228.0,
+        28.0,
+        704.0,
+        32.0
+      ],
+      "role": "heading",
+      "scale": 1.0,
+      "text": "Practice",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 32.0,
+        "size": 26.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#7864462b",
+      "fill": "#fffcf7ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "prompt",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/practice/column/prompt",
+      "radius": 8.0,
+      "rect": [
+        228.0,
+        92.0,
+        704.0,
+        83.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#ffffffb3",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#46371e29",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 4.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -2.0,
+          "x": 0.0,
+          "y": 2.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "heading",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/practice/column/prompt/heading",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        108.0,
+        672.0,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/practice/column/prompt/heading/title",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        109.5,
+        559.83,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Le week-end",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "new-prompt",
+      "label": "New prompt",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/practice/column/prompt/heading/new-prompt",
+      "radius": 6.0,
+      "rect": [
+        815.83,
+        108.0,
+        100.17,
+        24.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/practice/column/prompt/heading/new-prompt/label",
+      "radius": 0.0,
+      "rect": [
+        827.83,
+        110.0,
+        76.17,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "New prompt",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "text",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/practice/column/prompt/text",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        138.0,
+        672.0,
+        21.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Racontez votre dernier week-end : où êtes-vous allé, avec qui, et qu'avez-vous fait ?",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 21.0,
+        "size": 14.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#7864462b",
+      "fill": "#fffcf7ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "recorder",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/practice/column/recorder",
+      "radius": 8.0,
+      "rect": [
+        228.0,
+        207.0,
+        704.0,
+        56.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#ffffffb3",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#46371e29",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 4.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -2.0,
+          "x": 0.0,
+          "y": 2.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "controls",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/practice/column/recorder/controls",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        223.0,
+        672.0,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#e8e3d9ff",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "stop",
+      "label": "Stop and check",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/practice/column/recorder/controls/stop",
+      "radius": 6.0,
+      "rect": [
+        244.0,
+        223.0,
+        120.48,
+        24.0
+      ],
+      "role": "button",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 3.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -1.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#221f1a1a",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#221f1a1a",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/practice/column/recorder/controls/stop/label",
+      "radius": 0.0,
+      "rect": [
+        256.0,
+        225.0,
+        96.48,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Stop and check",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "cancel",
+      "label": "Cancel",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/practice/column/recorder/controls/cancel",
+      "radius": 6.0,
+      "rect": [
+        376.48,
+        223.0,
+        67.16,
+        24.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/practice/column/recorder/controls/cancel/label",
+      "radius": 0.0,
+      "rect": [
+        388.48,
+        225.0,
+        43.16,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Cancel",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "clock",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/practice/column/recorder/controls/clock",
+      "radius": 0.0,
+      "rect": [
+        455.64,
+        225.0,
+        63.61,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "0:12 / 1:00",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#e9e3d6ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "meter",
+      "label": "Microphone level",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/practice/column/recorder/controls/meter",
+      "radius": 4.0,
+      "rect": [
+        531.25,
+        231.0,
+        220.0,
+        8.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#0f766eff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "level",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/practice/column/recorder/controls/meter/level",
+      "radius": 4.0,
+      "rect": [
+        531.25,
+        231.0,
+        136.41,
+        8.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    }
+  ],
+  "reduced_motion": false,
+  "scale": 1.0,
+  "t": 0.0,
+  "time_scale": 1.0,
+  "title": "onspot",
+  "viewport": [
+    960.0,
+    680.0
+  ],
+  "warnings": []
+}

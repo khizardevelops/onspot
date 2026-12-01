@@ -1,5 +1,16 @@
 # Tasks
 
+## R4 practice loop on Rune (2026-12-01, branch `r4/practice-loop`)
+- [x] Host requests (capture, STT local/cloud, TTS, HTTP with keys), keychain keys, device store.
+- [x] Practice screen, Space shortcut, recording tick, read-back, explanation highlights, keys UI.
+- [x] Tests with fake devices/LLM; real take through Groq; live window clean on a DB copy.
+- [ ] Commit + PR + merge.
+- [ ] Downloads UI (`language.download_*` host requests + progress), voice picker, usage monitor.
+- [ ] Session list/resume (`practice.resume_last_session`, open/rename/delete), recording playback.
+- [ ] Cloud read-back (ElevenLabs/OpenAI) and `usage.record_call` for cloud STT.
+- [ ] Release: Rune bundle matrix in `release.yml` — **stop and ask** before shipping both installer
+      families / retiring the Svelte desktop installers (orchestrator stopping point 4).
+
 ## R1 desktop speech ports (2026-12-01, branch `r1/desktop-speech-ports`)
 - [x] Whisper STT, Supertonic TTS, microphone capture, speaker playback behind `onspot-ports`.
 - [x] Harness: French eval WER 4.9% (≤ plugin 5.8%); Supertonic French clip; model folder reuse.

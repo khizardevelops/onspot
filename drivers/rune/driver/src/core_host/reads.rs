@@ -7,7 +7,9 @@
 //! type; where the bridge only serialises (`history.list`), a private mirror
 //! takes just the fields a screen shows.
 
-use onspot_app::{AppSettings, Catalog, InsightsData, OfflineReadiness, Readiness};
+use onspot_app::{
+    AppSettings, Catalog, InsightsData, OfflineReadiness, PracticeSnapshot, Readiness,
+};
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
@@ -68,6 +70,11 @@ pub(super) fn insights(response: Value) -> Result<InsightsData, CoreError> {
 pub(super) fn history(response: Value) -> Result<Vec<HistoryEntry>, CoreError> {
     let wire: HistoryWire = decode(response)?;
     Ok(wire.sessions.into_iter().map(HistoryEntry::from).collect())
+}
+
+/// Any `practice.*` command → the practice view after it.
+pub(super) fn practice_snapshot(response: Value) -> Result<PracticeSnapshot, CoreError> {
+    decode_field(response, "snapshot")
 }
 
 /// `language.readiness` → the badge the Processing section shows.

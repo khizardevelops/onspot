@@ -1,0 +1,152 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//! Fake devices for tests: a microphone that hears a tone, a recognizer that
+//! hears one sentence, a voice, silent speakers (tests never make a sound),
+//! and an LLM that judges every take the same way. Nothing goes online.
+
+use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex};
+
+use async_trait::async_trait;
+use onspot_ports::{
+    AudioCapture, AudioClip, AudioFrame, AudioLevelSink, BlobHandle, CancelToken, CaptureOptions,
+    CoreError, HttpClient, HttpRequest, HttpResponse, SpeechPiece, SttEngine, SttOptions,
+    SttProgressSink, Transcript, TtsEngine,
+};
+use serde_json::json;
+
+use super::HostEngines;
+use super::keys::{KeySlot, KeyStore};
+use crate::speech::pcm::{WAV_MIME, WHISPER_RATE};
+
+/// What the fake recognizer hears.
+pub const SPOKEN: &str = "Le week-end dernier je suis allé à la montagne";
+
+struct FakeMicrophone;
+
+#[async_trait]
+impl AudioCapture for FakeMicrophone {
+    async fn start(
+        &self,
+        _: &CaptureOptions,
+        levels: Arc<dyn AudioLevelSink>,
+    ) -> Result<(), CoreError> {
+        levels.level(0.5);
+        Ok(())
+    }
+
+    async fn stop(&self) -> Result<AudioFrame, CoreError> {
+        // Three seconds of a tone: loud enough not to be a silent take.
+        let pcm: Vec<f32> = (0..WHISPER_RATE * 3)
+            .map(|index| (index as f32 * 0.05).sin() * 0.4)
+            .collect();
+        Ok(AudioFrame {
+            blob: BlobHandle {
+                mime: String::from(WAV_MIME),
+                bytes: crate::speech::pcm::encode_wav(&pcm, WHISPER_RATE)?,
+            },
+            pcm,
+            sample_rate: WHISPER_RATE,
+            duration_sec: 3.0,
+        })
+    }
+
+    async fn cancel(&self) -> Result<(), CoreError> {
+        Ok(())
+    }
+}
+
+struct FakeRecognizer;
+
+#[async_trait]
+impl SttEngine for FakeRecognizer {
+    async fn transcribe(
+        &self,
+        _: &AudioFrame,
+        _: &SttOptions,
+        _: &dyn SttProgressSink,
+        _: &CancelToken,
+    ) -> Result<Transcript, CoreError> {
+        Ok(Transcript {
+            text: String::from(SPOKEN),
+        })
+    }
+}
+
+/// Never makes a sound (tests must not play audio).
+struct FakeSpeakers;
+
+#[async_trait]
+impl onspot_ports::AudioPlayback for FakeSpeakers {
+    fn prime(&self) {}
+
+    async fn play(&self, _: onspot_ports::PlaybackRequest) -> Result<(), CoreError> {
+        Ok(())
+    }
+
+    fn stop(&self) {}
+}
+
+struct FakeVoice;
+
+#[async_trait]
+impl TtsEngine for FakeVoice {
+    async fn synthesize(&self, _: &SpeechPiece, _: &CancelToken) -> Result<AudioClip, CoreError> {
+        Ok(AudioClip {
+            mime: String::from(WAV_MIME),
+            bytes: crate::speech::pcm::encode_wav(&[0.0; 160], WHISPER_RATE)?,
+        })
+    }
+}
+
+/// The LLM: answers every chat request with one evaluation (the core's own
+/// fixture in `llm-openai/tests/evaluator.rs`) and keeps what it was sent.
+#[derive(Default)]
+pub struct FakeLlm {
+    pub sent: Mutex<Vec<HttpRequest>>,
+}
+
+pub const CORRECTED: &str = "Le week-end dernier, je suis allé à la montagne.";
+
+#[async_trait]
+impl HttpClient for FakeLlm {
+    async fn send(
+        &self,
+        request: &HttpRequest,
+        _: &CancelToken,
+    ) -> Result<HttpResponse, CoreError> {
+        self.sent.lock().unwrap().push(request.clone());
+        let evaluation = json!({
+            "correctedText": CORRECTED,
+            "spokenLanguage": "French",
+            "explanation": { "note": "Très bien.", "mistakes": [] },
+            "followUp": { "question": "Avec qui ?", "translation": "With whom?" },
+            "corrections": [],
+            "vocabulary": [],
+            "connectors": []
+        });
+        let body = json!({
+            "choices": [{ "message": { "content": evaluation.to_string() }, "finish_reason": "stop" }]
+        });
+        Ok(HttpResponse {
+            status: 200,
+            headers: BTreeMap::new(),
+            body: body.to_string(),
+        })
+    }
+}
+
+pub fn fake_engines(llm: Arc<FakeLlm>, key: Option<&str>) -> HostEngines {
+    let keys = KeyStore::memory();
+    if let Some(key) = key {
+        keys.write(&KeySlot::new("groq").unwrap(), key).unwrap();
+    }
+    HostEngines {
+        capture: Arc::new(FakeMicrophone),
+        stt: Arc::new(FakeRecognizer),
+        tts: Arc::new(FakeVoice),
+        playback: Arc::new(FakeSpeakers),
+        http: llm,
+        keys,
+    }
+}

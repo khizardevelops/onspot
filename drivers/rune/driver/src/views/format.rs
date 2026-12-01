@@ -44,6 +44,12 @@ pub fn duration(seconds: f64) -> String {
     }
 }
 
+/// "0:07", "1:00": a recording clock.
+pub fn clock(seconds: f64) -> String {
+    let whole = seconds.max(0.0).floor() as u64;
+    format!("{}:{:02}", whole / 60, whole % 60)
+}
+
 /// A practice mode's name.
 pub fn mode(mode: &str) -> &str {
     match mode {
