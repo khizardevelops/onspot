@@ -9,7 +9,7 @@ edition = "2021"
 rust-version = "1.77.2"
 
 # The app crate plus onspot's own Tauri plugins (one folder each under plugins/).
-# Both are members of the repository workspace declared in ../Cargo.toml (P0).
+# Both are members of the repository workspace declared in ../../../Cargo.toml (P0).
 
 [lib]
 name = "onspot_lib"
@@ -34,10 +34,10 @@ tauri-plugin-http = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-speech = { path = "plugins/speech" }
 # The core's only door: commands marshal to it, events come back over a channel.
-onspot-bridge = { path = "../bindings/onspot-bridge", features = ["tauri"] }
+onspot-bridge = { workspace = true, features = ["tauri"] }
 # Native SQLite for the core: the only connection to the app's database.
-onspot-adapter-repo-sql = { path = "../crates/adapters/repo-sql" }
-onspot-ports = { path = "../crates/onspot-ports" }
+onspot-adapter-repo-sql = { workspace = true }
+onspot-ports = { workspace = true }
 # Loopback OAuth capture in `src/oauth.rs`.
 tokio = { version = "1", features = ["net", "io-util", "sync", "time"] }
 url = "2"
@@ -47,5 +47,5 @@ url = "2"
 [target.'cfg(target_os = "linux")'.dependencies]
 webkit2gtk = "2.0"
 
-# Release settings live in the workspace root (../Cargo.toml): Cargo ignores a
-# [profile.*] table inside a workspace member.
+# Release settings live in the workspace root (../../../Cargo.toml): Cargo
+# ignores a [profile.*] table inside a workspace member.

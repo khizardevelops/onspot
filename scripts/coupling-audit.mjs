@@ -4,7 +4,7 @@
 /**
  * Coupling audit (P0).
  *
- * Counts, for every file under src/, how tightly it is tied to the Svelte
+ * Counts, for every file under drivers/mobile/app/, how tightly it is tied to the Svelte
  * runtime, the Tauri shell, browser globals and other layers, and writes
  * docs/architecture/coupling-matrix.md ordered by coupling score. The table
  * is the work list for the hexagonal migration: a file near the top reaches
@@ -22,7 +22,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const SOURCE_ROOT = join(REPO_ROOT, 'src');
+const SOURCE_ROOT = join(REPO_ROOT, 'drivers/mobile/app');
 const OUTPUT_PATH = join(REPO_ROOT, 'docs/architecture/coupling-matrix.md');
 
 const SOURCE_EXTENSIONS = new Set(['.ts', '.js', '.mjs', '.svelte']);
@@ -51,8 +51,8 @@ const FRAMEWORK_IMPORTS = {
 };
 
 /** Directories whose files are UI, and therefore the layers everything else must not import. */
-const COMPONENT_DIRECTORY = 'src/lib/components';
-const ROUTE_DIRECTORY = 'src/routes';
+const COMPONENT_DIRECTORY = 'drivers/mobile/app/lib/components';
+const ROUTE_DIRECTORY = 'drivers/mobile/app/routes';
 
 /**
  * The tracked source files under `directory`, as a clean checkout (and CI)
@@ -104,11 +104,11 @@ function resolveProjectPath(specifier, fromFile) {
 	let target = null;
 
 	if (specifier.startsWith('#lib/') || specifier.startsWith('#lib')) {
-		target = join('src/lib', specifier.slice('#lib'.length).replace(/^[/]/, ''));
+		target = join('drivers/mobile/app/lib', specifier.slice('#lib'.length).replace(/^[/]/, ''));
 	} else if (specifier.startsWith('$lib/')) {
-		target = join('src/lib', specifier.slice('$lib/'.length));
+		target = join('drivers/mobile/app/lib', specifier.slice('$lib/'.length));
 	} else if (specifier.startsWith('$app/')) {
-		target = join('src', specifier);
+		target = join('drivers/mobile/app', specifier);
 	} else if (specifier.startsWith('.')) {
 		target = relative(REPO_ROOT, resolve(dirname(fromFile), specifier)).split(sep).join('/');
 	} else {
@@ -125,17 +125,17 @@ function isComponentPath(path) {
 
 /** The layer a file belongs to, used in cross-layer reporting. */
 function layerOf(path) {
-	if (path.startsWith('src/routes/')) return 'routes';
+	if (path.startsWith('drivers/mobile/app/routes/')) return 'routes';
 	if (path.startsWith(`${COMPONENT_DIRECTORY}/`)) return 'components';
-	if (path.startsWith('src/lib/adapters/')) return 'adapters';
-	if (path.startsWith('src/lib/stores/')) return 'stores';
-	if (path.startsWith('src/lib/speech/')) return 'speech';
-	if (path.startsWith('src/lib/utils/')) return 'utils';
-	if (path.startsWith('src/lib/languages/')) return 'languages';
-	if (path.startsWith('src/lib/practice/')) return 'practice';
-	if (path.startsWith('src/lib/usage/')) return 'usage';
-	if (path.startsWith('src/lib/platform/')) return 'platform';
-	if (path.startsWith('src/lib/gestures/')) return 'gestures';
+	if (path.startsWith('drivers/mobile/app/lib/adapters/')) return 'adapters';
+	if (path.startsWith('drivers/mobile/app/lib/stores/')) return 'stores';
+	if (path.startsWith('drivers/mobile/app/lib/speech/')) return 'speech';
+	if (path.startsWith('drivers/mobile/app/lib/utils/')) return 'utils';
+	if (path.startsWith('drivers/mobile/app/lib/languages/')) return 'languages';
+	if (path.startsWith('drivers/mobile/app/lib/practice/')) return 'practice';
+	if (path.startsWith('drivers/mobile/app/lib/usage/')) return 'usage';
+	if (path.startsWith('drivers/mobile/app/lib/platform/')) return 'platform';
+	if (path.startsWith('drivers/mobile/app/lib/gestures/')) return 'gestures';
 	return 'lib';
 }
 
@@ -165,8 +165,8 @@ function analyseFile(path) {
 
 		const importsComponent = isComponentPath(target);
 		const outsideUiLayer = !repoPath.startsWith(`${COMPONENT_DIRECTORY}/`) && !repoPath.startsWith(`${ROUTE_DIRECTORY}/`);
-		const adapterImportsUi = repoPath.startsWith('src/lib/adapters/') && target.startsWith(`${COMPONENT_DIRECTORY}/`);
-		const storeImportsUi = repoPath.startsWith('src/lib/stores/') && importsComponent;
+		const adapterImportsUi = repoPath.startsWith('drivers/mobile/app/lib/adapters/') && target.startsWith(`${COMPONENT_DIRECTORY}/`);
+		const storeImportsUi = repoPath.startsWith('drivers/mobile/app/lib/stores/') && importsComponent;
 
 		if ((outsideUiLayer && importsComponent) || adapterImportsUi || storeImportsUi) {
 			crossLayerImports.push(`${specifier} (${layerOf(repoPath)} -> ${layerOf(target)})`);
@@ -219,8 +219,8 @@ Coupling is counted per source file:
 - **Tauri** — imports of \`@tauri-apps/*\` or \`plugin:*\`.
 - **Browser** — references to \`window.\`, \`document.\`, \`navigator.\`, \`localStorage\`,
   \`indexedDB\`, \`AudioContext\` or \`fetch(\` in code (comments excluded).
-- **Cross-layer** — imports of \`src/lib/components/*\` or a \`.svelte\` component from outside
-  \`src/lib/components\` and \`src/routes\` (adapters importing UI is always a cross-layer import).
+- **Cross-layer** — imports of \`drivers/mobile/app/lib/components/*\` or a \`.svelte\` component from outside
+  \`drivers/mobile/app/lib/components\` and \`drivers/mobile/app/routes\` (adapters importing UI is always a cross-layer import).
 
 Score = Svelte × ${WEIGHTS.svelte} + Tauri × ${WEIGHTS.tauri} + browser globals × ${WEIGHTS.browserGlobal} + cross-layer × ${WEIGHTS.crossLayer}.
 The score ranks where to start, not correctness: a view that uses stores and the DOM to draw
@@ -238,7 +238,7 @@ ${totals.browserGlobals} browser-global references, ${totals.crossLayer} cross-l
 | Tauri imports | 16 | ${totals.tauri} |
 | Browser-global references | 215 | ${totals.browserGlobals} |
 | Cross-layer imports | 0 | ${totals.crossLayer} |
-| Domain knowledge in \`src/lib/adapters\` and \`src/lib/stores\` | settings, evaluation, history, insights, sync, usage, export | core-client calls and host shims only; the old bodies are archived under \`deprecated/\` |
+| Domain knowledge in \`drivers/mobile/app/lib/adapters\` and \`drivers/mobile/app/lib/stores\` | settings, evaluation, history, insights, sync, usage, export | core-client calls and host shims only; the old bodies are archived under \`deprecated/\` |
 
 The file count grows because the bridge, generated types, adapter crates and
 CLI are included. The cross-layer count stayed at zero; the Svelte/Tauri growth

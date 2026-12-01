@@ -13,7 +13,10 @@ use ts_rs::TS;
 
 /// The language, level and voice choices for the open session.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct PracticeConfig {
     /// Target language id, e.g. `fr`.

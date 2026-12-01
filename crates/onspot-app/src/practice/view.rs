@@ -14,7 +14,10 @@ use ts_rs::TS;
 
 /// The only phases a take can be in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "snake_case")]
 pub enum PracticePhase {
     Idle,
@@ -26,7 +29,10 @@ pub enum PracticePhase {
 
 /// The prompt the learner answers.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct PromptView {
     pub id: String,
@@ -50,7 +56,10 @@ impl From<&Prompt> for PromptView {
 
 /// One take as the card renders it.
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct AttemptView {
     pub attempt: Attempt,
@@ -70,7 +79,10 @@ impl AttemptView {
 /// One correction as its Feedback card shows it: the stored row and the
 /// heading the core works out for it.
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct CorrectionView {
     #[serde(flatten)]
@@ -89,7 +101,10 @@ impl From<Correction> for CorrectionView {
 
 /// A learner-facing error with its stable code.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct ErrorView {
     pub code: String,
@@ -98,7 +113,10 @@ pub struct ErrorView {
 
 /// Recognizer download/load progress as the screen shows it.
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct ProgressView {
     /// 0–100.
@@ -118,7 +136,10 @@ impl From<onspot_ports::ModelProgress> for ProgressView {
 
 /// The complete practice snapshot.
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct PracticeSnapshot {
     pub phase: PracticePhase,

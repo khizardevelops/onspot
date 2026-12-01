@@ -30,7 +30,10 @@ pub const SETTINGS_PATCH: &str = "settings.patch";
 
 /// A session as the history screen receives it.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionView {
     pub id: String,
@@ -45,7 +48,10 @@ pub struct SessionView {
 
 /// The stored session setup.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct SetupView {
     pub target_language: String,
@@ -58,7 +64,10 @@ pub struct SetupView {
 
 /// One take's searchable preview.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct AttemptPreviewView {
     pub id: String,
@@ -71,7 +80,10 @@ pub struct AttemptPreviewView {
 
 /// A session together with its takes.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct HistorySessionView {
     pub session: SessionView,
@@ -80,7 +92,10 @@ pub struct HistorySessionView {
 
 /// The history commands' shared response.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct HistoryResponse {
     pub sessions: Vec<HistorySessionView>,
@@ -114,7 +129,10 @@ pub struct SessionRequest {
 
 /// Whether a rename or delete matched a row.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct ChangedResponse {
     pub changed: bool,
@@ -122,7 +140,10 @@ pub struct ChangedResponse {
 
 /// One settings row.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct SettingView {
     pub key: String,
@@ -132,7 +153,10 @@ pub struct SettingView {
 
 /// `settings.list` response.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct SettingsResponse {
     pub settings: Vec<SettingView>,
@@ -147,7 +171,10 @@ pub struct SettingKeyRequest {
 
 /// `settings.get` response.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct SettingValueResponse {
     pub value: Option<String>,
@@ -164,7 +191,10 @@ pub struct SettingSetRequest {
 /// `settings.load` response: the normalised document and the rows it was
 /// built from (after the Automatic-model migration writes).
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct SettingsLoadResponse {
     pub settings: AppSettings,
@@ -180,7 +210,10 @@ pub struct SettingsPatchRequest {
 
 /// `settings.patch` response.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct SettingsPatchResponse {
     pub settings: AppSettings,

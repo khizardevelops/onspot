@@ -30,8 +30,8 @@ const languagesJson = JSON.parse(
 const AUTOMATIC = providersJson.automaticModel;
 const LEVELS = ['high', 'medium', 'low'];
 
-import { llmKeySlotFor, resolveLlmEndpointPolicy } from '../src/lib/adapters/llm/providers.ts';
-import { getLanguage, getInstructionLanguage, resourceLevelOf } from '../src/lib/languages/index.ts';
+import { llmKeySlotFor, resolveLlmEndpointPolicy } from '../drivers/mobile/app/lib/adapters/llm/providers.ts';
+import { getLanguage, getInstructionLanguage, resourceLevelOf } from '../drivers/mobile/app/lib/languages/index.ts';
 
 function languageLevel(settings) {
 	const studied = getLanguage(settings.targetLanguage);

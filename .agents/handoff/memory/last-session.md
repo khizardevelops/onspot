@@ -1,5 +1,21 @@
 # Last Session
 
+## 2026-12-01: R0 mobile restructure
+
+- **Ask.** Continue the dual-plan orchestrator prompt; R0 step 2 approved ("Proceed with the
+  move").
+- **How.** `git mv` the Svelte app and Tauri shell under `drivers/mobile/`; updated SvelteKit
+  `files.src`, Tauri paths/hooks, Cargo workspace, ts-rs export paths and scripts/CI; regenerated
+  catalogues, coupling matrix and Android `gen`; fixed two stale gate assertions found by the
+  browser checks.
+- **Result.** See state.md → "R0 mobile restructure" and decisions.md → "R0 path corrections".
+  All local gates and both desktop checks pass; the Android release APK built.
+- **Learned.** Moving the SvelteKit root one level deeper breaks every relative import that
+  escaped `src/` (the dev storage fixture needed two more `../`); `files.src` avoids rewriting
+  every `files.*`; Tauri hook `cwd` is relative to the Tauri dir, not the repo root; Svelte 5.57
+  rejects `bind:ref={undefined}` when the child has a fallback (`$bindable(null)`), so bind
+  targets start `null`.
+
 ## 2026-11-23: Ark UI everywhere, hardware designs, About restored
 
 - **Ask.** "implement this: docs/prompts/claude_plan_ui_fix.md", then "i authorise you for all

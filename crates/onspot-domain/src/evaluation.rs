@@ -17,7 +17,10 @@ use crate::FollowUp;
 /// The API key is never here: the host adds it from its `SecretStore` when the
 /// HTTP request crosses the bridge.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct LlmEndpoint {
     /// Base URL up to but excluding `/chat/completions`.

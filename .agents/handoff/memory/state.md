@@ -1,5 +1,41 @@
 # State
 
+## R0 mobile restructure (2026-12-01, branch `r0/mobile-restructure`)
+
+- Moved the mobile app under `drivers/mobile/`: `src` → `drivers/mobile/app`, `src-tauri` →
+  `drivers/mobile/tauri` with `git mv` (history preserved). No Rune code yet; this is the
+  prerequisite for `drivers/rune/`.
+- SvelteKit: `vite.config.ts` uses `files: { src: 'drivers/mobile/app' }` (SvelteKit 3
+  deprecated-but-supported source root) and ignores `**/drivers/mobile/tauri/**` in the watcher.
+  `package.json` `#lib`/`#lib/*` imports point at `./drivers/mobile/app/lib/*`; `tsconfig`
+  include/exclude, `.gitignore` and `.gitattributes` updated.
+- Tauri: `tauri.conf.json` `$schema`/`frontendDist` use `../../../...`;
+  `beforeDevCommand`/`beforeBuildCommand` are objects with `cwd: "../../.."` because Tauri
+  resolves hook `cwd` after `set_current_dir(tauri_dir)`. `gen/android` regenerated; its
+  `rootDirRel` stays `../../../`. The CLI auto-discovers `drivers/mobile/tauri` from the repo
+  root (lookup depth 3; one tracked `tauri.conf.json`), so `bun run tauri ...` needs no path.
+- Rust: workspace members updated; `[workspace.dependencies]` added for `onspot-bridge`,
+  `onspot-adapter-repo-sql` and `onspot-ports`; ts-rs `export_to` in 22 files →
+  `../../../drivers/mobile/app/lib/core-client/bindings/`; `cargo fmt` rewrapped the attributes.
+- Scripts/CI: `check-boundaries.mjs` and `coupling-audit.mjs` `SOURCE_ROOT` → `drivers/mobile/app`;
+  `repomix/bundle.mjs`, `scripts/**`, `.github/**`, `.cargo/**` path rewrites. Regenerated the
+  coupling matrix, `languages.json`, `providers.json`, `prompts.json` (only `capturedFrom` paths
+  changed) and `types.gen.ts`.
+- Two stale gates fixed while verifying: `StorageCheck.svelte`'s fixture import needed two more
+  `../`, and it now expects schema 13 (migrations reached 13; it still asserted 12);
+  `PermissionsPrompt.svelte`'s `allowButton` starts `null` so `bind:ref` is legal with
+  `Button`'s `$bindable(null)`.
+- Verified locally: svelte-check 0/0; production build; boundaries; SPDX 473; catalog/providers/
+  endpoint checks; coupling `--check`; `test:storage` (v9→13), `test:sync`, `test:portability`,
+  `test:practice`; `cargo fmt --check`, clippy `-D warnings`, `cargo test --workspace`; release
+  `tauri build --no-bundle`; `test:sync:desktop` and `test:portability:desktop` under Xvfb;
+  Android release APK at
+  `drivers/mobile/tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk`.
+- Not verified here: real-phone install, Workers staging deploy, CI (5 workflows),
+  WebKit/Safari/Android WebView. The maintainer's added R2 note in
+  `docs/prompts/.../onspot-rune-ui-master-plan.md` (and its `~` backup) is intentionally left
+  out of the R0 commit.
+
 ## Ark UI migration and hardware redesign (2026-11-23, branch `unslop`, uncommitted)
 
 - **neo-svelte is gone.** Every interactive part is on Ark UI (`@ark-ui/svelte` 5.25):

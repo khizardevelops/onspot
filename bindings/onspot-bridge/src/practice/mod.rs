@@ -188,7 +188,10 @@ pub struct HostFailure {
 
 /// The open session after an operation.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct PracticeResponse {
     pub snapshot: PracticeSnapshot,
@@ -196,7 +199,10 @@ pub struct PracticeResponse {
 
 /// Whether a stored session was found and resumed.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct ResumeResponse {
     pub resumed: bool,
@@ -205,7 +211,10 @@ pub struct ResumeResponse {
 
 /// Whether a stored session was found and opened.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct OpenResponse {
     pub opened: bool,
@@ -214,7 +223,10 @@ pub struct OpenResponse {
 
 /// An empty acknowledgement.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct AcceptedResponse {
     pub accepted: bool,
@@ -534,7 +546,10 @@ pub struct TestConnectionRequest {
 
 /// The provider's reply to a connection test.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct TestConnectionResponse {
     pub reply: String,
@@ -562,7 +577,10 @@ pub struct ExportSessionRequest {
 
 /// One session's readable Markdown.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionMarkdownResponse {
     pub markdown: String,
@@ -627,7 +645,10 @@ pub struct SyncDecideRequest {
 
 /// The sync policy's answer for the current comparison.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct SyncDecisionResponse {
     pub decision: String,
@@ -674,7 +695,10 @@ pub struct PromptsRequest {
 
 /// The bundled prompts for a language pair.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct PromptsResponse {
     pub prompts: Vec<onspot_app::CataloguePrompt>,
@@ -738,7 +762,10 @@ pub struct ParseSetupRequest {
 }
 
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct SetupResponse {
     pub setup: Option<onspot_domain::SessionSetup>,
@@ -791,7 +818,10 @@ pub struct OnboardingRequest {
 
 /// Whether the first-run guide should open.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct OnboardingResponse {
     pub status: Option<String>,
@@ -885,7 +915,10 @@ async fn record_refusal(core: &Core, payload: Value) -> Result<Value, BridgeErro
 /// `providers.failure_message` arguments: a cloud request a host engine made
 /// itself (speech-to-text in the webview) that the provider refused.
 #[derive(Debug, Clone, Deserialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct FailureMessageRequest {
     /// What failed, as the learner knows it ("Groq speech-to-text").
@@ -898,7 +931,10 @@ pub struct FailureMessageRequest {
 
 /// What `providers.failure_message` returns.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct FailureMessageResponse {
     /// The learner-facing message: the provider's own words, never its raw JSON.
@@ -922,7 +958,10 @@ pub struct ListModelsRequest {
 
 /// The chat models an endpoint's key can use.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct ListModelsResponse {
     pub models: Vec<String>,
@@ -972,7 +1011,10 @@ pub struct PhraseRequest {
 
 /// One text's stored meanings.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct GlossesResponse {
     pub key: String,
@@ -981,7 +1023,10 @@ pub struct GlossesResponse {
 
 /// A selected phrase's meaning.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct PhraseResponse {
     pub meaning: String,
@@ -1047,7 +1092,10 @@ fn records(core: &Core) -> Result<Arc<dyn onspot_ports::RecordsStore>, BridgeErr
 
 /// The Insights page payload.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct InsightsResponse {
     pub data: onspot_app::InsightsData,
@@ -1093,7 +1141,10 @@ pub struct AttemptRequest {
 
 /// The generated translation set.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct TranslationResponse {
     pub translations: onspot_domain::TranslationSet,

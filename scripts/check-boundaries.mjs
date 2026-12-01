@@ -24,9 +24,9 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const SOURCE_ROOT = join(REPO_ROOT, 'src');
-const COMPONENT_DIRECTORY = 'src/lib/components';
-const ADAPTER_DIRECTORY = 'src/lib/adapters';
+const SOURCE_ROOT = join(REPO_ROOT, 'drivers/mobile/app');
+const COMPONENT_DIRECTORY = 'drivers/mobile/app/lib/components';
+const ADAPTER_DIRECTORY = 'drivers/mobile/app/lib/adapters';
 const DEPRECATED_DIRECTORY = 'deprecated/';
 
 /**
@@ -35,28 +35,28 @@ const DEPRECATED_DIRECTORY = 'deprecated/';
  * publish state to a view. Everything else takes data as arguments.
  */
 const SVELTE_STORE_ALLOWED = [
-	'src/lib/stores/',
-	'src/lib/components/',
-	'src/routes/',
-	'src/lib/core-client/',
-	'src/lib/usage/coreMonitor.ts',
-	'src/lib/practice/promptSubmissions.ts',
-	'src/lib/speech/tts/service.ts',
-	'src/lib/platform/pwa.ts',
-	'src/lib/adapters/sync/service.ts',
-	'src/lib/adapters/sync/webdav.ts',
-	'src/lib/adapters/sync/google/oauth.ts'
+	'drivers/mobile/app/lib/stores/',
+	'drivers/mobile/app/lib/components/',
+	'drivers/mobile/app/routes/',
+	'drivers/mobile/app/lib/core-client/',
+	'drivers/mobile/app/lib/usage/coreMonitor.ts',
+	'drivers/mobile/app/lib/practice/promptSubmissions.ts',
+	'drivers/mobile/app/lib/speech/tts/service.ts',
+	'drivers/mobile/app/lib/platform/pwa.ts',
+	'drivers/mobile/app/lib/adapters/sync/service.ts',
+	'drivers/mobile/app/lib/adapters/sync/webdav.ts',
+	'drivers/mobile/app/lib/adapters/sync/google/oauth.ts'
 ];
 
 /** Desktop and speech plugins stay behind the transport and the platform shims. */
 const TAURI_ALLOWED = [
-	'src/lib/core-client/transport.ts',
-	'src/lib/core-client/coreHost.ts',
-	'src/lib/platform/',
-	'src/lib/adapters/sync/http.ts',
-	'src/lib/adapters/sync/google/oauth.ts',
-	'src/lib/speech/stt/native/nativeEngine.ts',
-	'src/lib/components/WindowBar.svelte'
+	'drivers/mobile/app/lib/core-client/transport.ts',
+	'drivers/mobile/app/lib/core-client/coreHost.ts',
+	'drivers/mobile/app/lib/platform/',
+	'drivers/mobile/app/lib/adapters/sync/http.ts',
+	'drivers/mobile/app/lib/adapters/sync/google/oauth.ts',
+	'drivers/mobile/app/lib/speech/stt/native/nativeEngine.ts',
+	'drivers/mobile/app/lib/components/WindowBar.svelte'
 ];
 
 /** Crates that must stay framework-free (invariant I2). */
@@ -97,9 +97,9 @@ function importSpecifiers(text) {
 function resolveProjectPath(specifier, fromFile) {	let target;
 
 	if (specifier.startsWith('#lib/')) {
-		target = join('src/lib', specifier.slice('#lib/'.length));
+		target = join('drivers/mobile/app/lib', specifier.slice('#lib/'.length));
 	} else if (specifier.startsWith('$lib/')) {
-		target = join('src/lib', specifier.slice('$lib/'.length));
+		target = join('drivers/mobile/app/lib', specifier.slice('$lib/'.length));
 	} else if (specifier.startsWith('.')) {
 		target = relative(REPO_ROOT, resolve(dirname(fromFile), specifier));
 	} else {
@@ -165,7 +165,7 @@ function checkTypeScriptLayers() {
 
 			const importsComponent = target.startsWith(`${COMPONENT_DIRECTORY}/`) || target.endsWith('.svelte');
 			const isAdapter = repoPath.startsWith(`${ADAPTER_DIRECTORY}/`);
-			const isView = repoPath.startsWith(`${COMPONENT_DIRECTORY}/`) || repoPath.startsWith('src/routes/');
+			const isView = repoPath.startsWith(`${COMPONENT_DIRECTORY}/`) || repoPath.startsWith('drivers/mobile/app/routes/');
 
 			if (target.startsWith(DEPRECATED_DIRECTORY)) {
 				warnings.push(`${repoPath}: live code imports archived TypeScript (${specifier})`);
@@ -188,7 +188,7 @@ function main() {
 	console.log(`Rust core crates checked: ${CORE_CRATES.join(', ')}`);
 	for (const failure of rustFailures) console.error(`ERROR ${failure}`);
 
-	console.log(`TypeScript layer rules checked under src/ (${typescriptWarnings.length} violation${typescriptWarnings.length === 1 ? '' : 's'})`);
+	console.log(`TypeScript layer rules checked under drivers/mobile/app/ (${typescriptWarnings.length} violation${typescriptWarnings.length === 1 ? '' : 's'})`);
 	for (const warning of typescriptWarnings) console.error(`ERROR ${warning}`);
 
 	if (rustFailures.length > 0) {

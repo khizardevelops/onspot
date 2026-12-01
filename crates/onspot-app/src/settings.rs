@@ -50,7 +50,10 @@ pub const RETIRED_DEFAULT_ELEVENLABS_VOICE_ID: &str = "21m00Tcm4TlvDq8ikWAM";
 
 /// Per-voice learner adjustments, in dB.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase", default)]
 pub struct VoiceTuning {
     pub volume_db: f64,
@@ -63,7 +66,10 @@ pub struct VoiceTuning {
 /// Non-secret preferences, persisted in the database so they sync with the
 /// learner's data.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase", default)]
 pub struct AppSettings {
     pub level: String,

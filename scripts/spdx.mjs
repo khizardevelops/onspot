@@ -41,15 +41,15 @@ const SKIP_DIRECTORIES = new Set([
 
 const SKIP_PATHS = [
 	// Generated files: ts-rs output for the bridge, and its wasm package.
-	'src/lib/core-client/bindings',
+	'drivers/mobile/app/lib/core-client/bindings',
 	'crates/onspot-app/bindings',
 	'static/core-bridge',
-	'src/lib/speech/tts/piper/vendor',
-	'src/routes/model-lab/vendor',
+	'drivers/mobile/app/lib/speech/tts/piper/vendor',
+	'drivers/mobile/app/routes/model-lab/vendor',
 	'static/piper-wasm',
 	'static/sherpa-onnx',
-	'src-tauri/gen',
-	'src-tauri/target'
+	'drivers/mobile/tauri/gen',
+	'drivers/mobile/tauri/target'
 ];
 
 function isSkipped(relativePath) {

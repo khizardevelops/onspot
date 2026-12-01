@@ -139,7 +139,7 @@ try {
 
 	const setup = await page.evaluate(
 		async ({ davUrl, username, password }) => {
-			const settings = await import('/src/lib/stores/settings.ts');
+			const settings = await import('/drivers/mobile/app/lib/stores/settings.ts');
 			let current;
 			const stop = settings.appSettings.subscribe((value) => (current = value));
 			stop();
@@ -149,11 +149,11 @@ try {
 				webdavUrl: davUrl,
 				webdavPath: '/backup/onspot.sqlite'
 			});
-			const secrets = await import('/src/lib/stores/secrets.ts');
+			const secrets = await import('/drivers/mobile/app/lib/stores/secrets.ts');
 			secrets.webdavUsername.set(username);
 			secrets.webdavPassword.set(password);
 
-			const sync = await import('/src/lib/adapters/sync/index.ts');
+			const sync = await import('/drivers/mobile/app/lib/adapters/sync/index.ts');
 			const provider = sync.createSyncProvider('webdav');
 			if (!provider) throw new Error('the app did not create a WebDAV provider');
 			const connected = await provider.connect();
@@ -181,7 +181,7 @@ try {
 	await writeRemote(await remoteBytes());
 	// Written through the core, so its content revision must notice it.
 	await page.evaluate(async () => {
-		const { getCoreClient } = await import('/src/lib/core-client/client.ts');
+		const { getCoreClient } = await import('/drivers/mobile/app/lib/core-client/client.ts');
 		const client = await getCoreClient();
 		const now = new Date().toISOString();
 		const session = { id: 'diverged-local-session', title: 'Diverged local edit', mode: 'exam', startedAt: now, createdAt: now, updatedAt: now };
@@ -207,9 +207,9 @@ try {
 	}
 
 	const healthy = await page.evaluate(async () => {
-		const { openBrowserDatabase } = await import('/src/lib/adapters/db/index.ts');
-		const { syncMetadata } = await import('/src/lib/core-client/records.ts');
-		const { getCoreClient } = await import('/src/lib/core-client/client.ts');
+		const { openBrowserDatabase } = await import('/drivers/mobile/app/lib/adapters/db/index.ts');
+		const { syncMetadata } = await import('/drivers/mobile/app/lib/core-client/records.ts');
+		const { getCoreClient } = await import('/drivers/mobile/app/lib/core-client/client.ts');
 		const metadata = await syncMetadata('webdav');
 		const bytes = await (await openBrowserDatabase()).exportBytes();
 		const history = await (await getCoreClient()).command('history.list');
@@ -232,7 +232,7 @@ try {
 		} catch (error) {
 			message = error instanceof Error ? error.message : String(error);
 		}
-		const { openBrowserDatabase } = await import('/src/lib/adapters/db/index.ts');
+		const { openBrowserDatabase } = await import('/drivers/mobile/app/lib/adapters/db/index.ts');
 		const bytes = await (await openBrowserDatabase()).exportBytes();
 		return { message, bytes: bytes.byteLength };
 	});

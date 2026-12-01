@@ -7,7 +7,7 @@
  * `ts-rs` writes one `.ts` file per type when `cargo test` runs the export
  * tests in `onspot-app` and `onspot-bridge`. Drivers want one file, so this
  * script concatenates those exports in a fixed order into
- * `src/lib/core-client/types.gen.ts`. The order is explicit so regeneration is
+ * `drivers/mobile/app/lib/core-client/types.gen.ts`. The order is explicit so regeneration is
  * byte-identical; a missing export fails loudly instead of producing a partial
  * file.
  *
@@ -19,8 +19,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const BINDINGS_DIR = join(REPO_ROOT, 'src/lib/core-client/bindings');
-const OUTPUT_PATH = join(REPO_ROOT, 'src/lib/core-client/types.gen.ts');
+const BINDINGS_DIR = join(REPO_ROOT, 'drivers/mobile/app/lib/core-client/bindings');
+const OUTPUT_PATH = join(REPO_ROOT, 'drivers/mobile/app/lib/core-client/types.gen.ts');
 
 /** Fixed order: input types, then responses, then events. Do not sort dynamically. */
 const TYPE_ORDER = [
@@ -130,4 +130,4 @@ ${sections.join('\n\n')}
 `;
 
 writeFileSync(OUTPUT_PATH, output);
-console.log(`wrote src/lib/core-client/types.gen.ts (${TYPE_ORDER.length} types)`);
+console.log(`wrote drivers/mobile/app/lib/core-client/types.gen.ts (${TYPE_ORDER.length} types)`);

@@ -1,5 +1,25 @@
 # Decisions
 
+## R0 path corrections and branch name (2026-12-01, branch `r0/mobile-restructure`)
+- **Branch** renamed from `rune/r0-mobile-layout` to `r0/mobile-restructure`: R0 moves the
+  existing Svelte/Tauri mobile app; it does not put Rune on mobile. Rune desktop lives in
+  `drivers/rune/` in R3–R4.
+- **Plan correction:** Plan A §6 says `tauri.conf.json` `frontendDist` becomes `../../build`.
+  From `drivers/mobile/tauri` the repo root is three levels up, so it is `../../../build` (and
+  `$schema` is `../../../node_modules/...`). The plan's literal path is wrong; the moved config
+  is correct.
+- **SvelteKit source root:** used `files: { src: 'drivers/mobile/app' }` instead of overriding
+  every `files.*`; SvelteKit 3 supports it (deprecated). The watcher ignores the Tauri shell so
+  Rust/Gradle writes do not reload the page.
+- **Tauri hook cwd:** `beforeDevCommand`/`beforeBuildCommand` are objects with `cwd: "../../.."`;
+  Tauri resolves the hook `cwd` after `set_current_dir(tauri_dir)`, so `../..` would land in
+  `drivers/`, not the repo root.
+- **Two pre-existing gate fixes:** the dev storage check now expects schema 13 (migrations
+  reached 13; it still asserted 12), and `PermissionsPrompt`'s `allowButton` starts `null` so
+  `bind:ref` is legal with `Button`'s `$bindable(null)`.
+- **Tauri auto-discovery:** the CLI finds `drivers/mobile/tauri` from the repo root (lookup depth
+  3; one tracked `tauri.conf.json`), so `bun run tauri ...` needs no `--config` or path.
+
 ## Keep the live theme; reject the hardware designs (2026-12-01, R0)
 The maintainer, answering R0 step 1a: "i dont like any of the designs at hardware/ . i prefer the
 current live theme over them all".

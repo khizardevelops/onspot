@@ -69,6 +69,9 @@ export default defineConfig({
 	plugins: [
 		tailwindcss(),
 		sveltekit({
+			// The mobile driver's SvelteKit app lives under drivers/mobile/app so
+			// the desktop + web Rune driver can sit beside it under drivers/rune.
+			files: { src: 'drivers/mobile/app' },
 			preprocess: vitePreprocess(),
 			// Pure client-side SPA. `fallback` is the SPA entry point: any route the
 			// static host does not have a file for is served index.html and the
@@ -91,7 +94,7 @@ export default defineConfig({
 			// Build output is never part of the dev app; its HTML files would
 			// otherwise reload the open page whenever a release, desktop or
 			// Android build writes them.
-			ignored: ['**/build/**', '**/target/**', '**/src-tauri/**', '**/deprecated/**']
+			ignored: ['**/build/**', '**/target/**', '**/drivers/mobile/tauri/**', '**/deprecated/**']
 		},
 		fs: {
 			// The lab's eval/ clips live at the repo root and are pulled in by

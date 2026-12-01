@@ -33,7 +33,7 @@ DESTINATION="${REPO_ROOT}/static/sherpa-onnx"
 
 # sherpa-onnx is Apache-2.0 and the tarball carries no licence, so the served
 # runtime gets the upstream LICENSE (from the v2.0.1 tag) committed beside its code.
-LICENSE_SOURCE="${REPO_ROOT}/src/lib/speech/tts/supertonic/vendor/sherpa-onnx-LICENSE"
+LICENSE_SOURCE="${REPO_ROOT}/drivers/mobile/app/lib/speech/tts/supertonic/vendor/sherpa-onnx-LICENSE"
 
 sha256_of() {
 	if command -v sha256sum >/dev/null 2>&1; then

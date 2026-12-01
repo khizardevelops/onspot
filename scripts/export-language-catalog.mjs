@@ -9,8 +9,8 @@
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
-import { LANGUAGES, INSTRUCTION_LANGUAGES, DEFAULT_LANGUAGE_ID } from '../src/lib/languages/index.ts';
-import { VOICES_BY_LANGUAGE, voiceAssets } from '../src/lib/languages/voices.ts';
+import { LANGUAGES, INSTRUCTION_LANGUAGES, DEFAULT_LANGUAGE_ID } from '../drivers/mobile/app/lib/languages/index.ts';
+import { VOICES_BY_LANGUAGE, voiceAssets } from '../drivers/mobile/app/lib/languages/voices.ts';
 
 const OUTPUT = 'crates/onspot-app/assets/languages.json';
 
@@ -22,7 +22,7 @@ const voicesByLanguage = Object.fromEntries(
 );
 
 const output = {
-	capturedFrom: 'src/lib/languages/index.ts',
+	capturedFrom: 'drivers/mobile/app/lib/languages/index.ts',
 	languages: LANGUAGES,
 	instructionLanguages: INSTRUCTION_LANGUAGES,
 	voicesByLanguage,

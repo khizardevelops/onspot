@@ -190,7 +190,10 @@ pub const LEDGER_STORAGE_KEY: &str = "onspot.usage.v1";
 
 /// What one successful cloud call used, as the adapter that made it reports it.
 #[derive(Debug, Clone, Default, PartialEq, Deserialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase", default)]
 pub struct CallReport {
     /// Provider host, e.g. `api.groq.com`.
@@ -211,7 +214,10 @@ pub struct CallReport {
 
 /// A refused call (HTTP 413/429), for the limit its body may name.
 #[derive(Debug, Clone, Default, PartialEq, Deserialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase", default)]
 pub struct RefusalReport {
     pub host: String,

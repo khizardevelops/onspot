@@ -212,7 +212,7 @@ async function fullLoopCheck(tone) {
 					.getEntriesByType('resource')
 					.map((entry) => entry.name)
 					.find((entry) => entry.includes(name));
-			const settings = await import(find('/src/lib/stores/settings.ts'));
+			const settings = await import(find('/drivers/mobile/app/lib/stores/settings.ts'));
 			let current;
 			const stop = settings.appSettings.subscribe((value) => (current = value));
 			stop();
@@ -224,7 +224,7 @@ async function fullLoopCheck(tone) {
 				llmProvider: 'groq'
 			});
 
-			const { getCoreClient } = await import(find('/src/lib/core-client/client.ts'));
+			const { getCoreClient } = await import(find('/drivers/mobile/app/lib/core-client/client.ts'));
 			const client = await getCoreClient();
 			const config = {
 				targetLanguageId: 'fr',
@@ -333,7 +333,7 @@ async function fullLoopCheck(tone) {
 			if (!usage.services?.length) throw new Error('usage snapshot returned no services');
 			const llmUsage = usage.services.find((service) => service.capability === 'LLM');
 			if (!llmUsage?.meters.length) throw new Error('usage snapshot returned no LLM meters');
-			const view = await import('/src/lib/usage/view.ts');
+			const view = await import('/drivers/mobile/app/lib/usage/view.ts');
 			let monitored = [];
 			const stopView = view.usageServicesStore.subscribe((value) => (monitored = value));
 			const deadline = Date.now() + 5_000;
@@ -460,7 +460,7 @@ try {
 		const url = performance
 			.getEntriesByType('resource')
 			.map((entry) => entry.name)
-			.find((name) => name.includes('/src/lib/stores/practice.ts'));
+			.find((name) => name.includes('/drivers/mobile/app/lib/stores/practice.ts'));
 		const { practice } = await import(url);
 		globalThis.__practiceSnapshot = () => {
 			let value;
@@ -481,7 +481,7 @@ try {
 				const url = performance
 					.getEntriesByType('resource')
 					.map((entry) => entry.name)
-					.find((entry) => entry.includes('/src/lib/core-client/client.ts'));
+					.find((entry) => entry.includes('/drivers/mobile/app/lib/core-client/client.ts'));
 				const { getCoreClient } = await import(url);
 				const client = await getCoreClient();
 				return client.command(name, payload);

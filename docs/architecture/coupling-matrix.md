@@ -11,26 +11,26 @@ Coupling is counted per source file:
 - **Tauri** — imports of `@tauri-apps/*` or `plugin:*`.
 - **Browser** — references to `window.`, `document.`, `navigator.`, `localStorage`,
   `indexedDB`, `AudioContext` or `fetch(` in code (comments excluded).
-- **Cross-layer** — imports of `src/lib/components/*` or a `.svelte` component from outside
-  `src/lib/components` and `src/routes` (adapters importing UI is always a cross-layer import).
+- **Cross-layer** — imports of `drivers/mobile/app/lib/components/*` or a `.svelte` component from outside
+  `drivers/mobile/app/lib/components` and `drivers/mobile/app/routes` (adapters importing UI is always a cross-layer import).
 
 Score = Svelte × 3 + Tauri × 3 + browser globals × 1 + cross-layer × 6.
 The score ranks where to start, not correctness: a view that uses stores and the DOM to draw
 something is doing its job.
 
-Totals across 302 files: 77 Svelte imports, 14 Tauri imports,
-192 browser-global references, 0 cross-layer imports.
+Totals across 345 files: 98 Svelte imports, 14 Tauri imports,
+208 browser-global references, 0 cross-layer imports.
 
 ## Before and after the migration
 
 | Metric | P0/P3 baseline (`baa6f5f`) | Final (`9a08523` + P8 cutover) |
 |---|---:|---:|
-| Source files counted | 232 | 302 |
-| Svelte imports | 78 | 77 |
+| Source files counted | 232 | 345 |
+| Svelte imports | 78 | 98 |
 | Tauri imports | 16 | 14 |
-| Browser-global references | 215 | 192 |
+| Browser-global references | 215 | 208 |
 | Cross-layer imports | 0 | 0 |
-| Domain knowledge in `src/lib/adapters` and `src/lib/stores` | settings, evaluation, history, insights, sync, usage, export | core-client calls and host shims only; the old bodies are archived under `deprecated/` |
+| Domain knowledge in `drivers/mobile/app/lib/adapters` and `drivers/mobile/app/lib/stores` | settings, evaluation, history, insights, sync, usage, export | core-client calls and host shims only; the old bodies are archived under `deprecated/` |
 
 The file count grows because the bridge, generated types, adapter crates and
 CLI are included. The cross-layer count stayed at zero; the Svelte/Tauri growth
@@ -42,43 +42,43 @@ counts here or re-run the script.
 
 | # | File | LOC | Svelte | Tauri | Browser | Cross-layer | Score | Cross-layer imports |
 |---|---|---|---|---|---|---|---|---|
-| 1 | `src/lib/adapters/sync/google/oauth.ts` | 424 | 1 | 2 | 9 | 0 | 18 | — |
-| 2 | `src/lib/platform/pwa.ts` | 161 | 1 | 0 | 14 | 0 | 17 | — |
-| 3 | `src/lib/core-client/coreHost.ts` | 441 | 1 | 3 | 2 | 0 | 14 | — |
-| 4 | `src/lib/components/FeedbackPanel.svelte` | 1440 | 3 | 0 | 4 | 0 | 13 | — |
-| 5 | `src/lib/components/PermissionsPrompt.svelte` | 273 | 1 | 0 | 9 | 0 | 12 | — |
-| 6 | `src/lib/components/AttemptStream.svelte` | 677 | 3 | 0 | 2 | 0 | 11 | — |
-| 7 | `src/lib/stores/voiceLibrary.ts` | 269 | 1 | 0 | 7 | 0 | 10 | — |
-| 8 | `src/lib/components/textSize/TextSizeEditor.svelte` | 450 | 1 | 0 | 6 | 0 | 9 | — |
-| 9 | `src/lib/components/PaperTexture.svelte` | 397 | 1 | 0 | 5 | 0 | 8 | — |
-| 10 | `src/lib/practice/promptSubmissions.ts` | 111 | 1 | 0 | 5 | 0 | 8 | — |
-| 11 | `src/lib/stores/textSize.svelte.ts` | 346 | 0 | 0 | 8 | 0 | 8 | — |
-| 12 | `src/lib/utils/audioEffects.ts` | 341 | 0 | 0 | 8 | 0 | 8 | — |
-| 13 | `src/lib/utils/storage.ts` | 58 | 0 | 0 | 8 | 0 | 8 | — |
-| 14 | `src/lib/components/WindowBar.svelte` | 129 | 1 | 1 | 1 | 0 | 7 | — |
-| 15 | `src/lib/gestures/pressFeedback.ts` | 100 | 1 | 0 | 4 | 0 | 7 | — |
-| 16 | `src/lib/stores/elevenLabsVoice.ts` | 93 | 1 | 0 | 4 | 0 | 7 | — |
-| 17 | `src/lib/stores/reminders.ts` | 179 | 1 | 0 | 4 | 0 | 7 | — |
-| 18 | `src/lib/stores/ttsPreview.ts` | 299 | 1 | 0 | 4 | 0 | 7 | — |
-| 19 | `src/lib/components/AttemptCard.svelte` | 1265 | 2 | 0 | 0 | 0 | 6 | — |
-| 20 | `src/lib/components/PlaybackSpeed.svelte` | 153 | 2 | 0 | 0 | 0 | 6 | — |
-| 21 | `src/lib/components/PracticeScreen.svelte` | 1501 | 2 | 0 | 0 | 0 | 6 | — |
-| 22 | `src/lib/components/Transcript.svelte` | 522 | 0 | 0 | 6 | 0 | 6 | — |
-| 23 | `src/lib/components/wordSelection.ts` | 417 | 0 | 0 | 6 | 0 | 6 | — |
-| 24 | `src/lib/platform/backButton.svelte.ts` | 82 | 0 | 2 | 0 | 0 | 6 | — |
-| 25 | `src/lib/platform/saveDocument.ts` | 58 | 0 | 2 | 0 | 0 | 6 | — |
-| 26 | `src/lib/stores/practiceSession.ts` | 41 | 2 | 0 | 0 | 0 | 6 | — |
-| 27 | `src/lib/utils/audio.ts` | 330 | 0 | 0 | 6 | 0 | 6 | — |
-| 28 | `src/routes/+layout.svelte` | 268 | 2 | 0 | 0 | 0 | 6 | — |
-| 29 | `src/routes/about/+page.svelte` | 1486 | 1 | 0 | 3 | 0 | 6 | — |
-| 30 | `src/routes/dev/storage-check/StorageCheck.svelte` | 271 | 1 | 0 | 3 | 0 | 6 | — |
-| 31 | `src/routes/welcome/+page.svelte` | 935 | 2 | 0 | 0 | 0 | 6 | — |
-| 32 | `src/lib/adapters/db/browserDatabase.ts` | 201 | 0 | 0 | 5 | 0 | 5 | — |
-| 33 | `src/lib/components/settings/VoicePicker.svelte` | 291 | 1 | 0 | 2 | 0 | 5 | — |
-| 34 | `src/lib/stores/theme.svelte.ts` | 90 | 0 | 0 | 5 | 0 | 5 | — |
-| 35 | `src/routes/history/+page.svelte` | 901 | 1 | 0 | 2 | 0 | 5 | — |
-| 36 | `src/routes/settings/+page.svelte` | 292 | 1 | 0 | 2 | 0 | 5 | — |
-| 37 | `src/lib/components/PaperTimeline.svelte` | 504 | 0 | 0 | 4 | 0 | 4 | — |
-| 38 | `src/lib/components/settings/ProcessingSection.svelte` | 306 | 1 | 0 | 1 | 0 | 4 | — |
-| 39 | `src/lib/core-client/secrets.ts` | 115 | 0 | 0 | 4 | 0 | 4 | — |
-| 40 | `src/lib/speech/tts/piper/phonemize.ts` | 155 | 0 | 0 | 4 | 0 | 4 | — |
+| 1 | `drivers/mobile/app/lib/adapters/sync/google/oauth.ts` | 424 | 1 | 2 | 9 | 0 | 18 | — |
+| 2 | `drivers/mobile/app/lib/platform/pwa.ts` | 161 | 1 | 0 | 14 | 0 | 17 | — |
+| 3 | `drivers/mobile/app/lib/core-client/coreHost.ts` | 441 | 1 | 3 | 2 | 0 | 14 | — |
+| 4 | `drivers/mobile/app/lib/components/FeedbackPanel.svelte` | 1440 | 3 | 0 | 4 | 0 | 13 | — |
+| 5 | `drivers/mobile/app/lib/components/PermissionsPrompt.svelte` | 273 | 1 | 0 | 9 | 0 | 12 | — |
+| 6 | `drivers/mobile/app/lib/components/AttemptStream.svelte` | 677 | 3 | 0 | 2 | 0 | 11 | — |
+| 7 | `drivers/mobile/app/lib/stores/voiceLibrary.ts` | 269 | 1 | 0 | 7 | 0 | 10 | — |
+| 8 | `drivers/mobile/app/lib/components/textSize/TextSizeEditor.svelte` | 450 | 1 | 0 | 6 | 0 | 9 | — |
+| 9 | `drivers/mobile/app/lib/components/TitleTooltips.svelte` | 86 | 1 | 0 | 6 | 0 | 9 | — |
+| 10 | `drivers/mobile/app/lib/components/PaperTexture.svelte` | 397 | 1 | 0 | 5 | 0 | 8 | — |
+| 11 | `drivers/mobile/app/lib/components/ui/Menu.svelte` | 336 | 2 | 0 | 2 | 0 | 8 | — |
+| 12 | `drivers/mobile/app/lib/practice/promptSubmissions.ts` | 111 | 1 | 0 | 5 | 0 | 8 | — |
+| 13 | `drivers/mobile/app/lib/stores/textSize.svelte.ts` | 346 | 0 | 0 | 8 | 0 | 8 | — |
+| 14 | `drivers/mobile/app/lib/utils/audioEffects.ts` | 341 | 0 | 0 | 8 | 0 | 8 | — |
+| 15 | `drivers/mobile/app/lib/utils/storage.ts` | 58 | 0 | 0 | 8 | 0 | 8 | — |
+| 16 | `drivers/mobile/app/lib/components/ui/Tooltip.svelte` | 137 | 2 | 0 | 1 | 0 | 7 | — |
+| 17 | `drivers/mobile/app/lib/components/WindowBar.svelte` | 129 | 1 | 1 | 1 | 0 | 7 | — |
+| 18 | `drivers/mobile/app/lib/gestures/pressFeedback.ts` | 100 | 1 | 0 | 4 | 0 | 7 | — |
+| 19 | `drivers/mobile/app/lib/stores/elevenLabsVoice.ts` | 93 | 1 | 0 | 4 | 0 | 7 | — |
+| 20 | `drivers/mobile/app/lib/stores/reminders.ts` | 179 | 1 | 0 | 4 | 0 | 7 | — |
+| 21 | `drivers/mobile/app/lib/stores/ttsPreview.ts` | 299 | 1 | 0 | 4 | 0 | 7 | — |
+| 22 | `drivers/mobile/app/lib/components/AttemptCard.svelte` | 1265 | 2 | 0 | 0 | 0 | 6 | — |
+| 23 | `drivers/mobile/app/lib/components/PlaybackSpeed.svelte` | 153 | 2 | 0 | 0 | 0 | 6 | — |
+| 24 | `drivers/mobile/app/lib/components/PracticeScreen.svelte` | 1501 | 2 | 0 | 0 | 0 | 6 | — |
+| 25 | `drivers/mobile/app/lib/components/Transcript.svelte` | 522 | 0 | 0 | 6 | 0 | 6 | — |
+| 26 | `drivers/mobile/app/lib/components/ui/Button.svelte` | 282 | 2 | 0 | 0 | 0 | 6 | — |
+| 27 | `drivers/mobile/app/lib/components/ui/Collapsible.svelte` | 139 | 2 | 0 | 0 | 0 | 6 | — |
+| 28 | `drivers/mobile/app/lib/components/ui/TextField.svelte` | 191 | 2 | 0 | 0 | 0 | 6 | — |
+| 29 | `drivers/mobile/app/lib/components/wordSelection.ts` | 417 | 0 | 0 | 6 | 0 | 6 | — |
+| 30 | `drivers/mobile/app/lib/platform/backButton.svelte.ts` | 82 | 0 | 2 | 0 | 0 | 6 | — |
+| 31 | `drivers/mobile/app/lib/platform/saveDocument.ts` | 58 | 0 | 2 | 0 | 0 | 6 | — |
+| 32 | `drivers/mobile/app/lib/stores/practiceSession.ts` | 41 | 2 | 0 | 0 | 0 | 6 | — |
+| 33 | `drivers/mobile/app/lib/utils/audio.ts` | 330 | 0 | 0 | 6 | 0 | 6 | — |
+| 34 | `drivers/mobile/app/routes/+layout.svelte` | 268 | 2 | 0 | 0 | 0 | 6 | — |
+| 35 | `drivers/mobile/app/routes/about/+page.svelte` | 1486 | 1 | 0 | 3 | 0 | 6 | — |
+| 36 | `drivers/mobile/app/routes/dev/storage-check/StorageCheck.svelte` | 271 | 1 | 0 | 3 | 0 | 6 | — |
+| 37 | `drivers/mobile/app/routes/welcome/+page.svelte` | 935 | 2 | 0 | 0 | 0 | 6 | — |
+| 38 | `drivers/mobile/app/lib/adapters/db/browserDatabase.ts` | 201 | 0 | 0 | 5 | 0 | 5 | — |
+| 39 | `drivers/mobile/app/lib/components/settings/VoicePicker.svelte` | 291 | 1 | 0 | 2 | 0 | 5 | — |
+| 40 | `drivers/mobile/app/lib/stores/theme.svelte.ts` | 90 | 0 | 0 | 5 | 0 | 5 | — |

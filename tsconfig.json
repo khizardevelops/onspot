@@ -4,13 +4,14 @@
 		"sourceMap": true,
 		"strict": true
 	},
-	"include": ["src", "vite.config.ts"],
+	"include": ["drivers/mobile/app", "vite.config.ts"],
 	"exclude": [
-		// The service worker runs in its own typed context (src/service-worker/tsconfig.json).
-		"src/service-worker",
+		// The service worker runs in its own typed context
+		// (drivers/mobile/app/service-worker/tsconfig.json).
+		"drivers/mobile/app/service-worker",
 		// Vendored wasm-bindgen glue, byte-matched to its .wasm; typed by the sibling .d.ts.
-		"src/lib/speech/tts/piper/vendor/**/*.js",
+		"drivers/mobile/app/lib/speech/tts/piper/vendor/**/*.js",
 		// Emscripten output of tools/whisper-webgpu/build.sh (model lab only, gitignored).
-		"src/routes/model-lab/vendor/**"
+		"drivers/mobile/app/routes/model-lab/vendor/**"
 	]
 }

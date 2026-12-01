@@ -27,7 +27,10 @@ pub const SYNC_METADATA: &str = "sync.metadata";
 
 /// The newest session and the setup it was practised with.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct LatestSetupResponse {
     /// Null before the first session.
@@ -46,7 +49,10 @@ pub struct OpenSetupRequest {
 
 /// The setup a session opens with; null when no session has that id.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct OpenSetupResponse {
     pub setup: Option<SessionSetup>,
@@ -64,7 +70,10 @@ pub struct SaveSetupRequest {
 
 /// When the learner last practised.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct LastPractisedResponse {
     /// Milliseconds since the epoch; null before any practice. A timestamp
@@ -82,7 +91,10 @@ pub struct AudioKeyRequest {
 
 /// One cached clip; null when nothing is stored under the key.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct AudioResponse {
     pub asset: Option<AudioAsset>,
@@ -104,7 +116,10 @@ pub struct SyncMetadataRequest {
 
 /// What this device last knew about a provider's copy.
 #[derive(Debug, Clone, Serialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct SyncMetadataResponse {
     pub metadata: Option<SyncMetadata>,

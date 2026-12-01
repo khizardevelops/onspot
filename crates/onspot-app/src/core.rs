@@ -18,7 +18,10 @@ use onspot_ports::{HistoryStore, ModelProgress, PickedFile, RecordsStore};
 
 /// What a driver tells the core at boot.
 #[derive(Debug, Clone, Deserialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct CoreConfig {
     /// The shipping app's version, shown in diagnostics. The web driver passes

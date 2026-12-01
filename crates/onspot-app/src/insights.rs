@@ -14,7 +14,10 @@ use ts_rs::TS;
 
 /// One correction and the rows it belongs to.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct Occurrence {
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -25,7 +28,10 @@ pub struct Occurrence {
 
 /// A repeated mistake.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct Pattern {
     pub key: String,
@@ -39,7 +45,10 @@ pub struct Pattern {
 
 /// Session totals shown above the pattern list.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct InsightsTotals {
     pub sessions: u64,
@@ -53,7 +62,10 @@ pub struct InsightsTotals {
 
 /// The full Insights page payload.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
-#[ts(export, export_to = "../../../src/lib/core-client/bindings/")]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
 #[serde(rename_all = "camelCase")]
 pub struct InsightsData {
     pub totals: InsightsTotals,

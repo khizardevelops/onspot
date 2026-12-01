@@ -19,16 +19,17 @@ build/
 .netlify
 
 # Cargo output. The workspace root is the repo, so its target/ is the one cargo
-# writes; src-tauri/target/ remains for builds made before the workspace existed.
+# writes; the mobile Tauri target/ remains for builds made before the workspace
+# existed.
 /target/
-src-tauri/target/
-src-tauri/gen/schemas/
+drivers/mobile/tauri/target/
+drivers/mobile/tauri/gen/schemas/
 
 # Android pipeline: machine-specific toolchain paths and release signing secrets
 scripts/android.local.env
 *.jks
 *.keystore
-src-tauri/gen/android/keystore.properties
+drivers/mobile/tauri/gen/android/keystore.properties
 
 # Editor directories and files
 .vscode/*
@@ -52,7 +53,7 @@ static/sherpa-onnx/
 static/core-bridge/
 
 # Model-lab build output (tools/whisper-webgpu/build.sh), rebuilt locally
-src/routes/model-lab/vendor/
+drivers/mobile/app/routes/model-lab/vendor/
 
 # Local database dumps / exports
 *.sqlite
@@ -70,14 +71,15 @@ eval/
 .env.*
 !.env.example
 
-# Android build artefacts copied out of src-tauri/gen/android (the generated
-# project's own .gitignore already drops build/, .gradle/ and local.properties)
+# Android build artefacts copied out of drivers/mobile/tauri/gen/android (the
+# generated project's own .gitignore already drops build/, .gradle/ and
+# local.properties)
 *.apk
 *.aab
 *.idsig
 .kotlin/
 .cxx/
-src-tauri/gen/android/.idea/
+drivers/mobile/tauri/gen/android/.idea/
 
 # Claude Code local state (keep a shared settings.json if one is added)
 .claude/*

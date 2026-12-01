@@ -37,7 +37,7 @@
 
 	let open = $state(false);
 	let asking = $state(false);
-	let allowButton = $state<HTMLElement>();
+	let allowButton = $state<HTMLElement | null>(null);
 	let storage = $state<State>('unsupported');
 	let microphone = $state<State>('unsupported');
 
