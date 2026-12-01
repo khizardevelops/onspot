@@ -1,5 +1,14 @@
 # Tasks
 
+## R1 desktop speech ports (2026-12-01, branch `r1/desktop-speech-ports`)
+- [x] Whisper STT, Supertonic TTS, microphone capture, speaker playback behind `onspot-ports`.
+- [x] Harness: French eval WER 4.9% (≤ plugin 5.8%); Supertonic French clip; model folder reuse.
+- [x] Fix: sherpa-onnx static crashed (libstdc++ clash) → shared + driver `build.rs` rpath.
+- [ ] Commit + PR + merge.
+- [ ] Native Piper: needs sherpa-format Piper assets (vits-piper tarballs + espeak-ng-data) in the
+      catalog with hashes; maintainer decision (download size, catalog change).
+- [ ] macOS/Linux CI runners for the speech tests (plan's acceptance); only Linux verified here.
+
 ## R3 Rune desktop skeleton (2026-12-01, branch `r3/rune-desktop-skeleton`)
 - [x] Boot the core in-process (`core_host`): same `onspot.db` as the Tauri app, `--db`/`ONSPOT_DB`,
       in-memory when headless; core on its own thread, `EventSink` → replies → `poll`.

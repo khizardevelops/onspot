@@ -1,5 +1,21 @@
 # State
 
+## R1 desktop speech ports (2026-12-01, branch `r1/desktop-speech-ports`)
+
+- `drivers/rune/driver/src/speech/` implements the practice ports natively: `WhisperStt`
+  (whisper-rs 0.16, the plugin's `ggml-small-q5_1.bin` in the Tauri app's `<data>/models/`,
+  SHA-256 + atomic rename, `stt.code` language), `SupertonicTts` (official `sherpa-onnx` 2.0.3,
+  **shared** prebuilt, the web's model files/steps/speed/0.95 peak), `MicrophoneCapture` and
+  `SpeakerPlayback` (rodio 0.23 on cpal, each owning its device on its own thread; rubato FFT
+  resampling to 16 kHz; WAV clips).
+- `onspot-language::supertonic_model()` exposes the shared model files (role, URL, hash), steps
+  and speed; nothing serialised changed.
+- Harness: `examples/transcribe` (French eval clips, stt-bench scoring) **4.9% aggregate WER
+  (17/345)** vs the plugin's 5.8%; `examples/speak` 4.5 s of French in 1.7 s; the clip round-trips
+  through Whisper at 0.0% WER. No audio is ever played by the harness.
+- Piper voices (French's default, Tom) are not native yet: a Piper choice reads with the language's
+  Supertonic voice and logs it (see decisions).
+
 ## R3 Rune desktop skeleton, slice 1 (2026-12-01, branch `r3/rune-desktop-skeleton`, PR #10 merged as `eba83ca`)
 
 - Go for R3 came from the maintainer's "keep working on this" after the R2 verdict, with the

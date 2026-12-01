@@ -29,3 +29,26 @@ dirs = "7"
 futures = "0.3"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+async-trait = "0.1"
+
+# Desktop speech (R1): the same engines and model files as the Tauri plugin and
+# the web worker, run natively. whisper.cpp through whisper-rs (as the plugin);
+# Supertonic through the official sherpa-onnx crate, which links the prebuilt
+# release library rather than building sherpa-onnx; rodio (cpal) for the
+# microphone and the speakers; rubato to resample takes to Whisper's 16 kHz.
+#
+# sherpa-onnx links *shared*: its static prebuilt carries onnxruntime's own
+# libstdc++ template code, which clashed with this system's inside one binary
+# (`free(): invalid pointer` in onnxruntime's std::regex at start-up). The
+# shared libraries are copied beside the executable and found by rpath.
+whisper-rs = "0.16"
+sherpa-onnx = { version = "2.0.3", default-features = false, features = ["shared"] }
+rodio = { version = "0.23", default-features = false, features = ["playback", "recording", "mp3", "wav", "vorbis"] }
+hound = "3.5"
+rubato = "0.16"
+ureq = "3"
+sha2 = "0.11"
+
+[dev-dependencies]
+# The speech harness strips accents as the web's stt-bench does (NFD).
+unicode-normalization = "0.1"

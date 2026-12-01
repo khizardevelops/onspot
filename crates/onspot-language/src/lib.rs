@@ -496,10 +496,61 @@ fn default_sample_rate() -> u32 {
     22
 }
 
-static CATALOG: Lazy<Catalog> = Lazy::new(|| {
-    load_catalog(include_str!("../assets/catalog.json"))
-        .expect("the checked-in language catalog is valid")
+/// The checked-in catalog, as authored.
+const CATALOG_JSON: &str = include_str!("../assets/catalog.json");
+
+static CATALOG: Lazy<Catalog> =
+    Lazy::new(|| load_catalog(CATALOG_JSON).expect("the checked-in language catalog is valid"));
+
+static SUPERTONIC_MODEL: Lazy<SupertonicModel> = Lazy::new(|| {
+    let file: CatalogFile =
+        serde_json::from_str(CATALOG_JSON).expect("the checked-in language catalog is valid");
+    SupertonicModel::from(&file.shared.supertonic)
 });
+
+/// One downloadable file of a shared model, with the hash it must match.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ModelFile {
+    /// What the file is to the engine, e.g. `durationPredictor` or `voiceStyle`.
+    pub role: String,
+    /// The file name to store it under.
+    pub name: String,
+    pub url: String,
+    pub bytes: u64,
+    pub sha256: String,
+}
+
+/// The one Supertonic 3 model every Supertonic voice speaks with: its files
+/// and how it is run. A voice adds only its language and style.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SupertonicModel {
+    pub files: Vec<ModelFile>,
+    /// Generation steps per piece.
+    pub steps: u32,
+    /// Speaking rate, `1.0` being the model's own.
+    pub speed: f64,
+}
+
+impl From<&SupertonicShared> for SupertonicModel {
+    fn from(shared: &SupertonicShared) -> Self {
+        let files = shared
+            .files
+            .iter()
+            .map(|file| ModelFile {
+                role: file.role.clone(),
+                name: file.name.clone(),
+                url: file.url.clone(),
+                bytes: file.bytes,
+                sha256: file.sha256.clone(),
+            })
+            .collect();
+        Self {
+            files,
+            steps: shared.steps,
+            speed: shared.speed,
+        }
+    }
+}
 
 fn load_catalog(json: &str) -> Result<Catalog, serde_json::Error> {
     let file: CatalogFile = serde_json::from_str(json)?;
@@ -756,6 +807,12 @@ pub fn catalog() -> &'static Catalog {
     &CATALOG
 }
 
+/// The shared Supertonic 3 model, for native engines that download and
+/// verify its files themselves.
+pub fn supertonic_model() -> &'static SupertonicModel {
+    &SUPERTONIC_MODEL
+}
+
 /// Finds a language by ISO id.
 pub fn language(id: &str) -> Option<&'static Language> {
     CATALOG.languages.iter().find(|language| language.id == id)
@@ -864,6 +921,26 @@ mod tests {
         assert_eq!(resource_level(42.56), "high");
         assert_eq!(resource_level(0.5), "medium");
         assert_eq!(resource_level(0.01), "low");
+    }
+
+    #[test]
+    fn the_supertonic_model_lists_every_file_with_its_hash() {
+        let model = supertonic_model();
+        let roles: Vec<&str> = model.files.iter().map(|file| file.role.as_str()).collect();
+
+        for role in [
+            "durationPredictor",
+            "textEncoder",
+            "vectorEstimator",
+            "vocoder",
+            "ttsJson",
+            "unicodeIndexer",
+            "voiceStyle",
+        ] {
+            assert!(roles.contains(&role), "the model has a {role} file");
+        }
+        assert!(model.files.iter().all(|file| file.sha256.len() == 64));
+        assert!(model.steps > 0 && model.speed > 0.0);
     }
 
     #[test]

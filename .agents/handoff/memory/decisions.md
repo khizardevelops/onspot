@@ -1,5 +1,17 @@
 # Decisions
 
+## R1 speech engines (2026-12-01, branch `r1/desktop-speech-ports`)
+- **Plan fact corrected: native Piper cannot load the web's Piper files.** The catalog points at
+  rhasspy `.onnx` files that sherpa-onnx rejects (no sherpa metadata, needs espeak-ng data); the
+  web phonemises in JS. Native Piper needs sherpa's converted `vits-piper-*` assets added to the
+  catalog with hashes. Until then a Piper voice reads with the language's Supertonic voice.
+- **Prebuilt only.** sherpa-onnx comes from the official crate's release download (shared); only
+  whisper.cpp builds from source, as the Tauri plugin already does.
+- **One models folder.** The Rune driver reuses the Tauri app's `<data>/models/` (Whisper) and adds
+  `models/supertonic/`, so a learner never downloads the same weights twice.
+- **rodio for both directions.** Rune's own `Recorder` is macOS-only and `AudioOutput` Linux-only;
+  rodio 0.23 (cpal) covers capture and playback on every desktop.
+
 ## R3 Rune driver shape (2026-12-01, branch `r3/rune-desktop-skeleton`)
 - **`src/core_host/`, not `src/core.rs`.** The plan's name would shadow Rust's `core` crate inside
   the driver; the folder holds `database`, `reads` and `worker`.

@@ -1,5 +1,16 @@
 # Last Session
 
+## 2026-12-01: R1 desktop speech ports
+
+- **Ask.** "keep working, finish the plan": R1 had been skipped; R4 needs it.
+- **How.** Native engines in the Rune driver behind the existing ports; harness examples.
+- **Found and fixed.** whisper.cpp takes `stt.code` (`fr`), not `decoderLanguage` (`french`);
+  the static sherpa-onnx prebuilt aborted in onnxruntime's std::regex (libstdc++ clash), fixed by
+  shared linking plus an rpath from the driver's own `build.rs` (a dependency's rpath flag does
+  not reach the final binary).
+- **Result.** WER 4.9% (17/345) vs 5.8% reference; Supertonic round-trips at 0.0% WER.
+- **Next.** PR + merge, then R4 (host requests, practice screen, keys) on `r4/…`.
+
 ## 2026-12-01: R3 Rune desktop skeleton, slice 1
 
 - **Ask.** Continue the dual plan (R3 after the R2 go), and after each change launch the app in
