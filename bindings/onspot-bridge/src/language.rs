@@ -26,6 +26,7 @@ use crate::error::BridgeError;
 pub const LANGUAGE_DOWNLOAD: &str = "language.download";
 pub const LANGUAGE_CANCEL_DOWNLOAD: &str = "language.cancel_download";
 pub const LANGUAGE_DOWNLOAD_PROGRESS: &str = "language.download_progress";
+pub const LANGUAGE_READINESS: &str = "language.readiness";
 
 /// `language.download` arguments.
 #[derive(Debug, Clone, Deserialize)]
@@ -93,6 +94,25 @@ pub struct LanguageCancelResponse {
     pub cancelled: bool,
 }
 
+/// `language.readiness` arguments.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LanguageReadinessRequest {
+    /// The study language, ISO 639-1.
+    pub language_id: String,
+}
+
+/// The offline-support verdict for one language.
+#[derive(Debug, Clone, Serialize, TS)]
+#[ts(
+    export,
+    export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
+)]
+#[serde(rename_all = "camelCase")]
+pub struct LanguageReadinessResponse {
+    pub readiness: onspot_app::OfflineReadiness,
+}
+
 /// Runs one language-data command, or returns `None` when it is not ours.
 pub async fn dispatch(
     core: &Core,
@@ -103,9 +123,18 @@ pub async fn dispatch(
         LANGUAGE_DOWNLOAD => download(core, payload).await.and_then(serialize),
         LANGUAGE_CANCEL_DOWNLOAD => cancel(core).await.and_then(serialize),
         LANGUAGE_DOWNLOAD_PROGRESS => progress(core, payload).and_then(serialize),
+        LANGUAGE_READINESS => readiness(payload).and_then(serialize),
         _ => return None,
     };
     Some(result)
+}
+
+/// The offline-support verdict for a language.
+fn readiness(payload: Value) -> Result<LanguageReadinessResponse, BridgeError> {
+    let request: LanguageReadinessRequest = parse(LANGUAGE_READINESS, payload)?;
+    Ok(LanguageReadinessResponse {
+        readiness: onspot_app::offline_readiness(&request.language_id),
+    })
 }
 
 async fn download(core: &Core, payload: Value) -> Result<LanguageDownloadResponse, BridgeError> {
@@ -255,6 +284,49 @@ async fn call(rpc: &HostRpc, method: &str, payload: Value) -> Result<(), CoreErr
 #[cfg(test)]
 mod tests {
     use super::*;
+    use onspot_app::CoreConfig;
+
+    #[test]
+    fn readiness_dispatch_reports_french_and_persian() {
+        let core = Core::new(CoreConfig {
+            app_version: String::from("0.2.4"),
+        });
+        let french = futures::executor::block_on(dispatch(
+            &core,
+            LANGUAGE_READINESS,
+            json!({ "languageId": "fr" }),
+        ))
+        .expect("readiness is handled")
+        .expect("readiness for fr succeeds");
+        assert_eq!(french["readiness"]["stt"]["status"], "ready");
+        assert_eq!(french["readiness"]["tts"]["status"], "ready");
+
+        let persian = futures::executor::block_on(dispatch(
+            &core,
+            LANGUAGE_READINESS,
+            json!({ "languageId": "fa" }),
+        ))
+        .expect("readiness is handled")
+        .expect("readiness for fa succeeds");
+        assert_eq!(persian["readiness"]["stt"]["status"], "blocked");
+        assert_eq!(persian["readiness"]["complete"], false);
+    }
+
+    #[test]
+    fn readiness_dispatch_rejects_an_unknown_language() {
+        let core = Core::new(CoreConfig {
+            app_version: String::from("0.2.4"),
+        });
+        let response = futures::executor::block_on(dispatch(
+            &core,
+            LANGUAGE_READINESS,
+            json!({ "languageId": "xx" }),
+        ))
+        .expect("readiness is handled")
+        .expect("readiness for an unknown language succeeds");
+        assert_eq!(response["readiness"]["stt"]["status"], "blocked");
+        assert_eq!(response["readiness"]["complete"], false);
+    }
 
     #[test]
     fn download_response_keeps_the_snapshot_fields() {

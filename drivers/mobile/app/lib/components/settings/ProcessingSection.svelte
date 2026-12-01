@@ -10,6 +10,7 @@
 	} from '#lib/stores/languageData.js';
 	import { processingRequirements, type ProcessingTarget } from '#lib/stores/processing.js';
 	import { defaultVoiceOf, getInstructionLanguage, getLanguage, getVoice } from '#lib/languages/index.js';
+	import { languageReadinessCore } from '#lib/core-client/language.js';
 	import { getProvider } from '#lib/adapters/llm/index.js';
 	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
 	import CapabilityRow from '#lib/components/settings/CapabilityRow.svelte';
@@ -53,6 +54,27 @@
 	const firstSetup = $derived(
 		missing.find((requirement) => !requirement.id.endsWith('-download')) ?? null
 	);
+
+	/** The Rust core's offline verdict for the study language (STT/read-back/LLM). */
+	let readiness = $state<import('../../../lib/core-client/bindings/OfflineReadiness.js').OfflineReadiness | null>(null);
+	/** What the badge says: complete, missing STT, or still loading. */
+	const readinessLabel = $derived(
+		readiness === null
+			? null
+			: readiness.stt.status === 'ready' && readiness.tts.status === 'ready'
+				? 'Offline complete'
+				: readiness.stt.status === 'blocked'
+					? 'Missing: local STT model'
+					: 'Missing: local read-back'
+	);
+	$effect(() => {
+		if (language) {
+			readiness = null;
+			void languageReadinessCore(language.id).then((result) => {
+				readiness = result;
+			});
+		}
+	});
 
 	const correctionName = $derived(
 		$appSettings.correctionMode === 'local'
@@ -175,6 +197,22 @@
 		Each step runs on this device or in the cloud, on its own. Keys stay on this device and never sync.
 	</p>
 
+	{#if readinessLabel}
+		<p
+			class="offline-badge"
+			class:complete={readinessLabel === 'Offline complete'}
+			class:blocked={readinessLabel !== 'Offline complete'}
+			role="status"
+		>
+			{#if readinessLabel === 'Offline complete'}
+				<Check class="size-3.5" aria-hidden="true" />
+			{:else}
+				<AlertTriangle class="size-3.5" aria-hidden="true" />
+			{/if}
+			<span>{readinessLabel}</span>
+		</p>
+	{/if}
+
 	<div class="capabilities">
 		<CapabilityRow
 			id="speech-to-text"
@@ -291,6 +329,25 @@
 	.processing-intro {
 		padding: 0.75rem 0;
 		border-bottom: 1px solid var(--border);
+	}
+	.offline-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		margin: 0.75rem 0 0;
+		padding: 0.25rem 0.5rem;
+		border-radius: 9999px;
+		font-size: 0.75rem;
+		line-height: 1rem;
+		font-weight: 600;
+	}
+	.offline-badge.complete {
+		color: var(--success-foreground);
+		background-color: var(--success);
+	}
+	.offline-badge.blocked {
+		color: var(--warning-foreground);
+		background-color: var(--warning);
 	}
 	.capabilities {
 		display: flex;
