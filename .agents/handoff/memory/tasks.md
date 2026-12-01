@@ -1,5 +1,20 @@
 # Tasks
 
+## Language tracking L1 truth gates (2026-12-01, branch `l1/truth-gates`)
+- [x] Add `scripts/verify-language-catalog.mjs` + `catalog:verify`: evidence paths, hashes,
+      HTTPS hosts, default voices, local/model agreement, provider decisions, coverage tiers.
+- [x] Fix BUG-003: the voice library says "Approved" instead of "Listening-tested" for every
+      approved decision; record it in `references/bugs.md`. No demotion or offering change.
+- [x] Add `scripts/measure-language-catalog.mjs` + `catalog:measure` (`--write`/`--check`);
+      measure 29 assets and record 17 changed Piper/piper-plus sizes.
+- [x] Strip parenthetical prose from evidence arrays, regenerate `languages.json`, and keep the
+      L0 strict parity test green.
+- [x] Replace the Rust `len() == 35` snapshot with coverage assertions.
+- [x] Wire `catalog:verify` into Architecture CI and add the weekly `Language links` workflow.
+- [x] Gates: catalog/providers/endpoints, verify/measure, links, svelte-check, build, boundaries,
+      SPDX, coupling, fmt, clippy, `cargo test --workspace`.
+- [ ] Commit/push/open the L1 PR, wait for green, merge, then start L2.
+
 ## Language support grouping (2026-12-01, branch `l1/language-support-groups`)
 - [x] Derive `full` / `hybrid` / `online` support tiers from the existing catalog flags; keep all
       languages selectable and change no support/options.
@@ -7,10 +22,11 @@
       the Studying language picker.
 - [x] Verify 35 options, 0 disabled, groups 1/33/1; run `bun run check` and `bun run build`.
 - [x] Run the remaining repo gates, commit/push, open PR #3, and merge as `998fcfe` after green.
-- [ ] Check main's Architecture/Android/Pages/Cloudflare runs on `998fcfe` (in progress at
-      handoff; the PR's three checks are green).
-- [ ] L1 truth gates (`catalog:verify`, approval contradiction/BUG-003, `catalog:measure`) still
-      remain; do not demote or hide the 32 generated languages.
+- [x] Check main's workflows: Architecture on `8f24ec1` and Android/Pages/Cloudflare on
+      `998fcfe` are green; the second Architecture run was cancelled only because `8f24ec1`
+      superseded it.
+- [x] L1 truth gates (`catalog:verify`, BUG-003, `catalog:measure`) without demoting or hiding
+      the 32 generated languages; see the L1 section above.
 
 ## Language tracking L0 (2026-12-01, merged as `ba63d1c`)
 - [x] Create `crates/onspot-language`, add it to the workspace and app dependency, and author

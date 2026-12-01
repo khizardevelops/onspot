@@ -1,5 +1,22 @@
 # Last Session
 
+## 2026-12-01: L1 truth gates
+
+- **Ask.** Continue the whole dual plan; keep all 35 languages selectable (no demotion) while
+  making the catalog's claims checkable.
+- **How.** Added `catalog:verify` (offline truth gates), `catalog:measure` (live byte sizes and
+  unpkg hashes), and a weekly link-check workflow; fixed BUG-003's misleading "Listening-tested"
+  label; replaced the Rust language-count snapshot with coverage assertions; stripped parenthetical
+  prose from evidence arrays and regenerated the legacy `languages.json`.
+- **Result.** See state.md → "Language tracking L1 truth gates". Verify reports 35 languages,
+  330 voices, 1 full / 33 hybrid / 1 online; 17 Piper/piper-plus sizes are now measured; every
+  gate passes, including `cargo test --workspace` after clearing 5.6 GB of incremental artifacts
+  for disk space. Not yet committed.
+- **Learned.** L0 parity is a hard constraint: any catalog truth edit must be mirrored in the
+  TypeScript registry and `languages.json` regenerated, or the recursive parity test fails. unpkg's
+  file metadata lives on its directory `?meta` endpoint and carries a usable SHA-256 integrity.
+- **Next.** Commit/push/open the L1 PR, merge after green, then L2 (catalog-driven registry).
+
 ## 2026-12-01: language support grouping
 
 - **Ask.** Keep all languages selectable and group the language dropdown into full support,

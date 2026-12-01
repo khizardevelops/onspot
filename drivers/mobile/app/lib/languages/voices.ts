@@ -122,7 +122,7 @@ const SUPERTONIC_PENDING: LanguageApproval = {
 		'Spike listening (French, English, Korean, Japanese) by the user, 2026-11-08; the learner auditions ' +
 		'the rest. Weights: Supertone OpenRAIL-M (use restrictions, attribution)',
 	at: '2026-11-08',
-	evidence: 'docs/benchmarks/tts.md (Supertonic 3)'
+	evidence: 'docs/benchmarks/tts.md'
 };
 
 const SUPERTONIC_DOWNLOAD_SIZE = '~145 MB, shared by all Supertonic voices · 44 kHz';
@@ -173,7 +173,7 @@ const FRENCH_VOICES: PiperVoice[] = [
 		voicePath: 'fr/fr_FR/tom/medium/fr_FR-tom-medium.onnx',
 		samplePath: 'fr/fr_FR/tom/medium/samples/speaker_0.mp3',
 		downloadSize: '~64 MB · 44 kHz',
-		downloadBytes: 64_000_000,
+		downloadBytes: 63_511_038,
 		processing: TOM_PROCESSING,
 		approval: {
 			status: 'approved',
@@ -189,7 +189,7 @@ const FRENCH_VOICES: PiperVoice[] = [
 		voicePath: 'fr/fr_FR/upmc/medium/fr_FR-upmc-medium.onnx',
 		samplePath: 'fr/fr_FR/upmc/medium/samples/speaker_0.mp3',
 		downloadSize: '~77 MB · 22 kHz · 2 speakers',
-		downloadBytes: 77_000_000,
+		downloadBytes: 76_753_841,
 		processing: null,
 		approval: {
 			status: 'approved',
@@ -205,7 +205,7 @@ const FRENCH_VOICES: PiperVoice[] = [
 		voicePath: 'fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx',
 		samplePath: 'fr/fr_FR/siwis/medium/samples/speaker_0.mp3',
 		downloadSize: '~63 MB · 22 kHz',
-		downloadBytes: 63_000_000,
+		downloadBytes: 63_221_984,
 		processing: null,
 		approval: {
 			status: 'approved',
@@ -221,7 +221,7 @@ const FRENCH_VOICES: PiperVoice[] = [
 		voicePath: 'fr/fr_FR/mls/medium/fr_FR-mls-medium.onnx',
 		samplePath: 'fr/fr_FR/mls/medium/samples/speaker_0.mp3',
 		downloadSize: '~77 MB · 22 kHz · 125 speakers',
-		downloadBytes: 77_000_000,
+		downloadBytes: 76_733_750,
 		processing: null,
 		approval: {
 			status: 'approved',
@@ -241,7 +241,7 @@ const PIPER_PENDING: LanguageApproval = {
 };
 
 /** Size of most medium-quality Piper voices (~63 MB); a larger one passes its own `bytes`. */
-const PIPER_MEDIUM_BYTES = 63_200_000;
+const PIPER_MEDIUM_BYTES = 63_201_294;
 
 /**
  * A medium-quality rhasspy Piper voice with its hosted sample.
@@ -275,19 +275,19 @@ function piperVoice(
 }
 
 const ENGLISH_PIPER_VOICES: PiperVoice[] = [
-	piperVoice('piper-en-ryan-medium', 'Piper Ryan (M, US)', 'en/en_US/ryan/medium', 'en_US-ryan-medium'),
-	piperVoice('piper-en-lessac-medium', 'Piper Lessac (F, US)', 'en/en_US/lessac/medium', 'en_US-lessac-medium'),
-	piperVoice('piper-en-alan-medium', 'Piper Alan (M, UK)', 'en/en_GB/alan/medium', 'en_GB-alan-medium'),
-	piperVoice('piper-en-alba-medium', 'Piper Alba (F, UK)', 'en/en_GB/alba/medium', 'en_GB-alba-medium')
+	piperVoice('piper-en-ryan-medium', 'Piper Ryan (M, US)', 'en/en_US/ryan/medium', 'en_US-ryan-medium', { bytes: 63_221_984 }),
+	piperVoice('piper-en-lessac-medium', 'Piper Lessac (F, US)', 'en/en_US/lessac/medium', 'en_US-lessac-medium', { bytes: 63_201_294 }),
+	piperVoice('piper-en-alan-medium', 'Piper Alan (M, UK)', 'en/en_GB/alan/medium', 'en_GB-alan-medium', { bytes: 63_201_294 }),
+	piperVoice('piper-en-alba-medium', 'Piper Alba (F, UK)', 'en/en_GB/alba/medium', 'en_GB-alba-medium', { bytes: 63_221_984 })
 ];
 
 /** Persian: Supertonic does not speak it. Every rhasspy Persian voice uses eSpeak `fa`. */
 const PERSIAN_PIPER_VOICES: PiperVoice[] = [
-	piperVoice('piper-fa-amir-medium', 'Piper Amir', 'fa/fa_IR/amir/medium', 'fa_IR-amir-medium'),
-	piperVoice('piper-fa-ganji-medium', 'Piper Ganji', 'fa/fa_IR/ganji/medium', 'fa_IR-ganji-medium'),
-	piperVoice('piper-fa-ganji-adabi-medium', 'Piper Ganji Adabi', 'fa/fa_IR/ganji_adabi/medium', 'fa_IR-ganji_adabi-medium'),
-	piperVoice('piper-fa-gyro-medium', 'Piper Gyro', 'fa/fa_IR/gyro/medium', 'fa_IR-gyro-medium'),
-	piperVoice('piper-fa-reza-ibrahim-medium', 'Piper Reza Ibrahim', 'fa/fa_IR/reza_ibrahim/medium', 'fa_IR-reza_ibrahim-medium')
+	piperVoice('piper-fa-amir-medium', 'Piper Amir', 'fa/fa_IR/amir/medium', 'fa_IR-amir-medium', { bytes: 63_221_984 }),
+	piperVoice('piper-fa-ganji-medium', 'Piper Ganji', 'fa/fa_IR/ganji/medium', 'fa_IR-ganji-medium', { bytes: 63_516_050 }),
+	piperVoice('piper-fa-ganji-adabi-medium', 'Piper Ganji Adabi', 'fa/fa_IR/ganji_adabi/medium', 'fa_IR-ganji_adabi-medium', { bytes: 63_516_050 }),
+	piperVoice('piper-fa-gyro-medium', 'Piper Gyro', 'fa/fa_IR/gyro/medium', 'fa_IR-gyro-medium', { bytes: 63_122_309 }),
+	piperVoice('piper-fa-reza-ibrahim-medium', 'Piper Reza Ibrahim', 'fa/fa_IR/reza_ibrahim/medium', 'fa_IR-reza_ibrahim-medium', { bytes: 63_511_038 })
 ];
 
 /**
@@ -386,7 +386,7 @@ export const JAPANESE_PENDING: LanguageApproval = {
 	status: 'candidate',
 	by: 'Not yet tested — needs a human listening test / transcript review',
 	at: '2026-09-25',
-	evidence: 'docs/benchmarks/tts.md, docs/benchmarks/stt.md (Japanese sections to be added)'
+	evidence: 'docs/benchmarks/tts.md, docs/benchmarks/stt.md'
 };
 
 const PIPER_PLUS_BASE = 'https://huggingface.co';
@@ -398,7 +398,7 @@ const JAPANESE_PIPER_PLUS_VOICES: PiperPlusVoice[] = [
 		engine: 'piper-plus',
 		voicePath: `${PIPER_PLUS_BASE}/ayousanz/piper-plus-css10-ja-6lang/resolve/main/css10-ja-6lang-fp16.onnx`,
 		downloadSize: '~40 MB voice + 20 MB Japanese dictionary · 22 kHz',
-		downloadBytes: 39_700_000 + JAPANESE_G2P_BYTES,
+		downloadBytes: 39_652_717 + JAPANESE_G2P_BYTES,
 		modelLanguage: 'ja',
 		processing: null,
 		approval: {
@@ -412,7 +412,7 @@ const JAPANESE_PIPER_PLUS_VOICES: PiperPlusVoice[] = [
 		engine: 'piper-plus',
 		voicePath: `${PIPER_PLUS_BASE}/kizuna-intelligence/piper-plus-mera-multilingual/resolve/main/mera-multilingual.onnx`,
 		downloadSize: '~39 MB voice + 20 MB Japanese dictionary · 22 kHz',
-		downloadBytes: 39_400_000 + JAPANESE_G2P_BYTES,
+		downloadBytes: 39_414_322 + JAPANESE_G2P_BYTES,
 		modelLanguage: 'ja',
 		processing: null,
 		approval: { ...JAPANESE_PENDING, by: `${JAPANESE_PENDING.by}. Licence: Apache-2.0` }
@@ -423,7 +423,7 @@ const JAPANESE_PIPER_PLUS_VOICES: PiperPlusVoice[] = [
 		engine: 'piper-plus',
 		voicePath: `${PIPER_PLUS_BASE}/ayousanz/piper-plus-tsukuyomi-chan/resolve/main/tsukuyomi-chan-6lang-fp16.onnx`,
 		downloadSize: '~40 MB voice + 20 MB Japanese dictionary · 22 kHz',
-		downloadBytes: 39_700_000 + JAPANESE_G2P_BYTES,
+		downloadBytes: 39_652_717 + JAPANESE_G2P_BYTES,
 		modelLanguage: 'ja',
 		processing: null,
 		approval: {
