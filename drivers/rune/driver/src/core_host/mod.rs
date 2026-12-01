@@ -13,6 +13,7 @@
 //! History and insights load there after the first frame.
 
 mod database;
+pub mod practice;
 mod reads;
 mod worker;
 
@@ -26,12 +27,18 @@ use onspot_app::{AppSettings, Catalog};
 use onspot_bridge::practice::LANGUAGE_CATALOG;
 use onspot_bridge::storage::SETTINGS_LOAD;
 use onspot_bridge::{BridgeError, Core, CoreConfig, HostAdapters};
-use onspot_ports::{DatabaseFile, SqlDriver};
+use onspot_ports::{DatabaseFile, DeviceStore, SqlDriver};
 use serde_json::Value;
 
 pub use database::{DATABASE_ENV, DatabaseLocation, desktop_database_path};
 pub use reads::{HistoryEntry, OfflineBadge};
-pub use worker::{CoreClient, Reply, Request};
+pub use worker::{CoreClient, KEY_SLOTS, Reply, Request};
+
+use crate::host::device::{FileDeviceStore, MemoryDeviceStore, device_file_path};
+use crate::host::http::NativeHttp;
+use crate::host::keys::KeyStore;
+use crate::host::{Host, HostEngines};
+use crate::speech::{MicrophoneCapture, SpeakerPlayback, SupertonicTts, WhisperStt};
 
 /// onspot's product version, as the About screen and the core report it.
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -62,6 +69,16 @@ impl From<BridgeError> for CoreError {
     }
 }
 
+/// A port's failure (the host's engines) as the driver shows it.
+impl From<onspot_ports::CoreError> for CoreError {
+    fn from(error: onspot_ports::CoreError) -> Self {
+        Self {
+            code: error.code,
+            message: error.message,
+        }
+    }
+}
+
 impl std::fmt::Display for CoreError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(formatter, "{}: {}", self.code, self.message)
@@ -81,17 +98,49 @@ pub struct Snapshot {
 /// The app is unusable without settings and languages, so their failure
 /// fails the boot.
 pub fn boot(location: &DatabaseLocation) -> Result<(CoreClient, Snapshot), CoreError> {
-    let core = Arc::new(open_core(location)?);
+    boot_with(location, native_engines(location)?)
+}
+
+/// [`boot`] with the host's engines given, so tests can hear a fake microphone.
+pub fn boot_with(
+    location: &DatabaseLocation,
+    engines: HostEngines,
+) -> Result<(CoreClient, Snapshot), CoreError> {
+    // A throwaway database keeps its device values (the usage ledger) in memory too.
+    let device: Arc<dyn DeviceStore> = match location {
+        DatabaseLocation::File(_) => Arc::new(FileDeviceStore::new(device_file_path())),
+        DatabaseLocation::InMemory => Arc::new(MemoryDeviceStore::default()),
+    };
+    let core = Arc::new(open_core(location, device)?);
 
     let settings = worker::command(&core, SETTINGS_LOAD, Value::Null).and_then(reads::settings)?;
     let catalog = worker::command(&core, LANGUAGE_CATALOG, Value::Null).and_then(reads::catalog)?;
 
-    let client = CoreClient::spawn(core)?;
+    let host = Host::new(core.clone(), engines);
+    let client = CoreClient::spawn(core, host)?;
     Ok((client, Snapshot { settings, catalog }))
 }
 
+/// This machine's microphone, speech engines and key store. A throwaway
+/// database gets a key store of its own, so a test never reads real keys.
+fn native_engines(location: &DatabaseLocation) -> Result<HostEngines, CoreError> {
+    let keys = match location {
+        DatabaseLocation::File(_) => KeyStore::system(),
+        DatabaseLocation::InMemory => KeyStore::memory(),
+    };
+    Ok(HostEngines {
+        capture: Arc::new(MicrophoneCapture::default()),
+        stt: Arc::new(WhisperStt::default()),
+        tts: Arc::new(SupertonicTts::default()),
+        // Opens no device until the first clip plays.
+        playback: Arc::new(SpeakerPlayback::new()?),
+        http: Arc::new(NativeHttp),
+        keys,
+    })
+}
+
 /// The database, migrated, behind the core's host adapters.
-fn open_core(location: &DatabaseLocation) -> Result<Core, CoreError> {
+fn open_core(location: &DatabaseLocation, device: Arc<dyn DeviceStore>) -> Result<Core, CoreError> {
     let database = Arc::new(open_database(location)?);
     block_on(migrate(database.as_ref()))
         .map_err(|error| CoreError::new("storage.migration_failed", error.to_string()))?;
@@ -103,7 +152,7 @@ fn open_core(location: &DatabaseLocation) -> Result<Core, CoreError> {
         settings: Some(Arc::new(SqlSettingsStore::new(sql.clone()))),
         records: Some(Arc::new(SqlRecordsStore::new(sql))),
         database_file: Some(database_file),
-        device: None,
+        device: Some(device),
         sql: None,
     };
     let config = CoreConfig {

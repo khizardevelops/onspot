@@ -11,6 +11,7 @@
 pub mod app;
 pub mod copy;
 pub mod core_host;
+pub mod host;
 pub mod languages;
 pub mod scenes;
 pub mod speech;

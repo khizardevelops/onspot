@@ -8,4 +8,5 @@ mod format;
 pub mod history;
 pub mod insights;
 mod parts;
+pub mod practice;
 pub mod settings;

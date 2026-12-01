@@ -71,7 +71,7 @@
                               0.0,
                               52.0,
                               200.0,
-                              120.0
+                              148.0
                             ],
                             "children": [
                               {
@@ -83,6 +83,25 @@
                                 "bounds": [
                                   8.0,
                                   52.0,
+                                  184.0,
+                                  28.0
+                                ],
+                                "key": "screen-practice",
+                                "name": "Practice",
+                                "role": "list-item",
+                                "states": [
+                                  "unselected"
+                                ]
+                              },
+                              {
+                                "actions": [
+                                  "click",
+                                  "focus",
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  8.0,
+                                  80.0,
                                   184.0,
                                   28.0
                                 ],
@@ -101,7 +120,7 @@
                                 ],
                                 "bounds": [
                                   8.0,
-                                  80.0,
+                                  108.0,
                                   184.0,
                                   28.0
                                 ],
@@ -120,7 +139,7 @@
                                 ],
                                 "bounds": [
                                   8.0,
-                                  108.0,
+                                  136.0,
                                   184.0,
                                   28.0
                                 ],
@@ -139,7 +158,7 @@
                                 ],
                                 "bounds": [
                                   8.0,
-                                  136.0,
+                                  164.0,
                                   184.0,
                                   28.0
                                 ],
@@ -299,6 +318,8 @@
                             "children": [
                               {
                                 "actions": [
+                                  "click",
+                                  "focus",
                                   "scroll-into-view"
                                 ],
                                 "bounds": [
@@ -313,62 +334,14 @@
                                       "scroll-into-view"
                                     ],
                                     "bounds": [
-                                      244.0,
-                                      168.0,
-                                      672.0,
-                                      21.0
+                                      879.2,
+                                      172.5,
+                                      28.8,
+                                      12.0
                                     ],
-                                    "children": [
-                                      {
-                                        "actions": [
-                                          "scroll-into-view"
-                                        ],
-                                        "bounds": [
-                                          244.0,
-                                          168.0,
-                                          617.2,
-                                          21.0
-                                        ],
-                                        "key": "title",
-                                        "name": "Un week-end à la montagne",
-                                        "role": "label"
-                                      },
-                                      {
-                                        "actions": [
-                                          "scroll-into-view"
-                                        ],
-                                        "bounds": [
-                                          871.2,
-                                          170.5,
-                                          44.8,
-                                          16.0
-                                        ],
-                                        "children": [
-                                          {
-                                            "actions": [
-                                              "scroll-into-view"
-                                            ],
-                                            "bounds": [
-                                              879.2,
-                                              172.5,
-                                              28.8,
-                                              12.0
-                                            ],
-                                            "key": "words",
-                                            "name": "Exam",
-                                            "role": "label"
-                                          }
-                                        ],
-                                        "key": "mode",
-                                        "name": "Exam",
-                                        "role": "status",
-                                        "states": [
-                                          "live-polite"
-                                        ]
-                                      }
-                                    ],
-                                    "key": "heading",
-                                    "role": "group"
+                                    "key": "words",
+                                    "name": "Exam",
+                                    "role": "label"
                                   },
                                   {
                                     "actions": [
@@ -400,10 +373,13 @@
                                   }
                                 ],
                                 "key": "session-s3",
-                                "role": "group"
+                                "name": "Open Un week-end à la montagne",
+                                "role": "button"
                               },
                               {
                                 "actions": [
+                                  "click",
+                                  "focus",
                                   "scroll-into-view"
                                 ],
                                 "bounds": [
@@ -418,62 +394,14 @@
                                       "scroll-into-view"
                                     ],
                                     "bounds": [
-                                      244.0,
-                                      300.0,
-                                      672.0,
-                                      21.0
+                                      872.1,
+                                      304.5,
+                                      35.9,
+                                      12.0
                                     ],
-                                    "children": [
-                                      {
-                                        "actions": [
-                                          "scroll-into-view"
-                                        ],
-                                        "bounds": [
-                                          244.0,
-                                          300.0,
-                                          610.1,
-                                          21.0
-                                        ],
-                                        "key": "title",
-                                        "name": "Mon plat préféré",
-                                        "role": "label"
-                                      },
-                                      {
-                                        "actions": [
-                                          "scroll-into-view"
-                                        ],
-                                        "bounds": [
-                                          864.1,
-                                          302.5,
-                                          51.9,
-                                          16.0
-                                        ],
-                                        "children": [
-                                          {
-                                            "actions": [
-                                              "scroll-into-view"
-                                            ],
-                                            "bounds": [
-                                              872.1,
-                                              304.5,
-                                              35.9,
-                                              12.0
-                                            ],
-                                            "key": "words",
-                                            "name": "Casual",
-                                            "role": "label"
-                                          }
-                                        ],
-                                        "key": "mode",
-                                        "name": "Casual",
-                                        "role": "status",
-                                        "states": [
-                                          "live-polite"
-                                        ]
-                                      }
-                                    ],
-                                    "key": "heading",
-                                    "role": "group"
+                                    "key": "words",
+                                    "name": "Casual",
+                                    "role": "label"
                                   },
                                   {
                                     "actions": [
@@ -505,10 +433,13 @@
                                   }
                                 ],
                                 "key": "session-s2",
-                                "role": "group"
+                                "name": "Open Mon plat préféré",
+                                "role": "button"
                               },
                               {
                                 "actions": [
+                                  "click",
+                                  "focus",
                                   "scroll-into-view"
                                 ],
                                 "bounds": [
@@ -523,62 +454,14 @@
                                       "scroll-into-view"
                                     ],
                                     "bounds": [
-                                      244.0,
-                                      412.5,
-                                      672.0,
-                                      21.0
+                                      857.1,
+                                      417.0,
+                                      50.9,
+                                      12.0
                                     ],
-                                    "children": [
-                                      {
-                                        "actions": [
-                                          "scroll-into-view"
-                                        ],
-                                        "bounds": [
-                                          244.0,
-                                          412.5,
-                                          595.1,
-                                          21.0
-                                        ],
-                                        "key": "title",
-                                        "name": "Free talk",
-                                        "role": "label"
-                                      },
-                                      {
-                                        "actions": [
-                                          "scroll-into-view"
-                                        ],
-                                        "bounds": [
-                                          849.1,
-                                          415.0,
-                                          66.9,
-                                          16.0
-                                        ],
-                                        "children": [
-                                          {
-                                            "actions": [
-                                              "scroll-into-view"
-                                            ],
-                                            "bounds": [
-                                              857.1,
-                                              417.0,
-                                              50.9,
-                                              12.0
-                                            ],
-                                            "key": "words",
-                                            "name": "Free Flow",
-                                            "role": "label"
-                                          }
-                                        ],
-                                        "key": "mode",
-                                        "name": "Free Flow",
-                                        "role": "status",
-                                        "states": [
-                                          "live-polite"
-                                        ]
-                                      }
-                                    ],
-                                    "key": "heading",
-                                    "role": "group"
+                                    "key": "words",
+                                    "name": "Free Flow",
+                                    "role": "label"
                                   },
                                   {
                                     "actions": [
@@ -596,7 +479,8 @@
                                   }
                                 ],
                                 "key": "session-s1",
-                                "role": "group"
+                                "name": "Open Free talk",
+                                "role": "button"
                               }
                             ],
                             "key": "sessions",
@@ -817,7 +701,7 @@
         0.0,
         52.0,
         200.0,
-        120.0
+        148.0
       ],
       "role": "list",
       "scale": 1.0
@@ -830,12 +714,12 @@
       "focusable": true,
       "focused": false,
       "inert": false,
-      "key": "screen-settings",
-      "label": "Settings",
+      "key": "screen-practice",
+      "label": "Practice",
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-settings",
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-practice",
       "radius": 6.0,
       "rect": [
         8.0,
@@ -859,11 +743,68 @@
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-settings/label",
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-practice/label",
       "radius": 0.0,
       "rect": [
         16.0,
         56.0,
+        168.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Practice",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "screen-settings",
+      "label": "Settings",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-settings",
+      "radius": 6.0,
+      "rect": [
+        8.0,
+        80.0,
+        184.0,
+        28.0
+      ],
+      "role": "listitem",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-settings/label",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        84.0,
         168.0,
         20.0
       ],
@@ -897,7 +838,7 @@
       "radius": 6.0,
       "rect": [
         8.0,
-        80.0,
+        108.0,
         184.0,
         28.0
       ],
@@ -921,7 +862,7 @@
       "radius": 0.0,
       "rect": [
         16.0,
-        84.0,
+        112.0,
         168.0,
         20.0
       ],
@@ -954,7 +895,7 @@
       "radius": 6.0,
       "rect": [
         8.0,
-        108.0,
+        136.0,
         184.0,
         28.0
       ],
@@ -978,7 +919,7 @@
       "radius": 0.0,
       "rect": [
         16.0,
-        112.0,
+        140.0,
         168.0,
         20.0
       ],
@@ -1011,7 +952,7 @@
       "radius": 6.0,
       "rect": [
         8.0,
-        136.0,
+        164.0,
         184.0,
         28.0
       ],
@@ -1035,7 +976,7 @@
       "radius": 0.0,
       "rect": [
         16.0,
-        140.0,
+        168.0,
         168.0,
         20.0
       ],
@@ -1381,10 +1322,11 @@
       "borderColor": "#7864462b",
       "fill": "#fffcf7ff",
       "focusVisible": false,
-      "focusable": false,
+      "focusable": true,
       "focused": false,
       "inert": false,
       "key": "session-s3",
+      "label": "Open Un week-end à la montagne",
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
@@ -1396,7 +1338,7 @@
         704.0,
         120.0
       ],
-      "role": "group",
+      "role": "button",
       "scale": 1.0,
       "shadows": [
         {
@@ -1609,10 +1551,11 @@
       "borderColor": "#7864462b",
       "fill": "#fffcf7ff",
       "focusVisible": false,
-      "focusable": false,
+      "focusable": true,
       "focused": false,
       "inert": false,
       "key": "session-s2",
+      "label": "Open Mon plat préféré",
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
@@ -1624,7 +1567,7 @@
         704.0,
         100.5
       ],
-      "role": "group",
+      "role": "button",
       "scale": 1.0,
       "shadows": [
         {
@@ -1837,10 +1780,11 @@
       "borderColor": "#7864462b",
       "fill": "#fffcf7ff",
       "focusVisible": false,
-      "focusable": false,
+      "focusable": true,
       "focused": false,
       "inert": false,
       "key": "session-s1",
+      "label": "Open Free talk",
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
@@ -1852,7 +1796,7 @@
         704.0,
         75.0
       ],
-      "role": "group",
+      "role": "button",
       "scale": 1.0,
       "shadows": [
         {

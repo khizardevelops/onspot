@@ -20,9 +20,13 @@ rune-kit = { workspace = true }
 # The core reached in-process (I2): the bridge dispatcher, the ports traits the
 # host implements, and the native SQL adapter. No Tauri, no webview, no IPC.
 onspot-app = { path = "../../../crates/onspot-app" }
+onspot-domain = { path = "../../../crates/onspot-domain" }
 onspot-bridge = { path = "../../../bindings/onspot-bridge" }
 onspot-ports = { path = "../../../crates/onspot-ports" }
 onspot-adapter-repo-sql = { path = "../../../crates/adapters/repo-sql" }
+# The explanation markup parser (`<wrong>`, `<right>`, `<key>`), shared rather
+# than rewritten as the Svelte driver had to.
+onspot-adapter-llm-openai = { path = "../../../crates/adapters/llm-openai" }
 
 # The per-OS config folder the Tauri app keeps `onspot.db` in.
 dirs = "7"

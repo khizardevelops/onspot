@@ -3,11 +3,15 @@
 //! Named states for headless snapshots (`--snap out.png --scene history`).
 //!
 //! A headless run boots the core over an in-memory database (fresh defaults,
-//! no history), so every scene starts the same on every machine; scenes that
-//! need data put fixture data in the state.
+//! no history), so every scene starts the same on every machine. A scene then
+//! detaches from the core ([`still`]) and puts fixture data in the state, so no
+//! reply landing a frame later can replace what the snapshot shows.
+
+use std::collections::BTreeMap;
 
 use onspot_app::insights::InsightsTotals;
-use onspot_app::{InsightsData, Pattern};
+use onspot_app::{InsightsData, Pattern, PracticePhase, PracticeSnapshot};
+use serde_json::json;
 
 use crate::app::{Loaded, Screen, State};
 use crate::core_host::{CoreError, HistoryEntry, OfflineBadge};
@@ -17,6 +21,10 @@ pub type Scene = (&'static str, fn(&mut State));
 
 /// Every scene, by name.
 pub const SCENES: &[Scene] = &[
+    ("practice", practice),
+    ("practice-recording", practice_recording),
+    ("practice-checking", practice_checking),
+    ("practice-needs-key", practice_needs_key),
     ("settings", settings),
     ("settings-picker-open", settings_picker_open),
     ("settings-notice", settings_notice),
@@ -28,7 +36,91 @@ pub const SCENES: &[Scene] = &[
     ("boot-failed", boot_failed),
 ];
 
+/// Detaches the scene from the core: its fixtures stay as set.
+fn still(state: &mut State) {
+    state.core = None;
+}
+
+/// A Groq key is stored (the scene's key status, not a real key).
+fn with_key(state: &mut State) {
+    state.key_status = BTreeMap::from([(String::from("groq"), true)]);
+}
+
+fn practice(state: &mut State) {
+    still(state);
+    with_key(state);
+    state.screen = Screen::Practice;
+    state.practice = Some(fixture_practice(PracticePhase::Idle, true));
+}
+
+fn practice_recording(state: &mut State) {
+    still(state);
+    with_key(state);
+    state.screen = Screen::Practice;
+    let mut snapshot = fixture_practice(PracticePhase::Recording, false);
+    snapshot.elapsed_seconds = 12.4;
+    state.practice = Some(snapshot);
+    state.level = 0.62;
+}
+
+fn practice_checking(state: &mut State) {
+    still(state);
+    with_key(state);
+    state.screen = Screen::Practice;
+    let mut snapshot = fixture_practice(PracticePhase::Evaluating, false);
+    snapshot.status_text = String::from("Checking what you said…");
+    state.practice = Some(snapshot);
+}
+
+fn practice_needs_key(state: &mut State) {
+    still(state);
+    state.screen = Screen::Practice;
+    state.practice = Some(fixture_practice(PracticePhase::Idle, false));
+}
+
+/// A session on its first prompt, with one judged take when `with_take`.
+fn fixture_practice(phase: PracticePhase, with_take: bool) -> PracticeSnapshot {
+    let take = json!({
+        "attempt": {
+            "id": "a1", "sessionId": "s1", "promptId": "p1",
+            "promptText": "Racontez votre dernier week-end.",
+            "transcript": "Le week-end dernier je suis allé à la montagne avec mes amis et nous avons marché beaucoup.",
+            "correctedText": "Le week-end dernier, je suis allé à la montagne avec mes amis et nous avons beaucoup marché.",
+            "translation": null, "translations": null, "ttsVoice": null,
+            "explanation": "Très bien ! You said <wrong>marché beaucoup</wrong>; with the passé composé say <right>beaucoup marché</right>. <key>Beaucoup</key> goes before the participle.",
+            "followUp": { "question": "Qu'avez-vous vu là-haut ?", "translation": "What did you see up there?" },
+            "wordGlosses": null, "durationSec": 23.0, "wordCount": 18, "audioKey": null,
+            "createdAt": "2026-12-01T09:00:00Z", "updatedAt": "2026-12-01T09:00:30Z"
+        },
+        "corrections": [{
+            "id": "c1", "attemptId": "a1", "category": "grammar", "severity": "warning",
+            "label": "Adverb placement", "original": "marché beaucoup", "replacement": "beaucoup marché",
+            "replacementTranslation": null, "start": null, "end": null,
+            "explanation": "With the passé composé, short adverbs go before the past participle.",
+            "speakText": null, "examStatus": null, "formalAlternatives": [], "sortOrder": 0,
+            "createdAt": "2026-12-01T09:00:30Z", "title": "Adverb placement"
+        }]
+    });
+    let snapshot = json!({
+        "phase": "idle",
+        "prompt": {
+            "id": "p1", "title": "Le week-end",
+            "text": "Racontez votre dernier week-end : où êtes-vous allé, avec qui, et qu'avez-vous fait ?",
+            "englishFallback": false
+        },
+        "mode": "exam", "elapsedSeconds": 0.0, "level": 0.0, "progress": null, "statusText": "",
+        "error": null, "sessionId": "s1",
+        "attempts": if with_take { vec![take] } else { Vec::new() },
+        "activeAttemptId": null, "explanationAudioAvailable": true
+    });
+    let mut snapshot: PracticeSnapshot =
+        serde_json::from_value(snapshot).expect("the practice fixture is a snapshot");
+    snapshot.phase = phase;
+    snapshot
+}
+
 fn settings(state: &mut State) {
+    still(state);
     state.screen = Screen::Settings;
     // The readiness answer arrives a frame after boot; a snapshot shows it settled.
     state.offline_badge = Some(OfflineBadge::Complete);
@@ -48,21 +140,25 @@ fn settings_notice(state: &mut State) {
 }
 
 fn history(state: &mut State) {
+    still(state);
     state.screen = Screen::History;
     state.history = Loaded::Ready(fixture_history());
 }
 
 fn history_empty(state: &mut State) {
+    still(state);
     state.screen = Screen::History;
     state.history = Loaded::Ready(Vec::new());
 }
 
 fn insights(state: &mut State) {
+    still(state);
     state.screen = Screen::Insights;
     state.insights = Loaded::Ready(fixture_insights());
 }
 
 fn insights_empty(state: &mut State) {
+    still(state);
     state.screen = Screen::Insights;
     state.insights = Loaded::Ready(InsightsData {
         totals: totals(0, 0, 0, 0.0),
@@ -71,6 +167,7 @@ fn insights_empty(state: &mut State) {
 }
 
 fn about(state: &mut State) {
+    still(state);
     state.screen = Screen::About;
 }
 

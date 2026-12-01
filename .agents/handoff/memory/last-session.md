@@ -1,5 +1,23 @@
 # Last Session
 
+## 2026-12-01: R4 practice loop, slice 1
+
+- **How.** Native host for the core's host requests; Practice screen; keys in the keychain.
+- **Found and fixed.** With no key the core still sent the evaluation (real 401) → recording is
+  gated on an LLM being configured; tests must not reach the network → HTTP is an injectable
+  transport; progress sinks called `block_on` inside `block_on` (panic, core hung) → one reporter
+  thread + panic-safe replies; explanation markup printed raw → core parser + spans; choosing the
+  current value wrote a row → no-op changes skip.
+- **Result.** A real French take is transcribed natively and judged by Groq through the Rune host.
+- **Then.** Start-up resumes the latest same-language session; History opens sessions in Practice.
+- **Save point.** The maintainer asked to wrap up. PR #12 holds R4 slice 1 (pushed, unmerged).
+- **Resume here.** (1) Check PR #12's CI and merge. (2) R4 slice 2: downloads UI
+  (`language.download_stt/voice/cancel` host requests + progress), voice picker, usage monitor,
+  recording playback, cloud read-back. (3) Ask the maintainer before the release switch (both
+  installer families, then retire Svelte desktop). (4) Decide native Piper (sherpa `vits-piper`
+  catalog assets). (5) R5 web driver, R6 closeout. R3 leftovers: remaining Settings rows,
+  Insights detail, motion tokens, CI snapshot job.
+
 ## 2026-12-01: R1 desktop speech ports
 
 - **Ask.** "keep working, finish the plan": R1 had been skipped; R4 needs it.

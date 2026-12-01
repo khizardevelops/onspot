@@ -1,5 +1,30 @@
 # State
 
+## R4 practice loop on Rune, slice 1 (2026-12-01, branch `r4/practice-loop`)
+
+- `src/host/`: answers the core's `HostRequest`s natively, each on its own thread (the core thread
+  waits on them): `capture.*` (microphone), `stt.transcribe` (Whisper, or Groq with the stored key),
+  `tts.synthesize`, `http.request` (host adds `Authorization: Bearer <key>`; every status returned).
+  Live levels/progress go through one reporter thread (nested executors panic). A panicking engine
+  still replies (`driver.host_panicked`).
+- Keys: `host/keys.rs` in the system credential store (`rune::credentials`; in-memory for a
+  throwaway DB); the core only sees `key_id` (FNV-1a hash, identical to the Svelte `hashText`).
+  Device values: the CLI's `<config>/onspot/device.json` (memory for a throwaway DB).
+- `core_host/practice.rs` builds `PracticeConfig` with the core's `resolve_endpoint`/`is_configured`.
+  `onspot-app` practice view types now also derive `Deserialize` (round-trip test).
+- Practice screen (first in the sidebar): prompt + New prompt, recorder (Record / Stop and check /
+  Cancel, clock, live level, Space toggles), checking status, typed errors, takes with red pen,
+  Better + Hear it (native Supertonic → rodio), explanation highlights via the core's
+  `parse_explanation`, next question. Recording is held back until an LLM is configured (as Svelte).
+  Settings gained an API keys section (Groq, DeepSeek).
+- Verified: 52 tests (fake devices + fake LLM end to end, UI Space→take→feedback, resume), and a
+  real take (`examples/take`: eval2 clip → native Whisper → live Groq → 3 corrections, 15.8 s for 42 s).
+- Start-up (`Request::StartPractice`) configures, reopens the latest session when its languages
+  match (`sessions.latest_setup` → `practice.open_session`), else asks for a prompt; a language
+  change opens a new session first. History rows open their session in Practice.
+- **Save point (2026-12-01, maintainer paused the run):** R1 merged (PR #11); R4 slice 1 is on
+  PR #12, pushed, CI to check, not merged.
+
 ## R1 desktop speech ports (2026-12-01, branch `r1/desktop-speech-ports`)
 
 - `drivers/rune/driver/src/speech/` implements the practice ports natively: `WhisperStt`

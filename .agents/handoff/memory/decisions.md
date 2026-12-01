@@ -1,5 +1,16 @@
 # Decisions
 
+## R4 host and keys (2026-12-01, branch `r4/practice-loop`)
+- **The bridge's RPC ports, answered natively.** No core change for practice: `practice.configure`
+  installs RPC ports; the Rune host answers `HostRequest`s in-process (one bridge, I3). Replies come
+  from other threads because the core thread blocks while it waits.
+- **Keys live in the OS credential store** (Keychain, Credential Manager, Secret Service via
+  `rune::credentials`), never in the database or the core; the usage ledger counts by `key_id`.
+- **The device file is shared with the CLI** (`<config>/onspot/device.json`), so both drivers count
+  one budget per key on a machine.
+- **Explanation markup uses the core's parser** (`onspot-adapter-llm-openai::explanation`) instead of
+  a third implementation.
+
 ## R1 speech engines (2026-12-01, branch `r1/desktop-speech-ports`)
 - **Plan fact corrected: native Piper cannot load the web's Piper files.** The catalog points at
   rhasspy `.onnx` files that sherpa-onnx rejects (no sherpa metadata, needs espeak-ng data); the

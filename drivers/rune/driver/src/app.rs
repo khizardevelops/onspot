@@ -5,7 +5,19 @@
 
 use std::collections::BTreeMap;
 
-use onspot_app::{AppSettings, InsightsData};
+use std::time::Duration;
+
+use onspot_app::{AppSettings, InsightsData, PracticePhase, PracticeSnapshot, UiEvent};
+pub use onspot_bridge::practice::{
+    PRACTICE_CANCEL_RECORDING as CANCEL_RECORDING, PRACTICE_NEW_SESSION as NEW_SESSION,
+    PRACTICE_NEXT_PROMPT as NEXT_PROMPT, PRACTICE_OPEN_SESSION as OPEN_SESSION,
+    PRACTICE_START_RECORDING as START_RECORDING, PRACTICE_STOP_AND_ANALYZE as STOP_AND_ANALYZE,
+    PRACTICE_TICK as TICK,
+};
+use onspot_ports::{EngineMode, SpeechPiece, SpeechTrack};
+
+/// How often a recording's clock is advanced (the core's own timer tick).
+const TICK_INTERVAL: Duration = Duration::from_millis(250);
 use rune::{AppSpec, Cx, El, Key, KeyEvent, TextEdit, Tx, Waker, col, row, text};
 use rune_kit::shell::{Sidebar, SidebarRow};
 use serde_json::Value;
@@ -30,6 +42,7 @@ const SIDEBAR_WIDTH: f32 = 200.0;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Screen {
     #[default]
+    Practice,
     Settings,
     History,
     Insights,
@@ -37,10 +50,17 @@ pub enum Screen {
 }
 
 impl Screen {
-    pub const ALL: [Self; 4] = [Self::Settings, Self::History, Self::Insights, Self::About];
+    pub const ALL: [Self; 5] = [
+        Self::Practice,
+        Self::Settings,
+        Self::History,
+        Self::Insights,
+        Self::About,
+    ];
 
     pub fn title(self) -> &'static str {
         match self {
+            Self::Practice => "Practice",
             Self::Settings => "Settings",
             Self::History => "History",
             Self::Insights => "Insights",
@@ -51,6 +71,7 @@ impl Screen {
     /// The sidebar row's key, for scripts and tests.
     pub fn key(self) -> &'static str {
         match self {
+            Self::Practice => "screen-practice",
             Self::Settings => "screen-settings",
             Self::History => "screen-history",
             Self::Insights => "screen-insights",
@@ -58,7 +79,7 @@ impl Screen {
         }
     }
 
-    /// The screen Ctrl/Cmd + `digit` opens (1 to 4, in sidebar order).
+    /// The screen Ctrl/Cmd + `digit` opens (1 to 5, in sidebar order).
     fn for_digit(digit: char) -> Option<Self> {
         let index = digit.to_digit(10)?.checked_sub(1)?;
         Self::ALL.get(usize::try_from(index).ok()?).copied()
@@ -102,6 +123,20 @@ pub struct State {
     pub open_picker: Option<&'static str>,
     /// The last write that failed, until the learner dismisses it.
     pub notice: Option<CoreError>,
+    /// The practice loop as the core last described it; `None` until configured.
+    pub practice: Option<PracticeSnapshot>,
+    /// The live microphone level while a take records, 0–1.
+    pub level: f32,
+    /// Which API key slots hold a key (never the keys).
+    pub key_status: BTreeMap<String, bool>,
+    /// Keys being typed in Settings, by slot, until saved.
+    pub key_drafts: BTreeMap<&'static str, TextEdit>,
+    /// The languages the practice loop was last started in.
+    pub practice_languages: Option<(String, String)>,
+    /// The loop has been started once (a later language change opens a new session).
+    pub practice_languages_seen: bool,
+    /// When the last `practice.tick` went out (poll's clock).
+    pub last_tick: Option<f64>,
 }
 
 impl State {
@@ -124,7 +159,7 @@ impl State {
     }
 
     pub fn booted(client: CoreClient, snapshot: core_host::Snapshot) -> Self {
-        let state = Self {
+        let mut state = Self {
             core: Some(client),
             languages: LanguageChoices::from_catalog(&snapshot.catalog),
             settings: snapshot.settings,
@@ -134,7 +169,124 @@ impl State {
         state.send(Request::LoadOfflineBadge {
             language_id: state.settings.target_language.clone(),
         });
+        state.send(Request::LoadKeyStatus);
+        state.follow_languages();
         state
+    }
+
+    /// Hands the practice loop the current settings (and, through the host,
+    /// the key the endpoint needs).
+    pub fn configure_practice(&self) {
+        self.send(Request::ConfigurePractice(Box::new(self.settings.clone())));
+    }
+
+    /// Runs one `practice.*` command.
+    pub fn practice_command(&mut self, command: &'static str) {
+        if command == START_RECORDING {
+            self.last_tick = None;
+        }
+        self.send(Request::Practice {
+            command,
+            payload: Value::Null,
+        });
+    }
+
+    /// Whether a take can be judged: the endpoint's key is stored, or a local
+    /// or custom server is set (the core's `is_configured`, from key status).
+    pub fn llm_ready(&self) -> bool {
+        let settings = &self.settings;
+        if settings.correction_mode == "local" {
+            return !settings.local_llm_url.trim().is_empty()
+                && !settings.local_llm_model.trim().is_empty();
+        }
+        match settings.llm_provider.as_str() {
+            "groq" | "deepseek" => self
+                .key_status
+                .get(&settings.llm_provider)
+                .copied()
+                .unwrap_or(false),
+            _ => {
+                !settings.custom_base_url.trim().is_empty()
+                    && !settings.custom_model.trim().is_empty()
+            }
+        }
+    }
+
+    /// Reads one track of a take aloud: the corrected text, the explanation or
+    /// the follow-up, each in its own language's voice.
+    pub fn speak_track(&self, attempt_id: &str, kind: &str) {
+        let Some(take) = self.practice.as_ref().and_then(|practice| {
+            practice
+                .attempts
+                .iter()
+                .find(|take| take.attempt.id == attempt_id)
+        }) else {
+            return;
+        };
+        let attempt = &take.attempt;
+        let settings = &self.settings;
+        let (text, language, voice, track) = match kind {
+            "explanation" => (
+                attempt
+                    .explanation
+                    .as_deref()
+                    .map(onspot_adapter_llm_openai::explanation::speakable_explanation),
+                settings.instruction_language.clone(),
+                settings.explanation_voice.clone(),
+                SpeechTrack::Explanation,
+            ),
+            "follow_up" => (
+                attempt
+                    .follow_up
+                    .as_ref()
+                    .map(|follow_up| follow_up.question.clone()),
+                settings.target_language.clone(),
+                settings.tts_voice.clone(),
+                SpeechTrack::FollowUp,
+            ),
+            _ => (
+                attempt.corrected_text.clone(),
+                settings.target_language.clone(),
+                settings.tts_voice.clone(),
+                SpeechTrack::Corrected,
+            ),
+        };
+        let Some(text) = text.filter(|text| !text.trim().is_empty()) else {
+            return;
+        };
+        let mode = if settings.tts_mode == "cloud" {
+            EngineMode::Cloud
+        } else {
+            EngineMode::Local
+        };
+        let piece = SpeechPiece {
+            text,
+            language_id: language,
+            voice,
+            mode,
+            pace: settings.target_speech_pace as f32,
+            attempt_id: Some(attempt_id.to_owned()),
+            force: false,
+        };
+        self.send(Request::Speak {
+            piece: Box::new(piece),
+            attempt_id: attempt_id.to_owned(),
+            track,
+        });
+    }
+
+    /// Stores (or, when blank, removes) the key typed for `slot`.
+    pub fn save_key(&mut self, slot: &'static str) {
+        let key = self
+            .key_drafts
+            .get(slot)
+            .map(|draft| draft.text.clone())
+            .unwrap_or_default();
+        self.key_drafts.remove(slot);
+        self.send(Request::SaveKey {
+            slot: slot.to_owned(),
+            key,
+        });
     }
 
     pub fn failed(error: CoreError) -> Self {
@@ -158,7 +310,7 @@ impl State {
         match screen {
             Screen::History => self.search_history(),
             Screen::Insights => self.send(Request::LoadInsights),
-            Screen::Settings | Screen::About => {}
+            Screen::Practice | Screen::Settings | Screen::About => {}
         }
     }
 
@@ -180,6 +332,11 @@ impl State {
     /// with the normalised document, which then replaces this optimistic one.
     pub fn change_setting(&mut self, field: &str, value: Value) {
         if let Some(changed) = with_field(&self.settings, field, &value) {
+            // Choosing what is already chosen writes nothing (and touches no
+            // row's sync timestamp).
+            if changed == self.settings {
+                return;
+            }
             self.settings = changed;
         }
         let patch = BTreeMap::from([(field.to_owned(), value.to_string())]);
@@ -198,7 +355,10 @@ impl State {
     /// Folds one core reply into the view.
     pub fn apply(&mut self, reply: Reply) {
         match reply {
-            Reply::Settings(Ok(settings)) => self.settings = *settings,
+            Reply::Settings(Ok(settings)) => {
+                self.settings = *settings;
+                self.follow_languages();
+            }
             Reply::Settings(Err(error)) => {
                 eprintln!("[onspot-rune] a settings write failed: {error}");
                 self.notice = Some(error);
@@ -214,9 +374,82 @@ impl State {
                         .ok();
                 }
             }
-            Reply::Event(event) => {
+            Reply::Practice(Ok(snapshot)) => self.take_practice(*snapshot),
+            Reply::Practice(Err(error)) => {
+                eprintln!("[onspot-rune] a practice command failed: {error}");
+                self.notice = Some(error);
+            }
+            Reply::Keys(Ok(status)) => {
+                self.key_status = status;
+                self.configure_practice();
+            }
+            Reply::Spoken(Err(error)) => {
+                eprintln!("[onspot-rune] read-back failed: {error}");
+                self.notice = Some(error);
+            }
+            Reply::Spoken(Ok(())) => {}
+            Reply::Keys(Err(error)) => {
+                eprintln!("[onspot-rune] the key store failed: {error}");
+                self.notice = Some(error);
+            }
+            Reply::Event(event) => self.apply_event(event),
+        }
+    }
+
+    /// Keeps the practice loop on the current languages: a language change
+    /// starts afresh (a new session, then the latest session in the new
+    /// languages or a new prompt); any other change only reconfigures.
+    fn follow_languages(&mut self) {
+        let languages = (
+            self.settings.target_language.clone(),
+            self.settings.instruction_language.clone(),
+        );
+        if self.practice_languages.as_ref() == Some(&languages) {
+            self.configure_practice();
+            return;
+        }
+        self.practice_languages = Some(languages);
+        if self.practice_languages_seen {
+            self.practice_command(NEW_SESSION);
+        }
+        self.practice_languages_seen = true;
+        self.send(Request::StartPractice(Box::new(self.settings.clone())));
+    }
+
+    /// Adopts the core's practice snapshot.
+    fn take_practice(&mut self, snapshot: PracticeSnapshot) {
+        if snapshot.phase != PracticePhase::Recording {
+            self.level = 0.0;
+        }
+        self.practice = Some(snapshot);
+    }
+
+    /// Opens a past session in Practice, where its takes can be read and heard.
+    pub fn open_session(&mut self, session_id: &str) {
+        self.send(Request::Practice {
+            command: OPEN_SESSION,
+            payload: serde_json::json!({ "sessionId": session_id }),
+        });
+        self.show(Screen::Practice);
+    }
+
+    /// Whether a take is recording.
+    pub fn recording(&self) -> bool {
+        self.practice
+            .as_ref()
+            .is_some_and(|practice| practice.phase == PracticePhase::Recording)
+    }
+
+    /// Folds one core event into the view.
+    fn apply_event(&mut self, event: UiEvent) {
+        match event {
+            UiEvent::PracticeStateChanged { snapshot } => self.take_practice(*snapshot),
+            UiEvent::SpeakTrack { attempt_id, kind } => self.speak_track(&attempt_id, &kind),
+            UiEvent::AudioLevel { level } => self.level = level,
+            UiEvent::HistoryChanged { .. } => self.search_history(),
+            other => {
                 if cfg!(debug_assertions) {
-                    eprintln!("[onspot-rune] core event: {event:?}");
+                    eprintln!("[onspot-rune] core event: {other:?}");
                 }
             }
         }
@@ -249,23 +482,50 @@ fn setup(state: &mut State, waker: Waker) {
     }
 }
 
-/// Folds the core's replies into the state; true when anything landed.
-fn poll(state: &mut State, _now: f64, _tx: &mut Tx) -> bool {
+/// Folds the core's replies into the state, and keeps a recording's clock
+/// running with `practice.tick`; true when anything landed.
+fn poll(state: &mut State, now: f64, tx: &mut Tx) -> bool {
     let Some(core) = &state.core else {
         return false;
     };
     let replies = core.drain();
-    if replies.is_empty() {
-        return false;
-    }
+    let landed = !replies.is_empty();
     for reply in replies {
         state.apply(reply);
     }
-    true
+    if state.recording() {
+        let due = state
+            .last_tick
+            .is_none_or(|last| now - last >= TICK_INTERVAL.as_secs_f64());
+        if due {
+            state.last_tick = Some(now);
+            state.send(Request::Practice {
+                command: TICK,
+                payload: Value::Null,
+            });
+        }
+        tx.wake_after(TICK_INTERVAL);
+    }
+    landed
 }
 
-/// Ctrl/Cmd + 1–4 opens a screen; Escape dismisses the notice.
-fn on_key(state: &mut State, event: &KeyEvent, _tx: &mut Tx) -> bool {
+/// Ctrl/Cmd + 1–5 opens a screen; Escape dismisses the notice; on Practice,
+/// Space starts a take and stops it for checking.
+fn on_key(state: &mut State, event: &KeyEvent, tx: &mut Tx) -> bool {
+    if state.screen == Screen::Practice
+        && tx.focused().is_none()
+        && matches!(&event.key, Key::Text(typed) if typed == " ")
+    {
+        let phase = state.practice.as_ref().map(|practice| practice.phase);
+        match phase {
+            Some(PracticePhase::Recording) => state.practice_command(STOP_AND_ANALYZE),
+            Some(PracticePhase::Idle | PracticePhase::Error) if state.llm_ready() => {
+                state.practice_command(START_RECORDING);
+            }
+            _ => {}
+        }
+        return true;
+    }
     if let Key::Command(digit) = event.key
         && let Some(screen) = Screen::for_digit(digit)
     {
@@ -286,6 +546,7 @@ pub fn view(state: &State, cx: &mut Cx<State>) -> El {
     let screen = match &state.boot_error {
         Some(error) => views::failure::boot_failed(theme, error),
         None => match state.screen {
+            Screen::Practice => views::practice::view(state, theme),
             Screen::Settings => views::settings::view(state, theme, &mut overlays),
             Screen::History => views::history::view(state, theme),
             Screen::Insights => views::insights::view(state, theme),

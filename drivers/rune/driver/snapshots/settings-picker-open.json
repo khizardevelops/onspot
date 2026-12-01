@@ -44,7 +44,7 @@
                           228.0,
                           28.0,
                           704.0,
-                          841.0
+                          1054.0
                         ],
                         "children": [
                           {
@@ -124,7 +124,7 @@
                     "scroll": [
                       0.0,
                       0.0,
-                      189.0
+                      402.0
                     ],
                     "states": [
                       "clips"
@@ -1180,10 +1180,67 @@
         0.0,
         52.0,
         200.0,
-        120.0
+        148.0
       ],
       "role": "list",
       "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "screen-practice",
+      "label": "Practice",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-practice",
+      "radius": 6.0,
+      "rect": [
+        8.0,
+        52.0,
+        184.0,
+        28.0
+      ],
+      "role": "listitem",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-practice/label",
+      "radius": 0.0,
+      "rect": [
+        16.0,
+        56.0,
+        168.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Practice",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
     },
     {
       "backdropBlur": 0.0,
@@ -1203,7 +1260,7 @@
       "radius": 6.0,
       "rect": [
         8.0,
-        52.0,
+        80.0,
         184.0,
         28.0
       ],
@@ -1227,7 +1284,7 @@
       "radius": 0.0,
       "rect": [
         16.0,
-        56.0,
+        84.0,
         168.0,
         20.0
       ],
@@ -1260,7 +1317,7 @@
       "radius": 6.0,
       "rect": [
         8.0,
-        80.0,
+        108.0,
         184.0,
         28.0
       ],
@@ -1284,7 +1341,7 @@
       "radius": 0.0,
       "rect": [
         16.0,
-        84.0,
+        112.0,
         168.0,
         20.0
       ],
@@ -1317,7 +1374,7 @@
       "radius": 6.0,
       "rect": [
         8.0,
-        108.0,
+        136.0,
         184.0,
         28.0
       ],
@@ -1341,7 +1398,7 @@
       "radius": 0.0,
       "rect": [
         16.0,
-        112.0,
+        140.0,
         168.0,
         20.0
       ],
@@ -1374,7 +1431,7 @@
       "radius": 6.0,
       "rect": [
         8.0,
-        136.0,
+        164.0,
         184.0,
         28.0
       ],
@@ -1398,7 +1455,7 @@
       "radius": 0.0,
       "rect": [
         16.0,
-        140.0,
+        168.0,
         168.0,
         20.0
       ],
@@ -1478,7 +1535,7 @@
         228.0,
         28.0,
         704.0,
-        841.0
+        1054.0
       ],
       "role": "group",
       "scale": 1.0
@@ -3975,6 +4032,717 @@
       "focusable": false,
       "focused": false,
       "inert": true,
+      "key": "keys",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/keys",
+      "radius": 0.0,
+      "rect": [
+        228.0,
+        724.0,
+        704.0,
+        181.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "heading",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/keys/heading",
+      "radius": 0.0,
+      "rect": [
+        228.0,
+        724.0,
+        704.0,
+        20.0
+      ],
+      "role": "heading",
+      "scale": 1.0,
+      "text": "API keys",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 15.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "intro",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/keys/intro",
+      "radius": 0.0,
+      "rect": [
+        228.0,
+        754.0,
+        704.0,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Kept in this computer's keychain. Keys never sync and never enter your practice data.",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#7864462b",
+      "fill": "#fffcf7ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "sheet",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/keys/sheet",
+      "radius": 8.0,
+      "rect": [
+        228.0,
+        780.0,
+        704.0,
+        125.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#ffffffb3",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#46371e29",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 4.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -2.0,
+          "x": 0.0,
+          "y": 2.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "rows",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/keys/sheet/rows",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        784.0,
+        672.0,
+        117.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "row-key-groq",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/keys/sheet/rows/row-key-groq",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        784.0,
+        672.0,
+        58.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "words",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/keys/sheet/rows/row-key-groq/words",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        794.0,
+        396.0,
+        38.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/keys/sheet/rows/row-key-groq/words/label",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        794.0,
+        396.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Groq API key",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "hint",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/keys/sheet/rows/row-key-groq/words/hint",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        816.0,
+        396.0,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Groq's LLM, and speech-to-text in the cloud",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "controls",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/keys/sheet/rows/row-key-groq/controls",
+      "radius": 0.0,
+      "rect": [
+        656.0,
+        799.0,
+        260.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#efeae0ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "key-groq",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/keys/sheet/rows/row-key-groq/controls/key-groq",
+      "radius": 6.0,
+      "rect": [
+        656.0,
+        799.0,
+        260.0,
+        28.0
+      ],
+      "role": "textbox",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 3.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -1.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#221f1a1a",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#221f1a1a",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "value",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/keys/sheet/rows/row-key-groq/controls/key-groq/value",
+      "radius": 0.0,
+      "rect": [
+        656.0,
+        799.0,
+        252.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/keys/sheet/rows/row-key-groq/controls/key-groq/value/#0",
+      "radius": 0.0,
+      "rect": [
+        656.0,
+        813.0,
+        2.0,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "input",
+      "label": "Groq API key",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/keys/sheet/rows/row-key-groq/controls/key-groq/value/input",
+      "radius": 0.0,
+      "rect": [
+        664.0,
+        805.0,
+        244.0,
+        16.0
+      ],
+      "role": "textbox",
+      "scale": 1.0,
+      "secure": true,
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#7864462b",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "rule-0",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/keys/sheet/rows/rule-0",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        842.0,
+        672.0,
+        1.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "row-key-deepseek",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/keys/sheet/rows/row-key-deepseek",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        843.0,
+        672.0,
+        58.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "words",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/keys/sheet/rows/row-key-deepseek/words",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        853.0,
+        396.0,
+        38.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/keys/sheet/rows/row-key-deepseek/words/label",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        853.0,
+        396.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "DeepSeek API key",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "hint",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/keys/sheet/rows/row-key-deepseek/words/hint",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        875.0,
+        396.0,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "DeepSeek's LLM",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "controls",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/keys/sheet/rows/row-key-deepseek/controls",
+      "radius": 0.0,
+      "rect": [
+        656.0,
+        858.0,
+        260.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#efeae0ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "key-deepseek",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/keys/sheet/rows/row-key-deepseek/controls/key-deepseek",
+      "radius": 6.0,
+      "rect": [
+        656.0,
+        858.0,
+        260.0,
+        28.0
+      ],
+      "role": "textbox",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 3.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -1.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#221f1a1a",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#221f1a1a",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "value",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/keys/sheet/rows/row-key-deepseek/controls/key-deepseek/value",
+      "radius": 0.0,
+      "rect": [
+        656.0,
+        858.0,
+        252.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/keys/sheet/rows/row-key-deepseek/controls/key-deepseek/value/#0",
+      "radius": 0.0,
+      "rect": [
+        656.0,
+        872.0,
+        2.0,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
+      "key": "input",
+      "label": "DeepSeek API key",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/keys/sheet/rows/row-key-deepseek/controls/key-deepseek/value/input",
+      "radius": 0.0,
+      "rect": [
+        664.0,
+        864.0,
+        244.0,
+        16.0
+      ],
+      "role": "textbox",
+      "scale": 1.0,
+      "secure": true,
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": true,
       "key": "reminders",
       "layerOpacity": 1.0,
       "loopPhase": null,
@@ -3983,7 +4751,7 @@
       "radius": 0.0,
       "rect": [
         228.0,
-        724.0,
+        937.0,
         704.0,
         145.0
       ],
@@ -4007,7 +4775,7 @@
       "radius": 0.0,
       "rect": [
         228.0,
-        724.0,
+        937.0,
         704.0,
         20.0
       ],
@@ -4040,7 +4808,7 @@
       "radius": 8.0,
       "rect": [
         228.0,
-        754.0,
+        967.0,
         704.0,
         115.0
       ],
@@ -4089,7 +4857,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        758.0,
+        971.0,
         672.0,
         107.0
       ],
@@ -4112,7 +4880,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        758.0,
+        971.0,
         672.0,
         58.0
       ],
@@ -4135,7 +4903,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        768.0,
+        981.0,
         620.0,
         38.0
       ],
@@ -4159,7 +4927,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        768.0,
+        981.0,
         620.0,
         20.0
       ],
@@ -4192,7 +4960,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        790.0,
+        1003.0,
         620.0,
         16.0
       ],
@@ -4225,7 +4993,7 @@
       "radius": 0.0,
       "rect": [
         880.0,
-        779.0,
+        992.0,
         36.0,
         16.0
       ],
@@ -4248,7 +5016,7 @@
       "radius": 8.0,
       "rect": [
         880.0,
-        779.0,
+        992.0,
         36.0,
         16.0
       ],
@@ -4272,7 +5040,7 @@
       "radius": 7.0,
       "rect": [
         881.0,
-        780.0,
+        993.0,
         21.0,
         14.0
       ],
@@ -4305,7 +5073,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        816.0,
+        1029.0,
         672.0,
         1.0
       ],
@@ -4328,7 +5096,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        817.0,
+        1030.0,
         672.0,
         48.0
       ],
@@ -4351,7 +5119,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        831.0,
+        1044.0,
         515.36,
         20.0
       ],
@@ -4375,7 +5143,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        831.0,
+        1044.0,
         515.36,
         20.0
       ],
@@ -4409,7 +5177,7 @@
       "radius": 6.0,
       "rect": [
         775.36,
-        829.0,
+        1042.0,
         140.64,
         24.0
       ],
@@ -4433,7 +5201,7 @@
       "radius": 0.0,
       "rect": [
         783.36,
-        833.0,
+        1046.0,
         108.64,
         16.0
       ],
@@ -4466,7 +5234,7 @@
       "radius": 0.0,
       "rect": [
         896.0,
-        833.0,
+        1046.0,
         16.0,
         16.0
       ],

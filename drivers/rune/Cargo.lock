@@ -2986,6 +2986,7 @@ dependencies = [
  "dirs",
  "futures",
  "hound",
+ "onspot-adapter-llm-openai",
  "onspot-adapter-repo-sql",
  "onspot-app",
  "onspot-bridge",
