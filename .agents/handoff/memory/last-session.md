@@ -1,5 +1,21 @@
 # Last Session
 
+## 2026-12-01: R2 Rune spike (PR #9)
+
+- **Ask.** Continue Plan A: build a hello Rune app and check it headlessly (the maintainer's note).
+- **How.** Created an isolated `drivers/rune/` workspace pinned to RUNE_REV `71add23e` with Rune's
+  `[patch.crates-io]` list; a `drivers/rune/driver` hello screen; built it (~2m21s), ran its
+  `Runtime` unit test, and rendered a headless 640x400 PNG via `--snap --scene on`. Copied
+  `check_rune_pins.py` (passes). Wrote `SPIKE-VERDICT.md`.
+- **Result.** Rune is viable: builds, renders headlessly, pin recipe works, core untouched. It is
+  isolated because Rune needs the 2024 edition + a newer toolchain than onspot's MSRV 1.77.2.
+  Provisional go for R3 on desktop; macOS/Windows packaging + wasm32/WebGPU web pending. PR #9 open.
+- **Learned.** Rune does not inherit `[patch.crates-io]` from a dependency; the adopting workspace
+  must replicate its full list (9 entries, incl. `accesskit_unix`). It must live in its own
+  workspace to keep onspot's MSRV/CI green.
+- **Next.** Maintainer go/no-go on the SPIKE-VERDICT gates R3+ (desktop skeleton).
+
+
 ## 2026-12-01: L5 dashboard + cadence (PR #8)
 
 - **Ask.** Continue the dual plan: finish with the maintained support dashboard and CI cadence.
