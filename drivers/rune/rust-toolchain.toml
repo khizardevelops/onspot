@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Rune is pre-release and targets a recent toolchain (2024 edition). This
+# nested workspace pins it explicitly; the shared workspace keeps MSRV 1.77.2.
+[toolchain]
+channel = "1.99.1"
+components = ["clippy", "rustfmt"]
+targets = ["wasm32-unknown-unknown"]

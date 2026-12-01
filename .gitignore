@@ -23,6 +23,7 @@ build/
 # existed.
 /target/
 drivers/mobile/tauri/target/
+drivers/rune/target/
 drivers/mobile/tauri/gen/schemas/
 
 # Android pipeline: machine-specific toolchain paths and release signing secrets
