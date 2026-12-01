@@ -11,7 +11,10 @@
 - [x] Rebuild the wasm bridge (`bun run bridge:wasm`) so `language.readiness` ships.
 - [x] Gates: `cargo test --workspace`, `test:readiness`, svelte-check 0/0, catalog/SPDX/boundaries,
       coupling `--check`, fmt. Commit + push + open PR #6.
-- [ ] Merge PR #6 once all three checks pass; update handoff, then L4.
+- [x] Merge PR #6 once all three checks pass; update handoff, then L4.
+- [x] Refresh the coupling matrix (`c942e66`); all three checks green on `c942e66`; merged as `ca9e566`.
+- [ ] L4: per-language LLM decisions (eval harness over BYOK providers; Persian `local_server:
+      not_recommended`).
 
 ## Language tracking L2 catalog-driven registry (2026-12-01, branch `l2/catalog-driven-registry`, PR #5)
 - [x] Add Rust bin `export-language-catalog` + exposed `legacy_catalog_json()` (expanded + `--legacy` views).

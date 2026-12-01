@@ -9,8 +9,9 @@
   Processing section; and a browser check (`bun run test:readiness`, dev route `/dev/readiness-check/`)
   that boots the wasm bridge and asserts the badges for French and Persian.
 - **Result.** Badge reflects STT+read-back readiness (the `complete` flag needs L4's LLM decisions).
-  Browser check passes: "fr: Offline complete · fa: Missing: local STT model". Gates green;
-  committed and pushed as PR #6 (3 checks pending).
+  Browser check passes: "fr: Offline complete · fa: Missing: local STT model". Gates green.
+  The coupling matrix was refreshed after CI flagged it stale; PR #6's three checks passed on
+  `c942e66` and it merged as `ca9e566`.
 - **Learned.** A bridge request struct needs `#[serde(rename_all = "camelCase")]` to accept the
   driver's camelCase field names; the bridge response wraps the result (`{ readiness }`), so the
   driver must unwrap it. Rebuilding `bridge:wasm` after adding a command is required for the

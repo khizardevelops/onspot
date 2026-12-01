@@ -1,6 +1,6 @@
 # State
 
-## Language tracking L3 offline-readiness verdict (2026-12-01, branch `l3/offline-readiness-badge`, PR #6)
+## Language tracking L3 offline-readiness verdict (2026-12-01, branch `l3/offline-readiness-badge`, PR #6 merged as `ca9e566`)
 
 - New bridge command `language.readiness` (`bindings/onspot-bridge/src/language.rs`): takes
   `{ languageId }` and returns the core's `OfflineReadiness`. Adds `LanguageReadinessResponse`
@@ -18,7 +18,8 @@
   the L4 LLM decisions).
 - Gates green locally: `cargo test --workspace` (incl. new dispatch tests), `bun run test:readiness`,
   svelte-check 0/0, `catalog:check`, SPDX (485), boundaries, coupling `--check`, `cargo fmt`.
-  Committed; PR #6 open (3 checks pending).
+  Committed; PR #6's coupling matrix was refreshed (`c942e66`) after CI flagged it stale; all three
+  checks passed on `c942e66` and PR #6 merged as `ca9e566`.
 
 ## Language tracking L2 catalog-driven registry (2026-12-01, branch `l2/catalog-driven-registry`, PR #5 merged as `a5f3c8e`)
 
