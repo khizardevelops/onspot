@@ -1,5 +1,18 @@
 # Tasks
 
+## Language tracking L3 offline-readiness verdict (2026-12-01, branch `l3/offline-readiness-badge`, PR #6)
+- [x] Add bridge command `language.readiness` returning the core's `OfflineReadiness`; add
+      `LanguageReadinessResponse` binding and dispatch tests (French ready, Persian blocked on STT).
+- [x] Add `languageReadinessCore` in `core-client/language.ts` (unwraps `.readiness`).
+- [x] Badge in `ProcessingSection.svelte`: `Offline complete` / `Missing: local STT model` /
+      `Missing: local read-back`.
+- [x] Browser check `scripts/readiness-browser-check.mjs` + `/dev/readiness-check/` dev route;
+      asserts French "Offline complete" and Persian "Missing: local STT model".
+- [x] Rebuild the wasm bridge (`bun run bridge:wasm`) so `language.readiness` ships.
+- [x] Gates: `cargo test --workspace`, `test:readiness`, svelte-check 0/0, catalog/SPDX/boundaries,
+      coupling `--check`, fmt. Commit + push + open PR #6.
+- [ ] Merge PR #6 once all three checks pass; update handoff, then L4.
+
 ## Language tracking L2 catalog-driven registry (2026-12-01, branch `l2/catalog-driven-registry`, PR #5)
 - [x] Add Rust bin `export-language-catalog` + exposed `legacy_catalog_json()` (expanded + `--legacy` views).
 - [x] Add `scripts/generate-language-catalog.mjs` (`catalog:export`/`catalog:check`); regenerate

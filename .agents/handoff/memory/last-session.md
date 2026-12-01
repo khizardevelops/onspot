@@ -1,5 +1,23 @@
 # Last Session
 
+## 2026-12-01: L3 offline-readiness verdict (PR #6)
+
+- **Ask.** Continue the dual plan: surface the core's offline-readiness verdict in the product, with
+  Persian as the first blocked language.
+- **How.** Added a `language.readiness` bridge command returning `OfflineReadiness`; a driver
+  `languageReadinessCore`; an `Offline complete` / `Missing: local STT model` badge in the
+  Processing section; and a browser check (`bun run test:readiness`, dev route `/dev/readiness-check/`)
+  that boots the wasm bridge and asserts the badges for French and Persian.
+- **Result.** Badge reflects STT+read-back readiness (the `complete` flag needs L4's LLM decisions).
+  Browser check passes: "fr: Offline complete · fa: Missing: local STT model". Gates green;
+  committed and pushed as PR #6 (3 checks pending).
+- **Learned.** A bridge request struct needs `#[serde(rename_all = "camelCase")]` to accept the
+  driver's camelCase field names; the bridge response wraps the result (`{ readiness }`), so the
+  driver must unwrap it. Rebuilding `bridge:wasm` after adding a command is required for the
+  browser check to see it.
+- **Next.** L4: per-language LLM decisions (eval harness over BYOK providers; Persian
+  `local_server: not_recommended`).
+
 ## 2026-12-01: L2 catalog-driven registry (merged `a5f3c8e`)
 
 - **Ask.** Continue the dual plan: make the TypeScript registry catalog-driven (L2) without

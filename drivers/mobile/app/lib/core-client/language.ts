@@ -3,6 +3,7 @@
 /** Language-data planning and download orchestration through the Rust core (P7). */
 
 import { getCoreClient } from './client.js';
+import type { OfflineReadiness } from './bindings/OfflineReadiness.js';
 
 /** Which local parts the processing choices need, or which are cached. */
 export interface LanguageParts {
@@ -95,4 +96,17 @@ export async function languageDownloadProgressCore(progress: {
 }): Promise<void> {
 	const client = await getCoreClient();
 	await client.command('language.download_progress', { progress });
+}
+
+/**
+ * The offline-support verdict for one language, computed by the Rust core.
+ *
+ * @param languageId The study language, ISO 639-1.
+ * @returns Whether each speech part is ready offline and whether the whole
+ *          loop (STT, read-back, LLM) is complete.
+ */
+export async function languageReadinessCore(languageId: string): Promise<OfflineReadiness> {
+	const client = await getCoreClient();
+	const response = await client.command<{ readiness: OfflineReadiness }>('language.readiness', { languageId });
+	return response.readiness;
 }

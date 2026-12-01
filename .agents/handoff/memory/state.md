@@ -1,5 +1,25 @@
 # State
 
+## Language tracking L3 offline-readiness verdict (2026-12-01, branch `l3/offline-readiness-badge`, PR #6)
+
+- New bridge command `language.readiness` (`bindings/onspot-bridge/src/language.rs`): takes
+  `{ languageId }` and returns the core's `OfflineReadiness`. Adds `LanguageReadinessResponse`
+  binding and two dispatch tests (French ready; Persian blocked on STT). The request struct needs
+  `#[serde(rename_all = "camelCase")]` so it accepts the driver's `languageId`.
+- Driver `languageReadinessCore` in `core-client/language.ts` calls the command and unwraps the
+  `.readiness` field of the response.
+- Badge in `ProcessingSection.svelte`: shows `Offline complete` when STT and read-back are ready,
+  `Missing: local STT model` when STT is blocked (Persian), or `Missing: local read-back`. Uses the
+  `Readiness` tagged enum (`status: 'ready' | 'blocked'`) from the core.
+- Browser check `scripts/readiness-browser-check.mjs` (`bun run test:readiness`) boots the wasm
+  bridge (rebuilt via `bun run bridge:wasm`), opens `/dev/readiness-check/`, and asserts the badges:
+  French → "Offline complete", Persian → "Missing: local STT model". New dev route
+  `routes/dev/readiness-check/`. Note the badge reflects STT+read-back (not `complete`, which needs
+  the L4 LLM decisions).
+- Gates green locally: `cargo test --workspace` (incl. new dispatch tests), `bun run test:readiness`,
+  svelte-check 0/0, `catalog:check`, SPDX (485), boundaries, coupling `--check`, `cargo fmt`.
+  Committed; PR #6 open (3 checks pending).
+
 ## Language tracking L2 catalog-driven registry (2026-12-01, branch `l2/catalog-driven-registry`, PR #5 merged as `a5f3c8e`)
 
 - The TypeScript language registry is now generated from the Rust core
