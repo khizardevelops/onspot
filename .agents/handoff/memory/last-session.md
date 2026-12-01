@@ -1,5 +1,19 @@
 # Last Session
 
+## 2026-12-01: L5 dashboard + cadence (PR #8)
+
+- **Ask.** Continue the dual plan: finish with the maintained support dashboard and CI cadence.
+- **How.** Added `scripts/language-report.mjs` (`language-report`/`--check`) that regenerates
+  `docs/generated/language-support.md` — the 35-language matrix (tier, local STT, read-back, LLM
+  decision, voice count) from the catalog + expanded `languages.json`, with a maintainer-ritual
+  note. Added `.github/workflows/language-report.yml` (`report` check): gate + comment on PRs
+  touching the catalog, regenerate/commit on main. Documented the `u32` byte clamp in `plan.rs`.
+- **Result.** Gate met: the dashboard is the maintained matrix; hand-written lists are gone.
+  Coverage invariants were already in place (L1); `requestedLanguage` was removed in L2. Gates
+  green; committed and pushed as PR #8 (4 checks: typescript, report, bridge, rust).
+- **Next.** With L5 merged, the Plan B language-support tracking phases (L0-L5) and the Plan A
+  Rune UI migration (R0-R6) are the whole dual plan; L5 merge completes the language-tracking leg.
+
 ## 2026-12-01: L4 per-language LLM decisions (PR #7)
 
 - **Ask.** Continue the dual plan: record per-language LLM decisions via a lightweight BYOK eval.

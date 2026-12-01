@@ -1,5 +1,18 @@
 # Tasks
 
+## Language tracking L5 dashboard + cadence (2026-12-01, branch `l5/dashboard-cadence`, PR #8)
+- [x] `scripts/language-report.mjs` (`language-report`/`--check`): regenerates
+      `docs/generated/language-support.md` (35-language matrix: tier, local STT, read-back, LLM,
+      voice count) from the catalog + expanded `languages.json`; includes a maintainer-ritual note.
+- [x] `.github/workflows/language-report.yml` (`report` check): gate on PRs touching the catalog +
+      comment; regenerate/commit on main.
+- [x] Document the `u32` byte clamp in `plan.rs` (4.29 GiB per-part cap; when to widen).
+- [x] Gate: `docs/generated/language-support.md` is the maintained dashboard; hand-written lists gone.
+- [x] Gates: `cargo test --workspace`, fmt, svelte-check 0/0, build, catalog:verify/check, SPDX (488),
+      boundaries, coupling, `language-report:check`. Commit + push + open PR #8.
+- [ ] Merge PR #8 once its four checks pass; update handoff; mark the dual plan L1-L5 complete.
+
+
 ## Language tracking L4 per-language LLM decisions (2026-12-01, branch `l4/llm-decisions`, PR #7)
 - [x] `scripts/eval-language-llm.mjs` (`llm:eval`): Groq-only harness, fixed 10-prompt set,
       deterministic scoring, retry on 429/5xx, writes `docs/benchmarks/llm/<lang>.md`.
