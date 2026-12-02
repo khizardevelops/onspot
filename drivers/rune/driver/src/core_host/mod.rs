@@ -117,7 +117,7 @@ pub fn boot_with(
     let settings = worker::command(&core, SETTINGS_LOAD, Value::Null).and_then(reads::settings)?;
     let catalog = worker::command(&core, LANGUAGE_CATALOG, Value::Null).and_then(reads::catalog)?;
 
-    let host = Host::new(core.clone(), engines);
+    let host = Host::new(core.clone(), engines, settings.clone());
     let client = CoreClient::spawn(core, host)?;
     Ok((client, Snapshot { settings, catalog }))
 }

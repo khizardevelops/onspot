@@ -3,7 +3,7 @@
 //! The app: its state, how the core's replies fold into it, and the frame
 //! around the screens (a sidebar of screens beside the current one).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use std::time::Duration;
 
@@ -137,6 +137,10 @@ pub struct State {
     pub key_status: BTreeMap<String, bool>,
     /// Keys being typed in Settings, by slot, until saved.
     pub key_drafts: BTreeMap<&'static str, TextEdit>,
+    /// Settings text fields being typed in, by camelCase field, until committed.
+    pub setting_drafts: BTreeMap<&'static str, TextEdit>,
+    /// The fields above the learner has typed in but not committed.
+    pub setting_dirty: BTreeSet<&'static str>,
     /// The languages the practice loop was last started in.
     pub practice_languages: Option<(String, String)>,
     /// The loop has been started once (a later language change opens a new session).
@@ -259,10 +263,47 @@ impl State {
             language_id: state.settings.target_language.clone(),
         });
         state.send(Request::LoadKeyStatus);
+        state.sync_setting_drafts();
         state.refresh_usage();
         state.check_language_data();
         state.follow_languages();
         state
+    }
+
+    /// Seeds the Settings text fields from the stored settings; a field the
+    /// learner is still typing in keeps what they typed.
+    pub(crate) fn sync_setting_drafts(&mut self) {
+        let settings = self.settings.clone();
+        let values = [
+            ("elevenLabsModel", settings.eleven_labs_model.as_str()),
+            ("elevenLabsVoiceId", settings.eleven_labs_voice_id.as_str()),
+            ("ttsApiBaseUrl", settings.tts_api_base_url.as_str()),
+            ("ttsApiModel", settings.tts_api_model.as_str()),
+            ("ttsApiVoice", settings.tts_api_voice.as_str()),
+        ];
+        for (field, value) in values {
+            if !self.setting_dirty.contains(field) {
+                self.setting_drafts
+                    .insert(field, TextEdit::new(value.to_owned()));
+            }
+        }
+    }
+
+    /// The draft of one Settings text field, marked as being edited.
+    pub fn edit_setting_text(&mut self, field: &'static str) -> &mut TextEdit {
+        self.setting_dirty.insert(field);
+        self.setting_drafts.entry(field).or_default()
+    }
+
+    /// Stores what was typed in one Settings text field.
+    pub fn commit_setting_text(&mut self, field: &'static str) {
+        self.setting_dirty.remove(field);
+        let value = self
+            .setting_drafts
+            .get(field)
+            .map(|draft| draft.text.clone())
+            .unwrap_or_default();
+        self.change_setting(field, Value::from(value));
     }
 
     /// Hands the practice loop the current settings (and, through the host,
@@ -476,6 +517,7 @@ impl State {
         match reply {
             Reply::Settings(Ok(settings)) => {
                 self.settings = *settings;
+                self.sync_setting_drafts();
                 self.follow_languages();
             }
             Reply::Settings(Err(error)) => {

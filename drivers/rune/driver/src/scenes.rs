@@ -29,6 +29,8 @@ pub const SCENES: &[Scene] = &[
     ("practice-needs-key", practice_needs_key),
     ("practice-downloading", practice_downloading),
     ("settings", settings),
+    ("settings-cloud", settings_cloud),
+    ("settings-cloud-openai", settings_cloud_openai),
     ("settings-downloads", settings_downloads),
     ("settings-picker-open", settings_picker_open),
     ("settings-notice", settings_notice),
@@ -237,6 +239,19 @@ fn settings(state: &mut State) {
     state.screen = Screen::Settings;
     // The readiness answer arrives a frame after boot; a snapshot shows it settled.
     state.offline_badge = Some(OfflineBadge::Complete);
+}
+
+fn settings_cloud(state: &mut State) {
+    settings(state);
+    state.settings.tts_mode = String::from("cloud");
+    state.settings.tts_cloud_provider = String::from("elevenlabs");
+    state.sync_setting_drafts();
+}
+
+fn settings_cloud_openai(state: &mut State) {
+    settings_cloud(state);
+    state.settings.tts_cloud_provider = String::from("openai");
+    state.sync_setting_drafts();
 }
 
 fn settings_picker_open(state: &mut State) {

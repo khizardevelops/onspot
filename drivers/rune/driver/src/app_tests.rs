@@ -75,6 +75,26 @@ fn choosing_a_level_is_stored_by_the_core() {
 }
 
 #[test]
+fn a_cloud_setting_text_field_is_stored_by_the_core() {
+    let mut runtime = runtime();
+    runtime
+        .state
+        .change_setting("ttsMode", serde_json::Value::from("cloud"));
+    frame_until(&mut runtime, |state| state.settings.tts_mode == "cloud");
+
+    let draft = runtime.state.edit_setting_text("ttsApiBaseUrl");
+    draft.text = String::from("http://localhost:8880/v1");
+    runtime.state.commit_setting_text("ttsApiBaseUrl");
+
+    // Forget the optimistic copy; only the core's answer can bring it back.
+    runtime.state.settings.tts_api_base_url = String::new();
+    runtime.state.send(Request::LoadSettings);
+    frame_until(&mut runtime, |state| {
+        state.settings.tts_api_base_url == "http://localhost:8880/v1"
+    });
+}
+
+#[test]
 fn flipping_a_switch_round_trips_through_the_core() {
     let mut runtime = runtime();
     press_key(&mut runtime, Screen::Settings.key());

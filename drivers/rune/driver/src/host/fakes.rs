@@ -88,7 +88,7 @@ impl onspot_ports::AudioPlayback for FakeSpeakers {
     fn stop(&self) {}
 }
 
-struct FakeVoice;
+pub(crate) struct FakeVoice;
 
 #[async_trait]
 impl TtsEngine for FakeVoice {

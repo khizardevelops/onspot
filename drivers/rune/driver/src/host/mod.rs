@@ -16,12 +16,14 @@ pub mod fakes;
 pub mod http;
 pub mod keys;
 mod transcribe;
+mod tts;
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, mpsc};
 use std::time::{Duration, Instant};
 
 use futures::executor::block_on;
+use onspot_app::AppSettings;
 use onspot_bridge::language::LANGUAGE_DOWNLOAD_PROGRESS;
 use onspot_bridge::practice::{CORE_HOST_REPLY, PRACTICE_AUDIO_LEVEL, PRACTICE_STT_PROGRESS};
 use onspot_bridge::{Core, dispatch};
@@ -58,6 +60,10 @@ pub struct HostEngines {
 pub struct Host {
     core: Arc<Core>,
     engines: HostEngines,
+    /// The latest settings the core was configured with, so a cloud read-back
+    /// can choose its provider, model and voice (the core's `SpeechPiece`
+    /// carries only the text and the local voice).
+    settings: Mutex<AppSettings>,
     /// The last take, which `stt.transcribe` reads (the core sends only options).
     last_frame: Mutex<Option<AudioFrame>>,
     /// The language download in flight; `language.cancel` marks it cancelled.
@@ -72,7 +78,7 @@ pub struct Host {
 type Report = (&'static str, Value);
 
 impl Host {
-    pub fn new(core: Arc<Core>, engines: HostEngines) -> Arc<Self> {
+    pub fn new(core: Arc<Core>, engines: HostEngines, settings: AppSettings) -> Arc<Self> {
         let (reports, queue) = mpsc::channel::<Report>();
         let reporter_core = core.clone();
         let spawned = std::thread::Builder::new()
@@ -88,10 +94,24 @@ impl Host {
         Arc::new(Self {
             core,
             engines,
+            settings: Mutex::new(settings),
             last_frame: Mutex::new(None),
             stop_download: Mutex::new(None),
             reports: Mutex::new(reports),
         })
+    }
+
+    /// Keeps the settings a cloud read-back needs; the core sends them
+    /// whenever it configures the practice loop.
+    pub fn remember_settings(&self, settings: &AppSettings) {
+        *self.settings.lock().unwrap_or_else(PoisonError::into_inner) = settings.clone();
+    }
+
+    fn current_settings(&self) -> AppSettings {
+        self.settings
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
     }
 
     /// Reports one language download part's progress to the core (blocking:
@@ -159,7 +179,12 @@ impl Host {
         attempt_id: &str,
         track: SpeechTrack,
     ) -> Result<(), CoreError> {
-        let clip = block_on(self.engines.tts.synthesize(piece, &CancelToken::new()))?;
+        let clip = tts::synthesize(
+            &*self.engines.tts,
+            piece,
+            &self.current_settings(),
+            &self.engines.keys,
+        )?;
         let request = PlaybackRequest {
             attempt_id: attempt_id.to_owned(),
             track,
@@ -275,7 +300,12 @@ impl Host {
             }
             "tts.synthesize" => {
                 let piece: SpeechPiece = parse(method, arguments)?;
-                let clip = block_on(self.engines.tts.synthesize(&piece, &CancelToken::new()))?;
+                let clip = tts::synthesize(
+                    &*self.engines.tts,
+                    &piece,
+                    &self.current_settings(),
+                    &self.engines.keys,
+                )?;
                 to_value(&clip)
             }
             "language.download_stt" => {

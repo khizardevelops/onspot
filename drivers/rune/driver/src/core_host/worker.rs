@@ -218,11 +218,13 @@ fn answer(core: &Core, host: &Host, request: Request) -> Reply {
             Reply::OfflineBadge { language_id, badge }
         }
         Request::ConfigurePractice(settings) => {
+            host.remember_settings(&settings);
             let config = practice::config(&settings, host.keys());
             let response = command(core, PRACTICE_CONFIGURE, json!({ "config": config }));
             Reply::Practice(response.and_then(reads::practice_snapshot).map(Box::new))
         }
         Request::StartPractice(settings) => {
+            host.remember_settings(&settings);
             Reply::Practice(start_practice(core, host, &settings).map(Box::new))
         }
         Request::Practice {
@@ -290,7 +292,10 @@ fn answer(core: &Core, host: &Host, request: Request) -> Reply {
             let cancelled = command(core, LANGUAGE_CANCEL_DOWNLOAD, Value::Null).map(|_| ());
             Reply::LanguageDownload(LanguageDownloadOutcome::Cancelled(cancelled))
         }
-        Request::LoadUsage { settings } => Reply::Usage(usage::load(core, host, &settings)),
+        Request::LoadUsage { settings } => {
+            host.remember_settings(&settings);
+            Reply::Usage(usage::load(core, host, &settings))
+        }
     }
 }
 

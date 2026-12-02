@@ -4,8 +4,8 @@
 //! and practice reminders. Every change goes through the core (`settings.patch`)
 //! into the same `onspot.db` the Svelte app reads.
 //!
-//! API keys, the on-device voice picker and the language-data download are
-//! here (R4); the usage monitor arrives with the practice loop.
+//! API keys, the voice picker, the language-data download and the usage
+//! monitor are here (R4).
 
 use rune::{El, TextEdit, Tx, row};
 use rune_kit::{Button, ButtonVariant, SegmentedControl, Select, Switch, TextInput};
@@ -295,6 +295,9 @@ fn processing_section(state: &State, theme: &Theme, overlays: &mut Vec<El>) -> E
     if on_device.read_back && settings.tts_mode == ON_DEVICE {
         rows.push(voice_row(state, theme, overlays));
     }
+    if settings.tts_mode == IN_THE_CLOUD {
+        rows.extend(cloud_rows(state, theme));
+    }
 
     let mut processing = section(
         theme,
@@ -340,6 +343,104 @@ fn offline_badge(theme: &Theme, offline: OfflineBadge) -> El {
         OfflineBadge::MissingReadBack => ("Missing: local read-back", Tone::Warn),
     };
     badge(theme, "offline-badge", words, tone)
+}
+
+/// The cloud read-back's provider, model and voice. The keys themselves are
+/// in the API keys section below; a local OpenAI-compatible server needs none.
+fn cloud_rows(state: &State, theme: &Theme) -> Vec<El> {
+    let settings = &state.settings;
+    let selected = usize::from(settings.tts_cloud_provider == "openai");
+    let provider = SegmentedControl::new(&["ElevenLabs", "OpenAI / local server"], Some(selected))
+        .label("Cloud text-to-speech provider")
+        .on_pick(|state: &mut State, index: usize, _: &mut Tx| {
+            let value = if index == 0 { "elevenlabs" } else { "openai" };
+            state.change_setting("ttsCloudProvider", Value::from(value));
+        })
+        .build(&theme.kit)
+        .key("tts-provider");
+
+    let mut rows = vec![setting_row(
+        theme,
+        "row-tts-provider",
+        "Provider",
+        Some("Where the cloud read-back voice comes from"),
+        provider,
+    )];
+
+    if settings.tts_cloud_provider == "openai" {
+        rows.push(setting_text_row(
+            state,
+            theme,
+            "ttsApiBaseUrl",
+            "tts-api-base-url",
+            "Base URL",
+            "A /v1 server that accepts OpenAI's /audio/speech request",
+            "https://api.openai.com/v1",
+        ));
+        rows.push(setting_text_row(
+            state,
+            theme,
+            "ttsApiModel",
+            "tts-api-model",
+            "Model",
+            "The speech model that server serves",
+            "gpt-4o-mini-tts",
+        ));
+        rows.push(setting_text_row(
+            state,
+            theme,
+            "ttsApiVoice",
+            "tts-api-voice",
+            "Voice",
+            "The voice id your speech server expects · OpenAI needs a key, a local server usually does not",
+            "alloy",
+        ));
+    } else {
+        rows.push(setting_text_row(
+            state,
+            theme,
+            "elevenLabsModel",
+            "elevenlabs-model",
+            "Model",
+            "The ElevenLabs model that speaks every language",
+            "eleven_multilingual_v2",
+        ));
+        rows.push(setting_text_row(
+            state,
+            theme,
+            "elevenLabsVoiceId",
+            "elevenlabs-voice",
+            "Voice",
+            "A voice id from your ElevenLabs account · add your key under API keys",
+            "Xb7hH8MSUJpSbSDYk0k2",
+        ));
+    }
+    rows
+}
+
+/// One Settings text field: typed into a draft, stored when it loses focus or
+/// Enter is pressed (the Svelte `SettingTextField`).
+fn setting_text_row(
+    state: &State,
+    theme: &Theme,
+    field: &'static str,
+    key: &'static str,
+    label: &str,
+    hint: &str,
+    placeholder: &str,
+) -> El {
+    let empty = TextEdit::default();
+    let draft = state.setting_drafts.get(field).unwrap_or(&empty);
+    let input = TextInput::new(draft)
+        .label(label)
+        .placeholder(placeholder)
+        .width(Some(320.0))
+        .on_edit(move |state: &mut State| state.edit_setting_text(field))
+        .on_change(move |state: &mut State, _: &mut Tx| state.commit_setting_text(field))
+        .on_submit(move |state: &mut State, _: &mut Tx| state.commit_setting_text(field))
+        .build(&theme.kit)
+        .key(key);
+    setting_row(theme, &format!("row-{key}"), label, Some(hint), input)
 }
 
 /// The voice the on-device read-back speaks with (the Svelte ReadbackSettings
