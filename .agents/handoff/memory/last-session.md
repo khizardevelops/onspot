@@ -34,11 +34,10 @@
   `rune-publish`, so tags ship Rune desktop installers beside the Svelte-Tauri ones; mobile and web
   are untouched.
 - **CI.** The preview's macOS/Windows "headless" checks hung on Rune's `--snap` (no window server);
-  replaced with an ad-hoc-signature/`.dmg` check and a zip/exe/DLL check. Runners are now
-  variable-driven: `CI_LINUX_RUNNER` covers the read-only Linux gates, and the Rune matrix has
-  `CI_LINUX_PACKAGE_RUNNER` / `CI_LINUX_ARM_PACKAGE_RUNNER` / `CI_WINDOWS_RUNNER` /
-  `CI_MACOS_RUNNER` / `CI_MACOS_INTEL_RUNNER`; all default to GitHub. See
-  `docs/architecture/CI-RUNNERS.md`.
+  replaced with an ad-hoc-signature/`.dmg` check and a zip/exe/DLL check. Blacksmith turned out to
+  be organization-only (this repo is on a personal account), so the variable-driven hybrid was
+  removed. The preview now caches the Rust target plus the sherpa-onnx prebuilt folder separately
+  and repairs a partial prebuilt restore before building.
 - **Next.** Push the packaging + handoff commits. Run the "Rune desktop preview" workflow on
   GitHub to smoke macOS/Windows installers on fresh profiles. Then ask the maintainer for the
   release switch (R4 stopping point 4): wire the Rune matrix into `release.yml`, ship both installer

@@ -26,23 +26,23 @@ jobs:
       matrix:
         include:
           - name: linux-x64
-            os: ${{ vars.CI_LINUX_PACKAGE_RUNNER || 'ubuntu-22.04' }}
+            os: ubuntu-22.04
             platform: linux
             appimage: appimagetool-x86_64.AppImage
             appimage_sha: e8c1169c4af66c3184d7ee110713d4be04befe671fa358e2c1591ee840553b03
           - name: linux-arm64
-            os: ${{ vars.CI_LINUX_ARM_PACKAGE_RUNNER || 'ubuntu-22.04-arm' }}
+            os: ubuntu-22.04-arm
             platform: linux
             appimage: appimagetool-aarch64.AppImage
             appimage_sha: d6a061996de690434996c2a523eafedd0a23780aaf02d69ce364537e71607e94
           - name: macos-arm64
-            os: ${{ vars.CI_MACOS_RUNNER || 'macos-latest' }}
+            os: macos-latest
             platform: macos
           - name: macos-x64
-            os: ${{ vars.CI_MACOS_INTEL_RUNNER || 'macos-15-intel' }}
+            os: macos-15-intel
             platform: macos
           - name: windows-x64
-            os: ${{ vars.CI_WINDOWS_RUNNER || 'windows-latest' }}
+            os: windows-latest
             platform: windows
 
     runs-on: ${{ matrix.os }}
@@ -72,6 +72,30 @@ jobs:
             pkg-config
 
       - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: drivers/rune -> target
+          key: rune-desktop-${{ matrix.name }}-v2
+
+      # The sherpa-onnx build script downloads its shared libraries into this
+      # folder and skips the download when the folder already exists. Cache it
+      # separately, then repair a partial restore so the link step never runs
+      # without libsherpa-onnx-c-api.
+      - name: Cache the sherpa-onnx prebuilt download
+        uses: actions/cache@v4
+        with:
+          path: drivers/rune/target/sherpa-onnx-prebuilt
+          key: sherpa-onnx-prebuilt-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('drivers/rune/Cargo.lock') }}
+
+      - name: Repair a partial sherpa-onnx prebuilt
+        shell: bash
+        run: |
+          prebuilt=drivers/rune/target/sherpa-onnx-prebuilt
+          if ! find "$prebuilt" -type f -name '*sherpa-onnx-c-api*' 2>/dev/null | grep -q .; then
+            rm -rf "$prebuilt"
+            cargo clean --release -p sherpa-onnx-sys --manifest-path drivers/rune/Cargo.toml
+          fi
 
       - name: Fetch appimagetool
         if: matrix.platform == 'linux'
