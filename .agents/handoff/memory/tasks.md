@@ -41,7 +41,9 @@
 - [x] Wasm `start` entry and `drivers/rune/web-build.sh` (build-std shim); the shell builds.
 - [x] Web `CoreLink` over `init_core_wasm`/`dispatch_wasm` for settings, history, insights,
       readiness and language planning; events fold into `Reply`s.
-- [ ] SQL/OPFS, HTTP, audio, speech and key shims; PWA shell; no-WebGPU fallback.
+- [x] SQL/OPFS host via the Svelte `createCoreSqlHost` on `/rune/`; Rune canvas renders in
+      headless Chrome (`bun run test:rune-web`).
+- [ ] HTTP, audio, speech and key shims; PWA shell; no-WebGPU fallback.
 - [ ] Browser practice parity + staging deploy.
 
 ## R1 desktop speech ports (2026-12-01, branch `r1/desktop-speech-ports`)

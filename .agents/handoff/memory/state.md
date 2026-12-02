@@ -11,6 +11,10 @@
   insights, readiness and language planning, and forwards core events into the same `Reply` queue.
   The page supplies `globalThis.onspotSqlHost` (reusing the Svelte `sqlHost.ts`); without it the
   core's storage answers `bridge.unavailable`.
+- **Web route and check.** `routes/rune/+page.svelte` supplies `globalThis.onspotSqlHost` from the
+  existing `createCoreSqlHost` and loads `/rune/app.js`; `bun run rune:web` copies the wasm shell
+  into `static/rune/`, and `bun run test:rune-web` proves Rune renders its canvas in headless
+  Chrome.
 - **Not wired yet.** Practice configure/speech, language downloads, usage and keys answer
   `web.not_wired`; the JS speech/HTTP hosts and the PWA shell are next. Design in
   `docs/architecture/RUNE-WEB.md`.

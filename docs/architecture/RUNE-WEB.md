@@ -75,9 +75,10 @@ It finds Rune under `$CARGO_HOME/git/checkouts` and supplies the build-std shim.
   `init_core_wasm`, calls `dispatch_wasm` for settings, history, insights, readiness and language
   planning, and forwards core events. The shell builds; the app boots with the compiled catalog and
   the default settings, then updates from the core.
-- The page must provide `globalThis.onspotSqlHost` (the existing `createCoreSqlHost` in
-  `drivers/mobile/app/lib/core-client/sqlHost.ts`). Without it, settings/history answer
-  `bridge.unavailable` and the app stays on its defaults.
+- `drivers/mobile/app/routes/rune/+page.svelte` sets `globalThis.onspotSqlHost` from the
+  existing `createCoreSqlHost` and loads `/rune/app.js`. Build the static files with
+  `bun run rune:web` (dev) or `bun run rune:web:release`; then `bun run test:rune-web`
+  checks that Rune's canvas renders in headless Chrome.
 - Practice configure/speech, language downloads, usage and keys still answer `web.not_wired`.
 
 ## Known blockers
