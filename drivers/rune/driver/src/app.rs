@@ -3,11 +3,16 @@
 //! The app: its state, how the core's replies fold into it, and the frame
 //! around the screens (a sidebar of screens beside the current one).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use std::time::Duration;
 
-use onspot_app::{AppSettings, InsightsData, PracticePhase, PracticeSnapshot, UiEvent};
+use onspot_app::language;
+use onspot_app::language::LanguagePlanInput;
+use onspot_app::{
+    AppSettings, InsightsData, PracticePhase, PracticeSnapshot, UiEvent, UsageSnapshot,
+    UsageWarning,
+};
 pub use onspot_bridge::practice::{
     PRACTICE_CANCEL_RECORDING as CANCEL_RECORDING, PRACTICE_NEW_SESSION as NEW_SESSION,
     PRACTICE_NEXT_PROMPT as NEXT_PROMPT, PRACTICE_OPEN_SESSION as OPEN_SESSION,
@@ -23,7 +28,8 @@ use rune_kit::shell::{Sidebar, SidebarRow};
 use serde_json::Value;
 
 use crate::core_host::{
-    self, CoreClient, CoreError, DatabaseLocation, HistoryEntry, OfflineBadge, Reply, Request,
+    self, CoreClient, CoreError, DatabaseLocation, HistoryEntry, LanguageDownloadOutcome,
+    OfflineBadge, Reply, Request,
 };
 use crate::languages::LanguageChoices;
 use crate::theme::{self, Theme};
@@ -118,6 +124,10 @@ pub struct State {
     pub offline_badge: Option<OfflineBadge>,
     pub history: Loaded<Vec<HistoryEntry>>,
     pub history_query: TextEdit,
+    /// The session being renamed, and its title draft.
+    pub history_rename: Option<(String, TextEdit)>,
+    /// The session waiting for delete confirmation.
+    pub history_delete: Option<String>,
     pub insights: Loaded<InsightsData>,
     /// The pop-up list that is open, by its key; one at a time.
     pub open_picker: Option<&'static str>,
@@ -131,12 +141,99 @@ pub struct State {
     pub key_status: BTreeMap<String, bool>,
     /// Keys being typed in Settings, by slot, until saved.
     pub key_drafts: BTreeMap<&'static str, TextEdit>,
+    /// Settings text fields being typed in, by camelCase field, until committed.
+    pub setting_drafts: BTreeMap<&'static str, TextEdit>,
+    /// The fields above the learner has typed in but not committed.
+    pub setting_dirty: BTreeSet<&'static str>,
     /// The languages the practice loop was last started in.
     pub practice_languages: Option<(String, String)>,
     /// The loop has been started once (a later language change opens a new session).
     pub practice_languages_seen: bool,
     /// When the last `practice.tick` went out (poll's clock).
     pub last_tick: Option<f64>,
+    /// The language data on this device, as the core's planner priced it (R4, slice 2).
+    pub language_data: LanguageData,
+    /// What each step of the setup has used and what is left (R4).
+    pub usage: Loaded<UsageSnapshot>,
+}
+
+/// The local speech data for the studied language: what the current
+/// processing choices need, what this machine already holds, and what the
+/// core's planner priced the rest at.
+///
+/// The progress figure is the core's own (`download_progress`): the download
+/// session folds the recognizer's and a voice's byte streams into one 0–100
+/// number, so the screen never adds up workers itself.
+#[derive(Debug, Clone, PartialEq)]
+pub struct LanguageData {
+    /// The study language this check priced (`""` until the first check lands).
+    pub language_id: String,
+    /// The parts the processing choices require.
+    pub required: LanguageParts,
+    /// The required parts already on this device.
+    pub installed: LanguageParts,
+    /// Bytes still to fetch, by part (the storage a missing part adds).
+    pub pending: PendingBytes,
+    /// 0–100 while a download runs.
+    pub progress: f32,
+    /// The core (or the worker) status line under the progress bar.
+    pub label: String,
+    pub status: LanguageDataStatus,
+    pub error: Option<String>,
+}
+
+impl Default for LanguageData {
+    fn default() -> Self {
+        Self {
+            language_id: String::new(),
+            required: LanguageParts::default(),
+            installed: LanguageParts::default(),
+            pending: PendingBytes::default(),
+            progress: 0.0,
+            label: String::new(),
+            status: LanguageDataStatus::default(),
+            error: None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum LanguageDataStatus {
+    /// The check went out; the plan is one core command away.
+    #[default]
+    Checking,
+    /// Nothing the current choices need is missing.
+    Ready,
+    /// Required parts are missing; the loader offers them.
+    Missing,
+    Downloading,
+    /// The learner stopped it; the loader is back to offering the rest.
+    Cancelled,
+    /// The download failed; `error` says why.
+    Failed,
+}
+
+/// Which per-capability steps the learner's processing choices run on this device.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct LanguageParts {
+    pub stt: bool,
+    pub voice: bool,
+    pub explanation_voice: bool,
+}
+
+/// Bytes still to download for the required parts.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct PendingBytes {
+    /// Required Whisper weights; 0 when not required or already cached.
+    pub stt: u32,
+    /// Required voice assets; 0 when not required or already cached.
+    pub voice: u32,
+    /// The chosen explanation voice; 0 when not chosen or already cached.
+    pub explanation_voice: u32,
+    /// Extra storage the missing parts take on this device.
+    pub storage: u32,
+    /// What downloading the missing parts costs over the network.
+    pub transfer: u32,
 }
 
 impl State {
@@ -170,14 +267,70 @@ impl State {
             language_id: state.settings.target_language.clone(),
         });
         state.send(Request::LoadKeyStatus);
+        state.sync_setting_drafts();
+        state.refresh_usage();
+        state.check_language_data();
         state.follow_languages();
         state
+    }
+
+    /// Seeds the Settings text fields from the stored settings; a field the
+    /// learner is still typing in keeps what they typed.
+    pub(crate) fn sync_setting_drafts(&mut self) {
+        let settings = self.settings.clone();
+        let values = [
+            ("elevenLabsModel", settings.eleven_labs_model.as_str()),
+            ("elevenLabsVoiceId", settings.eleven_labs_voice_id.as_str()),
+            ("ttsApiBaseUrl", settings.tts_api_base_url.as_str()),
+            ("ttsApiModel", settings.tts_api_model.as_str()),
+            ("ttsApiVoice", settings.tts_api_voice.as_str()),
+        ];
+        for (field, value) in values {
+            if !self.setting_dirty.contains(field) {
+                self.setting_drafts
+                    .insert(field, TextEdit::new(value.to_owned()));
+            }
+        }
+    }
+
+    /// The draft of one Settings text field, marked as being edited.
+    pub fn edit_setting_text(&mut self, field: &'static str) -> &mut TextEdit {
+        self.setting_dirty.insert(field);
+        self.setting_drafts.entry(field).or_default()
+    }
+
+    /// Stores what was typed in one Settings text field.
+    pub fn commit_setting_text(&mut self, field: &'static str) {
+        self.setting_dirty.remove(field);
+        let value = self
+            .setting_drafts
+            .get(field)
+            .map(|draft| draft.text.clone())
+            .unwrap_or_default();
+        self.change_setting(field, Value::from(value));
     }
 
     /// Hands the practice loop the current settings (and, through the host,
     /// the key the endpoint needs).
     pub fn configure_practice(&self) {
         self.send(Request::ConfigurePractice(Box::new(self.settings.clone())));
+    }
+
+    /// Re-reads what each step has used, including the account probes the
+    /// driver performs before the core prices them.
+    pub fn refresh_usage(&self) {
+        self.send(Request::LoadUsage {
+            settings: Box::new(self.settings.clone()),
+        });
+    }
+
+    /// Usage problems worth telling the learner before the next take, most
+    /// urgent first.
+    pub fn usage_warnings(&self) -> &[UsageWarning] {
+        match &self.usage {
+            Loaded::Ready(snapshot) => &snapshot.warnings,
+            _ => &[],
+        }
     }
 
     /// Runs one `practice.*` command.
@@ -275,6 +428,13 @@ impl State {
         });
     }
 
+    /// Replays one take's stored recording through the shared player.
+    pub fn play_recording(&self, attempt_id: &str) {
+        self.send(Request::PlayRecording {
+            attempt_id: attempt_id.to_owned(),
+        });
+    }
+
     /// Stores (or, when blank, removes) the key typed for `slot`.
     pub fn save_key(&mut self, slot: &'static str) {
         let key = self
@@ -310,8 +470,54 @@ impl State {
         match screen {
             Screen::History => self.search_history(),
             Screen::Insights => self.send(Request::LoadInsights),
-            Screen::Practice | Screen::Settings | Screen::About => {}
+            Screen::Settings => self.refresh_usage(),
+            Screen::Practice | Screen::About => {}
         }
+    }
+
+    /// Starts renaming `id`, with its current title as the draft.
+    pub fn begin_rename(&mut self, id: &str, title: &str) {
+        self.history_rename = Some((id.to_owned(), TextEdit::new(title.to_owned())));
+        self.history_delete = None;
+    }
+
+    /// The draft of the open rename.
+    pub fn edit_history_rename(&mut self) -> &mut TextEdit {
+        &mut self.history_rename.as_mut().expect("a rename is open").1
+    }
+
+    /// Stores the rename; the core answers with a reloaded History.
+    pub fn commit_rename(&mut self) {
+        let Some((session_id, draft)) = self.history_rename.take() else {
+            return;
+        };
+        let title = draft.text.trim().to_owned();
+        if title.is_empty() {
+            return;
+        }
+        self.send(Request::RenameSession { session_id, title });
+    }
+
+    pub fn cancel_rename(&mut self) {
+        self.history_rename = None;
+    }
+
+    /// Asks before deleting `id` (deletion also removes its takes).
+    pub fn begin_delete(&mut self, id: &str) {
+        self.history_delete = Some(id.to_owned());
+        self.history_rename = None;
+    }
+
+    /// Deletes the session waiting for confirmation.
+    pub fn confirm_delete(&mut self) {
+        let Some(session_id) = self.history_delete.take() else {
+            return;
+        };
+        self.send(Request::DeleteSession { session_id });
+    }
+
+    pub fn cancel_delete(&mut self) {
+        self.history_delete = None;
     }
 
     /// Re-reads the history list for the current search.
@@ -341,6 +547,9 @@ impl State {
         }
         let patch = BTreeMap::from([(field.to_owned(), value.to_string())]);
         self.send(Request::PatchSettings(patch));
+        if usage_setting(field) {
+            self.refresh_usage();
+        }
     }
 
     /// Studies another language, and asks whether it works offline.
@@ -357,6 +566,7 @@ impl State {
         match reply {
             Reply::Settings(Ok(settings)) => {
                 self.settings = *settings;
+                self.sync_setting_drafts();
                 self.follow_languages();
             }
             Reply::Settings(Err(error)) => {
@@ -382,16 +592,37 @@ impl State {
             Reply::Keys(Ok(status)) => {
                 self.key_status = status;
                 self.configure_practice();
+                self.refresh_usage();
             }
             Reply::Spoken(Err(error)) => {
                 eprintln!("[onspot-rune] read-back failed: {error}");
                 self.notice = Some(error);
             }
             Reply::Spoken(Ok(())) => {}
+            Reply::Played(Err(error)) => {
+                eprintln!("[onspot-rune] a recording could not be played: {error}");
+                self.notice = Some(error);
+            }
+            Reply::Played(Ok(())) => {}
+            Reply::SessionChanged(Ok(())) => {
+                self.history_rename = None;
+                self.history_delete = None;
+                self.search_history();
+            }
+            Reply::SessionChanged(Err(error)) => {
+                eprintln!("[onspot-rune] a session change failed: {error}");
+                self.notice = Some(error);
+            }
             Reply::Keys(Err(error)) => {
                 eprintln!("[onspot-rune] the key store failed: {error}");
                 self.notice = Some(error);
             }
+            Reply::LanguagePlan(Ok(plan)) => self.take_language_plan(plan),
+            Reply::LanguagePlan(Err(error)) => {
+                eprintln!("[onspot-rune] language planning failed: {error}");
+            }
+            Reply::LanguageDownload(outcome) => self.take_download_outcome(outcome),
+            Reply::Usage(result) => self.usage = result.into(),
             Reply::Event(event) => self.apply_event(event),
         }
     }
@@ -409,11 +640,203 @@ impl State {
             return;
         }
         self.practice_languages = Some(languages);
+        self.check_language_data();
         if self.practice_languages_seen {
             self.practice_command(NEW_SESSION);
         }
         self.practice_languages_seen = true;
         self.send(Request::StartPractice(Box::new(self.settings.clone())));
+    }
+
+    /// The local parts the processing choices need for a language.
+    ///
+    /// Only steps set to run on this device are required, and only for a
+    /// language that offers a local engine of that kind (Persian has no
+    /// recognizer). The explanation voice is not downloaded: the desktop app
+    /// reads explanations with the studied language's Supertonic voice
+    /// (`speech/supertonic.rs`).
+    fn language_parts(&self, language_id: &str) -> LanguageParts {
+        let speech = self
+            .languages
+            .study(language_id)
+            .map(|choice| choice.on_device)
+            .unwrap_or_default();
+        let settings = &self.settings;
+
+        LanguageParts {
+            stt: settings.stt_mode == "local" && speech.speech_to_text,
+            voice: settings.tts_mode == "local" && speech.read_back,
+            explanation_voice: false,
+        }
+    }
+
+    /// Re-reads what is already on this device for the studied language and
+    /// asks the core's planner for the missing bytes (the Svelte driver's
+    /// `refreshLanguageData`).
+    ///
+    /// The cache check is on a thread of its own so the first frame opens
+    /// before any model file is touched; the plan comes back as a reply.
+    pub fn check_language_data(&mut self) {
+        let language_id = self.settings.target_language.clone();
+        let required = self.language_parts(&language_id);
+        let carries_over = self.language_data.language_id == language_id;
+        let installed = if carries_over {
+            self.language_data.installed
+        } else {
+            LanguageParts::default()
+        };
+        self.language_data = LanguageData {
+            language_id: language_id.clone(),
+            required,
+            installed,
+            status: LanguageDataStatus::Checking,
+            ..LanguageData::default()
+        };
+        self.send(Request::PlanLanguageData {
+            input: Box::new(plan_input(
+                &self.settings,
+                required,
+                installed,
+                self.native_voice_id(),
+            )),
+        });
+    }
+
+    /// Whether everything this setup needs to record and read back is on the
+    /// device: cloud engines need nothing, local ones need their data ready.
+    pub fn speech_data_ready(&self) -> bool {
+        let required = self.language_data.required;
+        if !required.stt && !required.voice {
+            return true;
+        }
+        matches!(self.language_data.status, LanguageDataStatus::Ready)
+    }
+
+    /// The voice the native engine reads with: the current voice when it is
+    /// Supertonic, else the language's first Supertonic voice (a Piper choice
+    /// reads as Supertonic, as `speech/supertonic.rs` falls back).
+    pub fn native_voice_id(&self) -> Option<String> {
+        let voices: Vec<&language::Voice> = language::voices_for(&self.settings.target_language)
+            .iter()
+            .filter(|voice| voice.engine == "supertonic")
+            .collect();
+        let chosen = voices
+            .iter()
+            .find(|voice| voice.id == self.settings.tts_voice)
+            .or_else(|| voices.first());
+        chosen.map(|voice| voice.id.clone())
+    }
+
+    /// Fetches the missing parts the last check priced.
+    pub fn download_language_data(&mut self) {
+        if matches!(
+            self.language_data.status,
+            LanguageDataStatus::Downloading | LanguageDataStatus::Checking
+        ) {
+            return;
+        }
+        if !self.language_data.required.stt && !self.language_data.required.voice {
+            return;
+        }
+        self.language_data.status = LanguageDataStatus::Downloading;
+        self.language_data.progress = 0.0;
+        self.language_data.error = None;
+        let input = plan_input(
+            &self.settings,
+            self.language_data.required,
+            self.language_data.installed,
+            self.native_voice_id(),
+        );
+        self.send(Request::DownloadLanguageData {
+            input: Box::new(input),
+        });
+    }
+
+    /// Stops the download in flight (the screen waits for the core's answer).
+    pub fn cancel_language_download(&self) {
+        self.send(Request::CancelLanguageDownload);
+    }
+
+    /// Adopts the core planner's priced parts for the studied language.
+    ///
+    /// `LanguagePlan` is derived from the driver's own cache check and the
+    /// settings, so the parts come back as this screen's types field by field.
+    fn take_language_plan(&mut self, plan: onspot_app::LanguagePlan) {
+        if self.language_data.language_id != self.settings.target_language {
+            return; // A newer check replaced this one while it was in flight.
+        }
+        let required = LanguageParts {
+            stt: plan.required.stt,
+            voice: plan.required.voice,
+            explanation_voice: plan.required.explanation_voice,
+        };
+        let installed = LanguageParts {
+            stt: plan.installed.stt,
+            voice: plan.installed.voice,
+            explanation_voice: plan.installed.explanation_voice,
+        };
+        self.language_data.required = required;
+        self.language_data.installed = installed;
+        self.language_data.pending = PendingBytes {
+            stt: plan.pending.stt,
+            voice: plan.pending.voice,
+            explanation_voice: plan.pending.explanation_voice,
+            storage: plan.pending.storage,
+            transfer: plan.pending.transfer,
+        };
+        self.language_data.status = if plan.ready {
+            self.language_data.label = if !required.stt && !required.voice {
+                String::from("No local speech data is needed for this setup.")
+            } else {
+                String::from("Language data installed.")
+            };
+            LanguageDataStatus::Ready
+        } else {
+            self.language_data.label = String::new();
+            LanguageDataStatus::Missing
+        };
+    }
+
+    /// Adopts how the core's download ended.
+    fn take_download_outcome(&mut self, outcome: LanguageDownloadOutcome) {
+        match outcome {
+            LanguageDownloadOutcome::Ended { status, label } if status == "ready" => {
+                self.language_data.status = LanguageDataStatus::Ready;
+                self.language_data.progress = 100.0;
+                self.language_data.label = label;
+                self.language_data.installed = self.language_data.required;
+                self.language_data.error = None;
+            }
+            LanguageDownloadOutcome::Ended { .. } => {
+                self.language_data.status = LanguageDataStatus::Cancelled;
+                self.language_data.progress = 0.0;
+                self.language_data.label = String::new();
+            }
+            LanguageDownloadOutcome::Cancelled(result) => match result {
+                Ok(()) => {
+                    self.language_data.status = LanguageDataStatus::Cancelled;
+                    self.language_data.progress = 0.0;
+                    self.language_data.label = String::new();
+                }
+                Err(error) => {
+                    eprintln!("[onspot-rune] the download could not be cancelled: {error}");
+                    self.language_data.status = LanguageDataStatus::Failed;
+                    self.language_data.error = Some(error.message);
+                }
+            },
+            LanguageDownloadOutcome::Failed(error) => {
+                if error.code == "language.cancelled" {
+                    // The learner's own cancel, not a fault.
+                    self.language_data.status = LanguageDataStatus::Cancelled;
+                } else {
+                    eprintln!("[onspot-rune] language data download failed: {error}");
+                    self.language_data.status = LanguageDataStatus::Failed;
+                    self.language_data.error = Some(error.message);
+                }
+                self.language_data.progress = 0.0;
+                self.language_data.label = String::new();
+            }
+        }
     }
 
     /// Adopts the core's practice snapshot.
@@ -445,8 +868,18 @@ impl State {
         match event {
             UiEvent::PracticeStateChanged { snapshot } => self.take_practice(*snapshot),
             UiEvent::SpeakTrack { attempt_id, kind } => self.speak_track(&attempt_id, &kind),
+            UiEvent::PlayRecording { attempt_id } => self.play_recording(&attempt_id),
             UiEvent::AudioLevel { level } => self.level = level,
+            UiEvent::DownloadProgress {
+                progress, label, ..
+            } => {
+                self.language_data.progress = progress.clamp(0.0, 100.0);
+                if !label.is_empty() {
+                    self.language_data.label = label;
+                }
+            }
             UiEvent::HistoryChanged { .. } => self.search_history(),
+            UiEvent::UsageChanged => self.refresh_usage(),
             other => {
                 if cfg!(debug_assertions) {
                     eprintln!("[onspot-rune] core event: {other:?}");
@@ -454,6 +887,56 @@ impl State {
             }
         }
     }
+}
+
+/// What the core planner needs about a check: the choices, what this device
+/// already holds, and the native voice that reads the language.
+fn plan_input(
+    settings: &AppSettings,
+    required: LanguageParts,
+    installed: LanguageParts,
+    voice_id: Option<String>,
+) -> LanguagePlanInput {
+    LanguagePlanInput {
+        language_id: settings.target_language.clone(),
+        instruction_language_id: settings.instruction_language.clone(),
+        native: true,
+        required: language::LanguageParts {
+            stt: required.stt,
+            voice: required.voice,
+            explanation_voice: required.explanation_voice,
+        },
+        installed: language::LanguageParts {
+            stt: installed.stt,
+            voice: installed.voice,
+            explanation_voice: installed.explanation_voice,
+        },
+        voice_id,
+        explanation_voice_id: None,
+        cached_assets: Vec::new(),
+    }
+}
+
+/// Whether a settings field changes what the usage monitor prices.
+fn usage_setting(field: &str) -> bool {
+    matches!(
+        field,
+        "sttMode"
+            | "ttsMode"
+            | "ttsCloudProvider"
+            | "correctionMode"
+            | "llmProvider"
+            | "llmModel"
+            | "localLlmUrl"
+            | "localLlmModel"
+            | "customBaseUrl"
+            | "customModel"
+            | "ttsApiBaseUrl"
+            | "ttsApiModel"
+            | "elevenLabsModel"
+            | "targetLanguage"
+            | "instructionLanguage"
+    )
 }
 
 /// `settings` with one field replaced, if the value fits the field.
@@ -519,7 +1002,9 @@ fn on_key(state: &mut State, event: &KeyEvent, tx: &mut Tx) -> bool {
         let phase = state.practice.as_ref().map(|practice| practice.phase);
         match phase {
             Some(PracticePhase::Recording) => state.practice_command(STOP_AND_ANALYZE),
-            Some(PracticePhase::Idle | PracticePhase::Error) if state.llm_ready() => {
+            Some(PracticePhase::Idle | PracticePhase::Error)
+                if state.llm_ready() && state.speech_data_ready() =>
+            {
                 state.practice_command(START_RECORDING);
             }
             _ => {}

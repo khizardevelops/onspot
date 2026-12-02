@@ -1,0 +1,170 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Builds the Rune desktop driver's installers on every desktop OS: Linux
+# (.deb/.AppImage), macOS (.dmg) and Windows (.zip/.exe). It runs on demand or
+# on the port branch, and release.yml calls it to publish the installers beside
+# the Svelte-Tauri bundle (master plan R4).
+# Preview build matrix (R4).
+name: Rune desktop preview
+
+on:
+  push:
+    branches: [r4/downloads-and-voices]
+    paths:
+      - 'drivers/rune/**'
+      - '.github/workflows/rune-desktop.yml'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x64
+            os: ubuntu-22.04
+            platform: linux
+            appimage: appimagetool-x86_64.AppImage
+            appimage_sha: e8c1169c4af66c3184d7ee110713d4be04befe671fa358e2c1591ee840553b03
+          - name: linux-arm64
+            os: ubuntu-22.04-arm
+            platform: linux
+            appimage: appimagetool-aarch64.AppImage
+            appimage_sha: d6a061996de690434996c2a523eafedd0a23780aaf02d69ce364537e71607e94
+          - name: macos-arm64
+            os: macos-latest
+            platform: macos
+          - name: macos-x64
+            os: macos-15-intel
+            platform: macos
+          - name: windows-x64
+            os: windows-latest
+            platform: windows
+
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux build libraries
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            clang \
+            cmake \
+            libasound2-dev \
+            libclang-dev \
+            libfontconfig1-dev \
+            libfreetype6-dev \
+            libvulkan-dev \
+            libwayland-dev \
+            libx11-dev \
+            libxcb1-dev \
+            libxkbcommon-dev \
+            libxkbcommon-x11-0 \
+            libxcb-xkb1 \
+            pkg-config
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: drivers/rune -> target
+          key: rune-desktop-${{ matrix.name }}-v2
+
+      # The sherpa-onnx build script downloads its shared libraries into this
+      # folder and skips the download when the folder already exists. Cache it
+      # separately, then repair a partial restore so the link step never runs
+      # without libsherpa-onnx-c-api.
+      - name: Cache the sherpa-onnx prebuilt download
+        uses: actions/cache@v4
+        with:
+          path: drivers/rune/target/sherpa-onnx-prebuilt
+          key: sherpa-onnx-prebuilt-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('drivers/rune/Cargo.lock') }}
+
+      - name: Repair a partial sherpa-onnx prebuilt
+        shell: bash
+        run: |
+          prebuilt=drivers/rune/target/sherpa-onnx-prebuilt
+          if ! find "$prebuilt" -type f -name '*sherpa-onnx-c-api*' 2>/dev/null | grep -q .; then
+            rm -rf "$prebuilt"
+            cargo clean --release -p sherpa-onnx-sys --manifest-path drivers/rune/Cargo.toml
+          fi
+
+      - name: Fetch appimagetool
+        if: matrix.platform == 'linux'
+        shell: bash
+        run: |
+          curl --fail --location --silent --show-error --retry 3 \
+            --output "$RUNNER_TEMP/${{ matrix.appimage }}" \
+            "https://github.com/AppImage/appimagetool/releases/download/continuous/${{ matrix.appimage }}"
+          echo "${{ matrix.appimage_sha }}  $RUNNER_TEMP/${{ matrix.appimage }}" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/${{ matrix.appimage }}"
+          echo "APPIMAGETOOL=$RUNNER_TEMP/${{ matrix.appimage }}" >> "$GITHUB_ENV"
+
+      - name: Package Linux
+        if: matrix.platform == 'linux'
+        shell: bash
+        run: bash drivers/rune/packaging/linux/package.sh
+
+      - name: Smoke the Linux installers on a fresh profile
+        if: matrix.platform == 'linux'
+        shell: bash
+        run: |
+          deb="$(echo drivers/rune/packaging/dist/linux/*.deb)"
+          unpacked="$RUNNER_TEMP/onspot-rune-deb"
+          dpkg-deb -x "$deb" "$unpacked"
+          packaging/smoke-test.sh "$unpacked/usr/bin/onspot-rune"
+
+          appimage="$(echo drivers/rune/packaging/dist/linux/*.AppImage)"
+          APPIMAGE_EXTRACT_AND_RUN=1 packaging/smoke-test.sh "$appimage"
+
+      - name: Package macOS
+        if: matrix.platform == 'macos'
+        run: bash drivers/rune/packaging/macos/package.sh
+
+      - name: Check the macOS bundle
+        if: matrix.platform == 'macos'
+        shell: bash
+        run: |
+          app="$(echo drivers/rune/packaging/dist/macos/onspot.app)"
+          test -x "$app/Contents/MacOS/onspot-rune"
+          test -f "$app/Contents/Info.plist"
+          codesign --verify --deep --strict "$app"
+          hdiutil verify drivers/rune/packaging/dist/macos/*.dmg
+
+      - name: Package Windows
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: ./drivers/rune/packaging/windows/package.ps1
+
+      - name: Check the Windows archive
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem drivers/rune/packaging/dist/windows/*.zip | Select-Object -First 1
+          $stage = Join-Path $env:RUNNER_TEMP "rune-zip"
+          Expand-Archive -Path $zip.FullName -DestinationPath $stage
+          if (-not (Test-Path (Join-Path $stage "onspot-rune.exe"))) { throw "no onspot-rune.exe in the zip" }
+          $dlls = @(Get-ChildItem $stage -Filter *.dll)
+          if ($dlls.Count -eq 0) { throw "no sherpa-onnx DLLs in the zip" }
+          $setup = Get-ChildItem drivers/rune/packaging/dist/windows/*-setup.exe -ErrorAction SilentlyContinue
+          if ($setup) { Write-Host "NSIS installer: $($setup.Name)" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: onspot-rune-${{ matrix.name }}
+          path: |
+            drivers/rune/packaging/dist/**/*.deb
+            drivers/rune/packaging/dist/**/*.AppImage
+            drivers/rune/packaging/dist/**/*.dmg
+            drivers/rune/packaging/dist/**/*.zip
+            drivers/rune/packaging/dist/**/*-setup.exe
+          retention-days: 30
+          if-no-files-found: error

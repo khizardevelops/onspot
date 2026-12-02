@@ -3,10 +3,10 @@
 //! The History screen: past sessions, newest first, with a search over their
 //! titles and takes (`history.list`, `history.search`).
 //!
-//! Opening, renaming and deleting a session arrive with the practice loop (R4).
+//! Opening, renaming and deleting a session live here (R4).
 
 use rune::{El, Tx, col, row, text};
-use rune_kit::TextInput;
+use rune_kit::{Button, ButtonVariant, TextInput};
 
 use super::parts::{Tone, badge, caption, empty_state, page, sheet};
 use super::{failure, format};
@@ -36,7 +36,7 @@ pub fn view(state: &State, theme: &Theme) -> El {
         Loaded::Ready(entries) => col()
             .key("sessions")
             .gap(12.0)
-            .children(entries.iter().map(|entry| session(theme, entry))),
+            .children(entries.iter().map(|entry| session(state, theme, entry))),
     };
 
     page(theme, "history", "History", [search, list])
@@ -61,7 +61,7 @@ fn empty(state: &State, theme: &Theme) -> El {
     }
 }
 
-fn session(theme: &Theme, entry: &HistoryEntry) -> El {
+fn session(state: &State, theme: &Theme, entry: &HistoryEntry) -> El {
     let takes = match entry.take_count {
         1 => String::from("1 take"),
         count => format!("{count} takes"),
@@ -102,17 +102,96 @@ fn session(theme: &Theme, entry: &HistoryEntry) -> El {
             .color(theme.desk.muted)
     });
 
-    let session_id = entry.id.clone();
-    sheet(theme, &format!("session-{}", entry.id))
+    let card = sheet(theme, &format!("session-{}", entry.id))
         .py(space::SHEET_PADDING)
         .gap(6.0)
-        .role("button")
-        .label(format!("Open {}", entry.title))
-        .focusable(true)
-        .hover(theme.kit.c.hover)
-        .press(theme.kit.c.pressed)
-        .on_press(move |state: &mut State| state.open_session(&session_id))
         .child(heading)
         .child(caption(theme, "facts", &facts.join(" · ")))
-        .children(preview)
+        .children(preview);
+
+    if let Some((_, draft)) = state
+        .history_rename
+        .as_ref()
+        .filter(|(id, _)| id == &entry.id)
+    {
+        let input = TextInput::new(draft)
+            .label("Session title")
+            .width(None)
+            .on_edit(|state: &mut State| state.edit_history_rename())
+            .on_submit(|state: &mut State, _: &mut Tx| state.commit_rename())
+            .build(&theme.kit)
+            .key(format!("rename-title-{}", entry.id));
+        let controls = row()
+            .key("rename-controls")
+            .gap(8.0)
+            .child(
+                Button::new("Save")
+                    .on_press(|state: &mut State| state.commit_rename())
+                    .build(&theme.kit)
+                    .key("rename-save"),
+            )
+            .child(
+                Button::new("Cancel")
+                    .variant(ButtonVariant::Ghost)
+                    .on_press(|state: &mut State| state.cancel_rename())
+                    .build(&theme.kit)
+                    .key("rename-cancel"),
+            );
+        return card.child(input).child(controls);
+    }
+
+    if state.history_delete.as_deref() == Some(entry.id.as_str()) {
+        let controls = row()
+            .key("delete-controls")
+            .gap(8.0)
+            .child(
+                Button::new("Delete session")
+                    .on_press(|state: &mut State| state.confirm_delete())
+                    .build(&theme.kit)
+                    .key("delete-confirm"),
+            )
+            .child(
+                Button::new("Cancel")
+                    .variant(ButtonVariant::Ghost)
+                    .on_press(|state: &mut State| state.cancel_delete())
+                    .build(&theme.kit)
+                    .key("delete-cancel"),
+            );
+        return card
+            .child(caption(
+                theme,
+                "delete-question",
+                "Delete this session and all its takes?",
+            ))
+            .child(controls);
+    }
+
+    let id = entry.id.clone();
+    let session_id = id.clone();
+    let rename_id = id.clone();
+    let title = entry.title.clone();
+    let controls = row()
+        .key("actions")
+        .gap(8.0)
+        .child(
+            Button::new("Open")
+                .on_press(move |state: &mut State| state.open_session(&session_id))
+                .build(&theme.kit)
+                .key(format!("open-{}", entry.id)),
+        )
+        .child(
+            Button::new("Rename")
+                .variant(ButtonVariant::Ghost)
+                .on_press(move |state: &mut State| state.begin_rename(&rename_id, &title))
+                .build(&theme.kit)
+                .key(format!("rename-{}", entry.id)),
+        )
+        .child(
+            Button::new("Delete")
+                .variant(ButtonVariant::Ghost)
+                .on_press(move |state: &mut State| state.begin_delete(&id))
+                .build(&theme.kit)
+                .key(format!("delete-{}", entry.id)),
+        );
+    card.child(controls)
 }

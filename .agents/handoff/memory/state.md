@@ -1,5 +1,67 @@
 # State
 
+## R4 practice loop on Rune, slice 2 (2026-12-02, branch `r4/downloads-and-voices`)
+
+- **Language data downloads.** The bridge's `language.plan` is wired through the worker
+  (`LanguagePlanInput`); the host answers `language.download_stt`, `language.download_voice` and
+  `language.cancel` from `speech/language_data.rs` (`Disk` cache in the real app, `Network` fetcher,
+  `MissingCache`/`InstantFetch` in tests). Progress folds into one `download_progress` event. Settings
+  has an On this device row with size, progress, Cancel and Download; Practice holds Start
+  until the required parts are installed and shows the download sheet. Explanation voices are
+  not downloaded (`explanation_voice: false`), as in Svelte.
+- **History actions.** Each History card now has Open, Rename and Delete. Rename edits the title
+  inline and stores it through `practice.rename_session`; Delete asks inline, then calls
+  `practice.delete_session` (its takes go with it). Both fold the core's `history_changed` reload.
+- **Voice picker and playback.** Settings lists only Supertonic voices, which the native engine can
+  speak; a Piper voice in the database reads with the language's Supertonic voice and says so (see
+  the R1 decision). Takes gained Hear it, which plays the stored recording through the shared rodio
+  player.
+- **Usage monitor.** `core_host/usage.rs` builds the core's `UsageInput` (the chosen providers and
+  models, key ids, local counts, settings) and probes the ElevenLabs subscription and DeepSeek
+  balance with the stored keys through the configured `HttpClient`. `views/usage.rs` renders the
+  Settings section (services, meters/gauge, estimate and warnings) and Practice's pre-take notice.
+  It refreshes on boot, when Settings opens, on usage-setting changes, after a key save and on
+  `usage_changed`.
+- **Cloud read-back.** `host/tts.rs` routes `EngineMode::Cloud` to ElevenLabs
+  (`mp3_44100_128`, `xi-api-key`) or an OpenAI-compatible `/audio/speech` endpoint (Bearer only when
+  the server is OpenAI; WAV on a format refusal), mapped to rodio-decodable MP3/WAV. The host keeps
+  the latest `AppSettings` (the worker updates it on Configure/Start/LoadUsage), so provider, model, voice
+  and base URL stay driver-side, never in the core (I3). Both successful cloud transcriptions and
+  syntheses are recorded in the core's usage ledger (audio seconds / UTF-16 characters, key id,
+  host, headers) exactly as the Svelte adapters do.
+- **Settings rows.** Processing now shows the cloud Provider segmented control, ElevenLabs
+  Model/Voice id, or OpenAI Base URL/Model/Voice; typed fields commit on blur/Enter. Scenes
+  `settings-cloud` and `settings-cloud-openai` snapshot these, and the usage section's fixture is
+  applied.
+- **Desktop installers.** `packaging/` holds native packaging per OS: Linux `.deb` (binary and the
+  sherpa/onnxruntime shared libraries under `/usr/lib/onspot-rune`, `/usr/bin` symlink) and
+  `.AppImage`; macOS ad-hoc-signed `.app` + `.dmg` with microphone usage text; Windows portable
+  `.zip` + NSIS `-setup.exe` when `makensis` is present. Names are `onspot-rune_*` so they coexist with
+  the Svelte-Tauri assets; the app id and DB path stay `app.onspot.desktop`. The manual
+  `.github/workflows/rune-desktop.yml` builds them on all three OSes and uploads Actions artifacts;
+  it does **not** publish or touch `release.yml` (maintainer gate).
+- **Both versions stay available.** The maintainer chose side-by-side shipping (2026-12-02):
+  desktop is the Rune driver, mobile remains the Svelte/Tauri APK, and the web build remains the
+  no-WebGPU fallback. R6 may retire only the Svelte *desktop* installers; it does not retire mobile
+  or web.
+- **CI stays on GitHub-hosted runners.** Blacksmith is organization-only and this repo is on a
+  personal account, so the variable-driven hybrid was removed. `rune-desktop.yml` now caches the
+  Cargo target and the sherpa-onnx prebuilt folder separately, and repairs a partial prebuilt
+  restore before building. Its macOS/Windows checks no longer launch the GUI headlessly.
+- **Release wiring.** `release.yml` now calls the Rune preview workflow and publishes its
+  `onspot-rune_*` installers beside the Svelte-Tauri bundles for one release; Android (`android.yml`)
+  and the Svelte web fallback are untouched. The Rune job itself stays the manual preview workflow.
+- **Run commands are grouped `action:ui:platform`.** `bun run ui:targets` prints the matrix:
+  `dev:svelte:web`, `dev:svelte:desktop`, `dev:svelte:mobile`, `dev:rune:desktop`, plus the
+  matching `build:*` commands. `dev`/`build` remain the Svelte web aliases; `rune:dev`/`rune:build`
+  alias the Rune desktop. Rune web is R5 and deliberately has no command yet; mobile is Svelte only.
+- **Verified.** 62 driver tests, clippy `--all-targets` clean, fmt, snapshot trees stable, shared
+  workspace fmt/clippy/bridge language tests green. The Linux release binary and the 34 MB AppImage
+  each pass `packaging/smoke-test.sh` on a throwaway XDG profile (DB appears after 4 s). The .deb
+  path ran here only through `dpkg-deb`'s absence (the script skips it); macOS/Windows installers
+  need their CI runners. Not yet verified: a real preview-workflow run (the file is pushed; dispatch it
+  from Actions), a full take inside the packaged AppImage, fresh-profile runs on macOS/Windows.
+
 ## R4 practice loop on Rune, slice 1 (2026-12-01, branch `r4/practice-loop`)
 
 - `src/host/`: answers the core's `HostRequest`s natively, each on its own thread (the core thread

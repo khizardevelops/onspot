@@ -1,5 +1,52 @@
 # Last Session
 
+## 2026-12-02: R4 slice 2 — downloads, usage, cloud read-back, installers
+
+- **Ask.** "Commit slice, then usage monitor"; then "keep working on the plan ... no slacking off".
+- **How.** Branch `r4/downloads-and-voices` off `main` (`6c9f42d`). Committed the downloads/voice/
+  playback slice (`821b98b`), the usage monitor (`440dd6a`), cloud read-back and its Settings rows
+  (`5dec079`), cloud speech accounting (`054ca4e`), and the native installers (`88fbc37`). Pushed
+  with the SSH URL because the HTTPS remote cannot prompt here; opened PR #13.
+- **Found / fixed.** The host had no settings for cloud read-back; the `SpeechPiece` carries only
+  the text, so the worker now remembers `AppSettings` on Configure/Start/LoadUsage and the host picks
+  the provider. rodio has no Opus feature, so ElevenLabs is asked for MP3 (not the web's
+  `opus_48000_32`) and an OpenAI-compatible server is retried with WAV on 400/415/422. Cloud calls
+  were missing from the ledger; successful Groq transcriptions and cloud syntheses now record
+  audio seconds / UTF-16 characters, key id, host and headers directly through
+  `Core::usage_ledger()`.
+- **Packaging.** `drivers/rune/packaging/`: `.deb` + `.AppImage`, `.app` + `.dmg`, `.zip` + NSIS;
+  manual `.github/workflows/rune-desktop.yml` builds all of them and uploads Actions artifacts. It
+  does not touch `release.yml` or publish — that is the plan's stop-and-ask gate.
+- **Verified.** 61 driver tests; clippy `--all-targets`; fmt; snapshot trees unchanged and `--check`
+  stable; root fmt/clippy and bridge language tests. Linux release binary and the 34 MB AppImage
+  both pass `packaging/smoke-test.sh` on a fresh XDG profile (DB after 4 s).
+- **Learned.** `dpkg-deb` is absent on this CachyOS host (the .deb branch is skipped locally), so
+  the `.deb` needs the Ubuntu CI runner; the AppImage can be built and smoked here with the pinned
+  continuous `appimagetool`. Edit-tool output occasionally injects a stray token (an extra `)`
+  or a word fragment); read the file back after each write and grep for it.
+- **Decision.** The maintainer wants both versions available side by side: the Rune driver is the
+  desktop app; the existing Svelte APK (and web fallback) stays the mobile version. R6 may retire
+  only the Svelte desktop installers, never mobile/Web.
+- **Commands.** Added `bun run ui:targets` and an `action:ui:platform` script set
+  (`dev:svelte:web|desktop|mobile`, `dev:rune:desktop`, matching `build:*`), with the old `dev`,
+  `build`, `rune:*` and `android:*` names kept as aliases. Rune web is R5 and has no command.
+- **Release.** `release.yml` gained a reusable `rune` job (the preview workflow) plus
+  `rune-publish`, so tags ship Rune desktop installers beside the Svelte-Tauri ones; mobile and web
+  are untouched.
+- **History.** Added Open/Rename/Delete to each History card. Rename is an inline field, Delete an
+  inline confirmation; both go through the bridge's session commands and reload on `history_changed`.
+  Covered by a record → rename → delete test (62 driver tests).
+- **CI.** The preview's macOS/Windows "headless" checks hung on Rune's `--snap` (no window server);
+  replaced with an ad-hoc-signature/`.dmg` check and a zip/exe/DLL check. Blacksmith turned out to
+  be organization-only (this repo is on a personal account), so the variable-driven hybrid was
+  removed. The preview now caches the Rust target plus the sherpa-onnx prebuilt folder separately
+  and repairs a partial prebuilt restore before building.
+- **Next.** Push the packaging + handoff commits. Run the "Rune desktop preview" workflow on
+  GitHub to smoke macOS/Windows installers on fresh profiles. Then ask the maintainer for the
+  release switch (R4 stopping point 4): wire the Rune matrix into `release.yml`, ship both installer
+  families for one release, and schedule retiring the Svelte desktop installers for R6. R5 follows
+  after that decision.
+
 ## 2026-12-01: R4 practice loop, slice 1
 
 - **How.** Native host for the core's host requests; Practice screen; keys in the keychain.

@@ -102,7 +102,10 @@ pub use usage_ledger::{
 pub use usage_limits::{
     groq_known_limits, groq_plan_of, groq_published_limits, ModelLimits, GROQ_PUBLISHED_MODELS,
 };
-pub use usage_monitor::{usage_snapshot, UsageInput, UsageSnapshot};
+pub use usage_monitor::{
+    usage_snapshot, AccountReading, DeepSeekAccount, DeepSeekBalance, ElevenLabsSubscription,
+    ServiceUsage, UsageInput, UsageMeter, UsageSnapshot, UsageWarning,
+};
 pub use usage_pacing::{
     Admission, CompletedUsage, PacingRequest, RefusalOutcome, RequestPacer, RequestPlan,
     WaitTicket, DEFAULT_PATIENCE_MS,

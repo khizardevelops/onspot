@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 use rune::{App, Env, Ime, Key, KeyEvent, Mods, Runtime};
 
 use super::*;
-use crate::host::fakes::{CORRECTED, FakeLlm, fake_engines};
+use crate::host::fakes::{CORRECTED, FakeLlm, fake_engines, fake_engines_missing_data};
 
 /// How long a test waits for the core thread before failing.
 const REPLY_TIMEOUT: Duration = Duration::from_secs(10);
@@ -72,6 +72,26 @@ fn choosing_a_level_is_stored_by_the_core() {
     runtime.state.settings.level = String::from("B1");
     runtime.state.send(Request::LoadSettings);
     frame_until(&mut runtime, |state| state.settings.level == "C1");
+}
+
+#[test]
+fn a_cloud_setting_text_field_is_stored_by_the_core() {
+    let mut runtime = runtime();
+    runtime
+        .state
+        .change_setting("ttsMode", serde_json::Value::from("cloud"));
+    frame_until(&mut runtime, |state| state.settings.tts_mode == "cloud");
+
+    let draft = runtime.state.edit_setting_text("ttsApiBaseUrl");
+    draft.text = String::from("http://localhost:8880/v1");
+    runtime.state.commit_setting_text("ttsApiBaseUrl");
+
+    // Forget the optimistic copy; only the core's answer can bring it back.
+    runtime.state.settings.tts_api_base_url = String::new();
+    runtime.state.send(Request::LoadSettings);
+    frame_until(&mut runtime, |state| {
+        state.settings.tts_api_base_url == "http://localhost:8880/v1"
+    });
 }
 
 #[test]
@@ -215,6 +235,20 @@ fn practice_runtime() -> Runtime<State> {
     runtime
 }
 
+/// The app over fake devices whose local language data is missing.
+fn missing_data_runtime() -> Runtime<State> {
+    let mut spec = spec();
+    spec.init = || {
+        let engines = fake_engines_missing_data(Arc::new(FakeLlm::default()), Some("gsk_test"));
+        let (client, snapshot) =
+            core_host::boot_with(&DatabaseLocation::InMemory, engines).expect("boot");
+        State::booted(client, snapshot)
+    };
+    let mut runtime = App::new(spec).headless_runtime(WINDOW_SIZE, Env::new(false, 1.0));
+    runtime.frame(0.0);
+    runtime
+}
+
 fn press_space(runtime: &mut Runtime<State>) {
     runtime.key(KeyEvent {
         key: Key::Text(String::from(" ")),
@@ -259,6 +293,18 @@ fn space_records_a_take_and_its_feedback_appears() {
         std::thread::sleep(Duration::from_millis(5));
     }
     assert!(runtime.state.notice.is_none(), "{:?}", runtime.state.notice);
+
+    // The take's own recording is stored and replays through the same player.
+    assert!(
+        runtime.find("hear-recording").is_some(),
+        "the take card offers its recording"
+    );
+    press_key(&mut runtime, "hear-recording");
+    for _ in 0..20 {
+        runtime.frame(1.0 / 60.0);
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert!(runtime.state.notice.is_none(), "{:?}", runtime.state.notice);
 }
 
 #[test]
@@ -288,4 +334,135 @@ fn choosing_the_current_value_writes_nothing() {
     // A write would have come back as a settings reply and a SettingsChanged event.
     assert_eq!(runtime.state.settings.level, level);
     assert!(runtime.state.notice.is_none());
+}
+
+#[test]
+fn missing_language_data_holds_the_record_button_until_it_is_downloaded() {
+    let mut runtime = missing_data_runtime();
+    frame_until(&mut runtime, |state| {
+        state.practice.is_some()
+            && matches!(state.language_data.status, LanguageDataStatus::Missing)
+    });
+
+    // Recording is held while the required data is missing.
+    assert!(!runtime.state.speech_data_ready());
+    press_space(&mut runtime);
+    runtime.frame(0.0);
+    assert!(!runtime.state.recording());
+
+    // The Practice screen offers the download, and the planner priced it.
+    assert!(runtime.find("download-language-data").is_some());
+    assert!(runtime.state.language_data.pending.storage > 0);
+
+    // Downloading (the fake fetcher completes at once) makes the data ready.
+    press_key(&mut runtime, "download-language-data");
+    frame_until(&mut runtime, |state| {
+        matches!(state.language_data.status, LanguageDataStatus::Ready)
+    });
+    assert!(runtime.state.speech_data_ready());
+    assert_eq!(runtime.state.language_data.progress, 100.0);
+}
+
+#[test]
+fn changing_the_read_back_voice_writes_it_and_rechecks_the_data() {
+    let mut runtime = practice_runtime();
+    frame_until(&mut runtime, |state| {
+        matches!(state.language_data.status, LanguageDataStatus::Ready)
+    });
+
+    // The on-device voices this build can speak with (Supertonic only).
+    let voices: Vec<onspot_app::language::Voice> =
+        onspot_app::language::voices_for(&runtime.state.settings.target_language)
+            .iter()
+            .filter(|voice| voice.engine == "supertonic")
+            .cloned()
+            .collect();
+    assert!(voices.len() > 1, "the language offers more than one voice");
+    let chosen = voices[1].id.clone();
+
+    // The Settings picker's `on_choose` does exactly this: write the id, then
+    // re-plan the required files (the chosen voice's assets differ).
+    runtime.update(|state, _| {
+        state.change_setting("ttsVoice", serde_json::Value::from(chosen.clone()));
+        state.check_language_data();
+    });
+    frame_until(&mut runtime, |state| {
+        state.settings.tts_voice == chosen
+            && matches!(state.language_data.status, LanguageDataStatus::Ready)
+    });
+}
+
+#[test]
+fn renaming_and_deleting_a_session_round_trips_through_the_core() {
+    let mut runtime = practice_runtime();
+    frame_until(&mut runtime, |state| {
+        state.llm_ready()
+            && state
+                .practice
+                .as_ref()
+                .is_some_and(|practice| !practice.prompt.id.is_empty())
+    });
+    press_space(&mut runtime);
+    frame_until(&mut runtime, State::recording);
+    press_space(&mut runtime);
+    frame_until(&mut runtime, |state| {
+        state.practice.as_ref().is_some_and(|practice| {
+            practice.phase == PracticePhase::Idle && practice.attempts.len() == 1
+        })
+    });
+
+    press_key(&mut runtime, Screen::History.key());
+    frame_until(
+        &mut runtime,
+        |state| matches!(&state.history, Loaded::Ready(entries) if !entries.is_empty()),
+    );
+    let (id, old_title) = {
+        let Loaded::Ready(entries) = &runtime.state.history else {
+            unreachable!("waited for history");
+        };
+        (entries[0].id.clone(), entries[0].title.clone())
+    };
+
+    runtime.update(|state, _| {
+        state.begin_rename(&id, &old_title);
+        state.edit_history_rename().text = String::from("Renamed session");
+        state.commit_rename();
+    });
+    frame_until(
+        &mut runtime,
+        |state| matches!(&state.history, Loaded::Ready(entries) if entries.iter().any(|entry| entry.title == "Renamed session")),
+    );
+
+    runtime.update(|state, _| {
+        state.begin_delete(&id);
+        state.confirm_delete();
+    });
+    frame_until(
+        &mut runtime,
+        |state| matches!(&state.history, Loaded::Ready(entries) if entries.is_empty()),
+    );
+}
+
+#[test]
+fn the_usage_monitor_prices_every_step() {
+    let mut runtime = runtime();
+    runtime.state.send(Request::LoadUsage {
+        settings: Box::new(runtime.state.settings.clone()),
+    });
+
+    frame_until(&mut runtime, |state| {
+        matches!(state.usage, Loaded::Ready(_))
+    });
+
+    let Loaded::Ready(snapshot) = &runtime.state.usage else {
+        unreachable!("waited for a snapshot");
+    };
+    let capabilities: Vec<&str> = snapshot
+        .services
+        .iter()
+        .map(|service| service.capability.as_str())
+        .collect();
+    assert!(capabilities.contains(&"Speech-to-text"));
+    assert!(capabilities.contains(&"LLM"));
+    assert!(capabilities.contains(&"Text-to-speech"));
 }

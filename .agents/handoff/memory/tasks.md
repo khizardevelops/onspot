@@ -1,17 +1,38 @@
 # Tasks
 
-## R4 practice loop on Rune (2026-12-01, branch `r4/practice-loop`)
+## R4 practice loop on Rune (2026-12-01/02, branch `r4/downloads-and-voices`)
 - [x] Host requests (capture, STT local/cloud, TTS, HTTP with keys), keychain keys, device store.
 - [x] Practice screen, Space shortcut, recording tick, read-back, explanation highlights, keys UI.
 - [x] Tests with fake devices/LLM; real take through Groq; live window clean on a DB copy.
-- [x] Commit + push + open PR #12 (`r4/practice-loop`); not merged yet: check its CI, then merge.
+- [x] PR #12 (slice 1) merged as `6c9f42d`.
 - [x] Start-up resumes the latest same-language session (else a new prompt); a language change
       starts a new session; History rows open their session in Practice.
-- [ ] Downloads UI (`language.download_*` host requests + progress), voice picker, usage monitor.
-- [ ] Session list/resume (`practice.resume_last_session`, open/rename/delete), recording playback.
-- [ ] Cloud read-back (ElevenLabs/OpenAI) and `usage.record_call` for cloud STT.
-- [ ] Release: Rune bundle matrix in `release.yml` — **stop and ask** before shipping both installer
-      families / retiring the Svelte desktop installers (orchestrator stopping point 4).
+- [x] Downloads UI (`language.plan` pricing; `language.download_stt/voice/cancel`; folded
+      `download_progress`), Practice download gate/sheet, voice picker, recording playback.
+- [x] Usage monitor (`core_host/usage.rs` account probes; Settings section + Practice notice;
+      refresh on boot/screen/settings/keys/`usage_changed`).
+- [x] Cloud read-back (ElevenLabs; OpenAI-compatible, local servers keyless; MP3/WAV for rodio)
+      and `usage.record_call` for cloud STT/TTS.
+- [x] Native installers: Linux `.deb`/`.AppImage`, macOS `.app`/`.dmg`, Windows `.zip`/NSIS,
+      plus a manual Actions preview workflow that uploads them (no publish).
+- [x] Linux installers: AppImage (34 MB) and release binary pass `packaging/smoke-test.sh` on a
+      throwaway XDG profile; 61 driver tests, clippy/fmt, snapshot trees green.
+- [x] Maintainer decision (2026-12-02): desktop (Rune) and mobile (Svelte APK/web) ship side by
+      side; R6 retires only the Svelte desktop installers, never the APK or web fallback.
+- [x] `bun run ui:targets` plus `dev:/build:<ui>:<platform>` commands for Svelte web/desktop/mobile
+      and Rune desktop; old `dev`, `build`, `rune:*` and `android:*` names still work.
+- [x] `release.yml` builds and publishes the Rune desktop installers alongside the Svelte-Tauri
+      desktop bundles; mobile and web stay as they are (maintainer chose side-by-side).
+- [x] CI stays GitHub-hosted (Blacksmith is org-only); `rune-desktop.yml` caches the Rust target
+      and the sherpa-onnx prebuilt separately, with a partial-restore repair.
+- [x] Rune preview macOS/Windows validation no longer launches the GUI headlessly (it hung); it
+      checks the signed `.app`, verifies the `.dmg`, and inspects the Windows zip/exe/DLLs.
+- [ ] Run `Rune desktop preview` on GitHub and smoke the macOS `.dmg` / Windows installer on
+      fresh profiles (needs the branch pushed; Linux covered here).
+- [x] Session rename/delete in the Rune UI (Open on each History card; titles and deletions
+      round-trip through the core).
+- [ ] Release: wire the Rune bundle matrix into `release.yml` and ship both installer families —
+      **stop and ask**; retiring the Svelte desktop installers is the following release (R6).
 
 ## R1 desktop speech ports (2026-12-01, branch `r1/desktop-speech-ports`)
 - [x] Whisper STT, Supertonic TTS, microphone capture, speaker playback behind `onspot-ports`.

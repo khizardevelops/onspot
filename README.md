@@ -386,9 +386,16 @@ cp node_modules/@diffusionstudio/piper-wasm/build/piper_phonemize.{js,wasm,data}
 # Fetch the Supertonic voice runtime (prebuilt sherpa-onnx, 14 MB, gitignored and hash-checked)
 scripts/sherpa-tts-assets.sh
 
-bun run dev          # web app at http://localhost:5173
-bun run tauri dev    # desktop app
+bun run ui:targets           # list every UI/platform run command
+
+bun run dev:svelte:web       # Svelte UI, web at http://localhost:5173
+bun run dev:svelte:desktop   # Svelte UI, desktop (Tauri)
+bun run dev:svelte:mobile    # Svelte UI, Android (device or emulator)
+bun run dev:rune:desktop     # Rune UI (Rust), desktop (preview)
 ```
+
+`bun run dev` and `bun run build` still mean the Svelte web app. The Rune web driver is R5 and
+has no run command yet; mobile is Svelte only.
 
 Then, in the app:
 
@@ -400,9 +407,11 @@ Then, in the app:
 #### Build
 
 ```sh
-bun run build        # static web build in build/
-bun run tauri build  # desktop installer
-bun run check        # type-check
+bun run build:svelte:web      # static web build in build/
+bun run build:svelte:desktop  # Svelte desktop installer (Tauri)
+bun run build:svelte:mobile   # signed arm64 Android APK
+bun run build:rune:desktop    # Rune desktop release binary
+bun run check                 # type-check
 ```
 
 **Android** (Tauri v2). Needs the Android SDK and NDK, a JDK 17 or 21, and Rust from rustup with
@@ -411,8 +420,8 @@ point it at your toolchain, then:
 
 ```sh
 bun run android:emulator-apk   # debug APK for an x86_64 emulator
-bun run android:build          # optimised, signed release APK for arm64 phones
-bun run android:dev            # live reload on a connected device
+bun run build:svelte:mobile    # optimised, signed release APK for arm64 phones
+bun run dev:svelte:mobile      # live reload on a connected device
 ```
 
 Release signing reads `src-tauri/gen/android/keystore.properties` (gitignored).

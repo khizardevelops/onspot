@@ -9,8 +9,8 @@ use rune::{El, col, el, row, text};
 use rune_kit::{Button, ButtonVariant};
 
 use super::parts::{body, caption, page, red_pen, section, sheet};
-use super::{failure, format};
-use crate::app::{Screen, State};
+use super::{failure, format, usage};
+use crate::app::{LanguageDataStatus, Screen, State};
 use crate::theme::{Theme, radius, space};
 
 /// The level meter's width, in points.
@@ -33,6 +33,12 @@ pub fn view(state: &State, theme: &Theme) -> El {
     let mut body_parts = vec![prompt(theme, practice)];
     if !state.llm_ready() {
         body_parts.push(needs_key(theme));
+    }
+    if let Some(notice) = usage::practice_notice(state, theme) {
+        body_parts.push(notice);
+    }
+    if let Some(data) = language_data(state, theme) {
+        body_parts.push(data);
     }
     body_parts.push(recorder(state, theme, practice));
     if let Some(error) = &practice.error {
@@ -87,6 +93,96 @@ fn prompt(theme: &Theme, practice: &PracticeSnapshot) -> El {
             )
         }))
 }
+
+/// What Practice says while the model files this setup needs are missing or
+/// downloading; `None` when everything needed is on the device.
+fn language_data(state: &State, theme: &Theme) -> Option<El> {
+    let data = &state.language_data;
+    let words = match data.status {
+        LanguageDataStatus::Checking => "Checking the speech data on this device…",
+        LanguageDataStatus::Missing => {
+            "This setup runs on the device, but its speech data is not here yet. Download it in Settings or below."
+        }
+        LanguageDataStatus::Downloading => {
+            let cancel = Button::new("Cancel")
+                .variant(ButtonVariant::Ghost)
+                .on_press(|state: &mut State| state.cancel_language_download())
+                .build(&theme.kit)
+                .key("cancel-language-data");
+            return Some(
+                sheet(theme, "language-data")
+                    .py(space::SHEET_PADDING)
+                    .gap(8.0)
+                    .child(body(theme, "why", &data.label))
+                    .child(progress(theme, data.progress))
+                    .child(
+                        row()
+                            .key("actions")
+                            .gap(8.0)
+                            .center_y()
+                            .child(caption(theme, "percent", &format!("{:.0}%", data.progress)))
+                            .child(cancel),
+                    ),
+            );
+        }
+        LanguageDataStatus::Cancelled => {
+            "The download was cancelled. Download it before you record."
+        }
+        LanguageDataStatus::Failed => {
+            "The speech data could not be downloaded. Try again in Settings."
+        }
+        LanguageDataStatus::Ready => return None,
+    };
+
+    let mut actions = row().key("actions").gap(8.0).center_y();
+    if matches!(
+        data.status,
+        LanguageDataStatus::Missing | LanguageDataStatus::Cancelled | LanguageDataStatus::Failed
+    ) && (data.required.stt || data.required.voice)
+    {
+        actions = actions.child(
+            Button::new("Download")
+                .on_press(|state: &mut State| state.download_language_data())
+                .build(&theme.kit)
+                .key("download-language-data"),
+        );
+    }
+    actions = actions.child(
+        Button::new("Open Settings")
+            .variant(ButtonVariant::Ghost)
+            .on_press(|state: &mut State| state.show(Screen::Settings))
+            .build(&theme.kit)
+            .key("open-settings"),
+    );
+
+    Some(
+        sheet(theme, "language-data")
+            .py(space::SHEET_PADDING)
+            .gap(8.0)
+            .fill(theme.desk.warn_soft)
+            .child(body(theme, "why", words))
+            .child(actions),
+    )
+}
+
+/// A 0–100 bar of the core's combined download figure.
+fn progress(theme: &Theme, percent: f32) -> El {
+    let filled = percent.clamp(0.0, 100.0);
+    el().key("bar")
+        .w(PROGRESS_WIDTH)
+        .h(6.0)
+        .radius(radius::TAG)
+        .fill(theme.desk.well)
+        .child(
+            el().key("fill")
+                .w(PROGRESS_WIDTH * filled / 100.0)
+                .h_full()
+                .radius(radius::TAG)
+                .fill(theme.desk.brand),
+        )
+}
+
+const PROGRESS_WIDTH: f32 = 240.0;
 
 fn needs_key(theme: &Theme) -> El {
     let open_settings = Button::new("Add a key in Settings")
@@ -154,7 +250,7 @@ fn recorder(state: &State, theme: &Theme, practice: &PracticeSnapshot) -> El {
                 .child(caption(theme, "status", &status))
         }
         PracticePhase::Idle | PracticePhase::Error => {
-            let ready = state.llm_ready();
+            let ready = state.llm_ready() && state.speech_data_ready();
             let mut record = Button::new("Record");
             if ready {
                 record = record.on_press(|state: &mut State| {
@@ -255,9 +351,20 @@ fn take_card(theme: &Theme, index: usize, take: &AttemptView) -> El {
             .on_press(move |state: &mut State| state.speak_track(&attempt_id, "corrected"))
             .build(&theme.kit)
             .key("hear-corrected");
+        let mut actions = row().key("actions").gap(8.0).child(hear);
+        if attempt.audio_key.is_some() {
+            let replay_id = attempt.id.clone();
+            actions = actions.child(
+                Button::new("Hear your take")
+                    .variant(ButtonVariant::Ghost)
+                    .on_press(move |state: &mut State| state.play_recording(&replay_id))
+                    .build(&theme.kit)
+                    .key("hear-recording"),
+            );
+        }
         card = card
             .child(labelled(theme, "corrected", "Better", corrected))
-            .child(row().key("actions").child(hear));
+            .child(actions);
     }
     if let Some(explanation) = attempt
         .explanation

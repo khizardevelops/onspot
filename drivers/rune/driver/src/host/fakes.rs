@@ -17,6 +17,7 @@ use serde_json::json;
 
 use super::HostEngines;
 use super::keys::{KeySlot, KeyStore};
+use crate::speech::language_data::{Fetcher, LanguageCache};
 use crate::speech::pcm::{WAV_MIME, WHISPER_RATE};
 
 /// What the fake recognizer hears.
@@ -87,7 +88,7 @@ impl onspot_ports::AudioPlayback for FakeSpeakers {
     fn stop(&self) {}
 }
 
-struct FakeVoice;
+pub(crate) struct FakeVoice;
 
 #[async_trait]
 impl TtsEngine for FakeVoice {
@@ -136,6 +137,51 @@ impl HttpClient for FakeLlm {
     }
 }
 
+/// A device whose language data is always installed (nothing to download).
+struct FakeCache;
+
+impl LanguageCache for FakeCache {
+    fn installed(
+        &self,
+        _language_id: &str,
+        _need_stt: bool,
+        _need_voice: bool,
+        _voice_id: Option<&str>,
+    ) -> (bool, bool, Vec<String>) {
+        (true, true, Vec::new())
+    }
+}
+
+/// A device whose language data is missing, so the planner prices a download.
+struct MissingCache;
+
+impl LanguageCache for MissingCache {
+    fn installed(
+        &self,
+        _language_id: &str,
+        _need_stt: bool,
+        _need_voice: bool,
+        _voice_id: Option<&str>,
+    ) -> (bool, bool, Vec<String>) {
+        (false, false, Vec::new())
+    }
+}
+
+/// Completes a fetch at once without the network or the models folder.
+struct InstantFetch;
+
+impl Fetcher for InstantFetch {
+    fn fetch(
+        &self,
+        download: &crate::speech::files::ModelDownload,
+        _token: &CancelToken,
+        progress: &mut dyn FnMut(u64, u64),
+    ) -> Result<(), CoreError> {
+        progress(download.bytes, download.bytes);
+        Ok(())
+    }
+}
+
 pub fn fake_engines(llm: Arc<FakeLlm>, key: Option<&str>) -> HostEngines {
     let keys = KeyStore::memory();
     if let Some(key) = key {
@@ -148,5 +194,14 @@ pub fn fake_engines(llm: Arc<FakeLlm>, key: Option<&str>) -> HostEngines {
         playback: Arc::new(FakeSpeakers),
         http: llm,
         keys,
+        cache: Arc::new(FakeCache),
+        fetcher: Arc::new(InstantFetch),
     }
+}
+
+/// Engines whose language data is missing; a download then "succeeds" at once.
+pub fn fake_engines_missing_data(llm: Arc<FakeLlm>, key: Option<&str>) -> HostEngines {
+    let mut engines = fake_engines(llm, key);
+    engines.cache = Arc::new(MissingCache);
+    engines
 }

@@ -41,7 +41,7 @@ pub struct LanguageChoice {
 }
 
 /// Which steps of the loop can run on this device for a language.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct OnDevice {
     pub speech_to_text: bool,
     pub read_back: bool,

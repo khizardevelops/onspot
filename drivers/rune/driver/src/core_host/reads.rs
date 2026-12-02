@@ -8,7 +8,7 @@
 //! takes just the fields a screen shows.
 
 use onspot_app::{
-    AppSettings, Catalog, InsightsData, OfflineReadiness, PracticeSnapshot, Readiness,
+    AppSettings, Catalog, InsightsData, LanguagePlan, OfflineReadiness, PracticeSnapshot, Readiness,
 };
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
@@ -86,6 +86,36 @@ pub(super) fn offline_badge(response: Value) -> Result<OfflineBadge, CoreError> 
         (Readiness::Ready, Readiness::Blocked { .. }) => OfflineBadge::MissingReadBack,
     };
     Ok(badge)
+}
+
+/// `language.plan` → the planner's missing bytes and readiness.
+pub(super) fn language_plan(response: Value) -> Result<LanguagePlan, CoreError> {
+    decode(response)
+}
+
+/// `audio.get` → the stored clip's MIME and bytes, or `None` when absent.
+pub(super) fn audio_clip(response: Value) -> Result<Option<(String, Vec<u8>)>, CoreError> {
+    #[derive(Deserialize)]
+    struct Wire {
+        asset: Option<Asset>,
+    }
+    #[derive(Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Asset {
+        mime: String,
+        data_base64: String,
+    }
+
+    let wire: Wire = decode(response)?;
+    let Some(asset) = wire.asset else {
+        return Ok(None);
+    };
+    let bytes = base64::Engine::decode(
+        &base64::engine::general_purpose::STANDARD,
+        asset.data_base64,
+    )
+    .map_err(|error| CoreError::new("driver.audio_decode", error.to_string()))?;
+    Ok(Some((asset.mime, bytes)))
 }
 
 #[derive(Deserialize)]

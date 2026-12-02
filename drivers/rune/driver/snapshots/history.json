@@ -223,7 +223,7 @@
                           228.0,
                           28.0,
                           704.0,
-                          443.5
+                          533.5
                         ],
                         "children": [
                           {
@@ -313,20 +313,18 @@
                               228.0,
                               152.0,
                               704.0,
-                              319.5
+                              409.5
                             ],
                             "children": [
                               {
                                 "actions": [
-                                  "click",
-                                  "focus",
                                   "scroll-into-view"
                                 ],
                                 "bounds": [
                                   228.0,
                                   152.0,
                                   704.0,
-                                  120.0
+                                  150.0
                                 ],
                                 "children": [
                                   {
@@ -334,14 +332,62 @@
                                       "scroll-into-view"
                                     ],
                                     "bounds": [
-                                      879.2,
-                                      172.5,
-                                      28.8,
-                                      12.0
+                                      244.0,
+                                      168.0,
+                                      672.0,
+                                      21.0
                                     ],
-                                    "key": "words",
-                                    "name": "Exam",
-                                    "role": "label"
+                                    "children": [
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          244.0,
+                                          168.0,
+                                          617.2,
+                                          21.0
+                                        ],
+                                        "key": "title",
+                                        "name": "Un week-end à la montagne",
+                                        "role": "label"
+                                      },
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          871.2,
+                                          170.5,
+                                          44.8,
+                                          16.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              879.2,
+                                              172.5,
+                                              28.8,
+                                              12.0
+                                            ],
+                                            "key": "words",
+                                            "name": "Exam",
+                                            "role": "label"
+                                          }
+                                        ],
+                                        "key": "mode",
+                                        "name": "Exam",
+                                        "role": "status",
+                                        "states": [
+                                          "live-polite"
+                                        ]
+                                      }
+                                    ],
+                                    "key": "heading",
+                                    "role": "group"
                                   },
                                   {
                                     "actions": [
@@ -370,38 +416,6 @@
                                     "key": "preview",
                                     "name": "Le week-end dernier, je suis allé à la montagne avec mes amis. Nous avons marché pendant des heures et le paysage était magnifique, même…",
                                     "role": "label"
-                                  }
-                                ],
-                                "key": "session-s3",
-                                "name": "Open Un week-end à la montagne",
-                                "role": "button"
-                              },
-                              {
-                                "actions": [
-                                  "click",
-                                  "focus",
-                                  "scroll-into-view"
-                                ],
-                                "bounds": [
-                                  228.0,
-                                  284.0,
-                                  704.0,
-                                  100.5
-                                ],
-                                "children": [
-                                  {
-                                    "actions": [
-                                      "scroll-into-view"
-                                    ],
-                                    "bounds": [
-                                      872.1,
-                                      304.5,
-                                      35.9,
-                                      12.0
-                                    ],
-                                    "key": "words",
-                                    "name": "Casual",
-                                    "role": "label"
                                   },
                                   {
                                     "actions": [
@@ -409,7 +423,147 @@
                                     ],
                                     "bounds": [
                                       244.0,
-                                      327.0,
+                                      262.0,
+                                      672.0,
+                                      24.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "actions": [
+                                          "click",
+                                          "focus",
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          244.0,
+                                          262.0,
+                                          57.5,
+                                          24.0
+                                        ],
+                                        "key": "open-s3",
+                                        "name": "Open",
+                                        "role": "button"
+                                      },
+                                      {
+                                        "actions": [
+                                          "click",
+                                          "focus",
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          309.5,
+                                          262.0,
+                                          74.3,
+                                          24.0
+                                        ],
+                                        "key": "rename-s3",
+                                        "name": "Rename",
+                                        "role": "button"
+                                      },
+                                      {
+                                        "actions": [
+                                          "click",
+                                          "focus",
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          391.8,
+                                          262.0,
+                                          63.9,
+                                          24.0
+                                        ],
+                                        "key": "delete-s3",
+                                        "name": "Delete",
+                                        "role": "button"
+                                      }
+                                    ],
+                                    "key": "actions",
+                                    "role": "group"
+                                  }
+                                ],
+                                "key": "session-s3",
+                                "role": "group"
+                              },
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  228.0,
+                                  314.0,
+                                  704.0,
+                                  130.5
+                                ],
+                                "children": [
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      244.0,
+                                      330.0,
+                                      672.0,
+                                      21.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          244.0,
+                                          330.0,
+                                          610.1,
+                                          21.0
+                                        ],
+                                        "key": "title",
+                                        "name": "Mon plat préféré",
+                                        "role": "label"
+                                      },
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          864.1,
+                                          332.5,
+                                          51.9,
+                                          16.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              872.1,
+                                              334.5,
+                                              35.9,
+                                              12.0
+                                            ],
+                                            "key": "words",
+                                            "name": "Casual",
+                                            "role": "label"
+                                          }
+                                        ],
+                                        "key": "mode",
+                                        "name": "Casual",
+                                        "role": "status",
+                                        "states": [
+                                          "live-polite"
+                                        ]
+                                      }
+                                    ],
+                                    "key": "heading",
+                                    "role": "group"
+                                  },
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      244.0,
+                                      357.0,
                                       672.0,
                                       16.0
                                     ],
@@ -423,44 +577,12 @@
                                     ],
                                     "bounds": [
                                       244.0,
-                                      349.0,
+                                      379.0,
                                       672.0,
                                       19.5
                                     ],
                                     "key": "preview",
                                     "name": "Mon plat préféré, c'est la ratatouille de ma grand-mère.",
-                                    "role": "label"
-                                  }
-                                ],
-                                "key": "session-s2",
-                                "name": "Open Mon plat préféré",
-                                "role": "button"
-                              },
-                              {
-                                "actions": [
-                                  "click",
-                                  "focus",
-                                  "scroll-into-view"
-                                ],
-                                "bounds": [
-                                  228.0,
-                                  396.5,
-                                  704.0,
-                                  75.0
-                                ],
-                                "children": [
-                                  {
-                                    "actions": [
-                                      "scroll-into-view"
-                                    ],
-                                    "bounds": [
-                                      857.1,
-                                      417.0,
-                                      50.9,
-                                      12.0
-                                    ],
-                                    "key": "words",
-                                    "name": "Free Flow",
                                     "role": "label"
                                   },
                                   {
@@ -469,18 +591,220 @@
                                     ],
                                     "bounds": [
                                       244.0,
-                                      439.5,
+                                      404.5,
+                                      672.0,
+                                      24.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "actions": [
+                                          "click",
+                                          "focus",
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          244.0,
+                                          404.5,
+                                          57.5,
+                                          24.0
+                                        ],
+                                        "key": "open-s2",
+                                        "name": "Open",
+                                        "role": "button"
+                                      },
+                                      {
+                                        "actions": [
+                                          "click",
+                                          "focus",
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          309.5,
+                                          404.5,
+                                          74.3,
+                                          24.0
+                                        ],
+                                        "key": "rename-s2",
+                                        "name": "Rename",
+                                        "role": "button"
+                                      },
+                                      {
+                                        "actions": [
+                                          "click",
+                                          "focus",
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          391.8,
+                                          404.5,
+                                          63.9,
+                                          24.0
+                                        ],
+                                        "key": "delete-s2",
+                                        "name": "Delete",
+                                        "role": "button"
+                                      }
+                                    ],
+                                    "key": "actions",
+                                    "role": "group"
+                                  }
+                                ],
+                                "key": "session-s2",
+                                "role": "group"
+                              },
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  228.0,
+                                  456.5,
+                                  704.0,
+                                  105.0
+                                ],
+                                "children": [
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      244.0,
+                                      472.5,
+                                      672.0,
+                                      21.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          244.0,
+                                          472.5,
+                                          595.1,
+                                          21.0
+                                        ],
+                                        "key": "title",
+                                        "name": "Free talk",
+                                        "role": "label"
+                                      },
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          849.1,
+                                          475.0,
+                                          66.9,
+                                          16.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              857.1,
+                                              477.0,
+                                              50.9,
+                                              12.0
+                                            ],
+                                            "key": "words",
+                                            "name": "Free Flow",
+                                            "role": "label"
+                                          }
+                                        ],
+                                        "key": "mode",
+                                        "name": "Free Flow",
+                                        "role": "status",
+                                        "states": [
+                                          "live-polite"
+                                        ]
+                                      }
+                                    ],
+                                    "key": "heading",
+                                    "role": "group"
+                                  },
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      244.0,
+                                      499.5,
                                       672.0,
                                       16.0
                                     ],
                                     "key": "facts",
                                     "name": "25 Nov 2026 · 2 takes · 2 min",
                                     "role": "label"
+                                  },
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      244.0,
+                                      521.5,
+                                      672.0,
+                                      24.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "actions": [
+                                          "click",
+                                          "focus",
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          244.0,
+                                          521.5,
+                                          57.5,
+                                          24.0
+                                        ],
+                                        "key": "open-s1",
+                                        "name": "Open",
+                                        "role": "button"
+                                      },
+                                      {
+                                        "actions": [
+                                          "click",
+                                          "focus",
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          309.5,
+                                          521.5,
+                                          74.3,
+                                          24.0
+                                        ],
+                                        "key": "rename-s1",
+                                        "name": "Rename",
+                                        "role": "button"
+                                      },
+                                      {
+                                        "actions": [
+                                          "click",
+                                          "focus",
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          391.8,
+                                          521.5,
+                                          63.9,
+                                          24.0
+                                        ],
+                                        "key": "delete-s1",
+                                        "name": "Delete",
+                                        "role": "button"
+                                      }
+                                    ],
+                                    "key": "actions",
+                                    "role": "group"
                                   }
                                 ],
                                 "key": "session-s1",
-                                "name": "Open Free talk",
-                                "role": "button"
+                                "role": "group"
                               }
                             ],
                             "key": "sessions",
@@ -1056,7 +1380,7 @@
         228.0,
         28.0,
         704.0,
-        443.5
+        533.5
       ],
       "role": "group",
       "scale": 1.0
@@ -1311,7 +1635,7 @@
         228.0,
         152.0,
         704.0,
-        319.5
+        409.5
       ],
       "role": "group",
       "scale": 1.0
@@ -1322,11 +1646,10 @@
       "borderColor": "#7864462b",
       "fill": "#fffcf7ff",
       "focusVisible": false,
-      "focusable": true,
+      "focusable": false,
       "focused": false,
       "inert": false,
       "key": "session-s3",
-      "label": "Open Un week-end à la montagne",
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
@@ -1336,9 +1659,9 @@
         228.0,
         152.0,
         704.0,
-        120.0
+        150.0
       ],
-      "role": "button",
+      "role": "group",
       "scale": 1.0,
       "shadows": [
         {
@@ -1548,14 +1871,233 @@
     {
       "backdropBlur": 0.0,
       "blur": 0.0,
-      "borderColor": "#7864462b",
-      "fill": "#fffcf7ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "actions",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/history/column/sessions/session-s3/actions",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        262.0,
+        672.0,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#e8e3d9ff",
       "focusVisible": false,
       "focusable": true,
       "focused": false,
       "inert": false,
+      "key": "open-s3",
+      "label": "Open",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/history/column/sessions/session-s3/actions/open-s3",
+      "radius": 6.0,
+      "rect": [
+        244.0,
+        262.0,
+        57.47,
+        24.0
+      ],
+      "role": "button",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 3.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -1.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#221f1a1a",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#221f1a1a",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/history/column/sessions/session-s3/actions/open-s3/label",
+      "radius": 0.0,
+      "rect": [
+        256.0,
+        264.0,
+        33.47,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Open",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "rename-s3",
+      "label": "Rename",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/history/column/sessions/session-s3/actions/rename-s3",
+      "radius": 6.0,
+      "rect": [
+        309.47,
+        262.0,
+        74.28,
+        24.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/history/column/sessions/session-s3/actions/rename-s3/label",
+      "radius": 0.0,
+      "rect": [
+        321.47,
+        264.0,
+        50.28,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Rename",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "delete-s3",
+      "label": "Delete",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/history/column/sessions/session-s3/actions/delete-s3",
+      "radius": 6.0,
+      "rect": [
+        391.75,
+        262.0,
+        63.88,
+        24.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/history/column/sessions/session-s3/actions/delete-s3/label",
+      "radius": 0.0,
+      "rect": [
+        403.75,
+        264.0,
+        39.88,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Delete",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#7864462b",
+      "fill": "#fffcf7ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
       "key": "session-s2",
-      "label": "Open Mon plat préféré",
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
@@ -1563,11 +2105,11 @@
       "radius": 8.0,
       "rect": [
         228.0,
-        284.0,
+        314.0,
         704.0,
-        100.5
+        130.5
       ],
-      "role": "button",
+      "role": "group",
       "scale": 1.0,
       "shadows": [
         {
@@ -1612,7 +2154,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        300.0,
+        330.0,
         672.0,
         21.0
       ],
@@ -1636,7 +2178,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        300.0,
+        330.0,
         610.13,
         21.0
       ],
@@ -1668,7 +2210,7 @@
       "radius": 4.0,
       "rect": [
         864.13,
-        302.5,
+        332.5,
         51.88,
         16.0
       ],
@@ -1692,7 +2234,7 @@
       "radius": 0.0,
       "rect": [
         872.13,
-        304.5,
+        334.5,
         35.88,
         12.0
       ],
@@ -1725,7 +2267,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        327.0,
+        357.0,
         672.0,
         16.0
       ],
@@ -1758,7 +2300,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        349.0,
+        379.0,
         672.0,
         19.5
       ],
@@ -1777,14 +2319,233 @@
     {
       "backdropBlur": 0.0,
       "blur": 0.0,
-      "borderColor": "#7864462b",
-      "fill": "#fffcf7ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "actions",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/history/column/sessions/session-s2/actions",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        404.5,
+        672.0,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#e8e3d9ff",
       "focusVisible": false,
       "focusable": true,
       "focused": false,
       "inert": false,
+      "key": "open-s2",
+      "label": "Open",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/history/column/sessions/session-s2/actions/open-s2",
+      "radius": 6.0,
+      "rect": [
+        244.0,
+        404.5,
+        57.47,
+        24.0
+      ],
+      "role": "button",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 3.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -1.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#221f1a1a",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#221f1a1a",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/history/column/sessions/session-s2/actions/open-s2/label",
+      "radius": 0.0,
+      "rect": [
+        256.0,
+        406.5,
+        33.47,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Open",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "rename-s2",
+      "label": "Rename",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/history/column/sessions/session-s2/actions/rename-s2",
+      "radius": 6.0,
+      "rect": [
+        309.47,
+        404.5,
+        74.28,
+        24.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/history/column/sessions/session-s2/actions/rename-s2/label",
+      "radius": 0.0,
+      "rect": [
+        321.47,
+        406.5,
+        50.28,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Rename",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "delete-s2",
+      "label": "Delete",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/history/column/sessions/session-s2/actions/delete-s2",
+      "radius": 6.0,
+      "rect": [
+        391.75,
+        404.5,
+        63.88,
+        24.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/history/column/sessions/session-s2/actions/delete-s2/label",
+      "radius": 0.0,
+      "rect": [
+        403.75,
+        406.5,
+        39.88,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Delete",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#7864462b",
+      "fill": "#fffcf7ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
       "key": "session-s1",
-      "label": "Open Free talk",
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
@@ -1792,11 +2553,11 @@
       "radius": 8.0,
       "rect": [
         228.0,
-        396.5,
+        456.5,
         704.0,
-        75.0
+        105.0
       ],
-      "role": "button",
+      "role": "group",
       "scale": 1.0,
       "shadows": [
         {
@@ -1841,7 +2602,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        412.5,
+        472.5,
         672.0,
         21.0
       ],
@@ -1865,7 +2626,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        412.5,
+        472.5,
         595.06,
         21.0
       ],
@@ -1897,7 +2658,7 @@
       "radius": 4.0,
       "rect": [
         849.06,
-        415.0,
+        475.0,
         66.94,
         16.0
       ],
@@ -1921,7 +2682,7 @@
       "radius": 0.0,
       "rect": [
         857.06,
-        417.0,
+        477.0,
         50.94,
         12.0
       ],
@@ -1954,7 +2715,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        439.5,
+        499.5,
         672.0,
         16.0
       ],
@@ -1968,6 +2729,226 @@
         "size": 11.0,
         "tracking": 0.0,
         "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "actions",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/history/column/sessions/session-s1/actions",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        521.5,
+        672.0,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#e8e3d9ff",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "open-s1",
+      "label": "Open",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/history/column/sessions/session-s1/actions/open-s1",
+      "radius": 6.0,
+      "rect": [
+        244.0,
+        521.5,
+        57.47,
+        24.0
+      ],
+      "role": "button",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 3.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -1.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#221f1a1a",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#221f1a1a",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/history/column/sessions/session-s1/actions/open-s1/label",
+      "radius": 0.0,
+      "rect": [
+        256.0,
+        523.5,
+        33.47,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Open",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "rename-s1",
+      "label": "Rename",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/history/column/sessions/session-s1/actions/rename-s1",
+      "radius": 6.0,
+      "rect": [
+        309.47,
+        521.5,
+        74.28,
+        24.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/history/column/sessions/session-s1/actions/rename-s1/label",
+      "radius": 0.0,
+      "rect": [
+        321.47,
+        523.5,
+        50.28,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Rename",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "delete-s1",
+      "label": "Delete",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/history/column/sessions/session-s1/actions/delete-s1",
+      "radius": 6.0,
+      "rect": [
+        391.75,
+        521.5,
+        63.88,
+        24.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/history/column/sessions/session-s1/actions/delete-s1/label",
+      "radius": 0.0,
+      "rect": [
+        403.75,
+        523.5,
+        39.88,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Delete",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
       }
     }
   ],

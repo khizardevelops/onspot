@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=onspot
+GenericName=Language practice
+Comment=Practise speaking a language and hear your sentences corrected
+Exec=onspot-rune
+Icon=app.onspot.desktop
+Terminal=false
+Categories=Education;Languages;
+Keywords=language;practice;speaking;pronunciation;
+StartupWMClass=onspot-rune

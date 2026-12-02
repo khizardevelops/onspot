@@ -15,6 +15,7 @@
 mod database;
 pub mod practice;
 mod reads;
+mod usage;
 mod worker;
 
 use std::sync::Arc;
@@ -32,7 +33,7 @@ use serde_json::Value;
 
 pub use database::{DATABASE_ENV, DatabaseLocation, desktop_database_path};
 pub use reads::{HistoryEntry, OfflineBadge};
-pub use worker::{CoreClient, KEY_SLOTS, Reply, Request};
+pub use worker::{CoreClient, KEY_SLOTS, LanguageDownloadOutcome, Reply, Request};
 
 use crate::host::device::{FileDeviceStore, MemoryDeviceStore, device_file_path};
 use crate::host::http::NativeHttp;
@@ -116,7 +117,7 @@ pub fn boot_with(
     let settings = worker::command(&core, SETTINGS_LOAD, Value::Null).and_then(reads::settings)?;
     let catalog = worker::command(&core, LANGUAGE_CATALOG, Value::Null).and_then(reads::catalog)?;
 
-    let host = Host::new(core.clone(), engines);
+    let host = Host::new(core.clone(), engines, settings.clone());
     let client = CoreClient::spawn(core, host)?;
     Ok((client, Snapshot { settings, catalog }))
 }
@@ -136,6 +137,8 @@ fn native_engines(location: &DatabaseLocation) -> Result<HostEngines, CoreError>
         playback: Arc::new(SpeakerPlayback::new()?),
         http: Arc::new(NativeHttp),
         keys,
+        cache: Arc::new(crate::speech::language_data::Disk),
+        fetcher: Arc::new(crate::speech::language_data::Network),
     })
 }
 

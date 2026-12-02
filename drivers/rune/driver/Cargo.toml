@@ -31,6 +31,8 @@ onspot-adapter-llm-openai = { path = "../../../crates/adapters/llm-openai" }
 # The per-OS config folder the Tauri app keeps `onspot.db` in.
 dirs = "7"
 futures = "0.3"
+# Decodes a take's stored recording (`audio.get`) for replay.
+base64 = "0.22"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 async-trait = "0.1"

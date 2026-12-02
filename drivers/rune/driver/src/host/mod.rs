@@ -16,23 +16,27 @@ pub mod fakes;
 pub mod http;
 pub mod keys;
 mod transcribe;
+mod tts;
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, mpsc};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use futures::executor::block_on;
+use onspot_app::{AppSettings, CallReport};
+use onspot_bridge::language::LANGUAGE_DOWNLOAD_PROGRESS;
 use onspot_bridge::practice::{CORE_HOST_REPLY, PRACTICE_AUDIO_LEVEL, PRACTICE_STT_PROGRESS};
 use onspot_bridge::{Core, dispatch};
 use onspot_ports::{
-    AudioCapture, AudioFrame, AudioLevelSink, AudioPlayback, CancelToken, CaptureOptions,
-    CoreError, HttpClient, HttpRequest, ModelProgress, PlaybackRequest, SpeechPiece, SpeechTrack,
-    SttEngine, SttOptions, SttProgressSink, TtsEngine,
+    AudioCapture, AudioClip, AudioFrame, AudioLevelSink, AudioPlayback, CancelToken,
+    CaptureOptions, CoreError, HttpClient, HttpRequest, ModelProgress, PlaybackRequest,
+    SpeechPiece, SpeechTrack, SttEngine, SttOptions, SttProgressSink, TtsEngine,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
 
 use self::keys::KeyStore;
+use crate::speech::language_data;
 
 /// Levels go to the core at most this often (the meter needs no more).
 const LEVEL_INTERVAL: Duration = Duration::from_millis(50);
@@ -46,14 +50,24 @@ pub struct HostEngines {
     /// Sends the core's HTTP once the host has added the key.
     pub http: Arc<dyn HttpClient>,
     pub keys: KeyStore,
+    /// Which required model files are on this device (a seam for tests).
+    pub cache: Arc<dyn language_data::LanguageCache>,
+    /// Fetches a model file's bytes (the network in the app, instant in tests).
+    pub fetcher: Arc<dyn language_data::Fetcher>,
 }
 
 /// Answers the core's host requests.
 pub struct Host {
     core: Arc<Core>,
     engines: HostEngines,
+    /// The latest settings the core was configured with, so a cloud read-back
+    /// can choose its provider, model and voice (the core's `SpeechPiece`
+    /// carries only the text and the local voice).
+    settings: Mutex<AppSettings>,
     /// The last take, which `stt.transcribe` reads (the core sends only options).
     last_frame: Mutex<Option<AudioFrame>>,
+    /// The language download in flight; `language.cancel` marks it cancelled.
+    stop_download: Mutex<Option<CancelToken>>,
     /// Live reports (levels, recognizer progress) for the core, sent from a
     /// thread of their own: a sink may be called inside an engine's own
     /// `block_on`, and executors must not nest.
@@ -64,7 +78,7 @@ pub struct Host {
 type Report = (&'static str, Value);
 
 impl Host {
-    pub fn new(core: Arc<Core>, engines: HostEngines) -> Arc<Self> {
+    pub fn new(core: Arc<Core>, engines: HostEngines, settings: AppSettings) -> Arc<Self> {
         let (reports, queue) = mpsc::channel::<Report>();
         let reporter_core = core.clone();
         let spawned = std::thread::Builder::new()
@@ -80,9 +94,68 @@ impl Host {
         Arc::new(Self {
             core,
             engines,
+            settings: Mutex::new(settings),
             last_frame: Mutex::new(None),
+            stop_download: Mutex::new(None),
             reports: Mutex::new(reports),
         })
+    }
+
+    /// Keeps the settings a cloud read-back needs; the core sends them
+    /// whenever it configures the practice loop.
+    pub fn remember_settings(&self, settings: &AppSettings) {
+        *self.settings.lock().unwrap_or_else(PoisonError::into_inner) = settings.clone();
+    }
+
+    fn current_settings(&self) -> AppSettings {
+        self.settings
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    /// Records a cloud call a driver-side engine made in the core's usage
+    /// ledger (`usage.record_call`'s work, without a bridge round trip).
+    pub(super) fn record_cloud(&self, report: CallReport) {
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|elapsed| elapsed.as_millis() as u64)
+            .unwrap_or_default();
+        block_on(self.core.usage_ledger().record_call(&report, now));
+    }
+
+    /// Reports one language download part's progress to the core (blocking:
+    /// a download runs on its own host thread, not inside an executor).
+    fn language_report(&self) -> impl Fn(&ModelProgress) + '_ {
+        move |progress| {
+            let payload = serde_json::json!({ "progress": progress });
+            if let Err(error) = block_on(dispatch(&self.core, LANGUAGE_DOWNLOAD_PROGRESS, payload))
+            {
+                eprintln!("[onspot-rune] language download progress was refused: {error}");
+            }
+        }
+    }
+
+    /// A fresh cancellation token for one language download, kept so
+    /// `language.cancel` can stop it.
+    fn begin_engine(&self) -> CancelToken {
+        let token = CancelToken::new();
+        *self
+            .stop_download
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = Some(token.clone());
+        token
+    }
+
+    /// Stops the language download in flight.
+    fn cancel_engine(&self) {
+        let running = self
+            .stop_download
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        if let Some(token) = running.as_ref() {
+            token.cancel();
+        }
     }
 
     /// A sender of live reports for an engine's sink.
@@ -98,6 +171,16 @@ impl Host {
         &self.engines.keys
     }
 
+    /// The network, for the usage monitor's account probes.
+    pub fn http(&self) -> &Arc<dyn HttpClient> {
+        &self.engines.http
+    }
+
+    /// Which required model files are on this device.
+    pub fn language_cache(&self) -> &dyn language_data::LanguageCache {
+        self.engines.cache.as_ref()
+    }
+
     /// Reads `piece` aloud: synthesizes it, then starts it on the speakers
     /// (a newer clip stops the one playing). Returns once playback starts.
     pub fn speak(
@@ -106,7 +189,13 @@ impl Host {
         attempt_id: &str,
         track: SpeechTrack,
     ) -> Result<(), CoreError> {
-        let clip = block_on(self.engines.tts.synthesize(piece, &CancelToken::new()))?;
+        let clip = tts::synthesize(
+            &*self.engines.tts,
+            piece,
+            &self.current_settings(),
+            &self.engines.keys,
+            self,
+        )?;
         let request = PlaybackRequest {
             attempt_id: attempt_id.to_owned(),
             track,
@@ -120,6 +209,26 @@ impl Host {
     /// Stops whatever is playing.
     pub fn stop_speaking(&self) {
         self.engines.playback.stop();
+    }
+
+    /// Plays a take's stored recording through the shared player.
+    pub fn play_recording(
+        &self,
+        attempt_id: &str,
+        mime: &str,
+        bytes: Vec<u8>,
+    ) -> Result<(), CoreError> {
+        let request = PlaybackRequest {
+            attempt_id: attempt_id.to_owned(),
+            track: SpeechTrack::Recording,
+            label: String::from("Your recording"),
+            segment_index: None,
+            clip: AudioClip {
+                mime: mime.to_owned(),
+                bytes,
+            },
+        };
+        block_on(self.engines.playback.play(request))
     }
 
     /// Answers one request on a thread of its own.
@@ -196,14 +305,61 @@ impl Host {
                     &request.options,
                     &progress,
                     &self.engines.keys,
+                    self,
                 )
                 .map_err(|error| failed("practice.transcription_failed", error))?;
                 to_value(&transcript)
             }
             "tts.synthesize" => {
                 let piece: SpeechPiece = parse(method, arguments)?;
-                let clip = block_on(self.engines.tts.synthesize(&piece, &CancelToken::new()))?;
+                let clip = tts::synthesize(
+                    &*self.engines.tts,
+                    &piece,
+                    &self.current_settings(),
+                    &self.engines.keys,
+                    self,
+                )?;
                 to_value(&clip)
+            }
+            "language.download_stt" => {
+                #[derive(Deserialize)]
+                #[serde(rename_all = "camelCase")]
+                struct Request {
+                    language_id: String,
+                }
+                let request: Request = parse(method, arguments)?;
+                let report = self.language_report();
+                let token = self.begin_engine();
+                language_data::download_stt(
+                    &request.language_id,
+                    &report,
+                    &token,
+                    self.engines.fetcher.as_ref(),
+                )
+                .map(|()| json!({}))
+                .map_err(|error| failed("language.download_failed", error))
+            }
+            "language.download_voice" => {
+                #[derive(Deserialize)]
+                #[serde(rename_all = "camelCase")]
+                struct Request {
+                    voice_id: String,
+                }
+                let request: Request = parse(method, arguments)?;
+                let report = self.language_report();
+                let token = self.begin_engine();
+                language_data::download_voice(
+                    &request.voice_id,
+                    &report,
+                    &token,
+                    self.engines.fetcher.as_ref(),
+                )
+                .map(|()| json!({}))
+                .map_err(|error| failed("language.download_failed", error))
+            }
+            "language.cancel" => {
+                self.cancel_engine();
+                Ok(json!({}))
             }
             "http.request" => {
                 let request =
@@ -230,6 +386,20 @@ impl Host {
             eprintln!("[onspot-rune] a host reply was refused: {error}");
         }
     }
+}
+
+/// The host in `scheme://host[:port]/...` (the Svelte `hostOf`).
+pub(super) fn host_of(url: &str) -> String {
+    url.split("://")
+        .nth(1)
+        .unwrap_or(url)
+        .split('/')
+        .next()
+        .unwrap_or(url)
+        .rsplit('@')
+        .next()
+        .unwrap_or_default()
+        .to_owned()
 }
 
 /// Keeps the inner failure's code readable in the message the core logs.
