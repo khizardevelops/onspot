@@ -124,6 +124,10 @@ pub struct State {
     pub offline_badge: Option<OfflineBadge>,
     pub history: Loaded<Vec<HistoryEntry>>,
     pub history_query: TextEdit,
+    /// The session being renamed, and its title draft.
+    pub history_rename: Option<(String, TextEdit)>,
+    /// The session waiting for delete confirmation.
+    pub history_delete: Option<String>,
     pub insights: Loaded<InsightsData>,
     /// The pop-up list that is open, by its key; one at a time.
     pub open_picker: Option<&'static str>,
@@ -471,6 +475,51 @@ impl State {
         }
     }
 
+    /// Starts renaming `id`, with its current title as the draft.
+    pub fn begin_rename(&mut self, id: &str, title: &str) {
+        self.history_rename = Some((id.to_owned(), TextEdit::new(title.to_owned())));
+        self.history_delete = None;
+    }
+
+    /// The draft of the open rename.
+    pub fn edit_history_rename(&mut self) -> &mut TextEdit {
+        &mut self.history_rename.as_mut().expect("a rename is open").1
+    }
+
+    /// Stores the rename; the core answers with a reloaded History.
+    pub fn commit_rename(&mut self) {
+        let Some((session_id, draft)) = self.history_rename.take() else {
+            return;
+        };
+        let title = draft.text.trim().to_owned();
+        if title.is_empty() {
+            return;
+        }
+        self.send(Request::RenameSession { session_id, title });
+    }
+
+    pub fn cancel_rename(&mut self) {
+        self.history_rename = None;
+    }
+
+    /// Asks before deleting `id` (deletion also removes its takes).
+    pub fn begin_delete(&mut self, id: &str) {
+        self.history_delete = Some(id.to_owned());
+        self.history_rename = None;
+    }
+
+    /// Deletes the session waiting for confirmation.
+    pub fn confirm_delete(&mut self) {
+        let Some(session_id) = self.history_delete.take() else {
+            return;
+        };
+        self.send(Request::DeleteSession { session_id });
+    }
+
+    pub fn cancel_delete(&mut self) {
+        self.history_delete = None;
+    }
+
     /// Re-reads the history list for the current search.
     pub fn search_history(&self) {
         let query = self.history_query.text.trim();
@@ -555,6 +604,15 @@ impl State {
                 self.notice = Some(error);
             }
             Reply::Played(Ok(())) => {}
+            Reply::SessionChanged(Ok(())) => {
+                self.history_rename = None;
+                self.history_delete = None;
+                self.search_history();
+            }
+            Reply::SessionChanged(Err(error)) => {
+                eprintln!("[onspot-rune] a session change failed: {error}");
+                self.notice = Some(error);
+            }
             Reply::Keys(Err(error)) => {
                 eprintln!("[onspot-rune] the key store failed: {error}");
                 self.notice = Some(error);

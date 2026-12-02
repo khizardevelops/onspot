@@ -29,7 +29,8 @@
       checks the signed `.app`, verifies the `.dmg`, and inspects the Windows zip/exe/DLLs.
 - [ ] Run `Rune desktop preview` on GitHub and smoke the macOS `.dmg` / Windows installer on
       fresh profiles (needs the branch pushed; Linux covered here).
-- [ ] Session rename/delete in the Rune UI (open and start-up resume already work).
+- [x] Session rename/delete in the Rune UI (Open on each History card; titles and deletions
+      round-trip through the core).
 - [ ] Release: wire the Rune bundle matrix into `release.yml` and ship both installer families —
       **stop and ask**; retiring the Svelte desktop installers is the following release (R6).
 

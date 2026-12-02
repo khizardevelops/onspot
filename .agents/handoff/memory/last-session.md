@@ -33,6 +33,9 @@
 - **Release.** `release.yml` gained a reusable `rune` job (the preview workflow) plus
   `rune-publish`, so tags ship Rune desktop installers beside the Svelte-Tauri ones; mobile and web
   are untouched.
+- **History.** Added Open/Rename/Delete to each History card. Rename is an inline field, Delete an
+  inline confirmation; both go through the bridge's session commands and reload on `history_changed`.
+  Covered by a record → rename → delete test (62 driver tests).
 - **CI.** The preview's macOS/Windows "headless" checks hung on Rune's `--snap` (no window server);
   replaced with an ad-hoc-signature/`.dmg` check and a zip/exe/DLL check. Blacksmith turned out to
   be organization-only (this repo is on a personal account), so the variable-driven hybrid was

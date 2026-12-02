@@ -393,6 +393,57 @@ fn changing_the_read_back_voice_writes_it_and_rechecks_the_data() {
 }
 
 #[test]
+fn renaming_and_deleting_a_session_round_trips_through_the_core() {
+    let mut runtime = practice_runtime();
+    frame_until(&mut runtime, |state| {
+        state.llm_ready()
+            && state
+                .practice
+                .as_ref()
+                .is_some_and(|practice| !practice.prompt.id.is_empty())
+    });
+    press_space(&mut runtime);
+    frame_until(&mut runtime, State::recording);
+    press_space(&mut runtime);
+    frame_until(&mut runtime, |state| {
+        state.practice.as_ref().is_some_and(|practice| {
+            practice.phase == PracticePhase::Idle && practice.attempts.len() == 1
+        })
+    });
+
+    press_key(&mut runtime, Screen::History.key());
+    frame_until(
+        &mut runtime,
+        |state| matches!(&state.history, Loaded::Ready(entries) if !entries.is_empty()),
+    );
+    let (id, old_title) = {
+        let Loaded::Ready(entries) = &runtime.state.history else {
+            unreachable!("waited for history");
+        };
+        (entries[0].id.clone(), entries[0].title.clone())
+    };
+
+    runtime.update(|state, _| {
+        state.begin_rename(&id, &old_title);
+        state.edit_history_rename().text = String::from("Renamed session");
+        state.commit_rename();
+    });
+    frame_until(
+        &mut runtime,
+        |state| matches!(&state.history, Loaded::Ready(entries) if entries.iter().any(|entry| entry.title == "Renamed session")),
+    );
+
+    runtime.update(|state, _| {
+        state.begin_delete(&id);
+        state.confirm_delete();
+    });
+    frame_until(
+        &mut runtime,
+        |state| matches!(&state.history, Loaded::Ready(entries) if entries.is_empty()),
+    );
+}
+
+#[test]
 fn the_usage_monitor_prices_every_step() {
     let mut runtime = runtime();
     runtime.state.send(Request::LoadUsage {

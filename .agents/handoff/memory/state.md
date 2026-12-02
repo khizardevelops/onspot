@@ -9,6 +9,9 @@
   has an On this device row with size, progress, Cancel and Download; Practice holds Start
   until the required parts are installed and shows the download sheet. Explanation voices are
   not downloaded (`explanation_voice: false`), as in Svelte.
+- **History actions.** Each History card now has Open, Rename and Delete. Rename edits the title
+  inline and stores it through `practice.rename_session`; Delete asks inline, then calls
+  `practice.delete_session` (its takes go with it). Both fold the core's `history_changed` reload.
 - **Voice picker and playback.** Settings lists only Supertonic voices, which the native engine can
   speak; a Piper voice in the database reads with the language's Supertonic voice and says so (see
   the R1 decision). Takes gained Hear it, which plays the stored recording through the shared rodio
@@ -52,7 +55,7 @@
   `dev:svelte:web`, `dev:svelte:desktop`, `dev:svelte:mobile`, `dev:rune:desktop`, plus the
   matching `build:*` commands. `dev`/`build` remain the Svelte web aliases; `rune:dev`/`rune:build`
   alias the Rune desktop. Rune web is R5 and deliberately has no command yet; mobile is Svelte only.
-- **Verified.** 61 driver tests, clippy `--all-targets` clean, fmt, snapshot trees stable, shared
+- **Verified.** 62 driver tests, clippy `--all-targets` clean, fmt, snapshot trees stable, shared
   workspace fmt/clippy/bridge language tests green. The Linux release binary and the 34 MB AppImage
   each pass `packaging/smoke-test.sh` on a throwaway XDG profile (DB appears after 4 s). The .deb
   path ran here only through `dpkg-deb`'s absence (the script skips it); macOS/Windows installers

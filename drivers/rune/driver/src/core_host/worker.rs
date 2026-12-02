@@ -18,7 +18,8 @@ use onspot_bridge::language::{
     LANGUAGE_CANCEL_DOWNLOAD, LANGUAGE_DOWNLOAD, LANGUAGE_PLAN, LANGUAGE_READINESS,
 };
 use onspot_bridge::practice::{
-    INSIGHTS_BUILD, PRACTICE_CONFIGURE, PRACTICE_NEXT_PROMPT, PRACTICE_OPEN_SESSION,
+    INSIGHTS_BUILD, PRACTICE_CONFIGURE, PRACTICE_DELETE_SESSION, PRACTICE_NEXT_PROMPT,
+    PRACTICE_OPEN_SESSION, PRACTICE_RENAME_SESSION,
 };
 use onspot_bridge::records::{AUDIO_GET, SESSIONS_LATEST_SETUP};
 use onspot_bridge::storage::{HISTORY_LIST, HISTORY_SEARCH, SETTINGS_LOAD, SETTINGS_PATCH};
@@ -87,6 +88,10 @@ pub enum Request {
     StopSpeaking,
     /// Replays one take's stored recording (`audio.get` → the shared player).
     PlayRecording { attempt_id: String },
+    /// Renames one stored session.
+    RenameSession { session_id: String, title: String },
+    /// Deletes one stored session and its takes.
+    DeleteSession { session_id: String },
     /// Prices the current choices against this device's cache.
     PlanLanguageData { input: Box<LanguagePlanInput> },
     /// Fetches the missing parts priced from the driver's cache and the
@@ -119,6 +124,8 @@ pub enum Reply {
     Spoken(Result<(), CoreError>),
     /// Whether a stored recording started playing.
     Played(Result<(), CoreError>),
+    /// Whether a session was renamed or deleted (History reloads on the event).
+    SessionChanged(Result<(), CoreError>),
     /// The core planner's missing bytes and readiness.
     LanguagePlan(Result<onspot_app::LanguagePlan, CoreError>),
     LanguageDownload(LanguageDownloadOutcome),
@@ -271,6 +278,22 @@ fn answer(core: &Core, host: &Host, request: Request) -> Reply {
                 Err(error) => Err(error),
             })
         }
+        Request::RenameSession { session_id, title } => Reply::SessionChanged(
+            command(
+                core,
+                PRACTICE_RENAME_SESSION,
+                json!({ "sessionId": session_id, "title": title }),
+            )
+            .map(|_| ()),
+        ),
+        Request::DeleteSession { session_id } => Reply::SessionChanged(
+            command(
+                core,
+                PRACTICE_DELETE_SESSION,
+                json!({ "sessionId": session_id }),
+            )
+            .map(|_| ()),
+        ),
         Request::PlanLanguageData { mut input } => {
             price_from_disk(host, &mut input);
             let payload = json!({ "input": input.as_ref() });
