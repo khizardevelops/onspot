@@ -387,7 +387,8 @@ cp node_modules/@diffusionstudio/piper-wasm/build/piper_phonemize.{js,wasm,data}
 scripts/sherpa-tts-assets.sh
 
 bun run dev          # web app at http://localhost:5173
-bun run tauri dev    # desktop app
+bun run tauri dev    # desktop app (Svelte/Tauri, current)
+bun run rune:dev     # desktop app (Rune driver, preview)
 ```
 
 Then, in the app:
@@ -401,7 +402,8 @@ Then, in the app:
 
 ```sh
 bun run build        # static web build in build/
-bun run tauri build  # desktop installer
+bun run tauri build  # desktop installer (Svelte/Tauri, current)
+bun run rune:build   # Rune desktop release binary in drivers/rune/target/release
 bun run check        # type-check
 ```
 
