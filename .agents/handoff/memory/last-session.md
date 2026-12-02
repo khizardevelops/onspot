@@ -2,6 +2,11 @@
 
 ## 2026-12-02: R4 slice 2 — downloads, usage, cloud read-back, installers
 
+- **Merged.** After the Linux/macOS/Windows installer preview went green, PR #13 was squashed as
+  `dad9342`. The branch `r5/rune-web` starts from that `main`. R5 is the Rune web driver: a wasm
+  entry, JS host shims (SQLite/OPFS, fetch, audio, speech), PWA assets, and the browser parity
+  checklist. It has not started beyond the branch and the notes below.
+
 - **Ask.** "Commit slice, then usage monitor"; then "keep working on the plan ... no slacking off".
 - **How.** Branch `r4/downloads-and-voices` off `main` (`6c9f42d`). Committed the downloads/voice/
   playback slice (`821b98b`), the usage monitor (`440dd6a`), cloud read-back and its Settings rows

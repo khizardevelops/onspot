@@ -23,6 +23,7 @@
       and Rune desktop; old `dev`, `build`, `rune:*` and `android:*` names still work.
 - [x] `release.yml` builds and publishes the Rune desktop installers alongside the Svelte-Tauri
       desktop bundles; mobile and web stay as they are (maintainer chose side-by-side).
+- [x] R4 merged as `dad9342`; all five installer jobs and Architecture green.
 - [x] CI stays GitHub-hosted (Blacksmith is org-only); `rune-desktop.yml` caches the Rust target
       and the sherpa-onnx prebuilt separately, with a partial-restore repair.
 - [x] Rune preview macOS/Windows validation no longer launches the GUI headlessly (it hung); it

@@ -1,6 +1,6 @@
 # State
 
-## R4 practice loop on Rune, slice 2 (2026-12-02, branch `r4/downloads-and-voices`)
+## R4 practice loop on Rune, slice 2 (merged as `dad9342`, 2026-12-02)
 
 - **Language data downloads.** The bridge's `language.plan` is wired through the worker
   (`LanguagePlanInput`); the host answers `language.download_stt`, `language.download_voice` and
@@ -55,6 +55,8 @@
   `dev:svelte:web`, `dev:svelte:desktop`, `dev:svelte:mobile`, `dev:rune:desktop`, plus the
   matching `build:*` commands. `dev`/`build` remain the Svelte web aliases; `rune:dev`/`rune:build`
   alias the Rune desktop. Rune web is R5 and deliberately has no command yet; mobile is Svelte only.
+- **Merged.** PR #13 squashed as `dad9342` after Architecture and all five installer jobs passed
+  (Linux x64/ARM, macOS ARM/Intel, Windows).
 - **Verified.** 62 driver tests, clippy `--all-targets` clean, fmt, snapshot trees stable, shared
   workspace fmt/clippy/bridge language tests green. The Linux release binary and the 34 MB AppImage
   each pass `packaging/smoke-test.sh` on a throwaway XDG profile (DB appears after 4 s). The .deb
