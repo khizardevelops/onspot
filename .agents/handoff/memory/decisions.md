@@ -1,5 +1,28 @@
 # Decisions
 
+## R4 cloud read-back and installers (2026-12-02, branch `r4/downloads-and-voices`)
+- **Cloud read-back lives in the driver, as in Svelte.** The core's `SpeechPiece` carries only
+  text, language, local voice id and mode; the Rune host keeps the latest `AppSettings` and
+  chooses ElevenLabs or the OpenAI-compatible endpoint from `ttsCloudProvider`. No provider,
+  endpoint or key reaches the core (I3).
+- **MP3/WAV, not the web's Opus.** rodio decodes MP3, WAV and Vorbis only, so ElevenLabs is asked for
+  `mp3_44100_128` and the OpenAI-compatible path asks for `mp3`, retrying `wav` on 400/415/422 (some
+  self-hosted servers only speak WAV). The Svelte web cache can keep Opus; the desktop cache cannot.
+- **Cloud speech calls are counted like the web's.** A successful Groq transcription records its
+  audio seconds and a successful cloud synthesis records its UTF-16 characters, both directly
+  through `Core::usage_ledger()` (the `usage.record_call` work without a second RPC). A keyless local
+  speech server is bucketed as `no-key`; failed calls are not counted.
+- **Native OS packaging, not `cargo-packager`.** Linux uses `dpkg-deb`/`appimagetool`, macOS
+  `hdiutil` + ad-hoc `codesign`, Windows `Compress-Archive` + NSIS when present. This keeps the tool
+  list on each runner visible and avoids a new cross-platform packaging dependency; the installers
+  are built on their own OS.
+- **Artifacts are `onspot-rune_*`; app id stays `app.onspot.desktop`.** A preview and the Svelte
+  bundle can share one release without overwriting a name, while both drivers read the same
+  config folder and `onspot.db` for the interop gate.
+- **Preview workflow only for now.** `.github/workflows/rune-desktop.yml` is manual, builds all
+  installers and uploads Actions artifacts; it does not touch `release.yml` or publish. Shipping
+  both installer families (and later retiring the Svelte desktop ones) is the maintainer gate.
+
 ## R4 host and keys (2026-12-01, branch `r4/practice-loop`)
 - **The bridge's RPC ports, answered natively.** No core change for practice: `practice.configure`
   installs RPC ports; the Rune host answers `HostRequest`s in-process (one bridge, I3). Replies come
