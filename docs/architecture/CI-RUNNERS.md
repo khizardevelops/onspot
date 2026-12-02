@@ -26,8 +26,12 @@ Windows Blacksmith images have passed a release-shaped run.
 2. Set the variable:
 
    ```sh
-   gh variable set CI_LINUX_RUNNER --body blacksmith-4vcpu-ubuntu-2404
+   bun run ci:runners enable
    ```
+
+   Or set it by hand with `gh variable set CI_LINUX_RUNNER --body blacksmith-4vcpu-ubuntu-2404`.
+   `bun run ci:runners status` lists the variables and any runners GitHub reports;
+   `bun run ci:runners disable` returns everything to GitHub-hosted.
 
 3. Re-run **Architecture**. To go back, delete the variable:
 
