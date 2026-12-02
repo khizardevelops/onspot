@@ -9,7 +9,7 @@ use rune::{El, col, el, row, text};
 use rune_kit::{Button, ButtonVariant};
 
 use super::parts::{body, caption, page, red_pen, section, sheet};
-use super::{failure, format};
+use super::{failure, format, usage};
 use crate::app::{LanguageDataStatus, Screen, State};
 use crate::theme::{Theme, radius, space};
 
@@ -33,6 +33,9 @@ pub fn view(state: &State, theme: &Theme) -> El {
     let mut body_parts = vec![prompt(theme, practice)];
     if !state.llm_ready() {
         body_parts.push(needs_key(theme));
+    }
+    if let Some(notice) = usage::practice_notice(state, theme) {
+        body_parts.push(notice);
     }
     if let Some(data) = language_data(state, theme) {
         body_parts.push(data);

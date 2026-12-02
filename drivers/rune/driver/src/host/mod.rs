@@ -141,6 +141,11 @@ impl Host {
         &self.engines.keys
     }
 
+    /// The network, for the usage monitor's account probes.
+    pub fn http(&self) -> &Arc<dyn HttpClient> {
+        &self.engines.http
+    }
+
     /// Which required model files are on this device.
     pub fn language_cache(&self) -> &dyn language_data::LanguageCache {
         self.engines.cache.as_ref()

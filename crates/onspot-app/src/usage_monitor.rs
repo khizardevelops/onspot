@@ -70,7 +70,7 @@ pub struct AccountReading<T> {
 }
 
 /// Everything the core needs to render the meter without holding keys.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UsageInput {
     pub stt_mode: String,

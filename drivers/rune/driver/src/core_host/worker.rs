@@ -13,7 +13,7 @@ use std::thread;
 
 use futures::executor::block_on;
 use onspot_app::language::LanguagePlanInput;
-use onspot_app::{AppSettings, InsightsData, PracticeSnapshot};
+use onspot_app::{AppSettings, InsightsData, PracticeSnapshot, UsageSnapshot};
 use onspot_bridge::language::{
     LANGUAGE_CANCEL_DOWNLOAD, LANGUAGE_DOWNLOAD, LANGUAGE_PLAN, LANGUAGE_READINESS,
 };
@@ -30,6 +30,7 @@ use serde_json::{Value, json};
 use super::CoreError;
 use super::practice;
 use super::reads::{self, HistoryEntry, OfflineBadge};
+use super::usage;
 use crate::host::Host;
 use crate::host::keys::KeySlot;
 
@@ -94,6 +95,9 @@ pub enum Request {
     DownloadLanguageData { input: Box<LanguagePlanInput> },
     /// Stops the download in flight, here and in whichever worker is fetching.
     CancelLanguageDownload,
+    /// Prices every step's usage for the current settings; the account probes
+    /// (ElevenLabs, DeepSeek) happen here, before the core sees the readings.
+    LoadUsage { settings: Box<AppSettings> },
 }
 
 /// What the core answers, in request order, and the events it emits.
@@ -118,6 +122,8 @@ pub enum Reply {
     /// The core planner's missing bytes and readiness.
     LanguagePlan(Result<onspot_app::LanguagePlan, CoreError>),
     LanguageDownload(LanguageDownloadOutcome),
+    /// What each step has used and what is left.
+    Usage(Result<UsageSnapshot, CoreError>),
     Event(UiEvent),
 }
 
@@ -284,6 +290,7 @@ fn answer(core: &Core, host: &Host, request: Request) -> Reply {
             let cancelled = command(core, LANGUAGE_CANCEL_DOWNLOAD, Value::Null).map(|_| ());
             Reply::LanguageDownload(LanguageDownloadOutcome::Cancelled(cancelled))
         }
+        Request::LoadUsage { settings } => Reply::Usage(usage::load(core, host, &settings)),
     }
 }
 

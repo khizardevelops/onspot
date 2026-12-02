@@ -371,3 +371,27 @@ fn changing_the_read_back_voice_writes_it_and_rechecks_the_data() {
             && matches!(state.language_data.status, LanguageDataStatus::Ready)
     });
 }
+
+#[test]
+fn the_usage_monitor_prices_every_step() {
+    let mut runtime = runtime();
+    runtime.state.send(Request::LoadUsage {
+        settings: Box::new(runtime.state.settings.clone()),
+    });
+
+    frame_until(&mut runtime, |state| {
+        matches!(state.usage, Loaded::Ready(_))
+    });
+
+    let Loaded::Ready(snapshot) = &runtime.state.usage else {
+        unreachable!("waited for a snapshot");
+    };
+    let capabilities: Vec<&str> = snapshot
+        .services
+        .iter()
+        .map(|service| service.capability.as_str())
+        .collect();
+    assert!(capabilities.contains(&"Speech-to-text"));
+    assert!(capabilities.contains(&"LLM"));
+    assert!(capabilities.contains(&"Text-to-speech"));
+}

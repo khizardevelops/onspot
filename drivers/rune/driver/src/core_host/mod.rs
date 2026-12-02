@@ -15,6 +15,7 @@
 mod database;
 pub mod practice;
 mod reads;
+mod usage;
 mod worker;
 
 use std::sync::Arc;

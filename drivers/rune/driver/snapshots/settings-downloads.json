@@ -223,7 +223,7 @@
                           228.0,
                           28.0,
                           704.0,
-                          1241.0
+                          1577.0
                         ],
                         "children": [
                           {
@@ -1733,7 +1733,7 @@
                               228.0,
                               1124.0,
                               704.0,
-                              145.0
+                              304.0
                             ],
                             "children": [
                               {
@@ -1747,7 +1747,7 @@
                                   20.0
                                 ],
                                 "key": "heading",
-                                "name": "Reminders",
+                                "name": "Usage",
                                 "role": "heading"
                               },
                               {
@@ -1758,6 +1758,350 @@
                                   228.0,
                                   1154.0,
                                   704.0,
+                                  16.0
+                                ],
+                                "key": "intro",
+                                "name": "What this device has used, and what is left. Keys stay on this machine.",
+                                "role": "label"
+                              },
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  228.0,
+                                  1180.0,
+                                  704.0,
+                                  248.0
+                                ],
+                                "children": [
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      244.0,
+                                      1184.0,
+                                      672.0,
+                                      240.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          244.0,
+                                          1184.0,
+                                          672.0,
+                                          64.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              244.0,
+                                              1184.0,
+                                              672.0,
+                                              20.0
+                                            ],
+                                            "key": "title",
+                                            "name": "Speech-to-text · Whisper",
+                                            "role": "label"
+                                          },
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              244.0,
+                                              1210.0,
+                                              672.0,
+                                              16.0
+                                            ],
+                                            "key": "subject",
+                                            "name": "this device",
+                                            "role": "label"
+                                          },
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              244.0,
+                                              1232.0,
+                                              672.0,
+                                              16.0
+                                            ],
+                                            "key": "note",
+                                            "name": "Runs on this device.",
+                                            "role": "label"
+                                          }
+                                        ],
+                                        "key": "service",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          244.0,
+                                          1249.0,
+                                          672.0,
+                                          132.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              244.0,
+                                              1249.0,
+                                              672.0,
+                                              20.0
+                                            ],
+                                            "key": "title",
+                                            "name": "LLM · Groq",
+                                            "role": "label"
+                                          },
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              244.0,
+                                              1275.0,
+                                              672.0,
+                                              16.0
+                                            ],
+                                            "key": "subject",
+                                            "name": "Free-plan limits",
+                                            "role": "label"
+                                          },
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              244.0,
+                                              1297.0,
+                                              672.0,
+                                              12.0
+                                            ],
+                                            "key": "model",
+                                            "name": "GPT-OSS 120B",
+                                            "role": "label"
+                                          },
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              244.0,
+                                              1315.0,
+                                              672.0,
+                                              44.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  244.0,
+                                                  1315.0,
+                                                  672.0,
+                                                  16.0
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "actions": [
+                                                      "scroll-into-view"
+                                                    ],
+                                                    "bounds": [
+                                                      244.0,
+                                                      1315.0,
+                                                      426.5,
+                                                      16.0
+                                                    ],
+                                                    "key": "label",
+                                                    "name": "Requests today",
+                                                    "role": "label"
+                                                  },
+                                                  {
+                                                    "actions": [
+                                                      "scroll-into-view"
+                                                    ],
+                                                    "bounds": [
+                                                      678.5,
+                                                      1315.0,
+                                                      237.5,
+                                                      16.0
+                                                    ],
+                                                    "key": "figures",
+                                                    "name": "120 of 1,000 requests used · 880 requests left",
+                                                    "role": "label"
+                                                  }
+                                                ],
+                                                "key": "line",
+                                                "role": "group"
+                                              },
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  244.0,
+                                                  1335.0,
+                                                  200.0,
+                                                  4.0
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "actions": [
+                                                      "scroll-into-view"
+                                                    ],
+                                                    "bounds": [
+                                                      244.0,
+                                                      1335.0,
+                                                      176.0,
+                                                      4.0
+                                                    ],
+                                                    "key": "fill",
+                                                    "role": "group"
+                                                  }
+                                                ],
+                                                "key": "gauge",
+                                                "role": "group"
+                                              },
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  244.0,
+                                                  1343.0,
+                                                  672.0,
+                                                  16.0
+                                                ],
+                                                "key": "timing",
+                                                "name": "today",
+                                                "role": "label"
+                                              }
+                                            ],
+                                            "key": "meter",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              244.0,
+                                              1365.0,
+                                              672.0,
+                                              16.0
+                                            ],
+                                            "key": "estimate",
+                                            "name": "Enough for about 8 more takes today.",
+                                            "role": "label"
+                                          }
+                                        ],
+                                        "key": "service#dup1",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          244.0,
+                                          1382.0,
+                                          672.0,
+                                          42.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              244.0,
+                                              1382.0,
+                                              672.0,
+                                              20.0
+                                            ],
+                                            "key": "title",
+                                            "name": "Text-to-speech · Piper",
+                                            "role": "label"
+                                          },
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              244.0,
+                                              1408.0,
+                                              672.0,
+                                              16.0
+                                            ],
+                                            "key": "subject",
+                                            "name": "this device",
+                                            "role": "label"
+                                          }
+                                        ],
+                                        "key": "service#dup2",
+                                        "role": "group"
+                                      }
+                                    ],
+                                    "key": "rows",
+                                    "role": "group"
+                                  }
+                                ],
+                                "key": "sheet",
+                                "role": "group"
+                              }
+                            ],
+                            "key": "usage",
+                            "role": "group"
+                          },
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              228.0,
+                              1460.0,
+                              704.0,
+                              145.0
+                            ],
+                            "children": [
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  228.0,
+                                  1460.0,
+                                  704.0,
+                                  20.0
+                                ],
+                                "key": "heading",
+                                "name": "Reminders",
+                                "role": "heading"
+                              },
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  228.0,
+                                  1490.0,
+                                  704.0,
                                   115.0
                                 ],
                                 "children": [
@@ -1767,7 +2111,7 @@
                                     ],
                                     "bounds": [
                                       244.0,
-                                      1158.0,
+                                      1494.0,
                                       672.0,
                                       107.0
                                     ],
@@ -1778,7 +2122,7 @@
                                         ],
                                         "bounds": [
                                           244.0,
-                                          1158.0,
+                                          1494.0,
                                           672.0,
                                           58.0
                                         ],
@@ -1789,7 +2133,7 @@
                                             ],
                                             "bounds": [
                                               244.0,
-                                              1168.0,
+                                              1504.0,
                                               620.0,
                                               38.0
                                             ],
@@ -1800,7 +2144,7 @@
                                                 ],
                                                 "bounds": [
                                                   244.0,
-                                                  1168.0,
+                                                  1504.0,
                                                   620.0,
                                                   20.0
                                                 ],
@@ -1814,7 +2158,7 @@
                                                 ],
                                                 "bounds": [
                                                   244.0,
-                                                  1190.0,
+                                                  1526.0,
                                                   620.0,
                                                   16.0
                                                 ],
@@ -1834,7 +2178,7 @@
                                             ],
                                             "bounds": [
                                               880.0,
-                                              1179.0,
+                                              1515.0,
                                               36.0,
                                               16.0
                                             ],
@@ -1855,7 +2199,7 @@
                                         ],
                                         "bounds": [
                                           244.0,
-                                          1217.0,
+                                          1553.0,
                                           672.0,
                                           48.0
                                         ],
@@ -1866,7 +2210,7 @@
                                             ],
                                             "bounds": [
                                               244.0,
-                                              1231.0,
+                                              1567.0,
                                               515.4,
                                               20.0
                                             ],
@@ -1877,7 +2221,7 @@
                                                 ],
                                                 "bounds": [
                                                   244.0,
-                                                  1231.0,
+                                                  1567.0,
                                                   515.4,
                                                   20.0
                                                 ],
@@ -1898,7 +2242,7 @@
                                             ],
                                             "bounds": [
                                               775.4,
-                                              1229.0,
+                                              1565.0,
                                               140.7,
                                               24.0
                                             ],
@@ -1937,7 +2281,7 @@
                     "scroll": [
                       0.0,
                       0.0,
-                      589.0
+                      925.0
                     ],
                     "states": [
                       "clips"
@@ -2497,7 +2841,7 @@
         228.0,
         28.0,
         704.0,
-        1241.0
+        1577.0
       ],
       "role": "group",
       "scale": 1.0
@@ -6269,6 +6613,771 @@
       "focusable": false,
       "focused": false,
       "inert": false,
+      "key": "usage",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage",
+      "radius": 0.0,
+      "rect": [
+        228.0,
+        1124.0,
+        704.0,
+        304.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "heading",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/heading",
+      "radius": 0.0,
+      "rect": [
+        228.0,
+        1124.0,
+        704.0,
+        20.0
+      ],
+      "role": "heading",
+      "scale": 1.0,
+      "text": "Usage",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 15.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "intro",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/intro",
+      "radius": 0.0,
+      "rect": [
+        228.0,
+        1154.0,
+        704.0,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "What this device has used, and what is left. Keys stay on this machine.",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#7864462b",
+      "fill": "#fffcf7ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sheet",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/sheet",
+      "radius": 8.0,
+      "rect": [
+        228.0,
+        1180.0,
+        704.0,
+        248.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#ffffffb3",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#46371e29",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 4.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -2.0,
+          "x": 0.0,
+          "y": 2.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "rows",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/sheet/rows",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        1184.0,
+        672.0,
+        240.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "service",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/sheet/rows/service",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        1184.0,
+        672.0,
+        64.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/sheet/rows/service/title",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        1184.0,
+        672.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Speech-to-text · Whisper",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "subject",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/sheet/rows/service/subject",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        1210.0,
+        672.0,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "this device",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "note",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/sheet/rows/service/note",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        1232.0,
+        672.0,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Runs on this device.",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#7864462b",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "rule-0",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/sheet/rows/rule-0",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        1248.0,
+        672.0,
+        1.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "service#dup1",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/sheet/rows/service#dup1",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        1249.0,
+        672.0,
+        132.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/sheet/rows/service#dup1/title",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        1249.0,
+        672.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "LLM · Groq",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "subject",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/sheet/rows/service#dup1/subject",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        1275.0,
+        672.0,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Free-plan limits",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "model",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/sheet/rows/service#dup1/model",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        1297.0,
+        672.0,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "GPT-OSS 120B",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 12.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "meter",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/sheet/rows/service#dup1/meter",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        1315.0,
+        672.0,
+        44.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "line",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/sheet/rows/service#dup1/meter/line",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        1315.0,
+        672.0,
+        16.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/sheet/rows/service#dup1/meter/line/label",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        1315.0,
+        426.47,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Requests today",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "figures",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/sheet/rows/service#dup1/meter/line/figures",
+      "radius": 0.0,
+      "rect": [
+        678.47,
+        1315.0,
+        237.53,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "120 of 1,000 requests used · 880 requests left",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#e9e3d6ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "gauge",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/sheet/rows/service#dup1/meter/gauge",
+      "radius": 4.0,
+      "rect": [
+        244.0,
+        1335.0,
+        200.0,
+        4.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#0f766eff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "fill",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/sheet/rows/service#dup1/meter/gauge/fill",
+      "radius": 4.0,
+      "rect": [
+        244.0,
+        1335.0,
+        176.0,
+        4.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "timing",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/sheet/rows/service#dup1/meter/timing",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        1343.0,
+        672.0,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "today",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "estimate",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/sheet/rows/service#dup1/estimate",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        1365.0,
+        672.0,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Enough for about 8 more takes today.",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#7864462b",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "rule-1",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/sheet/rows/rule-1",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        1381.0,
+        672.0,
+        1.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "service#dup2",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/sheet/rows/service#dup2",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        1382.0,
+        672.0,
+        42.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/sheet/rows/service#dup2/title",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        1382.0,
+        672.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Text-to-speech · Piper",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "subject",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/usage/sheet/rows/service#dup2/subject",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        1408.0,
+        672.0,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "this device",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
       "key": "reminders",
       "layerOpacity": 1.0,
       "loopPhase": null,
@@ -6277,7 +7386,7 @@
       "radius": 0.0,
       "rect": [
         228.0,
-        1124.0,
+        1460.0,
         704.0,
         145.0
       ],
@@ -6301,7 +7410,7 @@
       "radius": 0.0,
       "rect": [
         228.0,
-        1124.0,
+        1460.0,
         704.0,
         20.0
       ],
@@ -6334,7 +7443,7 @@
       "radius": 8.0,
       "rect": [
         228.0,
-        1154.0,
+        1490.0,
         704.0,
         115.0
       ],
@@ -6383,7 +7492,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        1158.0,
+        1494.0,
         672.0,
         107.0
       ],
@@ -6406,7 +7515,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        1158.0,
+        1494.0,
         672.0,
         58.0
       ],
@@ -6429,7 +7538,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        1168.0,
+        1504.0,
         620.0,
         38.0
       ],
@@ -6453,7 +7562,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        1168.0,
+        1504.0,
         620.0,
         20.0
       ],
@@ -6486,7 +7595,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        1190.0,
+        1526.0,
         620.0,
         16.0
       ],
@@ -6519,7 +7628,7 @@
       "radius": 0.0,
       "rect": [
         880.0,
-        1179.0,
+        1515.0,
         36.0,
         16.0
       ],
@@ -6542,7 +7651,7 @@
       "radius": 8.0,
       "rect": [
         880.0,
-        1179.0,
+        1515.0,
         36.0,
         16.0
       ],
@@ -6566,7 +7675,7 @@
       "radius": 7.0,
       "rect": [
         881.0,
-        1180.0,
+        1516.0,
         21.0,
         14.0
       ],
@@ -6599,7 +7708,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        1216.0,
+        1552.0,
         672.0,
         1.0
       ],
@@ -6622,7 +7731,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        1217.0,
+        1553.0,
         672.0,
         48.0
       ],
@@ -6645,7 +7754,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        1231.0,
+        1567.0,
         515.36,
         20.0
       ],
@@ -6669,7 +7778,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        1231.0,
+        1567.0,
         515.36,
         20.0
       ],
@@ -6703,7 +7812,7 @@
       "radius": 6.0,
       "rect": [
         775.36,
-        1229.0,
+        1565.0,
         140.64,
         24.0
       ],
@@ -6727,7 +7836,7 @@
       "radius": 0.0,
       "rect": [
         783.36,
-        1233.0,
+        1569.0,
         108.64,
         16.0
       ],
@@ -6760,7 +7869,7 @@
       "radius": 0.0,
       "rect": [
         896.0,
-        1233.0,
+        1569.0,
         16.0,
         16.0
       ],
@@ -6777,5 +7886,8 @@
     960.0,
     680.0
   ],
-  "warnings": []
+  "warnings": [
+    "duplicate sibling key \"service\" under \"kit-root/frame/content/settings/column/usage/sheet/rows\": first at driver/src/views/usage.rs:98:10, again at driver/src/views/usage.rs:98:10; give siblings unique keys",
+    "duplicate sibling key \"service\" under \"kit-root/frame/content/settings/column/usage/sheet/rows\": first at driver/src/views/usage.rs:98:10, again at driver/src/views/usage.rs:98:10; give siblings unique keys"
+  ]
 }

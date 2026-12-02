@@ -12,6 +12,7 @@ use rune_kit::{Button, ButtonVariant, SegmentedControl, Select, Switch, TextInpu
 use serde_json::Value;
 
 use super::parts::{Tone, badge, caption, page, section, setting_row};
+use super::usage;
 use crate::app::{LanguageDataStatus, State};
 use crate::core_host::OfflineBadge;
 use crate::languages::OnDevice;
@@ -76,6 +77,7 @@ pub fn view(state: &State, theme: &Theme, overlays: &mut Vec<El>) -> El {
             processing_section(state, theme, overlays),
             language_data_section(state, theme),
             keys_section(state, theme),
+            usage::settings_section(state, theme),
             reminders_section(state, theme, overlays),
         ],
     )

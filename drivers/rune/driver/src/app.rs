@@ -9,7 +9,10 @@ use std::time::Duration;
 
 use onspot_app::language;
 use onspot_app::language::LanguagePlanInput;
-use onspot_app::{AppSettings, InsightsData, PracticePhase, PracticeSnapshot, UiEvent};
+use onspot_app::{
+    AppSettings, InsightsData, PracticePhase, PracticeSnapshot, UiEvent, UsageSnapshot,
+    UsageWarning,
+};
 pub use onspot_bridge::practice::{
     PRACTICE_CANCEL_RECORDING as CANCEL_RECORDING, PRACTICE_NEW_SESSION as NEW_SESSION,
     PRACTICE_NEXT_PROMPT as NEXT_PROMPT, PRACTICE_OPEN_SESSION as OPEN_SESSION,
@@ -142,6 +145,8 @@ pub struct State {
     pub last_tick: Option<f64>,
     /// The language data on this device, as the core's planner priced it (R4, slice 2).
     pub language_data: LanguageData,
+    /// What each step of the setup has used and what is left (R4).
+    pub usage: Loaded<UsageSnapshot>,
 }
 
 /// The local speech data for the studied language: what the current
@@ -254,6 +259,7 @@ impl State {
             language_id: state.settings.target_language.clone(),
         });
         state.send(Request::LoadKeyStatus);
+        state.refresh_usage();
         state.check_language_data();
         state.follow_languages();
         state
@@ -263,6 +269,23 @@ impl State {
     /// the key the endpoint needs).
     pub fn configure_practice(&self) {
         self.send(Request::ConfigurePractice(Box::new(self.settings.clone())));
+    }
+
+    /// Re-reads what each step has used, including the account probes the
+    /// driver performs before the core prices them.
+    pub fn refresh_usage(&self) {
+        self.send(Request::LoadUsage {
+            settings: Box::new(self.settings.clone()),
+        });
+    }
+
+    /// Usage problems worth telling the learner before the next take, most
+    /// urgent first.
+    pub fn usage_warnings(&self) -> &[UsageWarning] {
+        match &self.usage {
+            Loaded::Ready(snapshot) => &snapshot.warnings,
+            _ => &[],
+        }
     }
 
     /// Runs one `practice.*` command.
@@ -402,7 +425,8 @@ impl State {
         match screen {
             Screen::History => self.search_history(),
             Screen::Insights => self.send(Request::LoadInsights),
-            Screen::Practice | Screen::Settings | Screen::About => {}
+            Screen::Settings => self.refresh_usage(),
+            Screen::Practice | Screen::About => {}
         }
     }
 
@@ -433,6 +457,9 @@ impl State {
         }
         let patch = BTreeMap::from([(field.to_owned(), value.to_string())]);
         self.send(Request::PatchSettings(patch));
+        if usage_setting(field) {
+            self.refresh_usage();
+        }
     }
 
     /// Studies another language, and asks whether it works offline.
@@ -474,6 +501,7 @@ impl State {
             Reply::Keys(Ok(status)) => {
                 self.key_status = status;
                 self.configure_practice();
+                self.refresh_usage();
             }
             Reply::Spoken(Err(error)) => {
                 eprintln!("[onspot-rune] read-back failed: {error}");
@@ -494,6 +522,7 @@ impl State {
                 eprintln!("[onspot-rune] language planning failed: {error}");
             }
             Reply::LanguageDownload(outcome) => self.take_download_outcome(outcome),
+            Reply::Usage(result) => self.usage = result.into(),
             Reply::Event(event) => self.apply_event(event),
         }
     }
@@ -750,6 +779,7 @@ impl State {
                 }
             }
             UiEvent::HistoryChanged { .. } => self.search_history(),
+            UiEvent::UsageChanged => self.refresh_usage(),
             other => {
                 if cfg!(debug_assertions) {
                     eprintln!("[onspot-rune] core event: {other:?}");
@@ -785,6 +815,28 @@ fn plan_input(
         explanation_voice_id: None,
         cached_assets: Vec::new(),
     }
+}
+
+/// Whether a settings field changes what the usage monitor prices.
+fn usage_setting(field: &str) -> bool {
+    matches!(
+        field,
+        "sttMode"
+            | "ttsMode"
+            | "ttsCloudProvider"
+            | "correctionMode"
+            | "llmProvider"
+            | "llmModel"
+            | "localLlmUrl"
+            | "localLlmModel"
+            | "customBaseUrl"
+            | "customModel"
+            | "ttsApiBaseUrl"
+            | "ttsApiModel"
+            | "elevenLabsModel"
+            | "targetLanguage"
+            | "instructionLanguage"
+    )
 }
 
 /// `settings` with one field replaced, if the value fits the field.

@@ -10,3 +10,4 @@ pub mod insights;
 mod parts;
 pub mod practice;
 pub mod settings;
+pub mod usage;

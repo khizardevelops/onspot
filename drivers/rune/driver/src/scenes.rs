@@ -70,6 +70,45 @@ fn with_language_data_ready(state: &mut State) {
     };
 }
 
+/// The usage snapshot a settled Settings shows (fixture meters, no network).
+fn with_usage(state: &mut State) {
+    let snapshot = json!({
+        "services": [
+            {
+                "capability": "Speech-to-text", "provider": "Whisper", "subject": "this device",
+                "scope": "device", "models": [], "meters": [], "estimate": null,
+                "notes": ["Runs on this device."], "warnings": [], "balance": null,
+                "dashboard": null, "loading": false, "error": null
+            },
+            {
+                "capability": "LLM", "provider": "Groq", "subject": "Free-plan limits",
+                "scope": "model",
+                "models": [{
+                    "model": "openai/gpt-oss-120b", "label": "GPT-OSS 120B", "inUse": true,
+                    "meters": [{
+                        "label": "Requests today", "unit": "requests", "used": 120.0,
+                        "limit": 1000.0, "usedSource": "counted", "limitSource": "published",
+                        "observedAt": null, "resetsAt": null, "span": "today", "period": "today"
+                    }],
+                    "estimate": "Enough for about 8 more takes today.",
+                    "notes": [], "warnings": []
+                }],
+                "meters": [], "estimate": null, "notes": [], "warnings": [], "balance": null,
+                "dashboard": { "label": "Groq limits", "url": "https://console.groq.com/settings/limits" },
+                "loading": false, "error": null
+            },
+            {
+                "capability": "Text-to-speech", "provider": "Piper", "subject": "this device",
+                "scope": "device", "models": [], "meters": [], "estimate": null,
+                "notes": [], "warnings": [], "balance": null, "dashboard": null,
+                "loading": false, "error": null
+            }
+        ],
+        "warnings": [], "accountsLoading": false, "accountsReadAt": null
+    });
+    state.usage = Loaded::Ready(serde_json::from_value(snapshot).expect("usage fixture"));
+}
+
 fn practice(state: &mut State) {
     still(state);
     with_key(state);
@@ -149,6 +188,7 @@ fn fixture_practice(phase: PracticePhase, with_take: bool) -> PracticeSnapshot {
 
 fn settings_downloads(state: &mut State) {
     still(state);
+    with_usage(state);
     state.screen = Screen::Settings;
     state.offline_badge = Some(OfflineBadge::MissingReadBack);
     state.language_data = LanguageData {
@@ -193,6 +233,7 @@ fn practice_downloading(state: &mut State) {
 fn settings(state: &mut State) {
     still(state);
     with_language_data_ready(state);
+    with_usage(state);
     state.screen = Screen::Settings;
     // The readiness answer arrives a frame after boot; a snapshot shows it settled.
     state.offline_badge = Some(OfflineBadge::Complete);
