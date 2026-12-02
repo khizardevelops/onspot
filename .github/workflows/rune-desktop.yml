@@ -1,13 +1,18 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Builds the Rune desktop driver's installers on every desktop OS: Linux
-# (.deb/.AppImage), macOS (.dmg) and Windows (.zip/.exe). It is manual only and
-# uploads Actions artifacts; wiring the installers into release.yml and
+# (.deb/.AppImage), macOS (.dmg) and Windows (.zip/.exe). It runs on demand or
+# on the port branch and uploads Actions artifacts; wiring the installers into release.yml and
 # publishing them beside the Svelte-Tauri bundle waits for the maintainer's
 # go-ahead (master plan R4, stopping point 4).
 name: Rune desktop preview
 
 on:
+  push:
+    branches: [r4/downloads-and-voices]
+    paths:
+      - 'drivers/rune/**'
+      - '.github/workflows/rune-desktop.yml'
   workflow_dispatch:
 
 permissions:
@@ -54,15 +59,18 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
+            clang \
             cmake \
             libasound2-dev \
+            libclang-dev \
             libfontconfig1-dev \
             libfreetype6-dev \
             libvulkan-dev \
             libwayland-dev \
             libx11-dev \
             libxcb1-dev \
-            libxkbcommon-dev
+            libxkbcommon-dev \
+            pkg-config
 
       - uses: dtolnay/rust-toolchain@stable
 
