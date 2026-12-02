@@ -3,16 +3,19 @@
 //! `stt.transcribe`: a take on this device (Whisper) or through Groq with the
 //! learner's key, as the Svelte host chooses by the request's mode.
 
+use std::collections::BTreeMap;
 use std::time::Duration;
 
 use futures::executor::block_on;
+use onspot_app::CallReport;
 use onspot_app::language;
 use onspot_ports::{
     AudioFrame, CancelToken, CoreError, EngineMode, SttEngine, SttOptions, SttProgressSink,
     Transcript,
 };
 
-use super::keys::{KeySlot, KeyStore};
+use super::Host;
+use super::keys::{KeySlot, KeyStore, key_id};
 
 /// Groq's OpenAI-compatible transcription endpoint.
 const GROQ_TRANSCRIPTION_URL: &str = "https://api.groq.com/openai/v1/audio/transcriptions";
@@ -35,23 +38,20 @@ pub(super) fn run(
     options: &SttOptions,
     progress: &dyn SttProgressSink,
     keys: &KeyStore,
+    host: &Host,
 ) -> Result<Transcript, CoreError> {
     match options.mode {
         EngineMode::Local => {
             block_on(local.transcribe(frame, options, progress, &CancelToken::new()))
         }
-        EngineMode::Cloud => groq(frame, options, keys),
+        EngineMode::Cloud => groq(frame, options, keys, host),
     }
 }
 
-fn groq(
-    frame: &AudioFrame,
-    options: &SttOptions,
-    keys: &KeyStore,
-) -> Result<Transcript, CoreError> {
+/// The learner's Groq key, or the error that asks for one.
+fn groq_key(keys: &KeyStore) -> Result<String, CoreError> {
     let slot = KeySlot::new(GROQ_SLOT).expect("a plain slot id");
-    let key = keys
-        .read(&slot)
+    keys.read(&slot)
         .map_err(|error| CoreError::new("http.keys_unavailable", error))?
         .filter(|key| !key.trim().is_empty())
         .ok_or_else(|| {
@@ -59,7 +59,16 @@ fn groq(
                 "speech.cloud_unconfigured",
                 "add a Groq API key in Settings",
             )
-        })?;
+        })
+}
+
+fn groq(
+    frame: &AudioFrame,
+    options: &SttOptions,
+    keys: &KeyStore,
+    host: &Host,
+) -> Result<Transcript, CoreError> {
+    let key = groq_key(keys)?;
     let stt = language::language(&options.language_id).and_then(|language| language.stt.as_ref());
     let code = stt.map_or("en", |stt| stt.code.as_str());
     let model = stt
@@ -90,6 +99,13 @@ fn groq(
         .send(&body[..])
         .map_err(|error| CoreError::new("speech.cloud_failed", error.to_string()))?;
     let status = response.status().as_u16();
+    let headers: BTreeMap<String, String> = response
+        .headers()
+        .iter()
+        .filter_map(|(name, value)| {
+            Some((name.as_str().to_owned(), value.to_str().ok()?.to_owned()))
+        })
+        .collect();
     let text = response
         .into_body()
         .read_to_string()
@@ -102,6 +118,14 @@ fn groq(
     }
     let answer: serde_json::Value = serde_json::from_str(&text)
         .map_err(|error| CoreError::new("speech.cloud_failed", error.to_string()))?;
+    host.record_cloud(CallReport {
+        host: super::host_of(GROQ_TRANSCRIPTION_URL),
+        model: model.to_owned(),
+        key_id: key_id(key.trim()),
+        audio_seconds: frame.duration_sec,
+        headers,
+        ..CallReport::default()
+    });
     Ok(Transcript {
         text: answer["text"]
             .as_str()
@@ -168,21 +192,7 @@ mod tests {
 
     #[test]
     fn a_cloud_take_without_a_key_asks_for_one() {
-        let frame = AudioFrame {
-            pcm: Vec::new(),
-            sample_rate: 16_000,
-            blob: onspot_ports::BlobHandle {
-                mime: String::from("audio/wav"),
-                bytes: Vec::new(),
-            },
-            duration_sec: 0.0,
-        };
-        let options = SttOptions {
-            language_id: String::from("fr"),
-            mode: EngineMode::Cloud,
-        };
-
-        let error = groq(&frame, &options, &KeyStore::memory()).unwrap_err();
+        let error = groq_key(&KeyStore::memory()).unwrap_err();
 
         assert_eq!(error.code, "speech.cloud_unconfigured");
     }

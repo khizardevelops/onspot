@@ -12,10 +12,11 @@ use std::collections::BTreeMap;
 use std::time::Duration;
 
 use futures::executor::block_on;
-use onspot_app::AppSettings;
+use onspot_app::{AppSettings, CallReport};
 use onspot_ports::{AudioClip, CancelToken, CoreError, EngineMode, SpeechPiece, TtsEngine};
 
-use super::keys::{KeySlot, KeyStore};
+use super::keys::{KeySlot, KeyStore, key_id};
+use super::{Host, host_of};
 
 /// ElevenLabs' public API.
 const ELEVENLABS_BASE_URL: &str = "https://api.elevenlabs.io/v1";
@@ -41,13 +42,28 @@ pub(super) fn synthesize(
     piece: &SpeechPiece,
     settings: &AppSettings,
     keys: &KeyStore,
+    host: &Host,
 ) -> Result<AudioClip, CoreError> {
     match piece.mode {
         EngineMode::Local => block_on(local.synthesize(piece, &CancelToken::new())),
         EngineMode::Cloud => match settings.tts_cloud_provider.as_str() {
-            "openai" => openai(piece, settings, keys),
-            _ => elevenlabs(piece, settings, keys),
+            "openai" => openai(piece, settings, keys, host),
+            _ => elevenlabs(piece, settings, keys, host),
         },
+    }
+}
+
+/// How the Svelte driver counts characters: JavaScript's `String.length`.
+fn characters(text: &str) -> u64 {
+    text.encode_utf16().count() as u64
+}
+
+/// The ledger's key id, with the Svelte `NO_KEY` bucket for a keyless server.
+fn cloud_key_id(key: &str) -> String {
+    if key.trim().is_empty() {
+        String::from("no-key")
+    } else {
+        key_id(key.trim())
     }
 }
 
@@ -55,6 +71,7 @@ fn elevenlabs(
     piece: &SpeechPiece,
     settings: &AppSettings,
     keys: &KeyStore,
+    host: &Host,
 ) -> Result<AudioClip, CoreError> {
     let key = require_key(
         keys,
@@ -69,14 +86,14 @@ fn elevenlabs(
     );
     let body = serde_json::json!({ "text": piece.text, "model_id": model });
     let headers = BTreeMap::from([
-        (String::from("xi-api-key"), key),
+        (String::from("xi-api-key"), key.clone()),
         (
             String::from("Content-Type"),
             String::from("application/json"),
         ),
         (String::from("Accept"), String::from("audio/*")),
     ]);
-    let (status, bytes) = post(&url, &headers, &body.to_string())?;
+    let (status, response_headers, bytes) = post(&url, &headers, &body.to_string())?;
     if status == 402 && paid_plan(&bytes) {
         return Err(CoreError::new(
             "speech.paid_plan_voice",
@@ -85,20 +102,30 @@ fn elevenlabs(
              your ElevenLabs plan.",
         ));
     }
-    read_audio(status, bytes, "ElevenLabs")
+    let clip = read_audio(status, bytes, "ElevenLabs")?;
+    host.record_cloud(CallReport {
+        host: host_of(&url),
+        model: model.to_owned(),
+        key_id: cloud_key_id(&key),
+        characters: characters(&piece.text),
+        headers: response_headers,
+        ..CallReport::default()
+    });
+    Ok(clip)
 }
 
 fn openai(
     piece: &SpeechPiece,
     settings: &AppSettings,
     keys: &KeyStore,
+    host: &Host,
 ) -> Result<AudioClip, CoreError> {
     let base = non_empty(&settings.tts_api_base_url, OPENAI_BASE_URL).trim_end_matches('/');
     let url = format!("{base}/audio/speech");
     let model = non_empty(&settings.tts_api_model, "gpt-4o-mini-tts");
     let voice = non_empty(&settings.tts_api_voice, "alloy");
 
-    let key = if host_of(base) == "api.openai.com" {
+    let key = if host_of(base).split(':').next() == Some("api.openai.com") {
         Some(require_key(
             keys,
             OPENAI_SLOT,
@@ -125,22 +152,34 @@ fn openai(
             "input": piece.text,
             "response_format": format,
         });
-        let (status, bytes) = post(&url, &headers, &body.to_string())?;
+        let (status, response_headers, bytes) = post(&url, &headers, &body.to_string())?;
         // Some self-hosted servers only speak WAV; ask them once more.
         if format == "mp3" && matches!(status, 400 | 415 | 422) {
             continue;
         }
-        return read_audio(status, bytes, "the speech API");
+        let clip = read_audio(status, bytes, "the speech API")?;
+        host.record_cloud(CallReport {
+            host: host_of(&url),
+            model: model.to_owned(),
+            key_id: cloud_key_id(key.as_deref().unwrap_or_default()),
+            characters: characters(&piece.text),
+            headers: response_headers,
+            ..CallReport::default()
+        });
+        return Ok(clip);
     }
     unreachable!("the loop returns on its last format")
 }
+
+/// The status, headers and body of one cloud response.
+type CloudResponse = (u16, BTreeMap<String, String>, Vec<u8>);
 
 /// Sends a JSON request and reads the body as bytes (audio, or an error).
 fn post(
     url: &str,
     headers: &BTreeMap<String, String>,
     body: &str,
-) -> Result<(u16, Vec<u8>), CoreError> {
+) -> Result<CloudResponse, CoreError> {
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .http_status_as_error(false)
         .timeout_global(Some(CLOUD_TIMEOUT))
@@ -154,11 +193,18 @@ fn post(
         .send(body)
         .map_err(|error| CoreError::new("speech.cloud_failed", error.to_string()))?;
     let status = response.status().as_u16();
+    let response_headers: BTreeMap<String, String> = response
+        .headers()
+        .iter()
+        .filter_map(|(name, value)| {
+            Some((name.as_str().to_owned(), value.to_str().ok()?.to_owned()))
+        })
+        .collect();
     let bytes = response
         .into_body()
         .read_to_vec()
         .map_err(|error| CoreError::new("speech.cloud_failed", error.to_string()))?;
-    Ok((status, bytes))
+    Ok((status, response_headers, bytes))
 }
 
 fn read_audio(status: u16, bytes: Vec<u8>, provider: &str) -> Result<AudioClip, CoreError> {
@@ -215,20 +261,6 @@ fn non_empty<'a>(value: &'a str, fallback: &'a str) -> &'a str {
     }
 }
 
-/// The host in `scheme://host[:port]/...`, for the key rule above.
-fn host_of(url: &str) -> &str {
-    let rest = url.split("://").nth(1).unwrap_or(url);
-    rest.split('/')
-        .next()
-        .unwrap_or_default()
-        .rsplit('@')
-        .next()
-        .unwrap_or_default()
-        .split(':')
-        .next()
-        .unwrap_or_default()
-}
-
 /// Percent-encodes a voice id for the path (ids are alphanumeric today, but a
 /// custom voice id is not promised to be).
 fn encode(value: &str) -> String {
@@ -247,25 +279,12 @@ fn encode(value: &str) -> String {
 mod tests {
     use super::*;
 
-    fn piece(mode: EngineMode) -> SpeechPiece {
-        SpeechPiece {
-            text: String::from("Bonjour"),
-            language_id: String::from("fr"),
-            voice: String::from("fr-voice"),
-            mode,
-            pace: 1.0,
-            attempt_id: None,
-            force: false,
-        }
-    }
-
     #[test]
     fn a_cloud_voice_without_a_key_asks_for_one() {
-        let error = synthesize(
-            &crate::host::fakes::FakeVoice,
-            &piece(EngineMode::Cloud),
-            &AppSettings::default(),
+        let error = require_key(
             &KeyStore::memory(),
+            ELEVENLABS_SLOT,
+            "add an ElevenLabs API key in Settings",
         )
         .unwrap_err();
 
@@ -276,6 +295,7 @@ mod tests {
     fn the_voice_id_is_percent_encoded_and_the_host_parsed() {
         assert_eq!(encode("a b/c"), "a%20b%2Fc");
         assert_eq!(host_of("https://api.openai.com/v1"), "api.openai.com");
-        assert_eq!(host_of("http://localhost:1234/v1"), "localhost");
+        assert_eq!(host_of("http://localhost:1234/v1"), "localhost:1234");
+        assert_eq!(cloud_key_id(""), "no-key");
     }
 }

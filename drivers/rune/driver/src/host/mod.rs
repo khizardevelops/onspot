@@ -20,10 +20,10 @@ mod tts;
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, mpsc};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use futures::executor::block_on;
-use onspot_app::AppSettings;
+use onspot_app::{AppSettings, CallReport};
 use onspot_bridge::language::LANGUAGE_DOWNLOAD_PROGRESS;
 use onspot_bridge::practice::{CORE_HOST_REPLY, PRACTICE_AUDIO_LEVEL, PRACTICE_STT_PROGRESS};
 use onspot_bridge::{Core, dispatch};
@@ -114,6 +114,16 @@ impl Host {
             .clone()
     }
 
+    /// Records a cloud call a driver-side engine made in the core's usage
+    /// ledger (`usage.record_call`'s work, without a bridge round trip).
+    pub(super) fn record_cloud(&self, report: CallReport) {
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|elapsed| elapsed.as_millis() as u64)
+            .unwrap_or_default();
+        block_on(self.core.usage_ledger().record_call(&report, now));
+    }
+
     /// Reports one language download part's progress to the core (blocking:
     /// a download runs on its own host thread, not inside an executor).
     fn language_report(&self) -> impl Fn(&ModelProgress) + '_ {
@@ -184,6 +194,7 @@ impl Host {
             piece,
             &self.current_settings(),
             &self.engines.keys,
+            self,
         )?;
         let request = PlaybackRequest {
             attempt_id: attempt_id.to_owned(),
@@ -294,6 +305,7 @@ impl Host {
                     &request.options,
                     &progress,
                     &self.engines.keys,
+                    self,
                 )
                 .map_err(|error| failed("practice.transcription_failed", error))?;
                 to_value(&transcript)
@@ -305,6 +317,7 @@ impl Host {
                     &piece,
                     &self.current_settings(),
                     &self.engines.keys,
+                    self,
                 )?;
                 to_value(&clip)
             }
@@ -373,6 +386,20 @@ impl Host {
             eprintln!("[onspot-rune] a host reply was refused: {error}");
         }
     }
+}
+
+/// The host in `scheme://host[:port]/...` (the Svelte `hostOf`).
+pub(super) fn host_of(url: &str) -> String {
+    url.split("://")
+        .nth(1)
+        .unwrap_or(url)
+        .split('/')
+        .next()
+        .unwrap_or(url)
+        .rsplit('@')
+        .next()
+        .unwrap_or_default()
+        .to_owned()
 }
 
 /// Keeps the inner failure's code readable in the message the core logs.
