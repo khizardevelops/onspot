@@ -83,8 +83,10 @@ It finds Rune under `$CARGO_HOME/git/checkouts` and supplies the build-std shim.
   Svelte `createCoreHost` supplies: microphone capture, speech-to-text, HTTP, files, device values,
   OAuth and language downloads reuse the existing TS glue. Key status/save use the Svelte secret
   store; practice configure/start now build the same `PracticeConfig` as native.
-- Read-back (TTS), the usage monitor, the PWA shell and the no-WebGPU fallback still answer
-  `web.not_wired` or use the Svelte page.
+- Read-back uses the Svelte speech service (`speakText`, `playStoredAudio`, `stopAudio`) through the
+  same JS globals, so the browser's Supertonic/ElevenLabs path is reused.
+- The usage monitor, the PWA shell and the no-WebGPU fallback still answer `web.not_wired` or use
+  the Svelte page.
 
 ## Known blockers
 

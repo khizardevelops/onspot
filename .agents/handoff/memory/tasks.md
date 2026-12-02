@@ -45,7 +45,8 @@
       headless Chrome (`bun run test:rune-web`).
 - [x] HTTP, capture/STT, key status/save and language downloads through the Svelte
       `createCoreHost`/secret store; practice configure/start.
-- [ ] Read-back (TTS), usage monitor, PWA shell and no-WebGPU fallback.
+- [x] Read-back through the Svelte `speakText`/`playStoredAudio`/`stopAudio` path.
+- [ ] Usage monitor, PWA shell and no-WebGPU fallback.
 - [ ] Browser practice parity + staging deploy.
 
 ## R1 desktop speech ports (2026-12-01, branch `r1/desktop-speech-ports`)

@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, mpsc};
 
-use js_sys::{Function, Reflect};
+use js_sys::{Array, Function, Promise, Reflect};
 use onspot_app::{AppSettings, PracticeSnapshot};
 use onspot_bridge::language::{
     LANGUAGE_CANCEL_DOWNLOAD, LANGUAGE_DOWNLOAD, LANGUAGE_PLAN, LANGUAGE_READINESS,
@@ -242,8 +242,22 @@ async fn answer(request: Request) -> Reply {
         Request::StartPractice(settings) => {
             Reply::Practice(start_practice(&settings).await.map(Box::new))
         }
-        Request::Speak { .. } | Request::StopSpeaking => Reply::Spoken(Err(not_wired("speech"))),
-        Request::PlayRecording { .. } => Reply::Played(Err(not_wired("playback"))),
+        Request::Speak { piece, .. } => {
+            match call_js("onspotSpeakText", &[JsValue::from_str(&piece.text)]).await {
+                Ok(_) => Reply::Spoken(Ok(())),
+                Err(error) => Reply::Spoken(Err(error)),
+            }
+        }
+        Request::StopSpeaking => {
+            let stopped = call_js("onspotStopAudio", &[]).await.map(|_| ());
+            Reply::Spoken(stopped)
+        }
+        Request::PlayRecording { attempt_id } => {
+            match call_js("onspotPlayRecording", &[JsValue::from_str(&attempt_id)]).await {
+                Ok(_) => Reply::Played(Ok(())),
+                Err(error) => Reply::Played(Err(error)),
+            }
+        }
         Request::DownloadLanguageData { input } => {
             match call(LANGUAGE_DOWNLOAD, json!({ "input": input })).await {
                 Ok(value) => Reply::LanguageDownload(LanguageDownloadOutcome::ended(value)),
@@ -365,6 +379,24 @@ async fn host_call(method: &str, payload: &str) -> Result<Value, CoreError> {
         .map_err(js_error)?;
     serde_wasm_bindgen::from_value(value)
         .map_err(|error| CoreError::new("web.host_result", error.to_string()))
+}
+
+/// Calls a page function that may return a promise, and returns its value (or null).
+async fn call_js(name: &str, args: &[JsValue]) -> Result<Value, CoreError> {
+    let function =
+        Reflect::get(&js_sys::global(), &JsValue::from_str(name)).map_err(|_| not_wired(name))?;
+    let function: Function = function.dyn_into().map_err(|_| not_wired(name))?;
+    let result = function
+        .apply(&JsValue::UNDEFINED, &Array::from_iter(args.iter().cloned()))
+        .map_err(js_error)?;
+    let value = if let Ok(promise) = result.clone().dyn_into::<Promise>() {
+        wasm_bindgen_futures::JsFuture::from(promise)
+            .await
+            .map_err(js_error)?
+    } else {
+        result
+    };
+    Ok(serde_wasm_bindgen::from_value(value).unwrap_or(Value::Null))
 }
 
 /// Lets the page host call the same wasm dispatcher the core bridge exposes.

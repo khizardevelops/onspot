@@ -15,6 +15,8 @@
 		writeSecret,
 		type SecretName
 	} from '#lib/core-client/secrets.js';
+	import { playStoredAudio, speakText } from '#lib/stores/practice.js';
+	import { stopAudio } from '#lib/stores/audio.js';
 
 	let error = $state('');
 
@@ -76,6 +78,11 @@
 				) => host.handle(method, payload);
 				(globalThis as { onspotKeyStatus?: unknown }).onspotKeyStatus = keyStatus;
 				(globalThis as { onspotSaveKey?: unknown }).onspotSaveKey = saveKey;
+				(globalThis as { onspotSpeakText?: unknown }).onspotSpeakText = (text: string) =>
+					speakText(text);
+				(globalThis as { onspotPlayRecording?: unknown }).onspotPlayRecording = (id: string) =>
+					playStoredAudio(id);
+				(globalThis as { onspotStopAudio?: unknown }).onspotStopAudio = () => stopAudio();
 
 				await shell.default();
 			} catch (cause) {

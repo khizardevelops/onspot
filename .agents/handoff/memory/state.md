@@ -19,8 +19,10 @@
   the Svelte `createCoreHost` supplies (capture, STT, HTTP, files, device, OAuth, language
   downloads). Key status/save use the Svelte secret store; practice configure/start and language
   downloads now work through the same `PracticeConfig`.
-- **Not wired yet.** Read-back (TTS), the usage monitor, the PWA shell and the no-WebGPU fallback;
-  the native speech path is still the only read-back.
+- **Web read-back.** `Request::Speak`, `StopSpeaking` and `PlayRecording` call the Svelte speech
+  service through `onspotSpeakText`/`onspotStopAudio`/`onspotPlayRecording`, so the browser
+  Supertonic/ElevenLabs path is reused.
+- **Not wired yet.** The usage monitor, the PWA shell and the no-WebGPU fallback.
 
 ## R4 practice loop on Rune, slice 2 (merged as `dad9342`, 2026-12-02)
 

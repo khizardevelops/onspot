@@ -2987,6 +2987,7 @@ dependencies = [
  "dirs",
  "futures",
  "hound",
+ "js-sys",
  "onspot-adapter-llm-openai",
  "onspot-adapter-repo-sql",
  "onspot-app",
@@ -2998,11 +2999,14 @@ dependencies = [
  "rune",
  "rune-kit",
  "serde",
+ "serde-wasm-bindgen",
  "serde_json",
  "sha2",
  "sherpa-onnx",
  "unicode-normalization",
  "ureq 3.5.2",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
  "whisper-rs",
 ]
 
