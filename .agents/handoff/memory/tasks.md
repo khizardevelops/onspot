@@ -21,6 +21,8 @@
       side; R6 retires only the Svelte desktop installers, never the APK or web fallback.
 - [x] `bun run ui:targets` plus `dev:/build:<ui>:<platform>` commands for Svelte web/desktop/mobile
       and Rune desktop; old `dev`, `build`, `rune:*` and `android:*` names still work.
+- [x] `release.yml` builds and publishes the Rune desktop installers alongside the Svelte-Tauri
+      desktop bundles; mobile and web stay as they are (maintainer chose side-by-side).
 - [ ] Run `Rune desktop preview` on GitHub and smoke the macOS `.dmg` / Windows installer on
       fresh profiles (needs the branch pushed; Linux covered here).
 - [ ] Session rename/delete in the Rune UI (open and start-up resume already work).

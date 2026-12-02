@@ -15,6 +15,7 @@ on:
       - 'drivers/rune/**'
       - '.github/workflows/rune-desktop.yml'
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -133,6 +134,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: onspot-rune-${{ matrix.name }}
-          path: drivers/rune/packaging/dist/**/*
+          path: |
+            drivers/rune/packaging/dist/**/*.deb
+            drivers/rune/packaging/dist/**/*.AppImage
+            drivers/rune/packaging/dist/**/*.dmg
+            drivers/rune/packaging/dist/**/*.zip
+            drivers/rune/packaging/dist/**/*-setup.exe
           retention-days: 30
           if-no-files-found: error

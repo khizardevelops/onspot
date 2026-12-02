@@ -240,6 +240,39 @@ jobs:
           # never replaces the latest stable release the README links to.
           prerelease: ${{ contains(github.ref_name, '-') }}
 
+  # Builds the Rune desktop driver's installers on every desktop OS. The
+  # reusable workflow is manual on its port branch; here it joins the release so
+  # both the Svelte-Tauri and Rune desktop bundles ship for one release. Mobile
+  # (android.yml) and the Svelte web fallback are untouched.
+  rune:
+    needs: verify
+    uses: ./.github/workflows/rune-desktop.yml
+    permissions:
+      contents: read
+
+  rune-publish:
+    needs: rune
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: onspot-rune-*
+          path: dist
+          merge-multiple: true
+
+      # Files only: the notes job writes the description.
+      - name: Publish to a GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          # A tag with a suffix (v0.2.4-rust.1) is a preview: a pre-release that
+          # never replaces the latest stable release the README links to.
+          prerelease: ${{ contains(github.ref_name, '-') }}
+
   # Repackages each Linux job's .deb as a Flatpak on the GNOME runtime
   # (packaging/flatpak/app.onspot.desktop.yml), natively on each architecture.
   flatpak:

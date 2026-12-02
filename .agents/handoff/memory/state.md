@@ -41,6 +41,9 @@
   desktop is the Rune driver, mobile remains the Svelte/Tauri APK, and the web build remains the
   no-WebGPU fallback. R6 may retire only the Svelte *desktop* installers; it does not retire mobile
   or web.
+- **Release wiring.** `release.yml` now calls the Rune preview workflow and publishes its
+  `onspot-rune_*` installers beside the Svelte-Tauri bundles for one release; Android (`android.yml`)
+  and the Svelte web fallback are untouched. The Rune job itself stays the manual preview workflow.
 - **Run commands are grouped `action:ui:platform`.** `bun run ui:targets` prints the matrix:
   `dev:svelte:web`, `dev:svelte:desktop`, `dev:svelte:mobile`, `dev:rune:desktop`, plus the
   matching `build:*` commands. `dev`/`build` remain the Svelte web aliases; `rune:dev`/`rune:build`
