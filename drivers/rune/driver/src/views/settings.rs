@@ -14,8 +14,8 @@ use serde_json::Value;
 use super::parts::{Tone, badge, caption, page, section, setting_row};
 use super::usage;
 use crate::app::{LanguageDataStatus, State};
-use crate::core_host::OfflineBadge;
 use crate::languages::OnDevice;
+use crate::model::OfflineBadge;
 use crate::theme::Theme;
 
 /// A download size the way Settings words it (the Svelte `formatBytes`).

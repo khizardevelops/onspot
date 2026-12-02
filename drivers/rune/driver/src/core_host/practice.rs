@@ -16,7 +16,7 @@ use onspot_ports::EngineMode;
 use crate::host::keys::{KeySlot, KeyStore, key_id};
 
 /// The take limit, in seconds (the Svelte store's `MAX_RECORDING_SEC`).
-pub const MAX_RECORDING_SECONDS: u32 = 60;
+pub use crate::model::MAX_RECORDING_SECONDS;
 
 /// The practice configuration for `settings`, with the key its endpoint uses.
 pub fn config(settings: &AppSettings, keys: &KeyStore) -> PracticeConfig {

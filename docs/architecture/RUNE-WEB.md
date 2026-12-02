@@ -1,6 +1,6 @@
 # Rune web driver (R5)
 
-Status: branch opened from `dad9342` (R4 merged). No web entry yet.
+Status: branch `r5/rune-web` from `dad9342` (R4 merged). The wasm shell builds; the web core client is next.
 
 ## Goal
 
@@ -33,9 +33,11 @@ installed, so the web build uses the same `-Z build-std=std,panic_abort` fallbac
 `scripts/bridge-wasm.sh`, through a cargo shim passed to Rune's `scripts/web-build.sh`:
 
 ```sh
-RUSTC_BOOTSTRAP=1 CARGO=scripts/rune-web-cargo.sh \
-  <rune>/scripts/web-build.sh onspot-rune-driver --out drivers/rune/target/web
+drivers/rune/web-build.sh --dev
 ```
+
+It finds Rune under `$CARGO_HOME/git/checkouts` and supplies the build-std shim. Output:
+`drivers/rune/target/web`.
 
 `wasm-bindgen` 0.2.130 is already installed and matches `drivers/rune/Cargo.lock`.
 
@@ -61,6 +63,16 @@ RUSTC_BOOTSTRAP=1 CARGO=scripts/rune-web-cargo.sh \
 - PWA install works.
 - The no-WebGPU fallback page is verified.
 - Cloudflare deploy is green.
+
+## Current state
+
+- `drivers/rune/driver/src/model.rs` holds the portable model (`Request`, `Reply`, `CoreError`,
+  `Snapshot`, `HistoryEntry`, `OfflineBadge`, `LanguageDownloadOutcome`, `MAX_RECORDING_SECONDS`)
+  and the `CoreLink` trait; `core_host` re-exports it and `CoreClient` implements it.
+- `core_host`, `host` and `speech` are native-only; the native crates are target-gated in
+  `drivers/rune/driver/Cargo.toml`.
+- `src/web.rs` exports the wasm `start`; the shell builds and the app currently boots to the
+  failure page (`web.not_ready`) because the web client and JS host are not wired yet.
 
 ## Known blockers
 

@@ -14,37 +14,10 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
-use super::CoreError;
+use super::{CoreError, HistoryEntry, OfflineBadge};
 
 /// The driver-side code for a response that did not have the expected shape.
 const UNEXPECTED_RESPONSE: &str = "driver.unexpected_response";
-
-/// One past session as the History screen lists it.
-#[derive(Debug, Clone, PartialEq)]
-pub struct HistoryEntry {
-    pub id: String,
-    pub title: String,
-    pub mode: String,
-    /// When the session began (RFC 3339, as stored).
-    pub started_at: String,
-    /// The studied language's id, when the session saved its setup.
-    pub target_language: Option<String>,
-    pub take_count: usize,
-    pub speaking_seconds: f64,
-    /// The first take's transcript, for a one-line preview.
-    pub first_transcript: Option<String>,
-}
-
-/// Whether the studied language works fully offline: the Processing badge.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum OfflineBadge {
-    /// Speech-to-text and read-back both run on this device.
-    Complete,
-    /// No local speech-to-text model exists for the language.
-    MissingSpeechModel,
-    /// No local read-back voice exists for the language.
-    MissingReadBack,
-}
 
 /// `settings.load` → the normalised settings document.
 pub(super) fn settings(response: Value) -> Result<AppSettings, CoreError> {

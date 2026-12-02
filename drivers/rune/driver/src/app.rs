@@ -27,11 +27,13 @@ use rune::{AppSpec, Cx, El, Key, KeyEvent, TextEdit, Tx, Waker, col, row, text};
 use rune_kit::shell::{Sidebar, SidebarRow};
 use serde_json::Value;
 
-use crate::core_host::{
-    self, CoreClient, CoreError, DatabaseLocation, HistoryEntry, LanguageDownloadOutcome,
-    OfflineBadge, Reply, Request,
-};
+#[cfg(not(target_arch = "wasm32"))]
+use crate::core_host::{self, DatabaseLocation};
 use crate::languages::LanguageChoices;
+use crate::model::{
+    CoreError, CoreLink, HistoryEntry, LanguageDownloadOutcome, OfflineBadge, Reply, Request,
+    Snapshot,
+};
 use crate::theme::{self, Theme};
 use crate::{scenes, views};
 
@@ -115,7 +117,7 @@ impl<T> From<Result<T, CoreError>> for Loaded<T> {
 pub struct State {
     pub screen: Screen,
     /// The core thread; `None` when boot failed.
-    pub core: Option<CoreClient>,
+    pub core: Option<Box<dyn CoreLink>>,
     /// Why boot failed, shown in place of every screen.
     pub boot_error: Option<CoreError>,
     pub settings: AppSettings,
@@ -240,11 +242,22 @@ impl State {
     /// Boots the core over this run's database: the learner's own file in a
     /// window, a throwaway one in a headless run (snapshots, scripts).
     pub fn boot() -> Self {
-        let headless = rune::tooling::headless_run().is_some();
-        Self::boot_at(&DatabaseLocation::resolve(rune::extra_args(), headless))
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let headless = rune::tooling::headless_run().is_some();
+            Self::boot_at(&DatabaseLocation::resolve(rune::extra_args(), headless))
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            Self::failed(CoreError::new(
+                "web.not_ready",
+                "the web core is not wired yet",
+            ))
+        }
     }
 
     /// Boots the core over the database at `location`.
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn boot_at(location: &DatabaseLocation) -> Self {
         match core_host::boot(location) {
             Ok((client, snapshot)) => Self::booted(client, snapshot),
@@ -255,9 +268,9 @@ impl State {
         }
     }
 
-    pub fn booted(client: CoreClient, snapshot: core_host::Snapshot) -> Self {
+    pub fn booted(client: impl CoreLink + 'static, snapshot: Snapshot) -> Self {
         let mut state = Self {
-            core: Some(client),
+            core: Some(Box::new(client)),
             languages: LanguageChoices::from_catalog(&snapshot.catalog),
             settings: snapshot.settings,
             ..Self::default()

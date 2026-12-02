@@ -35,6 +35,14 @@
 - [ ] Release: wire the Rune bundle matrix into `release.yml` and ship both installer families —
       **stop and ask**; retiring the Svelte desktop installers is the following release (R6).
 
+## R5 Rune web driver (2026-12-02, branch `r5/rune-web`)
+- [x] Portable model extracted (`model.rs`) and `CoreLink` trait; native `CoreClient` implements it.
+- [x] Native `core_host`/`host`/`speech` and their crates target-gated for wasm.
+- [x] Wasm `start` entry and `drivers/rune/web-build.sh` (build-std shim); the shell builds.
+- [ ] Web `CoreLink` over the page's `init_core_wasm`/`dispatch_wasm`, reusing the TS core host.
+- [ ] SQL/OPFS, HTTP, audio, speech and key shims; PWA shell; no-WebGPU fallback.
+- [ ] Browser practice parity + staging deploy.
+
 ## R1 desktop speech ports (2026-12-01, branch `r1/desktop-speech-ports`)
 - [x] Whisper STT, Supertonic TTS, microphone capture, speaker playback behind `onspot-ports`.
 - [x] Harness: French eval WER 4.9% (≤ plugin 5.8%); Supertonic French clip; model folder reuse.

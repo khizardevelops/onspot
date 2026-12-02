@@ -5,7 +5,7 @@
 use rune::El;
 
 use super::parts::{body, page, section, value};
-use crate::core_host::APP_VERSION;
+use crate::model::APP_VERSION;
 use crate::theme::Theme;
 
 /// Where the source code lives.

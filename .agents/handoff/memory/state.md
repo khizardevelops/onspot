@@ -1,5 +1,16 @@
 # State
 
+## R5 Rune web driver (2026-12-02, branch `r5/rune-web`)
+
+- **Wasm shell builds.** `model.rs` now owns the portable `Request`/`Reply`/`CoreError`/`Snapshot`/
+  `HistoryEntry`/`OfflineBadge`/`LanguageDownloadOutcome` and the `CoreLink` trait; `core_host`
+  re-exports them and `CoreClient` implements it. `core_host`, `host` and `speech` are native-only,
+  and their crates are target-gated. `src/web.rs` exports the wasm `start`; `drivers/rune/web-build.sh`
+  drives Rune's `web-build.sh` with the build-std shim for this host.
+- **Not wired yet.** The wasm app boots to the failure page (`web.not_ready`): the web `CoreLink`
+  over the page's existing wasm core bridge and the JS SQL/audio/HTTP host are the next steps.
+  Design in `docs/architecture/RUNE-WEB.md`.
+
 ## R4 practice loop on Rune, slice 2 (merged as `dad9342`, 2026-12-02)
 
 - **Language data downloads.** The bridge's `language.plan` is wired through the worker

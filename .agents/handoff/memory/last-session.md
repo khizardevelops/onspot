@@ -3,9 +3,13 @@
 ## 2026-12-02: R4 slice 2 — downloads, usage, cloud read-back, installers
 
 - **Merged.** After the Linux/macOS/Windows installer preview went green, PR #13 was squashed as
-  `dad9342`. The branch `r5/rune-web` starts from that `main`. R5 is the Rune web driver: a wasm
-  entry, JS host shims (SQLite/OPFS, fetch, audio, speech), PWA assets, and the browser parity
-  checklist. It has not started beyond the branch and the notes below.
+  `dad9342`. The branch `r5/rune-web` starts from that `main`.
+- **R5 started.** Extracted the portable model (`Request`, `Reply`, `CoreError`, `Snapshot`,
+  `HistoryEntry`, `OfflineBadge`, `LanguageDownloadOutcome`, `MAX_RECORDING_SECONDS`) into `model.rs`
+  with a `CoreLink` trait implemented by the native `CoreClient`. Gated `core_host`, `host` and
+  `speech` and their crates to non-wasm, added the wasm `start` entry and
+  `drivers/rune/web-build.sh` (build-std shim). The wasm shell now builds; it boots to the
+  `web.not_ready` failure page until the web `CoreLink` and JS host are wired.
 
 - **Ask.** "Commit slice, then usage monitor"; then "keep working on the plan ... no slacking off".
 - **How.** Branch `r4/downloads-and-voices` off `main` (`6c9f42d`). Committed the downloads/voice/

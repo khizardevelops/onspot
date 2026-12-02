@@ -13,23 +13,21 @@ license.workspace = true
 name = "onspot-rune"
 path = "src/bin/desktop.rs"
 
+[lib]
+crate-type = ["cdylib", "rlib"]
+
 [dependencies]
 rune = { workspace = true }
 rune-kit = { workspace = true }
 
 # The core reached in-process (I2): the bridge dispatcher, the ports traits the
-# host implements, and the native SQL adapter. No Tauri, no webview, no IPC.
+# host implements, and the shared explanation parser. No Tauri, no webview, no
+# IPC. The bridge's wasm feature is enabled for the wasm target below.
 onspot-app = { path = "../../../crates/onspot-app" }
 onspot-domain = { path = "../../../crates/onspot-domain" }
-onspot-bridge = { path = "../../../bindings/onspot-bridge" }
 onspot-ports = { path = "../../../crates/onspot-ports" }
-onspot-adapter-repo-sql = { path = "../../../crates/adapters/repo-sql" }
-# The explanation markup parser (`<wrong>`, `<right>`, `<key>`), shared rather
-# than rewritten as the Svelte driver had to.
 onspot-adapter-llm-openai = { path = "../../../crates/adapters/llm-openai" }
 
-# The per-OS config folder the Tauri app keeps `onspot.db` in.
-dirs = "7"
 futures = "0.3"
 # Decodes a take's stored recording (`audio.get`) for replay.
 base64 = "0.22"
@@ -47,6 +45,10 @@ async-trait = "0.1"
 # libstdc++ template code, which clashed with this system's inside one binary
 # (`free(): invalid pointer` in onnxruntime's std::regex at start-up). The
 # shared libraries are copied beside the executable and found by rpath.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+onspot-bridge = { path = "../../../bindings/onspot-bridge" }
+onspot-adapter-repo-sql = { path = "../../../crates/adapters/repo-sql" }
+dirs = "7"
 whisper-rs = "0.16"
 sherpa-onnx = { version = "2.0.3", default-features = false, features = ["shared"] }
 rodio = { version = "0.23", default-features = false, features = ["playback", "recording", "mp3", "wav", "vorbis"] }
@@ -54,6 +56,13 @@ hound = "3.5"
 rubato = "0.16"
 ureq = "3"
 sha2 = "0.11"
+
+# The web build talks to the page's existing wasm core bridge.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+onspot-bridge = { path = "../../../bindings/onspot-bridge", features = ["wasm"] }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
 
 [dev-dependencies]
 # The speech harness strips accents as the web's stt-bench does (NFD).

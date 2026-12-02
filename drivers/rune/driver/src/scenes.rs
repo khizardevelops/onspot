@@ -16,7 +16,7 @@ use serde_json::json;
 use crate::app::{
     LanguageData, LanguageDataStatus, LanguageParts, Loaded, PendingBytes, Screen, State,
 };
-use crate::core_host::{CoreError, HistoryEntry, OfflineBadge};
+use crate::model::{CoreError, HistoryEntry, OfflineBadge};
 
 /// A named change to the booted state.
 pub type Scene = (&'static str, fn(&mut State));
