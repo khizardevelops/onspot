@@ -37,6 +37,10 @@
   the Svelte-Tauri assets; the app id and DB path stay `app.onspot.desktop`. The manual
   `.github/workflows/rune-desktop.yml` builds them on all three OSes and uploads Actions artifacts;
   it does **not** publish or touch `release.yml` (maintainer gate).
+- **Both versions stay available.** The maintainer chose side-by-side shipping (2026-12-02):
+  desktop is the Rune driver, mobile remains the Svelte/Tauri APK, and the web build remains the
+  no-WebGPU fallback. R6 may retire only the Svelte *desktop* installers; it does not retire mobile
+  or web.
 - **Verified.** 61 driver tests, clippy `--all-targets` clean, fmt, snapshot trees stable, shared
   workspace fmt/clippy/bridge language tests green. The Linux release binary and the 34 MB AppImage
   each pass `packaging/smoke-test.sh` on a throwaway XDG profile (DB appears after 4 s). The .deb

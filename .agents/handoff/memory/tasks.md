@@ -17,6 +17,8 @@
       plus a manual Actions preview workflow that uploads them (no publish).
 - [x] Linux installers: AppImage (34 MB) and release binary pass `packaging/smoke-test.sh` on a
       throwaway XDG profile; 61 driver tests, clippy/fmt, snapshot trees green.
+- [x] Maintainer decision (2026-12-02): desktop (Rune) and mobile (Svelte APK/web) ship side by
+      side; R6 retires only the Svelte desktop installers, never the APK or web fallback.
 - [ ] Run `Rune desktop preview` on GitHub and smoke the macOS `.dmg` / Windows installer on
       fresh profiles (needs the branch pushed; Linux covered here).
 - [ ] Session rename/delete in the Rune UI (open and start-up resume already work).

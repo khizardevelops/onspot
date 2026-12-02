@@ -22,6 +22,11 @@
 - **Preview workflow only for now.** `.github/workflows/rune-desktop.yml` is manual, builds all
   installers and uploads Actions artifacts; it does not touch `release.yml` or publish. Shipping
   both installer families (and later retiring the Svelte desktop ones) is the maintainer gate.
+- **Both versions ship side by side (maintainer, 2026-12-02).** The desktop version is the Rune
+  driver; the mobile version stays the existing Svelte/Tauri APK (and the web build remains the
+  no-WebGPU fallback). R6 slims the Svelte driver to mobile + fallback-web and may retire only the
+  Svelte *desktop* installers; the Android APK and web build are not retired. Release notes and the
+  README download table must keep offering both the desktop and mobile versions.
 
 ## R4 host and keys (2026-12-01, branch `r4/practice-loop`)
 - **The bridge's RPC ports, answered natively.** No core change for practice: `practice.configure`

@@ -24,6 +24,9 @@
   the `.deb` needs the Ubuntu CI runner; the AppImage can be built and smoked here with the pinned
   continuous `appimagetool`. Edit-tool output occasionally injects a stray token (an extra `)`
   or a word fragment); read the file back after each write and grep for it.
+- **Decision.** The maintainer wants both versions available side by side: the Rune driver is the
+  desktop app; the existing Svelte APK (and web fallback) stays the mobile version. R6 may retire
+  only the Svelte desktop installers, never mobile/Web.
 - **Next.** Push the packaging + handoff commits. Run the "Rune desktop preview" workflow on
   GitHub to smoke macOS/Windows installers on fresh profiles. Then ask the maintainer for the
   release switch (R4 stopping point 4): wire the Rune matrix into `release.yml`, ship both installer
