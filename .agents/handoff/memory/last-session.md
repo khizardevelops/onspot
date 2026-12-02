@@ -14,7 +14,10 @@
   `globalThis.onspotSqlHost` (the Svelte `sqlHost.ts`) is required for storage; practice
   configure/speech, downloads, usage and keys still answer `web.not_wired`. Added a `/rune/`
   route that supplies the SQL host and loads the shell, `bun run rune:web` to build/copy it, and
-  `bun run test:rune-web`, which now renders Rune's canvas in headless Chrome.
+  `bun run test:rune-web`, which now renders Rune's canvas in headless Chrome. The web host also
+  answers the core's `HostRequest`s through the Svelte `createCoreHost` (capture, STT, HTTP, files,
+  device, OAuth, downloads), and key status/save reuse the Svelte secret store. Practice configure
+  and start now build the same `PracticeConfig`; read-back TTS and usage are still not wired.
 
 - **Ask.** "Commit slice, then usage monitor"; then "keep working on the plan ... no slacking off".
 - **How.** Branch `r4/downloads-and-voices` off `main` (`6c9f42d`). Committed the downloads/voice/

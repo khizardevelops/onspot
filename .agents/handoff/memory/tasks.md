@@ -43,7 +43,9 @@
       readiness and language planning; events fold into `Reply`s.
 - [x] SQL/OPFS host via the Svelte `createCoreSqlHost` on `/rune/`; Rune canvas renders in
       headless Chrome (`bun run test:rune-web`).
-- [ ] HTTP, audio, speech and key shims; PWA shell; no-WebGPU fallback.
+- [x] HTTP, capture/STT, key status/save and language downloads through the Svelte
+      `createCoreHost`/secret store; practice configure/start.
+- [ ] Read-back (TTS), usage monitor, PWA shell and no-WebGPU fallback.
 - [ ] Browser practice parity + staging deploy.
 
 ## R1 desktop speech ports (2026-12-01, branch `r1/desktop-speech-ports`)

@@ -15,9 +15,12 @@
   existing `createCoreSqlHost` and loads `/rune/app.js`; `bun run rune:web` copies the wasm shell
   into `static/rune/`, and `bun run test:rune-web` proves Rune renders its canvas in headless
   Chrome.
-- **Not wired yet.** Practice configure/speech, language downloads, usage and keys answer
-  `web.not_wired`; the JS speech/HTTP hosts and the PWA shell are next. Design in
-  `docs/architecture/RUNE-WEB.md`.
+- **Web host.** `web.rs` answers `HostRequest` events through `globalThis.onspotHostHandle`, which
+  the Svelte `createCoreHost` supplies (capture, STT, HTTP, files, device, OAuth, language
+  downloads). Key status/save use the Svelte secret store; practice configure/start and language
+  downloads now work through the same `PracticeConfig`.
+- **Not wired yet.** Read-back (TTS), the usage monitor, the PWA shell and the no-WebGPU fallback;
+  the native speech path is still the only read-back.
 
 ## R4 practice loop on Rune, slice 2 (merged as `dad9342`, 2026-12-02)
 

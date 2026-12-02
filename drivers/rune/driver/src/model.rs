@@ -201,7 +201,6 @@ pub enum LanguageDownloadOutcome {
     Failed(CoreError),
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 impl LanguageDownloadOutcome {
     /// Reads the end fields of a `language.download` response.
     pub(crate) fn ended(value: Value) -> Self {

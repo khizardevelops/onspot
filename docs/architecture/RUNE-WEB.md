@@ -79,7 +79,12 @@ It finds Rune under `$CARGO_HOME/git/checkouts` and supplies the build-std shim.
   existing `createCoreSqlHost` and loads `/rune/app.js`. Build the static files with
   `bun run rune:web` (dev) or `bun run rune:web:release`; then `bun run test:rune-web`
   checks that Rune's canvas renders in headless Chrome.
-- Practice configure/speech, language downloads, usage and keys still answer `web.not_wired`.
+- `web.rs` answers the core's `HostRequest` events through `globalThis.onspotHostHandle`, which the
+  Svelte `createCoreHost` supplies: microphone capture, speech-to-text, HTTP, files, device values,
+  OAuth and language downloads reuse the existing TS glue. Key status/save use the Svelte secret
+  store; practice configure/start now build the same `PracticeConfig` as native.
+- Read-back (TTS), the usage monitor, the PWA shell and the no-WebGPU fallback still answer
+  `web.not_wired` or use the Svelte page.
 
 ## Known blockers
 

@@ -11,8 +11,15 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, mpsc};
 
 use js_sys::{Function, Reflect};
-use onspot_bridge::language::{LANGUAGE_PLAN, LANGUAGE_READINESS};
-use onspot_bridge::practice::{INSIGHTS_BUILD, PRACTICE_DELETE_SESSION, PRACTICE_RENAME_SESSION};
+use onspot_app::{AppSettings, PracticeSnapshot};
+use onspot_bridge::language::{
+    LANGUAGE_CANCEL_DOWNLOAD, LANGUAGE_DOWNLOAD, LANGUAGE_PLAN, LANGUAGE_READINESS,
+};
+use onspot_bridge::practice::{
+    CORE_HOST_REPLY, INSIGHTS_BUILD, PRACTICE_CONFIGURE, PRACTICE_DELETE_SESSION,
+    PRACTICE_NEXT_PROMPT, PRACTICE_OPEN_SESSION, PRACTICE_RENAME_SESSION,
+};
+use onspot_bridge::records::SESSIONS_LATEST_SETUP;
 use onspot_bridge::storage::{HISTORY_LIST, HISTORY_SEARCH, SETTINGS_LOAD, SETTINGS_PATCH};
 use onspot_bridge::{UiEvent, wasm::dispatch_wasm};
 use rune::Waker;
@@ -114,6 +121,15 @@ async fn boot(shared: Arc<WebShared>) {
     let callback_shared = shared.clone();
     let callback = Closure::wrap(Box::new(move |value: JsValue| {
         if let Ok(event) = serde_wasm_bindgen::from_value::<UiEvent>(value) {
+            if let UiEvent::HostRequest {
+                id,
+                method,
+                payload,
+            } = event.clone()
+            {
+                let shared = callback_shared.clone();
+                spawn_local(async move { handle_host(shared, id, method, payload).await });
+            }
             push(&callback_shared, Reply::Event(event));
         }
     }) as Box<dyn FnMut(JsValue)>);
@@ -217,17 +233,29 @@ async fn answer(request: Request) -> Reply {
                 Err(error) => Reply::LanguagePlan(Err(error)),
             }
         }
-        Request::LoadKeyStatus => Reply::Keys(Ok(BTreeMap::new())),
+        Request::LoadKeyStatus => Reply::Keys(key_status()),
+        Request::SaveKey { slot, key } => Reply::Keys(save_key(&slot, &key)),
         Request::LoadUsage { .. } => Reply::Usage(Err(not_wired("usage"))),
-        Request::ConfigurePractice(_) | Request::StartPractice(_) => {
-            Reply::Practice(Err(not_wired("practice.configure")))
+        Request::ConfigurePractice(settings) => {
+            Reply::Practice(configure(&settings).await.map(Box::new))
+        }
+        Request::StartPractice(settings) => {
+            Reply::Practice(start_practice(&settings).await.map(Box::new))
         }
         Request::Speak { .. } | Request::StopSpeaking => Reply::Spoken(Err(not_wired("speech"))),
         Request::PlayRecording { .. } => Reply::Played(Err(not_wired("playback"))),
-        Request::DownloadLanguageData { .. } | Request::CancelLanguageDownload => {
-            Reply::LanguageDownload(LanguageDownloadOutcome::Failed(not_wired("download")))
+        Request::DownloadLanguageData { input } => {
+            match call(LANGUAGE_DOWNLOAD, json!({ "input": input })).await {
+                Ok(value) => Reply::LanguageDownload(LanguageDownloadOutcome::ended(value)),
+                Err(error) => Reply::LanguageDownload(LanguageDownloadOutcome::Failed(error)),
+            }
         }
-        Request::SaveKey { .. } => Reply::Keys(Err(not_wired("keys"))),
+        Request::CancelLanguageDownload => {
+            let cancelled = call(LANGUAGE_CANCEL_DOWNLOAD, Value::Null)
+                .await
+                .map(|_| ());
+            Reply::LanguageDownload(LanguageDownloadOutcome::Cancelled(cancelled))
+        }
     }
 }
 
@@ -255,6 +283,94 @@ fn not_wired(part: &str) -> CoreError {
         "web.not_wired",
         format!("the browser host does not answer `{part}` yet"),
     )
+}
+
+async fn configure(settings: &AppSettings) -> Result<PracticeSnapshot, CoreError> {
+    let config = crate::practice_config::config(settings, "", "none", true);
+    let value = call(PRACTICE_CONFIGURE, json!({ "config": config })).await?;
+    reads::practice_snapshot(value)
+}
+
+async fn start_practice(settings: &AppSettings) -> Result<PracticeSnapshot, CoreError> {
+    let mut snapshot = configure(settings).await?;
+    if snapshot.session_id.is_none() && snapshot.attempts.is_empty() {
+        let latest = call(SESSIONS_LATEST_SETUP, Value::Null).await?;
+        let same_languages = latest["setup"]["targetLanguage"] == json!(settings.target_language)
+            && latest["setup"]["instructionLanguage"] == json!(settings.instruction_language);
+        if let Some(session_id) = latest["sessionId"].as_str().filter(|_| same_languages) {
+            let value = call(PRACTICE_OPEN_SESSION, json!({ "sessionId": session_id })).await?;
+            snapshot = reads::practice_snapshot(value)?;
+        }
+    }
+    if snapshot.prompt.id.is_empty() {
+        let value = call(PRACTICE_NEXT_PROMPT, Value::Null).await?;
+        snapshot = reads::practice_snapshot(value)?;
+    }
+    Ok(snapshot)
+}
+
+/// The page's key store, through `globalThis.onspotKeyStatus`/`onspotSaveKey`.
+fn key_status() -> Result<BTreeMap<String, bool>, CoreError> {
+    let function = Reflect::get(&js_sys::global(), &JsValue::from_str("onspotKeyStatus"))
+        .map_err(|_| not_wired("keys"))?;
+    let function: Function = function.dyn_into().map_err(|_| not_wired("keys"))?;
+    let value = function
+        .call0(&JsValue::UNDEFINED)
+        .map_err(|error| js_error(error))?;
+    serde_wasm_bindgen::from_value(value)
+        .map_err(|error| CoreError::new("web.keys", error.to_string()))
+}
+
+fn save_key(slot: &str, key: &str) -> Result<BTreeMap<String, bool>, CoreError> {
+    let function = Reflect::get(&js_sys::global(), &JsValue::from_str("onspotSaveKey"))
+        .map_err(|_| not_wired("keys"))?;
+    let function: Function = function.dyn_into().map_err(|_| not_wired("keys"))?;
+    function
+        .call2(
+            &JsValue::UNDEFINED,
+            &JsValue::from_str(slot),
+            &JsValue::from_str(key),
+        )
+        .map_err(|error| js_error(error))?;
+    key_status()
+}
+
+/// Answers one core host request through the page's `createCoreHost` handler.
+async fn handle_host(_shared: Arc<WebShared>, id: u32, method: String, payload: String) {
+    let result = match host_call(&method, &payload).await {
+        Ok(result) => json!({ "id": id, "result": result }),
+        Err(error) => {
+            json!({ "id": id, "error": { "code": error.code, "message": error.message } })
+        }
+    };
+    let Ok(payload) = serde_wasm_bindgen::to_value(&result) else {
+        return;
+    };
+    let _ = dispatch_wasm(CORE_HOST_REPLY, payload).await;
+}
+
+async fn host_call(method: &str, payload: &str) -> Result<Value, CoreError> {
+    let handler = Reflect::get(&js_sys::global(), &JsValue::from_str("onspotHostHandle"))
+        .map_err(|_| not_wired("host"))?;
+    let handler: Function = handler.dyn_into().map_err(|_| not_wired("host"))?;
+    let arguments = js_sys::JSON::parse(payload)
+        .map_err(|error| CoreError::new("web.payload", format!("{error:?}")))?;
+    let promise = handler
+        .call2(&JsValue::UNDEFINED, &JsValue::from_str(method), &arguments)
+        .map_err(|error| js_error(error))?
+        .dyn_into::<js_sys::Promise>()
+        .map_err(|_| not_wired("host"))?;
+    let value = wasm_bindgen_futures::JsFuture::from(promise)
+        .await
+        .map_err(js_error)?;
+    serde_wasm_bindgen::from_value(value)
+        .map_err(|error| CoreError::new("web.host_result", error.to_string()))
+}
+
+/// Lets the page host call the same wasm dispatcher the core bridge exposes.
+#[wasm_bindgen]
+pub async fn rune_dispatch(command: String, payload: JsValue) -> Result<JsValue, JsValue> {
+    dispatch_wasm(&command, payload).await
 }
 
 /// The app's wasm boot: defaults and the compiled catalog, then the core's own
