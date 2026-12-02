@@ -28,11 +28,11 @@ use rune::Waker;
 use serde_json::{Value, json};
 
 use super::practice;
-use super::reads;
 use super::usage;
 use super::{CoreError, LanguageDownloadOutcome, Reply, Request};
 use crate::host::Host;
 use crate::host::keys::KeySlot;
+use crate::reads;
 
 /// Every key slot the Settings screen shows, in its order.
 pub const KEY_SLOTS: [&str; 6] = [
@@ -211,6 +211,7 @@ fn answer(core: &Core, host: &Host, request: Request) -> Reply {
                 PRACTICE_RENAME_SESSION,
                 json!({ "sessionId": session_id, "title": title }),
             )
+            .and_then(reads::changed)
             .map(|_| ()),
         ),
         Request::DeleteSession { session_id } => Reply::SessionChanged(
@@ -219,6 +220,7 @@ fn answer(core: &Core, host: &Host, request: Request) -> Reply {
                 PRACTICE_DELETE_SESSION,
                 json!({ "sessionId": session_id }),
             )
+            .and_then(reads::changed)
             .map(|_| ()),
         ),
         Request::PlanLanguageData { mut input } => {

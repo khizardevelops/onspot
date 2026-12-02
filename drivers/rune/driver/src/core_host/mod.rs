@@ -14,7 +14,6 @@
 
 mod database;
 pub mod practice;
-mod reads;
 mod usage;
 mod worker;
 
@@ -39,10 +38,12 @@ use crate::host::keys::KeyStore;
 use crate::host::{Host, HostEngines};
 use crate::speech::{MicrophoneCapture, SpeakerPlayback, SupertonicTts, WhisperStt};
 
+#[allow(unused_imports)]
 pub use crate::model::{
     APP_VERSION, CoreError, HistoryEntry, LanguageDownloadOutcome, OfflineBadge, Reply, Request,
     Snapshot,
 };
+use crate::reads;
 
 /// Opens the database at `location`, boots the core over it, reads the
 /// settings and the language list, and starts the core thread.

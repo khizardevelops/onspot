@@ -12,6 +12,8 @@ pub mod app;
 pub mod copy;
 pub mod languages;
 pub mod model;
+#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+pub mod reads;
 pub mod scenes;
 pub mod theme;
 pub mod views;

@@ -14,7 +14,7 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
-use super::{CoreError, HistoryEntry, OfflineBadge};
+use crate::model::{CoreError, HistoryEntry, OfflineBadge};
 
 /// The driver-side code for a response that did not have the expected shape.
 const UNEXPECTED_RESPONSE: &str = "driver.unexpected_response";
@@ -48,6 +48,11 @@ pub(super) fn history(response: Value) -> Result<Vec<HistoryEntry>, CoreError> {
 /// Any `practice.*` command → the practice view after it.
 pub(super) fn practice_snapshot(response: Value) -> Result<PracticeSnapshot, CoreError> {
     decode_field(response, "snapshot")
+}
+
+/// `settings.patch`/`history.rename`/`history.delete` → whether a row changed.
+pub(crate) fn changed(response: Value) -> Result<bool, CoreError> {
+    decode_field(response, "changed")
 }
 
 /// `language.readiness` → the badge the Processing section shows.

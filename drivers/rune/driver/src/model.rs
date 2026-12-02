@@ -26,7 +26,7 @@ pub const MAX_RECORDING_SECONDS: u32 = 60;
 
 /// A command that failed: a stable code the copy table words, and a
 /// diagnostic for logs (never shown to a learner).
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize)]
 pub struct CoreError {
     pub code: String,
     pub message: String,
@@ -159,6 +159,10 @@ pub enum Request {
 /// What the core answers, in request order, and the events it emits.
 #[derive(Debug, Clone)]
 pub enum Reply {
+    /// The web core finished booting with the first snapshot.
+    Boot(Result<Box<Snapshot>, CoreError>),
+    /// A web request the page host does not answer (yet).
+    Failed(Result<(), CoreError>),
     /// Boxed: the settings document dwarfs every other reply.
     Settings(Result<Box<AppSettings>, CoreError>),
     History(Result<Vec<HistoryEntry>, CoreError>),

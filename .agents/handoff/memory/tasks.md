@@ -39,7 +39,8 @@
 - [x] Portable model extracted (`model.rs`) and `CoreLink` trait; native `CoreClient` implements it.
 - [x] Native `core_host`/`host`/`speech` and their crates target-gated for wasm.
 - [x] Wasm `start` entry and `drivers/rune/web-build.sh` (build-std shim); the shell builds.
-- [ ] Web `CoreLink` over the page's `init_core_wasm`/`dispatch_wasm`, reusing the TS core host.
+- [x] Web `CoreLink` over `init_core_wasm`/`dispatch_wasm` for settings, history, insights,
+      readiness and language planning; events fold into `Reply`s.
 - [ ] SQL/OPFS, HTTP, audio, speech and key shims; PWA shell; no-WebGPU fallback.
 - [ ] Browser practice parity + staging deploy.
 

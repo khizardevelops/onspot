@@ -71,8 +71,14 @@ It finds Rune under `$CARGO_HOME/git/checkouts` and supplies the build-std shim.
   and the `CoreLink` trait; `core_host` re-exports it and `CoreClient` implements it.
 - `core_host`, `host` and `speech` are native-only; the native crates are target-gated in
   `drivers/rune/driver/Cargo.toml`.
-- `src/web.rs` exports the wasm `start`; the shell builds and the app currently boots to the
-  failure page (`web.not_ready`) because the web client and JS host are not wired yet.
+- `src/web.rs` exports the wasm `start` and a `WebCore` `CoreLink`: it boots
+  `init_core_wasm`, calls `dispatch_wasm` for settings, history, insights, readiness and language
+  planning, and forwards core events. The shell builds; the app boots with the compiled catalog and
+  the default settings, then updates from the core.
+- The page must provide `globalThis.onspotSqlHost` (the existing `createCoreSqlHost` in
+  `drivers/mobile/app/lib/core-client/sqlHost.ts`). Without it, settings/history answer
+  `bridge.unavailable` and the app stays on its defaults.
+- Practice configure/speech, language downloads, usage and keys still answer `web.not_wired`.
 
 ## Known blockers
 

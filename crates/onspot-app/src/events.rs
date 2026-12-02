@@ -10,14 +10,14 @@
 //!
 //! Events are additive. A driver that meets an unknown `event` value ignores it.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::practice::PracticeSnapshot;
 
 /// Something a driver shows or records. Serialized with a `event` tag, e.g.
 /// `{ "event": "pong", "seq": 2 }`.
-#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(
     export,
     export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"
@@ -101,7 +101,7 @@ pub enum UiEvent {
 }
 
 /// An LLM request paused for room under a provider's per-minute limit.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(
     export,
     export_to = "../../../drivers/mobile/app/lib/core-client/bindings/"

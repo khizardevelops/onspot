@@ -7,9 +7,13 @@
   re-exports them and `CoreClient` implements it. `core_host`, `host` and `speech` are native-only,
   and their crates are target-gated. `src/web.rs` exports the wasm `start`; `drivers/rune/web-build.sh`
   drives Rune's `web-build.sh` with the build-std shim for this host.
-- **Not wired yet.** The wasm app boots to the failure page (`web.not_ready`): the web `CoreLink`
-  over the page's existing wasm core bridge and the JS SQL/audio/HTTP host are the next steps.
-  Design in `docs/architecture/RUNE-WEB.md`.
+- **Web `CoreLink`.** `web.rs` boots `init_core_wasm`, calls `dispatch_wasm` for settings, history,
+  insights, readiness and language planning, and forwards core events into the same `Reply` queue.
+  The page supplies `globalThis.onspotSqlHost` (reusing the Svelte `sqlHost.ts`); without it the
+  core's storage answers `bridge.unavailable`.
+- **Not wired yet.** Practice configure/speech, language downloads, usage and keys answer
+  `web.not_wired`; the JS speech/HTTP hosts and the PWA shell are next. Design in
+  `docs/architecture/RUNE-WEB.md`.
 
 ## R4 practice loop on Rune, slice 2 (merged as `dad9342`, 2026-12-02)
 

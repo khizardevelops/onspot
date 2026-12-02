@@ -249,10 +249,7 @@ impl State {
         }
         #[cfg(target_arch = "wasm32")]
         {
-            Self::failed(CoreError::new(
-                "web.not_ready",
-                "the web core is not wired yet",
-            ))
+            crate::web::boot_state()
         }
     }
 
@@ -588,6 +585,16 @@ impl State {
                 // Show what is actually stored rather than the change that failed.
                 self.send(Request::LoadSettings);
             }
+            Reply::Boot(Ok(snapshot)) => {
+                self.settings = snapshot.settings;
+                self.languages = LanguageChoices::from_catalog(&snapshot.catalog);
+            }
+            Reply::Boot(Err(error)) => {
+                self.core = None;
+                self.boot_error = Some(error);
+            }
+            Reply::Failed(Ok(())) => {}
+            Reply::Failed(Err(error)) => self.notice = Some(error),
             Reply::History(result) => self.history = result.into(),
             Reply::Insights(result) => self.insights = result.into(),
             Reply::OfflineBadge { language_id, badge } => {

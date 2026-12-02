@@ -8,8 +8,11 @@
   `HistoryEntry`, `OfflineBadge`, `LanguageDownloadOutcome`, `MAX_RECORDING_SECONDS`) into `model.rs`
   with a `CoreLink` trait implemented by the native `CoreClient`. Gated `core_host`, `host` and
   `speech` and their crates to non-wasm, added the wasm `start` entry and
-  `drivers/rune/web-build.sh` (build-std shim). The wasm shell now builds; it boots to the
-  `web.not_ready` failure page until the web `CoreLink` and JS host are wired.
+  `drivers/rune/web-build.sh` (build-std shim). The wasm shell builds, and `web.rs` now has a
+  `WebCore` `CoreLink` that boots `init_core_wasm` and calls `dispatch_wasm` for the read paths
+  (settings, history, insights, readiness, language planning), forwarding events. The page's
+  `globalThis.onspotSqlHost` (the Svelte `sqlHost.ts`) is required for storage; practice
+  configure/speech, downloads, usage and keys still answer `web.not_wired`.
 
 - **Ask.** "Commit slice, then usage monitor"; then "keep working on the plan ... no slacking off".
 - **How.** Branch `r4/downloads-and-voices` off `main` (`6c9f42d`). Committed the downloads/voice/
