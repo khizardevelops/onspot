@@ -23,6 +23,11 @@
       and Rune desktop; old `dev`, `build`, `rune:*` and `android:*` names still work.
 - [x] `release.yml` builds and publishes the Rune desktop installers alongside the Svelte-Tauri
       desktop bundles; mobile and web stay as they are (maintainer chose side-by-side).
+- [x] Hybrid CI runners: read-only Linux CI and the Rune package matrix are variable-driven
+      (`CI_LINUX_RUNNER`, `CI_*_PACKAGE_RUNNER`, `CI_WINDOWS_RUNNER`, `CI_MACOS*_RUNNER`); macOS,
+      release, signing and deploy jobs stay on GitHub. Documented in `docs/architecture/CI-RUNNERS.md`.
+- [x] Rune preview macOS/Windows validation no longer launches the GUI headlessly (it hung); it
+      checks the signed `.app`, verifies the `.dmg`, and inspects the Windows zip/exe/DLLs.
 - [ ] Run `Rune desktop preview` on GitHub and smoke the macOS `.dmg` / Windows installer on
       fresh profiles (needs the branch pushed; Linux covered here).
 - [ ] Session rename/delete in the Rune UI (open and start-up resume already work).

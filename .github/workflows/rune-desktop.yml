@@ -27,23 +27,23 @@ jobs:
       matrix:
         include:
           - name: linux-x64
-            os: ubuntu-22.04
+            os: ${{ vars.CI_LINUX_PACKAGE_RUNNER || 'ubuntu-22.04' }}
             platform: linux
             appimage: appimagetool-x86_64.AppImage
             appimage_sha: e8c1169c4af66c3184d7ee110713d4be04befe671fa358e2c1591ee840553b03
           - name: linux-arm64
-            os: ubuntu-22.04-arm
+            os: ${{ vars.CI_LINUX_ARM_PACKAGE_RUNNER || 'ubuntu-22.04-arm' }}
             platform: linux
             appimage: appimagetool-aarch64.AppImage
             appimage_sha: d6a061996de690434996c2a523eafedd0a23780aaf02d69ce364537e71607e94
           - name: macos-arm64
-            os: macos-latest
+            os: ${{ vars.CI_MACOS_RUNNER || 'macos-latest' }}
             platform: macos
           - name: macos-x64
-            os: macos-15-intel
+            os: ${{ vars.CI_MACOS_INTEL_RUNNER || 'macos-15-intel' }}
             platform: macos
           - name: windows-x64
-            os: windows-latest
+            os: ${{ vars.CI_WINDOWS_RUNNER || 'windows-latest' }}
             platform: windows
 
     runs-on: ${{ matrix.os }}
@@ -106,26 +106,33 @@ jobs:
         if: matrix.platform == 'macos'
         run: bash drivers/rune/packaging/macos/package.sh
 
-      - name: Smoke the macOS bundle headlessly
+      - name: Check the macOS bundle
         if: matrix.platform == 'macos'
+        shell: bash
         run: |
           app="$(echo drivers/rune/packaging/dist/macos/onspot.app)"
-          "$app/Contents/MacOS/onspot-rune" --scene about \
-            --snap "$RUNNER_TEMP/about.png" --settle
-          test -s "$RUNNER_TEMP/about.png"
+          test -x "$app/Contents/MacOS/onspot-rune"
+          test -f "$app/Contents/Info.plist"
+          codesign --verify --deep --strict "$app"
+          hdiutil verify drivers/rune/packaging/dist/macos/*.dmg
 
       - name: Package Windows
         if: matrix.platform == 'windows'
         shell: pwsh
         run: ./drivers/rune/packaging/windows/package.ps1
 
-      - name: Smoke the Windows build headlessly
+      - name: Check the Windows archive
         if: matrix.platform == 'windows'
         shell: pwsh
         run: |
-          $exe = Get-ChildItem drivers/rune/target/release/onspot-rune.exe | Select-Object -First 1
-          & $exe.FullName --scene about --snap "$env:RUNNER_TEMP\about.png" --settle
-          if (-not (Test-Path "$env:RUNNER_TEMP\about.png")) { throw "no snapshot" }
+          $zip = Get-ChildItem drivers/rune/packaging/dist/windows/*.zip | Select-Object -First 1
+          $stage = Join-Path $env:RUNNER_TEMP "rune-zip"
+          Expand-Archive -Path $zip.FullName -DestinationPath $stage
+          if (-not (Test-Path (Join-Path $stage "onspot-rune.exe"))) { throw "no onspot-rune.exe in the zip" }
+          $dlls = @(Get-ChildItem $stage -Filter *.dll)
+          if ($dlls.Count -eq 0) { throw "no sherpa-onnx DLLs in the zip" }
+          $setup = Get-ChildItem drivers/rune/packaging/dist/windows/*-setup.exe -ErrorAction SilentlyContinue
+          if ($setup) { Write-Host "NSIS installer: $($setup.Name)" }
 
       - uses: actions/upload-artifact@v4
         with:

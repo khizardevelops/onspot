@@ -41,6 +41,12 @@
   desktop is the Rune driver, mobile remains the Svelte/Tauri APK, and the web build remains the
   no-WebGPU fallback. R6 may retire only the Svelte *desktop* installers; it does not retire mobile
   or web.
+- **CI runners are hybrid.** The read-only Linux gates (`architecture.yml`, `language-links.yml`)
+  read `CI_LINUX_RUNNER` (default `ubuntu-latest`) and can move to Blacksmith without a code change.
+  `rune-desktop.yml` reads `CI_LINUX_PACKAGE_RUNNER`, `CI_LINUX_ARM_PACKAGE_RUNNER`,
+  `CI_WINDOWS_RUNNER`, `CI_MACOS_RUNNER` and `CI_MACOS_INTEL_RUNNER`, all defaulting to the current
+  GitHub images. macOS, release, signing and deploy jobs stay on GitHub. See
+  `docs/architecture/CI-RUNNERS.md`.
 - **Release wiring.** `release.yml` now calls the Rune preview workflow and publishes its
   `onspot-rune_*` installers beside the Svelte-Tauri bundles for one release; Android (`android.yml`)
   and the Svelte web fallback are untouched. The Rune job itself stays the manual preview workflow.
