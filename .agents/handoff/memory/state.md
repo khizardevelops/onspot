@@ -41,6 +41,10 @@
   desktop is the Rune driver, mobile remains the Svelte/Tauri APK, and the web build remains the
   no-WebGPU fallback. R6 may retire only the Svelte *desktop* installers; it does not retire mobile
   or web.
+- **Run commands are grouped `action:ui:platform`.** `bun run ui:targets` prints the matrix:
+  `dev:svelte:web`, `dev:svelte:desktop`, `dev:svelte:mobile`, `dev:rune:desktop`, plus the
+  matching `build:*` commands. `dev`/`build` remain the Svelte web aliases; `rune:dev`/`rune:build`
+  alias the Rune desktop. Rune web is R5 and deliberately has no command yet; mobile is Svelte only.
 - **Verified.** 61 driver tests, clippy `--all-targets` clean, fmt, snapshot trees stable, shared
   workspace fmt/clippy/bridge language tests green. The Linux release binary and the 34 MB AppImage
   each pass `packaging/smoke-test.sh` on a throwaway XDG profile (DB appears after 4 s). The .deb

@@ -27,6 +27,9 @@
 - **Decision.** The maintainer wants both versions available side by side: the Rune driver is the
   desktop app; the existing Svelte APK (and web fallback) stays the mobile version. R6 may retire
   only the Svelte desktop installers, never mobile/Web.
+- **Commands.** Added `bun run ui:targets` and an `action:ui:platform` script set
+  (`dev:svelte:web|desktop|mobile`, `dev:rune:desktop`, matching `build:*`), with the old `dev`,
+  `build`, `rune:*` and `android:*` names kept as aliases. Rune web is R5 and has no command.
 - **Next.** Push the packaging + handoff commits. Run the "Rune desktop preview" workflow on
   GitHub to smoke macOS/Windows installers on fresh profiles. Then ask the maintainer for the
   release switch (R4 stopping point 4): wire the Rune matrix into `release.yml`, ship both installer
