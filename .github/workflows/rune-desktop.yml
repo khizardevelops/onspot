@@ -2,9 +2,8 @@
 #
 # Builds the Rune desktop driver's installers on every desktop OS: Linux
 # (.deb/.AppImage), macOS (.dmg) and Windows (.zip/.exe). It runs on demand or
-# on the port branch and uploads Actions artifacts; wiring the installers into release.yml and
-# publishing them beside the Svelte-Tauri bundle waits for the maintainer's
-# go-ahead (master plan R4, stopping point 4).
+# on the port branch, and release.yml calls it to publish the installers beside
+# the Svelte-Tauri bundle (master plan R4).
 # Preview build matrix (R4).
 name: Rune desktop preview
 
