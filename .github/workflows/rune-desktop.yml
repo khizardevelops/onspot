@@ -70,6 +70,8 @@ jobs:
             libx11-dev \
             libxcb1-dev \
             libxkbcommon-dev \
+            libxkbcommon-x11-0 \
+            libxcb-xkb1 \
             pkg-config
 
       - uses: dtolnay/rust-toolchain@stable

@@ -84,7 +84,7 @@ stage_deb() {
 		Section: education
 		Priority: optional
 		Architecture: $deb_arch
-		Depends: libc6 (>= 2.35), libgcc-s1, libstdc++6, libasound2, libxkbcommon0
+		Depends: libc6 (>= 2.35), libgcc-s1, libstdc++6, libasound2, libxkbcommon0, libxkbcommon-x11-0, libx11-6, libxcb1
 		Suggests: libvulkan1, mesa-vulkan-drivers
 		Maintainer: onspot contributors <onspot@users.noreply.github.com>
 		Homepage: https://github.com/khizardevelops/onspot
