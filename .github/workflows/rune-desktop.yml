@@ -37,7 +37,7 @@ jobs:
             os: ubuntu-22.04-arm
             platform: linux
             appimage: appimagetool-aarch64.AppImage
-            appimage_sha: d6a061996de690434996c2a523eaeafedd0a23780aaf02d69ce364537e71607e94
+            appimage_sha: d6a061996de690434996c2a523eafedd0a23780aaf02d69ce364537e71607e94
           - name: macos-arm64
             os: macos-latest
             platform: macos
