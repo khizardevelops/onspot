@@ -81,6 +81,14 @@ jobs:
           workspaces: drivers/rune -> target
           key: rune-desktop-${{ matrix.name }}
 
+      # sherpa-onnx-sys skips extraction when its tarball is cached. A run
+      # cancelled mid-extract then leaves only the tarball, and the next build
+      # cannot link -lsherpa-onnx-c-api. Drop the whole folder before building;
+      # it is a download, not a compile, so this costs seconds.
+      - name: Drop a partial sherpa-onnx prebuilt cache
+        shell: bash
+        run: rm -rf drivers/rune/target/sherpa-onnx-prebuilt
+
       - name: Fetch appimagetool
         if: matrix.platform == 'linux'
         shell: bash
