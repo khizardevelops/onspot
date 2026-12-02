@@ -23,6 +23,7 @@ use onspot_ports::{
 use crate::commands::serialize;
 use crate::error::BridgeError;
 
+pub const LANGUAGE_PLAN: &str = "language.plan";
 pub const LANGUAGE_DOWNLOAD: &str = "language.download";
 pub const LANGUAGE_CANCEL_DOWNLOAD: &str = "language.cancel_download";
 pub const LANGUAGE_DOWNLOAD_PROGRESS: &str = "language.download_progress";
@@ -120,6 +121,7 @@ pub async fn dispatch(
     payload: Value,
 ) -> Option<Result<Value, BridgeError>> {
     let result = match command {
+        LANGUAGE_PLAN => plan(payload).and_then(serialize),
         LANGUAGE_DOWNLOAD => download(core, payload).await.and_then(serialize),
         LANGUAGE_CANCEL_DOWNLOAD => cancel(core).await.and_then(serialize),
         LANGUAGE_DOWNLOAD_PROGRESS => progress(core, payload).and_then(serialize),
@@ -135,6 +137,18 @@ fn readiness(payload: Value) -> Result<LanguageReadinessResponse, BridgeError> {
     Ok(LanguageReadinessResponse {
         readiness: onspot_app::offline_readiness(&request.language_id),
     })
+}
+
+/// `language.plan` arguments.
+#[derive(Debug, Clone, Deserialize)]
+pub struct LanguagePlanRequest {
+    pub input: LanguagePlanInput,
+}
+
+/// Prices the driver's choices against its cache: what is missing, and how much.
+fn plan(payload: Value) -> Result<onspot_app::LanguagePlan, BridgeError> {
+    let request: LanguagePlanRequest = parse(LANGUAGE_PLAN, payload)?;
+    Ok(onspot_app::language::plan_language_data(&request.input))
 }
 
 async fn download(core: &Core, payload: Value) -> Result<LanguageDownloadResponse, BridgeError> {
@@ -326,6 +340,41 @@ mod tests {
         .expect("readiness for an unknown language succeeds");
         assert_eq!(response["readiness"]["stt"]["status"], "blocked");
         assert_eq!(response["readiness"]["complete"], false);
+    }
+
+    #[test]
+    fn plan_dispatch_prices_missing_parts_and_is_ready_when_installed() {
+        let core = Core::new(CoreConfig {
+            app_version: String::from("0.2.4"),
+        });
+        let missing = json!({ "input": {
+            "languageId": "fr",
+            "instructionLanguageId": "en",
+            "native": true,
+            "required": { "stt": true, "voice": true, "explanationVoice": false },
+            "installed": { "stt": false, "voice": false, "explanationVoice": false },
+            "voiceId": "supertonic-fr-f1"
+        }});
+        let plan = futures::executor::block_on(dispatch(&core, LANGUAGE_PLAN, missing))
+            .expect("plan is handled")
+            .expect("planning succeeds");
+        assert_eq!(plan["ready"], false);
+        assert!(plan["pending"]["stt"].as_u64().unwrap() > 0);
+        assert!(plan["pending"]["voice"].as_u64().unwrap() > 0);
+
+        let installed = json!({ "input": {
+            "languageId": "fr",
+            "instructionLanguageId": "en",
+            "native": true,
+            "required": { "stt": true, "voice": true, "explanationVoice": false },
+            "installed": { "stt": true, "voice": true, "explanationVoice": false },
+            "voiceId": "supertonic-fr-f1"
+        }});
+        let ready = futures::executor::block_on(dispatch(&core, LANGUAGE_PLAN, installed))
+            .expect("plan is handled")
+            .expect("planning succeeds");
+        assert_eq!(ready["ready"], true);
+        assert_eq!(ready["pending"]["storage"], 0);
     }
 
     #[test]

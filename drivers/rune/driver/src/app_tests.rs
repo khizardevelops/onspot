@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 use rune::{App, Env, Ime, Key, KeyEvent, Mods, Runtime};
 
 use super::*;
-use crate::host::fakes::{CORRECTED, FakeLlm, fake_engines};
+use crate::host::fakes::{CORRECTED, FakeLlm, fake_engines, fake_engines_missing_data};
 
 /// How long a test waits for the core thread before failing.
 const REPLY_TIMEOUT: Duration = Duration::from_secs(10);
@@ -215,6 +215,20 @@ fn practice_runtime() -> Runtime<State> {
     runtime
 }
 
+/// The app over fake devices whose local language data is missing.
+fn missing_data_runtime() -> Runtime<State> {
+    let mut spec = spec();
+    spec.init = || {
+        let engines = fake_engines_missing_data(Arc::new(FakeLlm::default()), Some("gsk_test"));
+        let (client, snapshot) =
+            core_host::boot_with(&DatabaseLocation::InMemory, engines).expect("boot");
+        State::booted(client, snapshot)
+    };
+    let mut runtime = App::new(spec).headless_runtime(WINDOW_SIZE, Env::new(false, 1.0));
+    runtime.frame(0.0);
+    runtime
+}
+
 fn press_space(runtime: &mut Runtime<State>) {
     runtime.key(KeyEvent {
         key: Key::Text(String::from(" ")),
@@ -259,6 +273,18 @@ fn space_records_a_take_and_its_feedback_appears() {
         std::thread::sleep(Duration::from_millis(5));
     }
     assert!(runtime.state.notice.is_none(), "{:?}", runtime.state.notice);
+
+    // The take's own recording is stored and replays through the same player.
+    assert!(
+        runtime.find("hear-recording").is_some(),
+        "the take card offers its recording"
+    );
+    press_key(&mut runtime, "hear-recording");
+    for _ in 0..20 {
+        runtime.frame(1.0 / 60.0);
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert!(runtime.state.notice.is_none(), "{:?}", runtime.state.notice);
 }
 
 #[test]
@@ -288,4 +314,60 @@ fn choosing_the_current_value_writes_nothing() {
     // A write would have come back as a settings reply and a SettingsChanged event.
     assert_eq!(runtime.state.settings.level, level);
     assert!(runtime.state.notice.is_none());
+}
+
+#[test]
+fn missing_language_data_holds_the_record_button_until_it_is_downloaded() {
+    let mut runtime = missing_data_runtime();
+    frame_until(&mut runtime, |state| {
+        state.practice.is_some()
+            && matches!(state.language_data.status, LanguageDataStatus::Missing)
+    });
+
+    // Recording is held while the required data is missing.
+    assert!(!runtime.state.speech_data_ready());
+    press_space(&mut runtime);
+    runtime.frame(0.0);
+    assert!(!runtime.state.recording());
+
+    // The Practice screen offers the download, and the planner priced it.
+    assert!(runtime.find("download-language-data").is_some());
+    assert!(runtime.state.language_data.pending.storage > 0);
+
+    // Downloading (the fake fetcher completes at once) makes the data ready.
+    press_key(&mut runtime, "download-language-data");
+    frame_until(&mut runtime, |state| {
+        matches!(state.language_data.status, LanguageDataStatus::Ready)
+    });
+    assert!(runtime.state.speech_data_ready());
+    assert_eq!(runtime.state.language_data.progress, 100.0);
+}
+
+#[test]
+fn changing_the_read_back_voice_writes_it_and_rechecks_the_data() {
+    let mut runtime = practice_runtime();
+    frame_until(&mut runtime, |state| {
+        matches!(state.language_data.status, LanguageDataStatus::Ready)
+    });
+
+    // The on-device voices this build can speak with (Supertonic only).
+    let voices: Vec<onspot_app::language::Voice> =
+        onspot_app::language::voices_for(&runtime.state.settings.target_language)
+            .iter()
+            .filter(|voice| voice.engine == "supertonic")
+            .cloned()
+            .collect();
+    assert!(voices.len() > 1, "the language offers more than one voice");
+    let chosen = voices[1].id.clone();
+
+    // The Settings picker's `on_choose` does exactly this: write the id, then
+    // re-plan the required files (the chosen voice's assets differ).
+    runtime.update(|state, _| {
+        state.change_setting("ttsVoice", serde_json::Value::from(chosen.clone()));
+        state.check_language_data();
+    });
+    frame_until(&mut runtime, |state| {
+        state.settings.tts_voice == chosen
+            && matches!(state.language_data.status, LanguageDataStatus::Ready)
+    });
 }

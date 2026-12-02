@@ -4,18 +4,32 @@
 //! and practice reminders. Every change goes through the core (`settings.patch`)
 //! into the same `onspot.db` the Svelte app reads.
 //!
-//! API keys, model downloads, voices and the usage monitor arrive with the
-//! practice loop (R4).
+//! API keys, the on-device voice picker and the language-data download are
+//! here (R4); the usage monitor arrives with the practice loop.
 
 use rune::{El, TextEdit, Tx, row};
 use rune_kit::{Button, ButtonVariant, SegmentedControl, Select, Switch, TextInput};
 use serde_json::Value;
 
-use super::parts::{Tone, badge, page, section, setting_row};
-use crate::app::State;
+use super::parts::{Tone, badge, caption, page, section, setting_row};
+use crate::app::{LanguageDataStatus, State};
 use crate::core_host::OfflineBadge;
 use crate::languages::OnDevice;
 use crate::theme::Theme;
+
+/// A download size the way Settings words it (the Svelte `formatBytes`).
+fn format_bytes(bytes: u32) -> String {
+    const MB: f64 = 1_000_000.0;
+
+    let megabytes = f64::from(bytes) / MB;
+    if megabytes >= 100.0 {
+        format!("{megabytes:.0} MB")
+    } else if megabytes >= 1.0 {
+        format!("{megabytes:.1} MB")
+    } else {
+        format!("{} KB", bytes.div_ceil(1000))
+    }
+}
 
 /// The CEFR levels the core's prompts and corrections are written for.
 const LEVELS: [&str; 4] = ["A2", "B1", "B2", "C1"];
@@ -49,6 +63,7 @@ const IN_THE_CLOUD: &str = "cloud";
 const STUDY_PICKER: &str = "pick-study-language";
 const INSTRUCTION_PICKER: &str = "pick-instruction-language";
 const MODE_PICKER: &str = "pick-mode";
+const VOICE_PICKER: &str = "pick-voice";
 const REMINDER_PICKER: &str = "pick-reminder-frequency";
 
 pub fn view(state: &State, theme: &Theme, overlays: &mut Vec<El>) -> El {
@@ -58,7 +73,8 @@ pub fn view(state: &State, theme: &Theme, overlays: &mut Vec<El>) -> El {
         "Settings",
         [
             language_section(state, theme, overlays),
-            processing_section(state, theme),
+            processing_section(state, theme, overlays),
+            language_data_section(state, theme),
             keys_section(state, theme),
             reminders_section(state, theme, overlays),
         ],
@@ -178,7 +194,7 @@ fn language_section(state: &State, theme: &Theme, overlays: &mut Vec<El>) -> El 
     )
 }
 
-fn processing_section(state: &State, theme: &Theme) -> El {
+fn processing_section(state: &State, theme: &Theme, overlays: &mut Vec<El>) -> El {
     let settings = &state.settings;
     let on_device = state
         .languages
@@ -207,14 +223,24 @@ fn processing_section(state: &State, theme: &Theme) -> El {
     } else {
         format!("{provider_name} in the cloud")
     };
+    // The voice that actually reads here: Supertonic only (Piper has no native
+    // engine yet, so a Piper choice reads with the language's Supertonic voice).
+    let chosen_voice = state.native_voice_id().and_then(|id| {
+        onspot_app::language::voices_for(&settings.target_language)
+            .iter()
+            .find(|voice| voice.id == id)
+    });
     let read_back_engine = if !on_device.read_back {
-        "cloud only for this language"
+        String::from("cloud only for this language")
     } else if settings.tts_mode == ON_DEVICE {
-        "a voice on this device"
+        format!(
+            "{} on this device",
+            chosen_voice.map_or("a voice", |voice| voice.name.as_str())
+        )
     } else if settings.tts_cloud_provider == "elevenlabs" {
-        "ElevenLabs in the cloud"
+        String::from("ElevenLabs in the cloud")
     } else {
-        "an OpenAI-compatible speech API"
+        String::from("an OpenAI-compatible speech API")
     };
 
     let rows = vec![
@@ -263,6 +289,11 @@ fn processing_section(state: &State, theme: &Theme) -> El {
         ),
     ];
 
+    let mut rows = rows;
+    if on_device.read_back && settings.tts_mode == ON_DEVICE {
+        rows.push(voice_row(state, theme, overlays));
+    }
+
     let mut processing = section(
         theme,
         "processing",
@@ -307,6 +338,124 @@ fn offline_badge(theme: &Theme, offline: OfflineBadge) -> El {
         OfflineBadge::MissingReadBack => ("Missing: local read-back", Tone::Warn),
     };
     badge(theme, "offline-badge", words, tone)
+}
+
+/// The voice the on-device read-back speaks with (the Svelte ReadbackSettings
+/// picker, as a plain select; a Piper choice reads with the Supertonic voice).
+fn voice_row(state: &State, theme: &Theme, overlays: &mut Vec<El>) -> El {
+    let settings = &state.settings;
+    let voices: Vec<&onspot_app::language::Voice> =
+        onspot_app::language::voices_for(&settings.target_language)
+            .iter()
+            .filter(|voice| voice.engine == "supertonic")
+            .collect();
+    let labels: Vec<&str> = voices.iter().map(|voice| voice.name.as_str()).collect();
+    let current = state
+        .native_voice_id()
+        .and_then(|id| voices.iter().find(|voice| voice.id == id))
+        .map(|voice| voice.name.as_str());
+
+    let picker = picker(Select::new(VOICE_PICKER, &labels), state, VOICE_PICKER)
+        .label("Read-back voice")
+        .current(current)
+        .menu_width(320.0)
+        .on_choose(|state: &mut State, label: &str, _: &mut Tx| {
+            let chosen = onspot_app::language::voices_for(&state.settings.target_language)
+                .iter()
+                .find(|voice| voice.name == label)
+                .map(|voice| voice.id.clone());
+            if let Some(id) = chosen {
+                state.change_setting("ttsVoice", Value::from(id));
+                // The chosen voice's files decide what the download needs.
+                state.check_language_data();
+            }
+            state.open_picker = None;
+        })
+        .build(&theme.kit, overlays);
+
+    setting_row(
+        theme,
+        "row-voice",
+        "Voice",
+        Some("Reads the corrected sentence back to you"),
+        picker,
+    )
+}
+
+/// The local speech data this setup needs, how much is missing, and its
+/// download (`language.download`, R4 slice 2). Hidden when nothing is needed.
+fn language_data_section(state: &State, theme: &Theme) -> El {
+    let data = &state.language_data;
+    let needs_local = data.required.stt || data.required.voice;
+
+    let summary = match data.status {
+        LanguageDataStatus::Checking => String::from("Checking installed language data…"),
+        LanguageDataStatus::Ready => data.label.clone(),
+        LanguageDataStatus::Missing => String::from("Download it once to practise offline"),
+        LanguageDataStatus::Downloading => data.label.clone(),
+        LanguageDataStatus::Cancelled => String::from("Download cancelled"),
+        LanguageDataStatus::Failed => data
+            .error
+            .clone()
+            .unwrap_or_else(|| String::from("The download failed")),
+    };
+
+    let mut controls = row().key("controls").gap(8.0).center_y();
+    match data.status {
+        LanguageDataStatus::Missing
+        | LanguageDataStatus::Failed
+        | LanguageDataStatus::Cancelled => {
+            let words = if data.pending.storage > 0 {
+                format!("Download · {}", format_bytes(data.pending.storage))
+            } else {
+                String::from("Download")
+            };
+            controls = controls.child(
+                Button::new(words)
+                    .on_press(|state: &mut State| state.download_language_data())
+                    .build(&theme.kit)
+                    .key("download-language-data"),
+            );
+        }
+        LanguageDataStatus::Downloading => {
+            controls = controls
+                .child(caption(
+                    theme,
+                    "progress",
+                    &format!("{:.0}%", data.progress),
+                ))
+                .child(
+                    Button::new("Cancel")
+                        .variant(ButtonVariant::Ghost)
+                        .on_press(|state: &mut State| state.cancel_language_download())
+                        .build(&theme.kit)
+                        .key("cancel-language-data"),
+                );
+        }
+        LanguageDataStatus::Checking | LanguageDataStatus::Ready => {}
+    }
+
+    if !needs_local {
+        controls = row().key("controls").child(caption(
+            theme,
+            "cloud",
+            "Cloud engines need no local data",
+        ));
+    }
+
+    section(
+        theme,
+        "language-data",
+        "On this device",
+        None,
+        vec![setting_row(
+            theme,
+            "row-language-data",
+            "Speech models and voices",
+            Some(summary.as_str()),
+            controls,
+        )],
+    )
 }
 
 fn reminders_section(state: &State, theme: &Theme, overlays: &mut Vec<El>) -> El {

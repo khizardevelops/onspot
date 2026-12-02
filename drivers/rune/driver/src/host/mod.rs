@@ -22,17 +22,19 @@ use std::sync::{Arc, Mutex, PoisonError, mpsc};
 use std::time::{Duration, Instant};
 
 use futures::executor::block_on;
+use onspot_bridge::language::LANGUAGE_DOWNLOAD_PROGRESS;
 use onspot_bridge::practice::{CORE_HOST_REPLY, PRACTICE_AUDIO_LEVEL, PRACTICE_STT_PROGRESS};
 use onspot_bridge::{Core, dispatch};
 use onspot_ports::{
-    AudioCapture, AudioFrame, AudioLevelSink, AudioPlayback, CancelToken, CaptureOptions,
-    CoreError, HttpClient, HttpRequest, ModelProgress, PlaybackRequest, SpeechPiece, SpeechTrack,
-    SttEngine, SttOptions, SttProgressSink, TtsEngine,
+    AudioCapture, AudioClip, AudioFrame, AudioLevelSink, AudioPlayback, CancelToken,
+    CaptureOptions, CoreError, HttpClient, HttpRequest, ModelProgress, PlaybackRequest,
+    SpeechPiece, SpeechTrack, SttEngine, SttOptions, SttProgressSink, TtsEngine,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
 
 use self::keys::KeyStore;
+use crate::speech::language_data;
 
 /// Levels go to the core at most this often (the meter needs no more).
 const LEVEL_INTERVAL: Duration = Duration::from_millis(50);
@@ -46,6 +48,10 @@ pub struct HostEngines {
     /// Sends the core's HTTP once the host has added the key.
     pub http: Arc<dyn HttpClient>,
     pub keys: KeyStore,
+    /// Which required model files are on this device (a seam for tests).
+    pub cache: Arc<dyn language_data::LanguageCache>,
+    /// Fetches a model file's bytes (the network in the app, instant in tests).
+    pub fetcher: Arc<dyn language_data::Fetcher>,
 }
 
 /// Answers the core's host requests.
@@ -54,6 +60,8 @@ pub struct Host {
     engines: HostEngines,
     /// The last take, which `stt.transcribe` reads (the core sends only options).
     last_frame: Mutex<Option<AudioFrame>>,
+    /// The language download in flight; `language.cancel` marks it cancelled.
+    stop_download: Mutex<Option<CancelToken>>,
     /// Live reports (levels, recognizer progress) for the core, sent from a
     /// thread of their own: a sink may be called inside an engine's own
     /// `block_on`, and executors must not nest.
@@ -81,8 +89,43 @@ impl Host {
             core,
             engines,
             last_frame: Mutex::new(None),
+            stop_download: Mutex::new(None),
             reports: Mutex::new(reports),
         })
+    }
+
+    /// Reports one language download part's progress to the core (blocking:
+    /// a download runs on its own host thread, not inside an executor).
+    fn language_report(&self) -> impl Fn(&ModelProgress) + '_ {
+        move |progress| {
+            let payload = serde_json::json!({ "progress": progress });
+            if let Err(error) = block_on(dispatch(&self.core, LANGUAGE_DOWNLOAD_PROGRESS, payload))
+            {
+                eprintln!("[onspot-rune] language download progress was refused: {error}");
+            }
+        }
+    }
+
+    /// A fresh cancellation token for one language download, kept so
+    /// `language.cancel` can stop it.
+    fn begin_engine(&self) -> CancelToken {
+        let token = CancelToken::new();
+        *self
+            .stop_download
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = Some(token.clone());
+        token
+    }
+
+    /// Stops the language download in flight.
+    fn cancel_engine(&self) {
+        let running = self
+            .stop_download
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        if let Some(token) = running.as_ref() {
+            token.cancel();
+        }
     }
 
     /// A sender of live reports for an engine's sink.
@@ -96,6 +139,11 @@ impl Host {
     /// The learner's keys, for the Settings screen.
     pub fn keys(&self) -> &KeyStore {
         &self.engines.keys
+    }
+
+    /// Which required model files are on this device.
+    pub fn language_cache(&self) -> &dyn language_data::LanguageCache {
+        self.engines.cache.as_ref()
     }
 
     /// Reads `piece` aloud: synthesizes it, then starts it on the speakers
@@ -120,6 +168,26 @@ impl Host {
     /// Stops whatever is playing.
     pub fn stop_speaking(&self) {
         self.engines.playback.stop();
+    }
+
+    /// Plays a take's stored recording through the shared player.
+    pub fn play_recording(
+        &self,
+        attempt_id: &str,
+        mime: &str,
+        bytes: Vec<u8>,
+    ) -> Result<(), CoreError> {
+        let request = PlaybackRequest {
+            attempt_id: attempt_id.to_owned(),
+            track: SpeechTrack::Recording,
+            label: String::from("Your recording"),
+            segment_index: None,
+            clip: AudioClip {
+                mime: mime.to_owned(),
+                bytes,
+            },
+        };
+        block_on(self.engines.playback.play(request))
     }
 
     /// Answers one request on a thread of its own.
@@ -204,6 +272,46 @@ impl Host {
                 let piece: SpeechPiece = parse(method, arguments)?;
                 let clip = block_on(self.engines.tts.synthesize(&piece, &CancelToken::new()))?;
                 to_value(&clip)
+            }
+            "language.download_stt" => {
+                #[derive(Deserialize)]
+                #[serde(rename_all = "camelCase")]
+                struct Request {
+                    language_id: String,
+                }
+                let request: Request = parse(method, arguments)?;
+                let report = self.language_report();
+                let token = self.begin_engine();
+                language_data::download_stt(
+                    &request.language_id,
+                    &report,
+                    &token,
+                    self.engines.fetcher.as_ref(),
+                )
+                .map(|()| json!({}))
+                .map_err(|error| failed("language.download_failed", error))
+            }
+            "language.download_voice" => {
+                #[derive(Deserialize)]
+                #[serde(rename_all = "camelCase")]
+                struct Request {
+                    voice_id: String,
+                }
+                let request: Request = parse(method, arguments)?;
+                let report = self.language_report();
+                let token = self.begin_engine();
+                language_data::download_voice(
+                    &request.voice_id,
+                    &report,
+                    &token,
+                    self.engines.fetcher.as_ref(),
+                )
+                .map(|()| json!({}))
+                .map_err(|error| failed("language.download_failed", error))
+            }
+            "language.cancel" => {
+                self.cancel_engine();
+                Ok(json!({}))
             }
             "http.request" => {
                 let request =

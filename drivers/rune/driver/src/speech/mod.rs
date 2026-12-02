@@ -13,6 +13,7 @@
 //! Mobile keeps the plugin and the web keeps its WASM engines; nothing else changes.
 
 pub mod files;
+pub mod language_data;
 pub mod microphone;
 pub mod pcm;
 pub mod speakers;

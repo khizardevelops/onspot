@@ -32,7 +32,7 @@ use serde_json::Value;
 
 pub use database::{DATABASE_ENV, DatabaseLocation, desktop_database_path};
 pub use reads::{HistoryEntry, OfflineBadge};
-pub use worker::{CoreClient, KEY_SLOTS, Reply, Request};
+pub use worker::{CoreClient, KEY_SLOTS, LanguageDownloadOutcome, Reply, Request};
 
 use crate::host::device::{FileDeviceStore, MemoryDeviceStore, device_file_path};
 use crate::host::http::NativeHttp;
@@ -136,6 +136,8 @@ fn native_engines(location: &DatabaseLocation) -> Result<HostEngines, CoreError>
         playback: Arc::new(SpeakerPlayback::new()?),
         http: Arc::new(NativeHttp),
         keys,
+        cache: Arc::new(crate::speech::language_data::Disk),
+        fetcher: Arc::new(crate::speech::language_data::Network),
     })
 }
 

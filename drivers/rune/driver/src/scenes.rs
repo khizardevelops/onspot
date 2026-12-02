@@ -13,7 +13,9 @@ use onspot_app::insights::InsightsTotals;
 use onspot_app::{InsightsData, Pattern, PracticePhase, PracticeSnapshot};
 use serde_json::json;
 
-use crate::app::{Loaded, Screen, State};
+use crate::app::{
+    LanguageData, LanguageDataStatus, LanguageParts, Loaded, PendingBytes, Screen, State,
+};
 use crate::core_host::{CoreError, HistoryEntry, OfflineBadge};
 
 /// A named change to the booted state.
@@ -25,7 +27,9 @@ pub const SCENES: &[Scene] = &[
     ("practice-recording", practice_recording),
     ("practice-checking", practice_checking),
     ("practice-needs-key", practice_needs_key),
+    ("practice-downloading", practice_downloading),
     ("settings", settings),
+    ("settings-downloads", settings_downloads),
     ("settings-picker-open", settings_picker_open),
     ("settings-notice", settings_notice),
     ("history", history),
@@ -46,9 +50,30 @@ fn with_key(state: &mut State) {
     state.key_status = BTreeMap::from([(String::from("groq"), true)]);
 }
 
+/// The local speech data is installed, so no download sheet or row appears.
+fn with_language_data_ready(state: &mut State) {
+    state.language_data = LanguageData {
+        language_id: String::from("fr"),
+        required: LanguageParts {
+            stt: true,
+            voice: true,
+            explanation_voice: false,
+        },
+        installed: LanguageParts {
+            stt: true,
+            voice: true,
+            explanation_voice: false,
+        },
+        status: LanguageDataStatus::Ready,
+        label: String::from("Language data installed."),
+        ..LanguageData::default()
+    };
+}
+
 fn practice(state: &mut State) {
     still(state);
     with_key(state);
+    with_language_data_ready(state);
     state.screen = Screen::Practice;
     state.practice = Some(fixture_practice(PracticePhase::Idle, true));
 }
@@ -56,6 +81,7 @@ fn practice(state: &mut State) {
 fn practice_recording(state: &mut State) {
     still(state);
     with_key(state);
+    with_language_data_ready(state);
     state.screen = Screen::Practice;
     let mut snapshot = fixture_practice(PracticePhase::Recording, false);
     snapshot.elapsed_seconds = 12.4;
@@ -66,6 +92,7 @@ fn practice_recording(state: &mut State) {
 fn practice_checking(state: &mut State) {
     still(state);
     with_key(state);
+    with_language_data_ready(state);
     state.screen = Screen::Practice;
     let mut snapshot = fixture_practice(PracticePhase::Evaluating, false);
     snapshot.status_text = String::from("Checking what you said…");
@@ -74,6 +101,7 @@ fn practice_checking(state: &mut State) {
 
 fn practice_needs_key(state: &mut State) {
     still(state);
+    with_language_data_ready(state);
     state.screen = Screen::Practice;
     state.practice = Some(fixture_practice(PracticePhase::Idle, false));
 }
@@ -89,7 +117,7 @@ fn fixture_practice(phase: PracticePhase, with_take: bool) -> PracticeSnapshot {
             "translation": null, "translations": null, "ttsVoice": null,
             "explanation": "Très bien ! You said <wrong>marché beaucoup</wrong>; with the passé composé say <right>beaucoup marché</right>. <key>Beaucoup</key> goes before the participle.",
             "followUp": { "question": "Qu'avez-vous vu là-haut ?", "translation": "What did you see up there?" },
-            "wordGlosses": null, "durationSec": 23.0, "wordCount": 18, "audioKey": null,
+            "wordGlosses": null, "durationSec": 23.0, "wordCount": 18, "audioKey": "attempt:a1",
             "createdAt": "2026-12-01T09:00:00Z", "updatedAt": "2026-12-01T09:00:30Z"
         },
         "corrections": [{
@@ -119,8 +147,52 @@ fn fixture_practice(phase: PracticePhase, with_take: bool) -> PracticeSnapshot {
     snapshot
 }
 
+fn settings_downloads(state: &mut State) {
+    still(state);
+    state.screen = Screen::Settings;
+    state.offline_badge = Some(OfflineBadge::MissingReadBack);
+    state.language_data = LanguageData {
+        language_id: String::from("fr"),
+        required: LanguageParts {
+            stt: true,
+            voice: true,
+            explanation_voice: false,
+        },
+        pending: PendingBytes {
+            stt: 181_000_000,
+            voice: 145_000_000,
+            explanation_voice: 0,
+            storage: 326_000_000,
+            transfer: 326_000_000,
+        },
+        status: LanguageDataStatus::Missing,
+        label: String::from("Download it once to practise offline"),
+        ..LanguageData::default()
+    };
+}
+
+fn practice_downloading(state: &mut State) {
+    still(state);
+    with_key(state);
+    state.screen = Screen::Practice;
+    state.practice = Some(fixture_practice(PracticePhase::Idle, false));
+    state.language_data = LanguageData {
+        language_id: String::from("fr"),
+        required: LanguageParts {
+            stt: true,
+            voice: true,
+            explanation_voice: false,
+        },
+        progress: 46.0,
+        status: LanguageDataStatus::Downloading,
+        label: String::from("Downloading 150 / 326 MB"),
+        ..LanguageData::default()
+    };
+}
+
 fn settings(state: &mut State) {
     still(state);
+    with_language_data_ready(state);
     state.screen = Screen::Settings;
     // The readiness answer arrives a frame after boot; a snapshot shows it settled.
     state.offline_badge = Some(OfflineBadge::Complete);

@@ -100,6 +100,8 @@ fn main() {
         playback: Arc::new(Silent),
         http: Arc::new(NativeHttp),
         keys,
+        cache: Arc::new(onspot_rune_driver::speech::language_data::Disk),
+        fetcher: Arc::new(onspot_rune_driver::speech::language_data::Network),
     };
     let (client, _) = boot_with(&DatabaseLocation::InMemory, engines).expect("boot");
 

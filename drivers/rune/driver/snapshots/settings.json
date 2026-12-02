@@ -223,7 +223,7 @@
                           228.0,
                           28.0,
                           704.0,
-                          1054.0
+                          1241.0
                         ],
                         "children": [
                           {
@@ -737,7 +737,7 @@
                               228.0,
                               426.0,
                               704.0,
-                              266.0
+                              325.0
                             ],
                             "children": [
                               {
@@ -776,7 +776,7 @@
                                   228.0,
                                   482.0,
                                   704.0,
-                                  184.0
+                                  243.0
                                 ],
                                 "children": [
                                   {
@@ -787,7 +787,7 @@
                                       244.0,
                                       486.0,
                                       672.0,
-                                      176.0
+                                      235.0
                                     ],
                                     "children": [
                                       {
@@ -1067,7 +1067,7 @@
                                                   16.0
                                                 ],
                                                 "key": "hint",
-                                                "name": "Reads the corrected sentence back to you · a voice on this device",
+                                                "name": "Reads the corrected sentence back to you · Supertonic F1 (female) on this device",
                                                 "role": "label"
                                               }
                                             ],
@@ -1134,6 +1134,86 @@
                                         ],
                                         "key": "row-read-back",
                                         "role": "group"
+                                      },
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          244.0,
+                                          663.0,
+                                          672.0,
+                                          58.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              244.0,
+                                              673.0,
+                                              484.6,
+                                              38.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  244.0,
+                                                  673.0,
+                                                  484.6,
+                                                  20.0
+                                                ],
+                                                "key": "label",
+                                                "name": "Voice",
+                                                "role": "label"
+                                              },
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  244.0,
+                                                  695.0,
+                                                  484.6,
+                                                  16.0
+                                                ],
+                                                "key": "hint",
+                                                "name": "Reads the corrected sentence back to you",
+                                                "role": "label"
+                                              }
+                                            ],
+                                            "key": "words",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "actions": [
+                                              "click",
+                                              "focus",
+                                              "expand",
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              744.6,
+                                              680.0,
+                                              171.4,
+                                              24.0
+                                            ],
+                                            "hasPopup": "listbox",
+                                            "key": "pick-voice-trigger",
+                                            "name": "Read-back voice",
+                                            "role": "combo-box",
+                                            "states": [
+                                              "collapsed"
+                                            ],
+                                            "value": "Supertonic F1 (female)"
+                                          }
+                                        ],
+                                        "key": "row-voice",
+                                        "role": "group"
                                       }
                                     ],
                                     "key": "rows",
@@ -1149,7 +1229,7 @@
                                 ],
                                 "bounds": [
                                   228.0,
-                                  676.0,
+                                  735.0,
                                   704.0,
                                   16.0
                                 ],
@@ -1160,7 +1240,7 @@
                                     ],
                                     "bounds": [
                                       236.0,
-                                      678.0,
+                                      737.0,
                                       86.8,
                                       12.0
                                     ],
@@ -1186,7 +1266,137 @@
                             ],
                             "bounds": [
                               228.0,
-                              724.0,
+                              783.0,
+                              704.0,
+                              96.0
+                            ],
+                            "children": [
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  228.0,
+                                  783.0,
+                                  704.0,
+                                  20.0
+                                ],
+                                "key": "heading",
+                                "name": "On this device",
+                                "role": "heading"
+                              },
+                              {
+                                "actions": [
+                                  "scroll-into-view"
+                                ],
+                                "bounds": [
+                                  228.0,
+                                  813.0,
+                                  704.0,
+                                  66.0
+                                ],
+                                "children": [
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      244.0,
+                                      817.0,
+                                      672.0,
+                                      58.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          244.0,
+                                          817.0,
+                                          672.0,
+                                          58.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              244.0,
+                                              827.0,
+                                              656.0,
+                                              38.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  244.0,
+                                                  827.0,
+                                                  656.0,
+                                                  20.0
+                                                ],
+                                                "key": "label",
+                                                "name": "Speech models and voices",
+                                                "role": "label"
+                                              },
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  244.0,
+                                                  849.0,
+                                                  656.0,
+                                                  16.0
+                                                ],
+                                                "key": "hint",
+                                                "name": "Language data installed.",
+                                                "role": "label"
+                                              }
+                                            ],
+                                            "key": "words",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              916.0,
+                                              846.0,
+                                              0.0,
+                                              0.0
+                                            ],
+                                            "key": "controls",
+                                            "role": "group"
+                                          }
+                                        ],
+                                        "key": "row-language-data",
+                                        "role": "group"
+                                      }
+                                    ],
+                                    "key": "rows",
+                                    "role": "group"
+                                  }
+                                ],
+                                "key": "sheet",
+                                "role": "group"
+                              }
+                            ],
+                            "key": "language-data",
+                            "role": "group"
+                          },
+                          {
+                            "actions": [
+                              "scroll-into-view"
+                            ],
+                            "bounds": [
+                              228.0,
+                              911.0,
                               704.0,
                               181.0
                             ],
@@ -1197,7 +1407,7 @@
                                 ],
                                 "bounds": [
                                   228.0,
-                                  724.0,
+                                  911.0,
                                   704.0,
                                   20.0
                                 ],
@@ -1211,7 +1421,7 @@
                                 ],
                                 "bounds": [
                                   228.0,
-                                  754.0,
+                                  941.0,
                                   704.0,
                                   16.0
                                 ],
@@ -1225,7 +1435,7 @@
                                 ],
                                 "bounds": [
                                   228.0,
-                                  780.0,
+                                  967.0,
                                   704.0,
                                   125.0
                                 ],
@@ -1236,7 +1446,7 @@
                                     ],
                                     "bounds": [
                                       244.0,
-                                      784.0,
+                                      971.0,
                                       672.0,
                                       117.0
                                     ],
@@ -1247,7 +1457,7 @@
                                         ],
                                         "bounds": [
                                           244.0,
-                                          784.0,
+                                          971.0,
                                           672.0,
                                           58.0
                                         ],
@@ -1258,7 +1468,7 @@
                                             ],
                                             "bounds": [
                                               244.0,
-                                              794.0,
+                                              981.0,
                                               396.0,
                                               38.0
                                             ],
@@ -1269,7 +1479,7 @@
                                                 ],
                                                 "bounds": [
                                                   244.0,
-                                                  794.0,
+                                                  981.0,
                                                   396.0,
                                                   20.0
                                                 ],
@@ -1283,7 +1493,7 @@
                                                 ],
                                                 "bounds": [
                                                   244.0,
-                                                  816.0,
+                                                  1003.0,
                                                   396.0,
                                                   16.0
                                                 ],
@@ -1301,7 +1511,7 @@
                                             ],
                                             "bounds": [
                                               656.0,
-                                              799.0,
+                                              986.0,
                                               260.0,
                                               28.0
                                             ],
@@ -1312,7 +1522,7 @@
                                                 ],
                                                 "bounds": [
                                                   656.0,
-                                                  799.0,
+                                                  986.0,
                                                   260.0,
                                                   28.0
                                                 ],
@@ -1323,7 +1533,7 @@
                                                     ],
                                                     "bounds": [
                                                       656.0,
-                                                      799.0,
+                                                      986.0,
                                                       252.0,
                                                       28.0
                                                     ],
@@ -1338,7 +1548,7 @@
                                                         ],
                                                         "bounds": [
                                                           664.0,
-                                                          805.0,
+                                                          992.0,
                                                           244.0,
                                                           16.0
                                                         ],
@@ -1369,7 +1579,7 @@
                                         ],
                                         "bounds": [
                                           244.0,
-                                          843.0,
+                                          1030.0,
                                           672.0,
                                           58.0
                                         ],
@@ -1380,7 +1590,7 @@
                                             ],
                                             "bounds": [
                                               244.0,
-                                              853.0,
+                                              1040.0,
                                               396.0,
                                               38.0
                                             ],
@@ -1391,7 +1601,7 @@
                                                 ],
                                                 "bounds": [
                                                   244.0,
-                                                  853.0,
+                                                  1040.0,
                                                   396.0,
                                                   20.0
                                                 ],
@@ -1405,7 +1615,7 @@
                                                 ],
                                                 "bounds": [
                                                   244.0,
-                                                  875.0,
+                                                  1062.0,
                                                   396.0,
                                                   16.0
                                                 ],
@@ -1423,7 +1633,7 @@
                                             ],
                                             "bounds": [
                                               656.0,
-                                              858.0,
+                                              1045.0,
                                               260.0,
                                               28.0
                                             ],
@@ -1434,7 +1644,7 @@
                                                 ],
                                                 "bounds": [
                                                   656.0,
-                                                  858.0,
+                                                  1045.0,
                                                   260.0,
                                                   28.0
                                                 ],
@@ -1445,7 +1655,7 @@
                                                     ],
                                                     "bounds": [
                                                       656.0,
-                                                      858.0,
+                                                      1045.0,
                                                       252.0,
                                                       28.0
                                                     ],
@@ -1460,7 +1670,7 @@
                                                         ],
                                                         "bounds": [
                                                           664.0,
-                                                          864.0,
+                                                          1051.0,
                                                           244.0,
                                                           16.0
                                                         ],
@@ -1503,7 +1713,7 @@
                             ],
                             "bounds": [
                               228.0,
-                              937.0,
+                              1124.0,
                               704.0,
                               145.0
                             ],
@@ -1514,7 +1724,7 @@
                                 ],
                                 "bounds": [
                                   228.0,
-                                  937.0,
+                                  1124.0,
                                   704.0,
                                   20.0
                                 ],
@@ -1528,7 +1738,7 @@
                                 ],
                                 "bounds": [
                                   228.0,
-                                  967.0,
+                                  1154.0,
                                   704.0,
                                   115.0
                                 ],
@@ -1539,7 +1749,7 @@
                                     ],
                                     "bounds": [
                                       244.0,
-                                      971.0,
+                                      1158.0,
                                       672.0,
                                       107.0
                                     ],
@@ -1550,7 +1760,7 @@
                                         ],
                                         "bounds": [
                                           244.0,
-                                          971.0,
+                                          1158.0,
                                           672.0,
                                           58.0
                                         ],
@@ -1561,7 +1771,7 @@
                                             ],
                                             "bounds": [
                                               244.0,
-                                              981.0,
+                                              1168.0,
                                               620.0,
                                               38.0
                                             ],
@@ -1572,7 +1782,7 @@
                                                 ],
                                                 "bounds": [
                                                   244.0,
-                                                  981.0,
+                                                  1168.0,
                                                   620.0,
                                                   20.0
                                                 ],
@@ -1586,7 +1796,7 @@
                                                 ],
                                                 "bounds": [
                                                   244.0,
-                                                  1003.0,
+                                                  1190.0,
                                                   620.0,
                                                   16.0
                                                 ],
@@ -1606,7 +1816,7 @@
                                             ],
                                             "bounds": [
                                               880.0,
-                                              992.0,
+                                              1179.0,
                                               36.0,
                                               16.0
                                             ],
@@ -1627,7 +1837,7 @@
                                         ],
                                         "bounds": [
                                           244.0,
-                                          1030.0,
+                                          1217.0,
                                           672.0,
                                           48.0
                                         ],
@@ -1638,7 +1848,7 @@
                                             ],
                                             "bounds": [
                                               244.0,
-                                              1044.0,
+                                              1231.0,
                                               515.4,
                                               20.0
                                             ],
@@ -1649,7 +1859,7 @@
                                                 ],
                                                 "bounds": [
                                                   244.0,
-                                                  1044.0,
+                                                  1231.0,
                                                   515.4,
                                                   20.0
                                                 ],
@@ -1670,7 +1880,7 @@
                                             ],
                                             "bounds": [
                                               775.4,
-                                              1042.0,
+                                              1229.0,
                                               140.7,
                                               24.0
                                             ],
@@ -1709,7 +1919,7 @@
                     "scroll": [
                       0.0,
                       0.0,
-                      402.0
+                      589.0
                     ],
                     "states": [
                       "clips"
@@ -2269,7 +2479,7 @@
         228.0,
         28.0,
         704.0,
-        1054.0
+        1241.0
       ],
       "role": "group",
       "scale": 1.0
@@ -3630,7 +3840,7 @@
         228.0,
         426.0,
         704.0,
-        266.0
+        325.0
       ],
       "role": "group",
       "scale": 1.0
@@ -3720,7 +3930,7 @@
         228.0,
         482.0,
         704.0,
-        184.0
+        243.0
       ],
       "role": "group",
       "scale": 1.0,
@@ -3769,7 +3979,7 @@
         244.0,
         486.0,
         672.0,
-        176.0
+        235.0
       ],
       "role": "group",
       "scale": 1.0
@@ -4510,7 +4720,7 @@
       ],
       "role": "text",
       "scale": 1.0,
-      "text": "Reads the corrected sentence back to you · a voice on this device",
+      "text": "Reads the corrected sentence back to you · Supertonic F1 (female) on this device",
       "textStyle": {
         "family": "Inter",
         "italic": false,
@@ -4705,6 +4915,223 @@
     {
       "backdropBlur": 0.0,
       "blur": 0.0,
+      "fill": "#7864462b",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "rule-2",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/processing/sheet/rows/rule-2",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        662.0,
+        672.0,
+        1.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "row-voice",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/processing/sheet/rows/row-voice",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        663.0,
+        672.0,
+        58.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "words",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/processing/sheet/rows/row-voice/words",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        673.0,
+        484.63,
+        38.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/processing/sheet/rows/row-voice/words/label",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        673.0,
+        484.63,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Voice",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "hint",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/processing/sheet/rows/row-voice/words/hint",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        695.0,
+        484.63,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Reads the corrected sentence back to you",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "expanded": false,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "pick-voice-trigger",
+      "label": "Read-back voice",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/processing/sheet/rows/row-voice/pick-voice-trigger",
+      "radius": 6.0,
+      "rect": [
+        744.63,
+        680.0,
+        171.38,
+        24.0
+      ],
+      "role": "combobox",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "value",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/processing/sheet/rows/row-voice/pick-voice-trigger/value",
+      "radius": 0.0,
+      "rect": [
+        752.63,
+        684.0,
+        139.38,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Supertonic F1 (female)",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6e6a61ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "chevron",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/processing/sheet/rows/row-voice/pick-voice-trigger/chevron",
+      "radius": 0.0,
+      "rect": [
+        896.0,
+        684.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
       "fill": "#2f855a1a",
       "focusVisible": false,
       "focusable": false,
@@ -4718,7 +5145,7 @@
       "radius": 4.0,
       "rect": [
         228.0,
-        676.0,
+        735.0,
         704.0,
         16.0
       ],
@@ -4742,7 +5169,7 @@
       "radius": 0.0,
       "rect": [
         236.0,
-        678.0,
+        737.0,
         86.8,
         12.0
       ],
@@ -4766,6 +5193,270 @@
       "focusable": false,
       "focused": false,
       "inert": false,
+      "key": "language-data",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/language-data",
+      "radius": 0.0,
+      "rect": [
+        228.0,
+        783.0,
+        704.0,
+        96.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "heading",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/language-data/heading",
+      "radius": 0.0,
+      "rect": [
+        228.0,
+        783.0,
+        704.0,
+        20.0
+      ],
+      "role": "heading",
+      "scale": 1.0,
+      "text": "On this device",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 15.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#7864462b",
+      "fill": "#fffcf7ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sheet",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/language-data/sheet",
+      "radius": 8.0,
+      "rect": [
+        228.0,
+        813.0,
+        704.0,
+        66.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#ffffffb3",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 0.0,
+          "color": "#46371e29",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        },
+        {
+          "blur": 4.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -2.0,
+          "x": 0.0,
+          "y": 2.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "rows",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/language-data/sheet/rows",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        817.0,
+        672.0,
+        58.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "row-language-data",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/language-data/sheet/rows/row-language-data",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        817.0,
+        672.0,
+        58.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "words",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/language-data/sheet/rows/row-language-data/words",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        827.0,
+        656.0,
+        38.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/language-data/sheet/rows/row-language-data/words/label",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        827.0,
+        656.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Speech models and voices",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "hint",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/language-data/sheet/rows/row-language-data/words/hint",
+      "radius": 0.0,
+      "rect": [
+        244.0,
+        849.0,
+        656.0,
+        16.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Language data installed.",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 16.0,
+        "size": 11.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "controls",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/settings/column/language-data/sheet/rows/row-language-data/controls",
+      "radius": 0.0,
+      "rect": [
+        916.0,
+        846.0,
+        0.0,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
       "key": "keys",
       "layerOpacity": 1.0,
       "loopPhase": null,
@@ -4774,7 +5465,7 @@
       "radius": 0.0,
       "rect": [
         228.0,
-        724.0,
+        911.0,
         704.0,
         181.0
       ],
@@ -4798,7 +5489,7 @@
       "radius": 0.0,
       "rect": [
         228.0,
-        724.0,
+        911.0,
         704.0,
         20.0
       ],
@@ -4831,7 +5522,7 @@
       "radius": 0.0,
       "rect": [
         228.0,
-        754.0,
+        941.0,
         704.0,
         16.0
       ],
@@ -4864,7 +5555,7 @@
       "radius": 8.0,
       "rect": [
         228.0,
-        780.0,
+        967.0,
         704.0,
         125.0
       ],
@@ -4913,7 +5604,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        784.0,
+        971.0,
         672.0,
         117.0
       ],
@@ -4936,7 +5627,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        784.0,
+        971.0,
         672.0,
         58.0
       ],
@@ -4959,7 +5650,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        794.0,
+        981.0,
         396.0,
         38.0
       ],
@@ -4983,7 +5674,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        794.0,
+        981.0,
         396.0,
         20.0
       ],
@@ -5016,7 +5707,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        816.0,
+        1003.0,
         396.0,
         16.0
       ],
@@ -5048,7 +5739,7 @@
       "radius": 0.0,
       "rect": [
         656.0,
-        799.0,
+        986.0,
         260.0,
         28.0
       ],
@@ -5071,7 +5762,7 @@
       "radius": 6.0,
       "rect": [
         656.0,
-        799.0,
+        986.0,
         260.0,
         28.0
       ],
@@ -5120,7 +5811,7 @@
       "radius": 0.0,
       "rect": [
         656.0,
-        799.0,
+        986.0,
         252.0,
         28.0
       ],
@@ -5142,7 +5833,7 @@
       "radius": 0.0,
       "rect": [
         656.0,
-        813.0,
+        1000.0,
         2.0,
         0.0
       ],
@@ -5167,7 +5858,7 @@
       "radius": 0.0,
       "rect": [
         664.0,
-        805.0,
+        992.0,
         244.0,
         16.0
       ],
@@ -5199,7 +5890,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        842.0,
+        1029.0,
         672.0,
         1.0
       ],
@@ -5222,7 +5913,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        843.0,
+        1030.0,
         672.0,
         58.0
       ],
@@ -5245,7 +5936,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        853.0,
+        1040.0,
         396.0,
         38.0
       ],
@@ -5269,7 +5960,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        853.0,
+        1040.0,
         396.0,
         20.0
       ],
@@ -5302,7 +5993,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        875.0,
+        1062.0,
         396.0,
         16.0
       ],
@@ -5334,7 +6025,7 @@
       "radius": 0.0,
       "rect": [
         656.0,
-        858.0,
+        1045.0,
         260.0,
         28.0
       ],
@@ -5357,7 +6048,7 @@
       "radius": 6.0,
       "rect": [
         656.0,
-        858.0,
+        1045.0,
         260.0,
         28.0
       ],
@@ -5406,7 +6097,7 @@
       "radius": 0.0,
       "rect": [
         656.0,
-        858.0,
+        1045.0,
         252.0,
         28.0
       ],
@@ -5428,7 +6119,7 @@
       "radius": 0.0,
       "rect": [
         656.0,
-        872.0,
+        1059.0,
         2.0,
         0.0
       ],
@@ -5453,7 +6144,7 @@
       "radius": 0.0,
       "rect": [
         664.0,
-        864.0,
+        1051.0,
         244.0,
         16.0
       ],
@@ -5485,7 +6176,7 @@
       "radius": 0.0,
       "rect": [
         228.0,
-        937.0,
+        1124.0,
         704.0,
         145.0
       ],
@@ -5509,7 +6200,7 @@
       "radius": 0.0,
       "rect": [
         228.0,
-        937.0,
+        1124.0,
         704.0,
         20.0
       ],
@@ -5542,7 +6233,7 @@
       "radius": 8.0,
       "rect": [
         228.0,
-        967.0,
+        1154.0,
         704.0,
         115.0
       ],
@@ -5591,7 +6282,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        971.0,
+        1158.0,
         672.0,
         107.0
       ],
@@ -5614,7 +6305,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        971.0,
+        1158.0,
         672.0,
         58.0
       ],
@@ -5637,7 +6328,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        981.0,
+        1168.0,
         620.0,
         38.0
       ],
@@ -5661,7 +6352,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        981.0,
+        1168.0,
         620.0,
         20.0
       ],
@@ -5694,7 +6385,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        1003.0,
+        1190.0,
         620.0,
         16.0
       ],
@@ -5727,7 +6418,7 @@
       "radius": 0.0,
       "rect": [
         880.0,
-        992.0,
+        1179.0,
         36.0,
         16.0
       ],
@@ -5750,7 +6441,7 @@
       "radius": 8.0,
       "rect": [
         880.0,
-        992.0,
+        1179.0,
         36.0,
         16.0
       ],
@@ -5774,7 +6465,7 @@
       "radius": 7.0,
       "rect": [
         881.0,
-        993.0,
+        1180.0,
         21.0,
         14.0
       ],
@@ -5807,7 +6498,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        1029.0,
+        1216.0,
         672.0,
         1.0
       ],
@@ -5830,7 +6521,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        1030.0,
+        1217.0,
         672.0,
         48.0
       ],
@@ -5853,7 +6544,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        1044.0,
+        1231.0,
         515.36,
         20.0
       ],
@@ -5877,7 +6568,7 @@
       "radius": 0.0,
       "rect": [
         244.0,
-        1044.0,
+        1231.0,
         515.36,
         20.0
       ],
@@ -5911,7 +6602,7 @@
       "radius": 6.0,
       "rect": [
         775.36,
-        1042.0,
+        1229.0,
         140.64,
         24.0
       ],
@@ -5935,7 +6626,7 @@
       "radius": 0.0,
       "rect": [
         783.36,
-        1046.0,
+        1233.0,
         108.64,
         16.0
       ],
@@ -5968,7 +6659,7 @@
       "radius": 0.0,
       "rect": [
         896.0,
-        1046.0,
+        1233.0,
         16.0,
         16.0
       ],

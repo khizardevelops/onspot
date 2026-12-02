@@ -601,6 +601,22 @@
                                                 "key": "hear-corrected",
                                                 "name": "Hear it",
                                                 "role": "button"
+                                              },
+                                              {
+                                                "actions": [
+                                                  "click",
+                                                  "focus",
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  317.0,
+                                                  506.5,
+                                                  115.2,
+                                                  24.0
+                                                ],
+                                                "key": "hear-recording",
+                                                "name": "Hear your take",
+                                                "role": "button"
                                               }
                                             ],
                                             "key": "actions",
@@ -2195,6 +2211,63 @@
       "role": "text",
       "scale": 1.0,
       "text": "Hear it",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.0,
+        "size": 13.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "hear-recording",
+      "label": "Hear your take",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/practice/column/takes/sheet/rows/take-a1/actions/hear-recording",
+      "radius": 6.0,
+      "rect": [
+        317.03,
+        506.48,
+        115.2,
+        24.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/content/practice/column/takes/sheet/rows/take-a1/actions/hear-recording/label",
+      "radius": 0.0,
+      "rect": [
+        329.03,
+        508.48,
+        91.2,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Hear your take",
       "textStyle": {
         "family": "Inter",
         "italic": false,

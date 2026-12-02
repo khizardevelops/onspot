@@ -12,12 +12,15 @@ use std::sync::{Arc, Mutex, PoisonError, mpsc};
 use std::thread;
 
 use futures::executor::block_on;
+use onspot_app::language::LanguagePlanInput;
 use onspot_app::{AppSettings, InsightsData, PracticeSnapshot};
-use onspot_bridge::language::LANGUAGE_READINESS;
+use onspot_bridge::language::{
+    LANGUAGE_CANCEL_DOWNLOAD, LANGUAGE_DOWNLOAD, LANGUAGE_PLAN, LANGUAGE_READINESS,
+};
 use onspot_bridge::practice::{
     INSIGHTS_BUILD, PRACTICE_CONFIGURE, PRACTICE_NEXT_PROMPT, PRACTICE_OPEN_SESSION,
 };
-use onspot_bridge::records::SESSIONS_LATEST_SETUP;
+use onspot_bridge::records::{AUDIO_GET, SESSIONS_LATEST_SETUP};
 use onspot_bridge::storage::{HISTORY_LIST, HISTORY_SEARCH, SETTINGS_LOAD, SETTINGS_PATCH};
 use onspot_bridge::{Core, EventSink, UiEvent};
 use onspot_ports::{SpeechPiece, SpeechTrack};
@@ -81,6 +84,16 @@ pub enum Request {
     },
     /// Stops the read-back.
     StopSpeaking,
+    /// Replays one take's stored recording (`audio.get` → the shared player).
+    PlayRecording { attempt_id: String },
+    /// Prices the current choices against this device's cache.
+    PlanLanguageData { input: Box<LanguagePlanInput> },
+    /// Fetches the missing parts priced from the driver's cache and the
+    /// processing choices; `download_progress` events carry the combined
+    /// figure while this runs.
+    DownloadLanguageData { input: Box<LanguagePlanInput> },
+    /// Stops the download in flight, here and in whichever worker is fetching.
+    CancelLanguageDownload,
 }
 
 /// What the core answers, in request order, and the events it emits.
@@ -100,6 +113,11 @@ pub enum Reply {
     Keys(Result<BTreeMap<String, bool>, CoreError>),
     /// Whether a read-back started.
     Spoken(Result<(), CoreError>),
+    /// Whether a stored recording started playing.
+    Played(Result<(), CoreError>),
+    /// The core planner's missing bytes and readiness.
+    LanguagePlan(Result<onspot_app::LanguagePlan, CoreError>),
+    LanguageDownload(LanguageDownloadOutcome),
     Event(UiEvent),
 }
 
@@ -231,7 +249,87 @@ fn answer(core: &Core, host: &Host, request: Request) -> Reply {
             host.stop_speaking();
             Reply::Spoken(Ok(()))
         }
+        Request::PlayRecording { attempt_id } => {
+            let key = format!("attempt:{attempt_id}");
+            let asset = command(core, AUDIO_GET, json!({ "key": key })).and_then(reads::audio_clip);
+            Reply::Played(match asset {
+                Ok(Some((mime, bytes))) => host
+                    .play_recording(&attempt_id, &mime, bytes)
+                    .map_err(CoreError::from),
+                Ok(None) => Err(CoreError::new(
+                    "practice.no_audio",
+                    "No audio stored for this take.",
+                )),
+                Err(error) => Err(error),
+            })
+        }
+        Request::PlanLanguageData { mut input } => {
+            price_from_disk(host, &mut input);
+            let payload = json!({ "input": input.as_ref() });
+            let planned = command(core, LANGUAGE_PLAN, payload).and_then(reads::language_plan);
+            Reply::LanguagePlan(planned)
+        }
+        Request::DownloadLanguageData { mut input } => {
+            price_from_disk(host, &mut input);
+            let payload = json!({ "input": input.as_ref() });
+            // The core answers with its own combined progress through
+            // `download_progress` events; only the end state is a reply.
+            let outcome = command(core, LANGUAGE_DOWNLOAD, payload);
+            Reply::LanguageDownload(match outcome {
+                Ok(value) => LanguageDownloadOutcome::ended(value),
+                Err(error) => LanguageDownloadOutcome::Failed(error),
+            })
+        }
+        Request::CancelLanguageDownload => {
+            let cancelled = command(core, LANGUAGE_CANCEL_DOWNLOAD, Value::Null).map(|_| ());
+            Reply::LanguageDownload(LanguageDownloadOutcome::Cancelled(cancelled))
+        }
     }
+}
+
+/// How `language.download` ended for the screen.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum LanguageDownloadOutcome {
+    /// The core's final snapshot: `status` is `ready`, or `cancelled` when the
+    /// learner stopped it (the session still finishes its bookkeeping).
+    Ended { status: String, label: String },
+    /// The learner asked the core to stop a download.
+    Cancelled(Result<(), CoreError>),
+    /// A part failed; the core's session is done.
+    Failed(CoreError),
+}
+
+impl LanguageDownloadOutcome {
+    /// Reads the end fields of a `language.download` response.
+    fn ended(value: Value) -> Self {
+        let text = |field: &str| {
+            value
+                .get(field)
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_owned()
+        };
+
+        Self::Ended {
+            status: text("status"),
+            label: text("label"),
+        }
+    }
+}
+
+/// Fills the plan input's `installed` flags and `cached_assets` from the model
+/// folder, so a restart (or a partly cached part) is priced as it really is.
+/// Runs on the core thread, keeping the models folder off the UI thread.
+fn price_from_disk(host: &Host, input: &mut LanguagePlanInput) {
+    let (stt, voice, cached) = host.language_cache().installed(
+        &input.language_id,
+        input.required.stt,
+        input.required.voice,
+        input.voice_id.as_deref(),
+    );
+    input.installed.stt = stt;
+    input.installed.voice = voice;
+    input.cached_assets = cached;
 }
 
 fn start_practice(
