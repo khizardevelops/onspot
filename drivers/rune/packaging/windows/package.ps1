@@ -43,8 +43,15 @@ if (-not (Test-Path $binary)) {
 }
 if (-not (Test-Path $binary)) { throw "$binary was not built" }
 
-$libraries = Get-ChildItem $release -Filter *.dll | Where-Object {
+$libraries = @(Get-ChildItem $release -Filter *.dll | Where-Object {
 	$_.Name -match 'sherpa|onnxruntime'
+})
+if ($libraries.Count -eq 0) {
+	# A warm Cargo cache can skip the build script that copies these beside
+	# the binary; the downloaded prebuilt folder still holds them.
+	$prebuilt = Join-Path $targetRoot "sherpa-onnx-prebuilt"
+	$libraries = @(Get-ChildItem $prebuilt -Recurse -Filter *.dll -ErrorAction SilentlyContinue |
+		Where-Object { $_.Name -match 'sherpa|onnxruntime' })
 }
 if ($libraries.Count -eq 0) {
 	throw "sherpa-onnx's DLLs are not beside $binary"

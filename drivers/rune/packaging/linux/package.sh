@@ -40,6 +40,12 @@ fi
 
 shopt -s nullglob
 libraries=("$target"/release/libsherpa-onnx-*.so* "$target"/release/libonnxruntime.so*)
+if [ "${#libraries[@]}" -eq 0 ]; then
+	# A warm Cargo cache can skip the build script that copies these beside
+	# the binary; the downloaded prebuilt folder still holds them.
+	libraries=("$target"/sherpa-onnx-prebuilt/*/lib/libsherpa-onnx-*.so*
+		"$target"/sherpa-onnx-prebuilt/*/lib/libonnxruntime.so*)
+fi
 shopt -u nullglob
 if [ "${#libraries[@]}" -eq 0 ]; then
 	echo "error: sherpa-onnx's shared libraries are not beside $binary" >&2

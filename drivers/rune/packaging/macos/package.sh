@@ -40,6 +40,12 @@ fi
 
 shopt -s nullglob
 libraries=("$target"/release/libsherpa-onnx-*.dylib "$target"/release/libonnxruntime*.dylib)
+if [ "${#libraries[@]}" -eq 0 ]; then
+	# A warm Cargo cache can skip the build script that copies these beside
+	# the binary; the downloaded prebuilt folder still holds them.
+	libraries=("$target"/sherpa-onnx-prebuilt/*/lib/libsherpa-onnx-*.dylib
+		"$target"/sherpa-onnx-prebuilt/*/lib/libonnxruntime*.dylib)
+fi
 shopt -u nullglob
 if [ "${#libraries[@]}" -eq 0 ]; then
 	echo "error: sherpa-onnx's dylibs are not beside $binary" >&2
