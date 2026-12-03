@@ -559,3 +559,32 @@ fn a_settings_read_that_keeps_failing_is_asked_again_only_once() {
     assert_eq!(reloads(&link), 1);
     assert!(state.notice.is_some());
 }
+
+#[test]
+fn a_settings_change_made_elsewhere_is_read_back_and_our_own_is_not() {
+    let link = RecordingLink::default();
+    let mut state = State {
+        core: Some(Box::new(link.clone())),
+        ..State::default()
+    };
+    let loads = |link: &RecordingLink| {
+        link.sent
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|request| matches!(request, crate::model::Request::LoadSettings))
+            .count()
+    };
+    let changed = || crate::model::Reply::Event(onspot_bridge::UiEvent::SettingsChanged { seq: 1 });
+
+    // Our own write: the core reports it, but its reply carries the settings.
+    state.change_setting("level", serde_json::Value::from("C1"));
+    state.apply(changed());
+    assert_eq!(loads(&link), 0);
+    let stored = state.settings.clone();
+    state.apply(crate::model::Reply::Settings(Ok(Box::new(stored))));
+
+    // A change from elsewhere (a restore, a sync download) is read back.
+    state.apply(changed());
+    assert_eq!(loads(&link), 1);
+}

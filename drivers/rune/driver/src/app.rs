@@ -138,6 +138,10 @@ pub struct State {
     /// A settings reload is in flight after a failed settings reply, so a
     /// failing read is not retried in a loop.
     settings_reloading: bool,
+    /// Settings writes this window sent that have not answered yet. The core
+    /// reports every change; while one of ours is in flight, its reply
+    /// already carries the stored settings.
+    settings_writes_in_flight: usize,
     /// The practice loop as the core last described it; `None` until configured.
     pub practice: Option<PracticeSnapshot>,
     /// The live microphone level while a take records, 0–1.
@@ -558,6 +562,7 @@ impl State {
             None => None,
         };
         let patch = BTreeMap::from([(field.to_owned(), value.to_string())]);
+        self.settings_writes_in_flight += 1;
         self.send(Request::PatchSettings(patch));
         if let Some(previous) = previous {
             self.follow_settings(&previous);
@@ -592,12 +597,14 @@ impl State {
         match reply {
             Reply::Settings(Ok(settings)) => {
                 self.settings_reloading = false;
+                self.settings_writes_in_flight = self.settings_writes_in_flight.saturating_sub(1);
                 let previous = std::mem::replace(&mut self.settings, *settings);
                 self.sync_setting_drafts();
                 self.follow_settings(&previous);
                 self.follow_languages();
             }
             Reply::Settings(Err(error)) => {
+                self.settings_writes_in_flight = self.settings_writes_in_flight.saturating_sub(1);
                 eprintln!("[onspot-rune] settings could not be read or written: {error}");
                 self.notice = Some(error);
                 // Show what is actually stored rather than the change that
@@ -920,6 +927,12 @@ impl State {
                 }
             }
             UiEvent::HistoryChanged { .. } => self.search_history(),
+            // A change this window did not make (a restore, a sync download):
+            // read the stored settings, and `follow_settings` does the rest.
+            UiEvent::SettingsChanged { .. } if self.settings_writes_in_flight == 0 => {
+                self.send(Request::LoadSettings);
+            }
+            UiEvent::SettingsChanged { .. } => {}
             UiEvent::UsageChanged => self.refresh_usage(),
             other => {
                 if cfg!(debug_assertions) {
