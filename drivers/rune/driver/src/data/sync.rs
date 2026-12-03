@@ -31,10 +31,15 @@ pub const WEBDAV_PASSWORD_SLOT: &str = "webdav-password";
 /// The Google client this desktop build signs in with, given at build time
 /// (`ONSPOT_GOOGLE_CLIENT_ID_DESKTOP`, or the Svelte build's
 /// `VITE_GOOGLE_CLIENT_ID_DESKTOP`, so one release variable serves both).
+/// A variable set but empty (an unset CI variable) counts as not given.
 pub fn google_client_id() -> Option<&'static str> {
-    option_env!("ONSPOT_GOOGLE_CLIENT_ID_DESKTOP")
-        .or(option_env!("VITE_GOOGLE_CLIENT_ID_DESKTOP"))
-        .filter(|id| !id.trim().is_empty())
+    [
+        option_env!("ONSPOT_GOOGLE_CLIENT_ID_DESKTOP"),
+        option_env!("VITE_GOOGLE_CLIENT_ID_DESKTOP"),
+    ]
+    .into_iter()
+    .flatten()
+    .find(|id| !id.trim().is_empty())
 }
 
 /// Whether Google Drive can be chosen: a desktop build needs its client id;

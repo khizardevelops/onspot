@@ -91,7 +91,11 @@ It finds Rune under `$CARGO_HOME/git/checkouts` and supplies the build-std shim.
     files, device values, OAuth and language downloads.
   - `onspotKeyStatus`, `onspotKeyIds`, `onspotSaveKey` — the Svelte secret store. The shell learns
     only whether a slot holds a key and its hash (`keyIdOf`, the core's `key_id`); practice
-    configure/start build the same `PracticeConfig` as native with that hash.
+    configure/start build the same `PracticeConfig` as native with that hash. The WebDAV username
+    and password are two more slots there.
+  - `onspotSyncLogin` — the stored WebDAV login, which the shell adds to its `sync.*` requests;
+    the page's host answers the core's `http.sync`, `oauth.*` (Google's web sign-in) and
+    `fs.save`/`fs.pick` (the browser's own pickers) for Export, Restore and Cloud sync.
   - `onspotSpeakText`, `onspotPlayRecording`, `onspotStopAudio` — the Svelte speech service, so
     the browser's Supertonic/ElevenLabs read-back is reused.
   - `onspotReadAccount` — the ElevenLabs subscription and DeepSeek balance probes, returned as the
@@ -117,6 +121,9 @@ It finds Rune under `$CARGO_HOME/git/checkouts` and supplies the build-std shim.
   Vulkan) and fails on a CPU fallback — it passes on this Linux host's Intel GPU, which is the
   plan's "practice loop over WebGPU" gate (CI runners have no GPU). On failure the check prints
   Rune's on-screen text; `RUNE_CHECK_SCREENSHOT=<png>` also saves a screenshot.
+- The interface scale is stored under the Svelte zoom store's key (`onspot.ui-zoom.v1`), so both
+  UIs share it; Rune applies it itself, and the `/rune/` route cancels the root layout's CSS zoom,
+  which would otherwise scale the canvas a second time.
 - The web shell starts from the default settings and the stored ones arrive as a reply; the app's
   `follow_settings` re-derives the language-data check, usage and offline badge from whatever
   changed, the same step a Settings edit takes.

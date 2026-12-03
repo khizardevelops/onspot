@@ -54,6 +54,8 @@ name a key slot and carry only a key hash (`keyId`) for the usage ledger.
 | Web SPA | The wasm exports of `onspot-bridge`; events through a JS callback. |
 | Tauri desktop/Android | Thin `#[tauri::command]` wrappers calling the same dispatcher; events through `tauri::ipc::Channel`. |
 | CLI | Call `onspot-app` use cases directly; events are structured stderr lines. |
+| Rune desktop | The bridge's native dispatcher on a core thread inside the app; events become replies the window polls. |
+| Rune web | The bridge's wasm dispatcher inside the shell's own wasm; the page answers host requests. |
 | Another language (FFI) | The same JSON envelope over a C ABI; the catalog is the contract. |
 
 ## A driver in a day: the CLI
@@ -110,14 +112,42 @@ temporary database, a stub HTTP server and a ctrl-c cancellation.
   breaking; removing or renaming one is. The toggle-era `VITE_CORE_BACKEND` and
   its command versions were removed in P8.
 
-## Rune driver (design note only)
+## Rune driver
 
-Rune is pre-release and has no Android target; no Rune code is in scope. It
-would qualify as a driver exactly as the CLI does: initialise the core, render
-the snapshot, send commands, consume events, map codes to copy. Pin a `dev` rev
-and verify headlessly with a PNG/element tree, not by eye. Nothing in `crates/`
-or `bindings/onspot-bridge` changes to make that possible, which is the test of
-this architecture.
+`drivers/rune` is a second UI over the same core, written in Rust with
+[Rune](https://github.com/anomalyco/rune) for desktop windows and desktop
+browsers (WebGPU, with a CPU fallback). Phones keep the Svelte driver. It is
+a driver exactly as the CLI is: it boots the core, paints the snapshot, sends
+commands, follows events and maps codes to copy. Nothing in `crates/` or
+`bindings/onspot-bridge` changed to make it possible.
+
+- **Workspace.** A nested Cargo workspace with its own toolchain
+  (`rust-toolchain.toml`) and one pinned Rune rev; `check_rune_pins.py`
+  verifies the pins on every bump.
+- **Layout.** `app.rs` holds the `State` and the view; `views/` draws each
+  screen from it; `model.rs` is the portable `Request`/`Reply` model behind the
+  `CoreLink` trait; feature folders such as `data/` (backup, restore, sync) own
+  their state and the requests they send. `copy.rs` maps every error code to
+  the learner's words.
+- **Desktop host.** `core_host` runs the core on its own thread and answers its
+  host requests on worker threads: Whisper speech-to-text, the Supertonic
+  voice, microphone and speakers, HTTP over `ureq` (`http.request` and the
+  binary `http.sync`), `fs.save`/`fs.pick` (the window asks with the native
+  dialog first and sends the chosen path with the request), and `oauth.*`
+  (Google's loopback flow with PKCE). Keys, the Google refresh token and the
+  WebDAV login live in the system keychain.
+- **Web host.** `web.rs` boots the bridge's wasm core inside the shell, and the
+  page answers host requests by reusing the Svelte host (`lib/rune/bindings.ts`,
+  `docs/architecture/RUNE-WEB.md`).
+- **Device values.** The interface scale belongs to the device, never the
+  database: `onspot-device.json` beside the desktop database, or the Svelte zoom
+  store's `localStorage` key on the web.
+- **Verification.** Tests drive the app headlessly through its real runtime and
+  an in-memory database (`app_tests.rs`); `snapshots.sh` renders every scene to
+  a PNG and an element tree, and `--check` compares the trees (locally: text is
+  laid out with the system font). CI (`rune-checks.yml`) runs fmt, clippy for
+  both targets and the tests; `bun run test:rune-web` checks the web shell in
+  Chrome.
 
 ## C ABI / FFI (design note only)
 

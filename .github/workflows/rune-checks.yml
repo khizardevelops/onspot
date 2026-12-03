@@ -77,6 +77,11 @@ jobs:
       - name: Fetch dependencies
         run: cargo fetch --locked
 
+      # The pin checker reads TOML with tomllib (Python 3.11 or newer).
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Check Rune's pins
         run: |
           rev="$(sed -n 's/^rune = .*rev = "\([0-9a-f]*\)".*/\1/p' Cargo.toml | head -1)"

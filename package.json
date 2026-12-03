@@ -11,6 +11,7 @@
 		"dev:svelte:desktop": "tauri dev",
 		"dev:svelte:mobile": "scripts/android.sh dev",
 		"dev:rune:desktop": "cd drivers/rune && cargo run -p onspot-rune-driver",
+		"dev:rune:web": "bun run rune:web && vite dev",
 		"build": "bun run build:svelte:web",
 		"build:svelte:web": "vite build",
 		"build:svelte:desktop": "tauri build",

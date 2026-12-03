@@ -392,10 +392,12 @@ bun run dev:svelte:web       # Svelte UI, web at http://localhost:5173
 bun run dev:svelte:desktop   # Svelte UI, desktop (Tauri)
 bun run dev:svelte:mobile    # Svelte UI, Android (device or emulator)
 bun run dev:rune:desktop     # Rune UI (Rust), desktop (preview)
+bun run dev:rune:web         # Rune UI (Rust), web at http://localhost:5173/rune/ (preview)
 ```
 
-`bun run dev` and `bun run build` still mean the Svelte web app. The Rune web driver is R5 and
-has no run command yet; mobile is Svelte only.
+`bun run dev` and `bun run build` still mean the Svelte web app. The Rune web preview needs a
+desktop browser with WebGPU (or its CPU fallback); phones and the no-WebGPU fallback keep the
+Svelte app, and mobile is Svelte only.
 
 Then, in the app:
 
@@ -411,6 +413,7 @@ bun run build:svelte:web      # static web build in build/
 bun run build:svelte:desktop  # Svelte desktop installer (Tauri)
 bun run build:svelte:mobile   # signed arm64 Android APK
 bun run build:rune:desktop    # Rune desktop release binary
+bun run rune:web:release      # Rune web shell into static/rune/ (before build:svelte:web)
 bun run check                 # type-check
 ```
 
