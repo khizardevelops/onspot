@@ -1,5 +1,29 @@
 # State
 
+## R5 data parity, interface scale, docs (2026-12-03, branch `r5/rune-web`)
+
+- **Your data.** `data/backup.rs`: the window asks for the file first (Rune's native dialog,
+  `native-file-dialog` feature on non-wasm only) and sends the path with the request; the host's
+  `ChosenFile` answers the core's `fs.save`/`fs.pick` (`host/files.rs`, written through a
+  `.partial` file). The web passes no path and the page's pickers answer. Restore is staged and
+  confirmed; success calls `reload_replaced_database()`.
+- **Cloud sync.** `data/sync.rs` + `views/sync.rs` follow `SyncSection.svelte`. The core's
+  `sync.account` treats a filled-in WebDAV folder + username as connected; `sync.connect` proves it.
+  Native: `http.sync` over ureq (`allow_non_standard_methods`, no 10 MB body cap), Google
+  installed-app loopback with PKCE (`host/google.rs`; refresh token + label in keychain slots
+  `google-drive`/`google-drive-account`), WebDAV login in `webdav-username`/`webdav-password`
+  (filled into the target by the worker). The client id is compile-time
+  (`ONSPOT_GOOGLE_CLIENT_ID_DESKTOP` or `VITE_GOOGLE_CLIENT_ID_DESKTOP`); no repo variable is set,
+  so Drive is not offered on desktop builds yet. Web: `onspotSyncLogin` adds the stored login; the
+  Svelte host answers `http.sync`/`oauth.*`.
+- **Interface scale.** `device.rs` (`DevicePrefs`, `PrefsHome::{Memory, File, Browser}`) and
+  `views/interface_scale.rs`; `view` calls `cx.zoom` every run. Rune's `--crop KEY` ignores the
+  zoom, so the `settings-scale` snapshot is the plain window.
+- **Checks.** 94 driver tests (two-device WebDAV sync over `FakeWebdav`, refused login, export →
+  restore, interface scale). `snapshots.sh` renders bottom-of-Settings scenes in a 960x4200 window
+  cropped to their section. `rune-checks.yml` runs on PRs. `test:rune-web` also checks the stored
+  scale reaches Rune and `/rune/` is not CSS-zoomed.
+
 ## R5 Rune web driver (2026-12-02, branch `r5/rune-web`)
 
 - **Wasm shell builds.** `model.rs` now owns the portable `Request`/`Reply`/`CoreError`/`Snapshot`/

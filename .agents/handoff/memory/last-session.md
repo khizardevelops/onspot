@@ -1,5 +1,23 @@
 # Last Session
 
+## 2026-12-03: R5 — data parity (backup, restore, sync), interface scale, CI, docs
+
+- **Ask.** "Go ahead polish it all out" (finish R5 parity, R3 leftovers, R6 docs, handoff).
+- **Done.** Export/Restore and Cloud sync (Google Drive loopback + PKCE, WebDAV) on desktop and
+  web; copy for every sync/network code; interface scale with device-local storage shared with
+  the Svelte web app; `rune-checks.yml`; DRIVER-GUIDE Rune section and doc updates;
+  `dev:rune:web`.
+- **Found and fixed.** `/rune/` inherited the root layout's CSS zoom (a Svelte-stored scale would
+  have scaled Rune's canvas too). `rune-desktop.yml` lacked `GGML_NATIVE=OFF` (whisper.cpp tuned
+  to the CI CPU) and the Google client id. Two elements shared the key `sync-now`. Credential
+  hints said "keychain" on the web. ubuntu-22.04's Python 3.10 has no `tomllib` (pin check).
+- **Not done.** Text size (needs Rune practice parity first: translation note, word list,
+  Feedback cards), narrow-window layout, Insights pattern detail, motion tokens; staging deploy,
+  `/` swap, release tagging and retiring the Svelte desktop installers still need the maintainer.
+- **Learned.** Rune's `runtime.find` returns the first element with a key in tree order, so keep
+  keys unique within a screen. `--crop` measures in unzoomed points. A global `npx prettier`
+  ignores this repo's style (no config here): never run it on project files.
+
 ## 2026-12-03: R5 — one core per web page, settings follow-through, web take, PWA
 
 - **Ask.** "Continue where you left off" (R5 on `r5/rune-web`).

@@ -62,8 +62,29 @@
 - [ ] Browser matrix (Firefox, Safari, Edge) — manual; and a live (unmocked) web take if wanted.
 - [ ] Swap `/` to Rune once parity is accepted — **maintainer decision**; the Svelte build stays
       reachable as the fallback (and mobile).
-- [ ] Rune ignores `settings_changed` from elsewhere (another tab, restore, sync download); reload
-      settings on that event without re-deriving on its own writes.
+- [x] Rune reads back `settings_changed` from elsewhere (another tab, restore, sync download)
+      without re-reading after its own writes (`6617447`).
+- [x] Settings → Your data: Export (native Save dialog / the page's picker), Restore (checked,
+      staged, confirmed; every screen re-read). Headless test exports on one device and restores on
+      another.
+- [x] Settings → Cloud sync: Off / Google Drive / WebDAV with the Svelte rules (configured WebDAV
+      counts as connected, Test connection proves it, downloads always ask). Native `http.sync` over
+      ureq, Google loopback + PKCE (`host/google.rs`), logins in the keychain; web adds the page's
+      WebDAV login (`onspotSyncLogin`). Copy for every sync/network code. Two-device WebDAV test.
+- [x] Interface scale (80–150 %, slider applies on release, keys, Reset, Ctrl/Cmd + = - 0 on
+      desktop) via `Cx::zoom`; device-local (`onspot-device.json` beside the DB; web shares the
+      Svelte `onspot.ui-zoom.v1` key). `/rune/` no longer inherits the root CSS zoom.
+- [x] `rune-checks.yml`: pins, fmt, clippy (desktop + wasm), tests on PRs touching the driver/core.
+- [x] Docs: DRIVER-GUIDE Rune section, sync.md, RUNE-WEB.md, README/ui:targets (`dev:rune:web`).
+- [x] Rune installers: `GGML_NATIVE=OFF` and the Google client id in `rune-desktop.yml`.
+- [ ] Text size: blocked on practice-screen parity — the Svelte editor resizes eight practice
+      parts; Rune lacks the translation note, its word list and the Feedback cards (and the
+      long-take fit). Port those first, then the live-preview editor.
+- [ ] Narrow windows: Rune keeps a fixed sidebar and side-by-side setting rows at every width
+      (rows overflow below ~600 pt). Phones keep Svelte per the plan; a narrow desktop window
+      still deserves a stacked layout.
+- [ ] Set the `VITE_GOOGLE_CLIENT_ID_DESKTOP` repository variable (none set) so release builds
+      offer Google Drive; until then Drive is hidden on desktop builds.
 
 ## R1 desktop speech ports (2026-12-01, branch `r1/desktop-speech-ports`)
 - [x] Whisper STT, Supertonic TTS, microphone capture, speaker playback behind `onspot-ports`.
@@ -85,10 +106,13 @@
 - [x] Snapshots for every scene (`snapshots.sh`, `--check` stable); 25 tests; clippy/fmt/pins green.
 - [x] Interop gate on a copy of the real DB (Rune → CLI and CLI → Rune), live window clean.
 - [x] Commit, push, open PR #10; three checks green on `8bba8c6`; merged as `eba83ca`.
-- [ ] Remaining Settings rows: setup section, zoom, text size, voice pickers, API keys (keyring),
-      usage tab, data tab (export/restore/sync). Some need R4 pieces (secrets, downloads).
-- [ ] Insights pattern detail (every occurrence, take numbers); History open/rename/delete (R4).
-- [ ] Motion tokens (`--motion-*`) into the `Kit`; a CI job for `snapshots.sh --check` (SPIKE D4).
+- [ ] Remaining Settings rows: the setup section and text size. Zoom, voice pickers, API keys,
+      usage and data/sync landed in R4/R5.
+- [ ] Insights pattern detail (every occurrence, take numbers). History open/rename/delete landed
+      in R4.
+- [ ] Motion tokens (`--motion-*`) into the `Kit`.
+- [x] CI job (`rune-checks.yml`): fmt, clippy, tests. `snapshots.sh --check` stays local — Rune
+      lays text out with the system font, so trees differ on a runner (D4 needs pinned fonts).
 - [ ] R1 (desktop speech ports) was never run; R4's practice loop needs it first.
 
 ## R2 Rune spike (2026-12-01, branch `r2/rune-spike`, PR #9)
