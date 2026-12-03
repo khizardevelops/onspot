@@ -18,15 +18,15 @@ Score = Svelte × 3 + Tauri × 3 + browser globals × 1 + cross-layer × 6.
 The score ranks where to start, not correctness: a view that uses stores and the DOM to draw
 something is doing its job.
 
-Totals across 352 files: 100 Svelte imports, 14 Tauri imports,
+Totals across 354 files: 101 Svelte imports, 14 Tauri imports,
 208 browser-global references, 0 cross-layer imports.
 
 ## Before and after the migration
 
 | Metric | P0/P3 baseline (`baa6f5f`) | Final (`9a08523` + P8 cutover) |
 |---|---:|---:|
-| Source files counted | 232 | 352 |
-| Svelte imports | 78 | 100 |
+| Source files counted | 232 | 354 |
+| Svelte imports | 78 | 101 |
 | Tauri imports | 16 | 14 |
 | Browser-global references | 215 | 208 |
 | Cross-layer imports | 0 | 0 |
@@ -75,7 +75,7 @@ counts here or re-run the script.
 | 31 | `drivers/mobile/app/lib/platform/saveDocument.ts` | 58 | 0 | 2 | 0 | 0 | 6 | — |
 | 32 | `drivers/mobile/app/lib/stores/practiceSession.ts` | 41 | 2 | 0 | 0 | 0 | 6 | — |
 | 33 | `drivers/mobile/app/lib/utils/audio.ts` | 330 | 0 | 0 | 6 | 0 | 6 | — |
-| 34 | `drivers/mobile/app/routes/+layout.svelte` | 268 | 2 | 0 | 0 | 0 | 6 | — |
+| 34 | `drivers/mobile/app/routes/+layout.svelte` | 277 | 2 | 0 | 0 | 0 | 6 | — |
 | 35 | `drivers/mobile/app/routes/about/+page.svelte` | 1486 | 1 | 0 | 3 | 0 | 6 | — |
 | 36 | `drivers/mobile/app/routes/dev/storage-check/StorageCheck.svelte` | 271 | 1 | 0 | 3 | 0 | 6 | — |
 | 37 | `drivers/mobile/app/routes/welcome/+page.svelte` | 935 | 2 | 0 | 0 | 0 | 6 | — |
