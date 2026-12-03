@@ -7,9 +7,9 @@
 use rune::{El, row};
 use rune_kit::{Button, ButtonVariant, IconButton, IconButtonVariant, Slider};
 
-use super::icons::{ROTATE_CCW, ZOOM_IN, ZOOM_OUT};
 use super::parts::{section, setting_row, value};
 use crate::app::State;
+use crate::desk::lucide::{ROTATE_CCW, ZOOM_IN, ZOOM_OUT};
 use crate::device::{DEFAULT_UI_ZOOM, UI_ZOOM_MAX, UI_ZOOM_MIN, UI_ZOOM_STEP, zoom_percent};
 use crate::theme::Theme;
 

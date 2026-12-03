@@ -82,22 +82,28 @@ const DEEPSEEK_REPLY = {
 	]
 };
 
-/** What Groq "hears" in the take, and the feedback its model "gives". */
-const HEARD = 'Bonjour je vais au marché ce matin';
+/**
+ * What Groq "hears" in the take, and the feedback its model "gives". The
+ * mistake changes a word: the core drops a correction that only adds
+ * punctuation (the take then reads as Correct, as in the Svelte card).
+ */
+const HEARD = 'Bonjour je va au marché ce matin';
 const CORRECTED = 'Bonjour, je vais au marché ce matin.';
+const CORRECTION_LABEL = 'Conjugaison';
+const EXPLANATION = 'Très bien. Avec « je », aller devient « vais ».';
 const EVALUATION = {
 	correctedText: CORRECTED,
 	spokenLanguage: 'French',
-	explanation: 'Très bien. Attention à la virgule.',
+	explanation: EXPLANATION,
 	followUp: { question: 'Et ensuite ?', translation: 'And then?' },
 	corrections: [
 		{
 			category: 'grammar',
 			severity: 'error',
-			label: 'Ponctuation',
-			original: 'Bonjour je',
-			replacement: 'Bonjour, je',
-			explanation: 'A comma after the greeting.',
+			label: CORRECTION_LABEL,
+			original: 'je va',
+			replacement: 'je vais',
+			explanation: 'Aller with je is vais.',
 			formalAlternatives: []
 		}
 	],
@@ -293,19 +299,26 @@ try {
 		}, GROQ_KEY);
 		await page.reload({ waitUntil: 'domcontentloaded' });
 		await waitForPractice(page);
-		await page.waitForFunction(() => document.body.innerText.includes('Space starts and stops'), {
+		// The session bar's main key, named as in the Svelte bar.
+		await page.waitForFunction(() => document.body.innerText.includes('Start speaking'), {
 			timeout: 60_000
 		});
 		await page.waitForTimeout(1_000);
 		await page.keyboard.press('Space');
-		await page.waitForFunction(() => document.body.innerText.includes('Stop and check'), {
+		await page.waitForFunction(() => document.body.innerText.includes('Finish take'), {
 			timeout: 30_000
 		});
 		await page.waitForTimeout(2_500);
 		await page.keyboard.press('Space');
-		await page.waitForFunction((corrected) => document.body.innerText.includes(corrected), CORRECTED, {
-			timeout: 120_000
-		});
+		// The take's card and its note in the Feedback notebook.
+		await page.waitForFunction(
+			([explanation, label]) => {
+				const screen = document.body.innerText;
+				return screen.includes(explanation) && screen.includes(label);
+			},
+			[EXPLANATION, CORRECTION_LABEL],
+			{ timeout: 120_000 }
+		);
 		if (groq.unauthorised > 0) throw new Error(`${groq.unauthorised} Groq call(s) came without the key`);
 		if (groq.transcriptions !== 1) throw new Error(`expected one cloud transcription, saw ${groq.transcriptions}`);
 		assertClean();

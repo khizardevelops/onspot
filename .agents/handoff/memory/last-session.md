@@ -1,5 +1,26 @@
 # Last Session
 
+## 2026-12-03: R7 — the Rune session tab in the Svelte look
+
+- **Ask.** "I want the Rune UI to look exactly like the Svelte one … treat the Svelte UI as the
+  north star", the session tab first (cards, animation, blur, the hand-tuned dark mode).
+- **Done.** Desk kit + paper/fonts/icons/tape; the session tab ported by three parallel agents
+  (attempt card, feedback notebook + timeline, header/bar/stage/controls) plus the card stack
+  and its snapping/glide/arrival motion; integrated, then light/dark/phone renders compared with
+  the Svelte shots side by side (match apart from font metrics and the accent: the Svelte shots
+  were exam-red, the sample session is casual-teal).
+- **Found and fixed.** Scenes run before `setup`, so snapshots lacked paper (`state.still` waits).
+  The fake transcript equalled its correction, so the corrected section was hidden (faithful
+  to Svelte); the fake now has a real mistake. `test:rune-web` waited for the old view's words
+  and used a punctuation-only correction, which the core drops (`llm-openai/src/parse.rs`).
+- **Verified.** 135 driver tests, clippy native and wasm, fmt, svelte-check, boundaries,
+  `test:rune-web`, snapshots regenerated.
+- **Learned.** The distro Rust has no wasm target: run the CI wasm clippy as
+  `RUSTC_BOOTSTRAP=1 cargo clippy … --target wasm32-unknown-unknown -Z build-std=std,panic_abort`.
+  Wheel tests must aim off the card's own scroll (it scrolls its text first); negative dy is down.
+- **Next.** Port History, Insights, Settings, About (faithfully), Welcome; the session follow-ups
+  in tasks.md; PR stacked on #14; #14's merge still needs the maintainer.
+
 ## 2026-12-03: R5 — data parity (backup, restore, sync), interface scale, CI, docs
 
 - **Ask.** "Go ahead polish it all out" (finish R5 parity, R3 leftovers, R6 docs, handoff).

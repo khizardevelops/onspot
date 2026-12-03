@@ -31,7 +31,7 @@
 	import { currentRuntime, isTauri } from '#lib/platform/runtime.js';
 	import { appBar } from '#lib/navigation/appBar.svelte.js';
 	import { trackPageHistory } from '#lib/navigation/back.svelte.js';
-	import type { PaperTextureParams } from '@paper-design/shaders';
+	import { KEY_PAPER_BY_THEME, PAGE_PAPER_BY_THEME } from '#lib/paper/paperParams.js';
 	import { setLucideProps } from '@lucide/svelte';
 
 	let { children } = $props();
@@ -51,60 +51,8 @@
 	/* How tall the overlay dock's cards stand, so toasts can rise above them. */
 	let dockHeight = $state(0);
 
-	/*
-	 * Paper Shaders' paper texture, tuned to gently crumpled paper: soft crumple
-	 * and wrinkle facets, almost no grain or fibre, no speckles. Colours sit on
-	 * the theme's --background; dark mode lightens the facets instead.
-	 */
-	const COVER: PaperTextureParams = { fit: 'cover', scale: 1 };
-	const PAGE_PAPER: PaperTextureParams = {
-		...COVER,
-		roughness: 0.1,
-		roughnessSize: 0.6,
-		fiber: 0.1,
-		fiberSize: 0.3,
-		// No folds: straight creases would run across the whole window.
-		folds: 0,
-		wrinkles: 0.4,
-		wrinkleSize: 0.6,
-		crumples: 0.6,
-		crumpleCount: 7,
-		drops: 0,
-		seed: 12
-	};
-	const PAGE: Record<'light' | 'dark', PaperTextureParams> = {
-		light: { ...PAGE_PAPER, colorBack: '#efeae0', colorPaper: '#f2ede3', colorShadow: '#c2b7a2' },
-		/*
-		 * Dark paper stays genuinely dark. The old shadow colour (#3d3830)
-		 * lifted the rendered page to about #2c2823, within a step of the cards;
-		 * the paper now lands near #1b1815, so every surface above it has room
-		 * to read as a separate plane.
-		 */
-		dark: { ...PAGE_PAPER, colorBack: '#12110f', colorPaper: '#141210', colorShadow: '#26231f' }
-	};
-	/*
-	 * Card stock for neo components (--paper-key): fine fibre and tooth, no
-	 * crumples, so keys and wells read as a different paper from the page.
-	 * It is blended over the component colour (multiply in light, screen in
-	 * dark), so light mode is near-white and dark mode near-black.
-	 */
-	const KEY_PAPER: PaperTextureParams = {
-		...COVER,
-		roughness: 0.22,
-		roughnessSize: 0.35,
-		fiber: 0.35,
-		fiberSize: 0.22,
-		folds: 0,
-		wrinkles: 0.12,
-		wrinkleSize: 0.3,
-		crumples: 0,
-		drops: 0,
-		seed: 41
-	};
-	const KEY: Record<'light' | 'dark', PaperTextureParams> = {
-		light: { ...KEY_PAPER, colorBack: '#ffffff', colorPaper: '#ffffff', colorShadow: '#e2d9c8' },
-		dark: { ...KEY_PAPER, colorBack: '#000000', colorPaper: '#000000', colorShadow: '#211d18' }
-	};
+	const PAGE = PAGE_PAPER_BY_THEME;
+	const KEY = KEY_PAPER_BY_THEME;
 	const PAGE_PAPERS = [PAGE.light, PAGE.dark];
 
 	/**

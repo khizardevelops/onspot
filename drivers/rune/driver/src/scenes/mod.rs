@@ -7,6 +7,8 @@
 //! detaches from the core ([`still`]) and puts fixture data in the state, so no
 //! reply landing a frame later can replace what the snapshot shows.
 
+mod sample_session;
+
 use std::collections::BTreeMap;
 
 use onspot_app::insights::InsightsTotals;
@@ -28,6 +30,7 @@ pub type Scene = (&'static str, fn(&mut State));
 /// Every scene, by name.
 pub const SCENES: &[Scene] = &[
     ("practice", practice),
+    ("practice-session", practice_session),
     ("practice-recording", practice_recording),
     ("practice-checking", practice_checking),
     ("practice-needs-key", practice_needs_key),
@@ -49,9 +52,11 @@ pub const SCENES: &[Scene] = &[
     ("boot-failed", boot_failed),
 ];
 
-/// Detaches the scene from the core: its fixtures stay as set.
+/// Detaches the scene from the core: its fixtures stay as set. Setup then
+/// waits for the paper, so the snapshot shows it.
 fn still(state: &mut State) {
     state.core = None;
+    state.still = true;
 }
 
 /// A Groq key is stored (the scene's key status, not a real key).
@@ -124,6 +129,15 @@ fn practice(state: &mut State) {
     with_language_data_ready(state);
     state.screen = Screen::Practice;
     state.practice = Some(fixture_practice(PracticePhase::Idle, true));
+}
+
+/// The Svelte sample session (two judged takes), for comparing the drivers.
+fn practice_session(state: &mut State) {
+    still(state);
+    with_key(state);
+    with_language_data_ready(state);
+    state.screen = Screen::Practice;
+    state.practice = Some(sample_session::snapshot());
 }
 
 fn practice_recording(state: &mut State) {

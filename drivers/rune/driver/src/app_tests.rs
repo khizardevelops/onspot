@@ -300,6 +300,7 @@ fn space_records_a_take_and_its_feedback_appears() {
 
     let take = &runtime.state.practice.as_ref().unwrap().attempts[0];
     assert_eq!(take.attempt.corrected_text.as_deref(), Some(CORRECTED));
+    let take_id = take.attempt.id.clone();
     runtime.frame(0.0);
     assert!(
         runtime.find("hear-corrected").is_some(),
@@ -314,12 +315,17 @@ fn space_records_a_take_and_its_feedback_appears() {
     }
     assert!(runtime.state.notice.is_none(), "{:?}", runtime.state.notice);
 
-    // The take's own recording is stored and replays through the same player.
+    // The take's own recording is stored and replays through the same
+    // player, from the card's "…" menu.
+    press_key(
+        &mut runtime,
+        &format!("take-{take_id}-attempt-actions-menu"),
+    );
     assert!(
-        runtime.find("hear-recording").is_some(),
+        runtime.find("replay").is_some(),
         "the take card offers its recording"
     );
-    press_key(&mut runtime, "hear-recording");
+    press_key(&mut runtime, "replay");
     for _ in 0..20 {
         runtime.frame(1.0 / 60.0);
         std::thread::sleep(Duration::from_millis(5));
@@ -923,7 +929,11 @@ fn the_interface_scale_follows_the_keys_and_settings_and_zooms_the_view() {
     assert!((runtime.zoom() - 1.3).abs() < 1e-6);
 
     // Settings shows Reset while the scale is not 100%; it brings it back.
-    press_key(&mut runtime, Screen::Settings.key());
+    // At 130% the window is 738 points wide, so the bar folds its navigation
+    // into one menu.
+    press_key(&mut runtime, "navigation-menu-trigger");
+    press_key(&mut runtime, &format!("menu-{}", Screen::Settings.key()));
+    assert_eq!(runtime.state.screen, Screen::Settings);
     press_revealed(&mut runtime, "ui-zoom-reset");
     assert!(runtime.state.device.ui_zoom_is_default());
     assert!(

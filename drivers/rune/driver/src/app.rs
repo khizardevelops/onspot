@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! The app: its state, how the core's replies fold into it, and the frame
-//! around the screens (a sidebar of screens beside the current one).
+//! around the screens (the bar across the top of each, as in the Svelte app).
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -23,8 +23,10 @@ use onspot_ports::{EngineMode, SpeechPiece, SpeechTrack};
 
 /// How often a recording's clock is advanced (the core's own timer tick).
 const TICK_INTERVAL: Duration = Duration::from_millis(250);
-use rune::{AppSpec, Cx, El, Key, KeyEvent, TextEdit, Tx, Waker, col, row, text};
-use rune_kit::shell::{Sidebar, SidebarRow};
+use rune::{AppSpec, Cx, El, Key, KeyEvent, TextEdit, Tx, Waker, col};
+
+use crate::desk::{Accent, Appearance, Paper};
+use rune::ImageCache;
 use serde_json::Value;
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -47,10 +49,7 @@ pub const APP_NAME: &str = "onspot";
 /// The window's first size, in points.
 pub const WINDOW_SIZE: (f32, f32) = (960.0, 680.0);
 
-/// The sidebar's width, in points.
-const SIDEBAR_WIDTH: f32 = 200.0;
-
-/// The app's screens, in sidebar order.
+/// The app's screens, in the navigation's order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Screen {
     #[default]
@@ -80,7 +79,7 @@ impl Screen {
         }
     }
 
-    /// The sidebar row's key, for scripts and tests.
+    /// The navigation key's key, for scripts and tests.
     pub fn key(self) -> &'static str {
         match self {
             Self::Practice => "screen-practice",
@@ -91,7 +90,7 @@ impl Screen {
         }
     }
 
-    /// The screen Ctrl/Cmd + `digit` opens (1 to 5, in sidebar order).
+    /// The screen Ctrl/Cmd + `digit` opens (1 to 5, in the navigation's order).
     fn for_digit(digit: char) -> Option<Self> {
         let index = digit.to_digit(10)?.checked_sub(1)?;
         Self::ALL.get(usize::try_from(index).ok()?).copied()
@@ -178,6 +177,15 @@ pub struct State {
     /// The scale a slider drag has reached, applied when the drag ends: a
     /// scale applied mid-drag would move the slider out from under the pointer.
     pub ui_zoom_preview: Option<f32>,
+    /// Decodes the app's images; kept so their handles stay shared.
+    pub images: Option<ImageCache>,
+    /// The page and the card stock (see `desk::paper`); `None` until setup.
+    pub paper: Option<Paper>,
+    /// The Practice screen's own memory (folded sections, filters).
+    pub session: views::session::SessionUi,
+    /// A headless scene's fixtures, detached from the core (`scenes::still`):
+    /// setup waits for the paper so the snapshot shows it.
+    pub still: bool,
 }
 
 /// The local speech data for the studied language: what the current
@@ -384,6 +392,31 @@ impl State {
 
     /// Whether a take can be judged: the endpoint's key is stored, or a local
     /// or custom server is set (the core's `is_configured`, from key status).
+    /// Light or dark: the learner's choice on this device, else the system's.
+    pub fn appearance(&self, cx: &Cx<State>) -> Appearance {
+        self.device.appearance().unwrap_or(if cx.system_dark() {
+            Appearance::Dark
+        } else {
+            Appearance::Light
+        })
+    }
+
+    /// The session mode's accent (`<html data-mode>`): Exam's red pen, or
+    /// the app's aqua. Before a session exists, the default mode's.
+    pub fn accent(&self) -> Accent {
+        let mode = self
+            .practice
+            .as_ref()
+            .map_or(self.settings.mode.as_str(), |practice| {
+                practice.mode.as_str()
+            });
+        if mode == "exam" {
+            Accent::Exam
+        } else {
+            Accent::Casual
+        }
+    }
+
     pub fn llm_ready(&self) -> bool {
         let settings = &self.settings;
         if settings.correction_mode == "local" {
@@ -403,8 +436,8 @@ impl State {
         }
     }
 
-    /// Reads one track of a take aloud: the corrected text, the explanation or
-    /// the follow-up, each in its own language's voice.
+    /// Reads one track of a take aloud: what was said, the corrected text, the
+    /// explanation or the follow-up, each in its own language's voice.
     pub fn speak_track(&self, attempt_id: &str, kind: &str) {
         let Some(take) = self.practice.as_ref().and_then(|practice| {
             practice
@@ -417,6 +450,12 @@ impl State {
         let attempt = &take.attempt;
         let settings = &self.settings;
         let (text, language, voice, track) = match kind {
+            "said" => (
+                Some(attempt.transcript.clone()),
+                settings.target_language.clone(),
+                settings.tts_voice.clone(),
+                SpeechTrack::Said,
+            ),
             "explanation" => (
                 attempt
                     .explanation
@@ -937,6 +976,9 @@ impl State {
     fn take_practice(&mut self, snapshot: PracticeSnapshot) {
         if snapshot.phase != PracticePhase::Recording {
             self.level = 0.0;
+            // A take that ended on its own (its time limit) is no longer
+            // there to discard: the question closes.
+            views::session::bar::forget_discard_question(self);
         }
         self.practice = Some(snapshot);
     }
@@ -1075,12 +1117,25 @@ pub fn spec() -> AppSpec<State> {
         setup: Some(setup),
         poll: Some(poll),
         on_key: Some(on_key),
+        // The Svelte app's own faces, in place of Rune's Inter.
+        fonts: crate::desk::fonts::FACES,
+        families: crate::desk::fonts::FAMILIES,
         ..AppSpec::new(APP_NAME, WINDOW_SIZE, State::boot, view)
     }
 }
 
-/// Lets the core thread wake the window when a reply lands.
+/// Lets the core thread wake the window when a reply lands, and starts
+/// decoding the paper (each sheet wakes the window when it is ready; a
+/// headless scene waits for them, as it draws once).
 fn setup(state: &mut State, waker: Waker) {
+    let images = ImageCache::new(waker.clone());
+    let paper = Paper::load(&images);
+    if state.still {
+        paper.wait();
+    }
+    crate::desk::paper::install(&paper);
+    state.paper = Some(paper);
+    state.images = Some(images);
     if let Some(core) = &state.core {
         core.set_waker(waker);
     }
@@ -1089,8 +1144,9 @@ fn setup(state: &mut State, waker: Waker) {
 /// Folds the core's replies into the state, and keeps a recording's clock
 /// running with `practice.tick`; true when anything landed.
 fn poll(state: &mut State, now: f64, tx: &mut Tx) -> bool {
+    let stack_moved = views::session::card_stack::poll(state, now, tx);
     let Some(core) = &state.core else {
-        return false;
+        return stack_moved;
     };
     let replies = core.drain();
     let landed = !replies.is_empty();
@@ -1116,7 +1172,7 @@ fn poll(state: &mut State, now: f64, tx: &mut Tx) -> bool {
         }
         tx.wake_after(TICK_INTERVAL);
     }
-    landed
+    landed || stack_moved
 }
 
 /// The interface-scale keys, as a browser has them.
@@ -1204,74 +1260,101 @@ fn on_key(state: &mut State, event: &KeyEvent, tx: &mut Tx) -> bool {
 pub fn view(state: &State, cx: &mut Cx<State>) -> El {
     // Every run sets it; a run that doesn't is unzoomed.
     cx.zoom(state.device.ui_zoom());
-    let theme = theme::theme(cx.system_dark());
+    let theme = theme::theme(state.appearance(cx), state.accent());
     let mut overlays = Vec::new();
 
-    let screen = match &state.boot_error {
-        Some(error) => views::failure::boot_failed(theme, error),
-        None => match state.screen {
-            Screen::Practice => views::practice::view(state, theme),
-            Screen::Settings => views::settings::view(state, theme, &mut overlays),
-            Screen::History => views::history::view(state, theme),
-            Screen::Insights => views::insights::view(state, theme),
-            Screen::About => views::about::view(theme),
-        },
+    // Keys keep a fingertip's floor on a touch screen (`@media (pointer:
+    // coarse)`), and their titles show as the Svelte app's tooltips.
+    crate::desk::controls::set_touch_controls(cx.touch_controls());
+    cx.help_look(crate::desk::controls::tooltip_look(theme));
+
+    // The page's paper, behind every screen (the layout's `.paper-page`).
+    let paper = state
+        .paper
+        .as_ref()
+        .map(|paper| paper.page(theme.appearance));
+    let viewport = views::session::Viewport {
+        window: cx
+            .layout_size("frame")
+            .unwrap_or([WINDOW_SIZE.0, WINDOW_SIZE.1]),
+        stage: cx.layout_size(views::session::card_stack::STAGE_KEY),
+    };
+    crate::desk::paper::set_window(viewport.window);
+
+    let frame = match (&state.boot_error, state.screen) {
+        (None, Screen::Practice) => {
+            // The session screen draws its own bar into its stage, as in Svelte.
+            views::session::bar::overlays(state, theme, &viewport, &mut overlays);
+            views::session::attempt_card::overlays(state, theme, &mut overlays);
+            views::session::view(state, theme, &viewport)
+        }
+        (boot_error, screen) => {
+            let content = match boot_error {
+                Some(error) => views::failure::boot_failed(theme, error),
+                None => match screen {
+                    Screen::Practice => unreachable!("drawn above"),
+                    Screen::Settings => views::settings::view(state, theme, &mut overlays),
+                    Screen::History => views::history::view(state, theme),
+                    Screen::Insights => views::insights::view(state, theme),
+                    Screen::About => views::about::view(theme),
+                },
+            };
+            screen_with_header(state, theme, &viewport, screen, content, &mut overlays)
+        }
     };
 
-    let content = col()
-        .key("content")
-        .grow(1.0)
-        .min_w(0.0)
-        .h_full()
-        .children(
-            state
-                .notice
-                .as_ref()
-                .map(|error| views::failure::notice(theme, error)),
-        )
-        .child(screen);
-
-    let frame = row()
+    let page = col()
         .key("frame")
         .w_full()
         .h_full()
-        .fill(theme.desk.page)
-        .child(sidebar(state, theme))
-        .child(content);
-    rune_kit::root(frame, overlays)
+        .fill(theme.palette.background)
+        .children(paper)
+        .child(frame);
+    rune_kit::root(page, overlays)
 }
 
-fn sidebar(state: &State, theme: &Theme) -> El {
-    let screens = Screen::ALL.iter().fold(
-        Sidebar::new().label("Screens").inset(8.0),
-        |sidebar, &screen| {
-            let row = SidebarRow::new(screen.title())
-                .selected(state.screen == screen && state.boot_error.is_none())
-                .on_select(move |state: &mut State, _| state.show(screen))
-                .build(&theme.kit)
-                .key(screen.key());
-            sidebar.child(row)
-        },
-    );
+/// Every screen but Practice: the bar with the screen's title above its
+/// content (below it on phones, under the thumb), and the last failed write's
+/// notice over the content.
+fn screen_with_header(
+    state: &State,
+    theme: &Theme,
+    viewport: &views::session::Viewport,
+    screen: Screen,
+    content: El,
+    overlays: &mut Vec<El>,
+) -> El {
+    let [window_width, _] = viewport.window;
+    let space = views::header::BarSpace::new(window_width, window_width);
+    views::header::navigation_menu(state, theme, space, overlays);
+    let header = views::header::AppHeader::new(
+        space,
+        views::header::Heading::Title(screen.title().to_owned()),
+    )
+    .build(state, theme);
 
-    let wordmark = text(APP_NAME)
-        .key("wordmark")
-        .font(rune::TextStyle {
-            size: 17.0,
-            ..theme.kit.ty.ui_medium
-        })
-        .color(theme.desk.ink)
-        .px(16.0)
-        .pt(20.0)
-        .pb(12.0);
+    let notice = state
+        .notice
+        .as_ref()
+        .map(|error| views::failure::notice(theme, error));
+    let content = col()
+        .key("content")
+        .w_full()
+        .grow(1.0)
+        .min_h(0.0)
+        .children(notice)
+        .child(content);
 
+    let parts = if space.phone {
+        [content, header]
+    } else {
+        [header, content]
+    };
     col()
-        .key("sidebar")
-        .w(SIDEBAR_WIDTH)
+        .key("screen-with-header")
+        .w_full()
         .h_full()
-        .fill(theme.desk.well)
-        .child(wordmark)
-        .child(screens.build(&theme.kit))
+        .children(parts)
 }
 
 #[cfg(test)]
