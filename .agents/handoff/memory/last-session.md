@@ -1,5 +1,28 @@
 # Last Session
 
+## 2026-12-03: R5 — one core per web page, settings follow-through, web take, PWA
+
+- **Ask.** "Continue where you left off" (R5 on `r5/rune-web`).
+- **Found by testing, fixed.** (1) `/rune/` booted a second Svelte core over the same database —
+  languageData's import-time `appSettings` subscription and every `getCoreClient()` helper; the
+  page now adopts the shell's client first and languageData waits for `settingsReady`. (2) The web
+  Svelte settings store was never loaded, so web STT/read-back used default settings. (3) Web
+  practice used `no-key`/assumed keys; now real hashes. (4) Native keyless ledger bucket was `none`
+  (core: `no-key`); now the core's `key_id`. (5) The web shell boots on defaults and the stored
+  settings arrive later, but the data check/usage/badge never re-derived → Record held for
+  "missing data" with cloud STT; native Settings STT/TTS switches had the same gap →
+  `follow_settings`. (6) Production build: the shell's `index.html` shadowed the `/rune/` route;
+  settings read failure looped forever; `/rune/` never registered the PWA; shell script/fonts never
+  cached offline.
+- **Verified.** 67 driver tests, clippy native + wasm, fmt, snapshots `--check`, svelte-check,
+  boundaries, `test:practice` (Svelte), `test:rune-web` (also with `RUNE_CHECK_WEBGPU=1`),
+  `test:rune-pwa`; native debug app run on a DB copy with a clean log.
+- **Learned.** Headless Chrome gets a real WebGPU adapter here with `--enable-unsafe-webgpu
+  --enable-features=Vulkan --use-angle=vulkan`. In dev, Vite serves a dynamic import of a static
+  file as `…?import`, so a test must import the same URL to reach the started module. The Rune
+  accessibility mirror always shows the sidebar's "Practice"; wait for "New prompt" instead.
+- **Next.** Ask before the staging deploy and the `/` swap; browser matrix by hand.
+
 ## 2026-12-02: R4 slice 2 — downloads, usage, cloud read-back, installers
 
 - **Merged.** After the Linux/macOS/Windows installer preview went green, PR #13 was squashed as

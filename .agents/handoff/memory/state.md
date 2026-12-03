@@ -22,14 +22,35 @@
 - **Web read-back.** `Request::Speak`, `StopSpeaking` and `PlayRecording` call the Svelte speech
   service through `onspotSpeakText`/`onspotStopAudio`/`onspotPlayRecording`, so the browser
   Supertonic/ElevenLabs path is reused.
-- **Web usage.** `LoadUsage` builds the core's `UsageInput` from the settings and calls
-  `usage.snapshot`, so calibration/counted meters render; live account probes are not bridged.
-- **PWA/fallback.** The `/rune/` route runs inside the existing PWA; the service worker excludes
-  `/rune/` from its precache so the large shell is not installed eagerly. The Svelte app at `/`
-  stays the no-WebGPU fallback.
-- **Browser check.** `bun run test:rune-web` uses a fresh Chrome profile, waits for Rune's canvas
-  and the Practice screen (the accessibility text), and fails on page errors. Headless Chrome has
-  no WebGPU adapter, so the check exercises Rune's CPU fallback.
+- **One core per page (2026-12-03).** `lib/rune/bindings.ts` (`installRuneBindings`) adopts a
+  `CoreClient` over the shell's `rune_dispatch` as the page's core client (`adoptCoreClient` in
+  `core-client/client.ts`) *before* any Svelte store loads, then installs the `onspot*` globals.
+  Before this, `/rune/` booted a second Svelte core over the same OPFS database (languageData's
+  import-time settings subscription, read-back's speech cache, stored recordings, usage records).
+  Commands wait for `onspotCoreReady`; `web.rs` forwards every core event to `onspotCoreEvent`, and
+  the Svelte settings store reloads on `settings_changed`, so web capture/STT and read-back follow
+  the learner's Rune settings (they used the defaults before).
+- **Keys and usage.** The page returns key hashes (`onspotKeyIds`, `keyIdOf`) and whether a slot
+  holds a key; web practice configure uses them (`practice_config::EndpointKey`), and
+  `onspotReadAccount` runs the ElevenLabs/DeepSeek probes, so the web usage monitor is complete.
+  Native now uses the core's `onspot_app::key_id` (its own copy filed keyless calls under `none`,
+  the core and Svelte under `no-key`).
+- **Settings follow-through.** `State::follow_settings(previous)` re-derives the language-data check
+  (the Svelte store's six choices), usage and the offline badge from whatever changed — for Settings
+  edits and for the core's stored copy arriving (the web shell boots on defaults). Native had the
+  same gap: switching STT/TTS mode never re-planned the data. A failing settings read is retried
+  once, not in a loop.
+- **PWA/fallback.** `/rune/` runs inside the existing PWA: shell files are kept out of the precache
+  but cached on first use, so it opens offline after one visit; the layout registers the worker on
+  `/rune/` too. `rune-web.sh` drops the shell's standalone `index.html` (it shadowed the SvelteKit
+  route on a static host). The Svelte app at `/` stays the no-WebGPU fallback; Rune itself also
+  draws on the CPU without WebGPU.
+- **Browser checks.** `bun run test:rune-web` (dev server, fresh profile): one core, no failed shell
+  command, a mocked DeepSeek balance in Settings, and a full take through Rune's controls (Space,
+  Chrome's fake mic, cloud STT, Groq mocked and key-checked, other outside requests refused).
+  `RUNE_CHECK_WEBGPU=1` runs it on the GPU (WebGPU over Vulkan) and passes on this host's Intel GPU.
+  `bun run test:rune-pwa` (production build via `vite preview`): worker registered on a first
+  `/rune/` visit, installable per Chrome, offline open with the prompt loaded.
 
 ## R4 practice loop on Rune, slice 2 (merged as `dad9342`, 2026-12-02)
 

@@ -49,8 +49,21 @@
 - [x] Usage monitor through `usage.snapshot`; `/rune/` runs inside the existing PWA and is kept
       out of the precache; the Svelte `/` build remains the no-WebGPU fallback.
 - [x] `bun run test:rune-web`: fresh profile, Rune canvas + Practice screen, no page errors.
-- [ ] Live account probes and a recorded full take through the web practice loop.
-- [ ] Browser practice parity + staging deploy.
+- [x] One core per page: the page adopts the shell's client before Svelte stores load; settings,
+      read-back, recordings and usage records reach the Rune core (a second core booted before).
+- [x] Live account probes (`onspotReadAccount`) and real key hashes for practice and usage.
+- [x] `follow_settings`: data check / usage / badge follow any settings change (web boot and
+      native Settings edits); a failing settings read no longer loops.
+- [x] A recorded full take through Rune's controls in Chrome (mocked Groq), also over WebGPU on
+      this host's GPU (`RUNE_CHECK_WEBGPU=1`).
+- [x] PWA: installable, worker registered from `/rune/`, offline after one visit
+      (`bun run test:rune-pwa` on a production build).
+- [ ] Staging deploy (Cloudflare Workers route) — outward-facing, **ask the maintainer**.
+- [ ] Browser matrix (Firefox, Safari, Edge) — manual; and a live (unmocked) web take if wanted.
+- [ ] Swap `/` to Rune once parity is accepted — **maintainer decision**; the Svelte build stays
+      reachable as the fallback (and mobile).
+- [ ] Rune ignores `settings_changed` from elsewhere (another tab, restore, sync download); reload
+      settings on that event without re-deriving on its own writes.
 
 ## R1 desktop speech ports (2026-12-01, branch `r1/desktop-speech-ports`)
 - [x] Whisper STT, Supertonic TTS, microphone capture, speaker playback behind `onspot-ports`.
