@@ -27,6 +27,9 @@
 - **PWA/fallback.** The `/rune/` route runs inside the existing PWA; the service worker excludes
   `/rune/` from its precache so the large shell is not installed eagerly. The Svelte app at `/`
   stays the no-WebGPU fallback.
+- **Browser check.** `bun run test:rune-web` uses a fresh Chrome profile, waits for Rune's canvas
+  and the Practice screen (the accessibility text), and fails on page errors. Headless Chrome has
+  no WebGPU adapter, so the check exercises Rune's CPU fallback.
 
 ## R4 practice loop on Rune, slice 2 (merged as `dad9342`, 2026-12-02)
 

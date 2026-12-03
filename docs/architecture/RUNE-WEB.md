@@ -90,6 +90,8 @@ It finds Rune under `$CARGO_HOME/git/checkouts` and supplies the build-std shim.
 - The `/rune/` route is served by the existing PWA; its large wasm shell is excluded from the
   precache so installing the app stays small. The Svelte web build at `/` remains the no-WebGPU
   fallback.
+- `bun run test:rune-web` uses a fresh Chrome profile, waits for the Rune canvas and the Practice
+  screen, and fails on page errors (headless Chrome falls back to the CPU renderer).
 
 ## Known blockers
 

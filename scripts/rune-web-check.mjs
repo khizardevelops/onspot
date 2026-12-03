@@ -71,7 +71,7 @@ const profile = mkdtempSync(join(tmpdir(), 'onspot-rune-web-check-'));
 let browser;
 try {
 	await waitForServer();
-	browser = await chromium.launch({
+	browser = await chromium.launchPersistentContext(profile, {
 		executablePath: chromePath(),
 		headless: true,
 		args: ['--mute-audio', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
@@ -85,8 +85,11 @@ try {
 
 	try {
 		await page.waitForSelector('canvas[data-rune-canvas]', { timeout: 120_000 });
+		await page.waitForFunction(() => document.body.innerText.includes('Practice'), {
+			timeout: 120_000
+		});
 		if (errors.length > 0) throw new Error(errors.join('\n'));
-		console.log('Rune web shell rendered its canvas.');
+		console.log('Rune web shell rendered Practice.');
 	} catch (error) {
 		console.error(
 			`Rune web shell did not render: ${error instanceof Error ? error.message : error}` +
