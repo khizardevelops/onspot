@@ -12,7 +12,10 @@ use std::sync::{Arc, Mutex, PoisonError, mpsc};
 
 use js_sys::{Array, Function, Promise, Reflect};
 use onspot_app::providers::{EndpointSettings, resolve_endpoint};
-use onspot_app::{AppSettings, PracticeSnapshot, UsageInput, UsageSnapshot};
+use onspot_app::{
+    AccountReading, AppSettings, DeepSeekAccount, ElevenLabsSubscription, PracticeSnapshot,
+    UsageInput, UsageSnapshot,
+};
 use onspot_bridge::language::{
     LANGUAGE_CANCEL_DOWNLOAD, LANGUAGE_DOWNLOAD, LANGUAGE_PLAN, LANGUAGE_READINESS,
 };
@@ -32,7 +35,11 @@ use crate::app::State;
 use crate::model::{
     APP_VERSION, CoreError, CoreLink, LanguageDownloadOutcome, Reply, Request, Snapshot,
 };
+use crate::practice_config::{self, EndpointKey};
 use crate::reads;
+
+/// The ledger's bucket for a slot with no key (the core's `key_id("")`).
+const NO_KEY: &str = "no-key";
 
 #[wasm_bindgen(start)]
 pub fn start() {
@@ -121,6 +128,7 @@ fn push(shared: &WebShared, reply: Reply) {
 async fn boot(shared: Arc<WebShared>) {
     let callback_shared = shared.clone();
     let callback = Closure::wrap(Box::new(move |value: JsValue| {
+        notify_page("onspotCoreEvent", Some(&value));
         if let Ok(event) = serde_wasm_bindgen::from_value::<UiEvent>(value) {
             if let UiEvent::HostRequest {
                 id,
@@ -155,6 +163,7 @@ async fn boot(shared: Arc<WebShared>) {
     }
 
     shared.ready.store(true, Ordering::Relaxed);
+    notify_page("onspotCoreReady", None);
     push(
         &shared,
         Reply::Boot(Ok(Box::new(Snapshot {
@@ -332,7 +341,14 @@ fn not_wired(part: &str) -> CoreError {
 }
 
 async fn configure(settings: &AppSettings) -> Result<PracticeSnapshot, CoreError> {
-    let config = crate::practice_config::config(settings, "", "no-key", true);
+    let slot = practice_config::endpoint_slot(settings);
+    let stored = key_status()?.get(slot).copied().unwrap_or(false);
+    let ids = key_ids()?;
+    let key = EndpointKey {
+        stored,
+        key_id: ids.get(slot).map_or(NO_KEY, String::as_str),
+    };
+    let config = practice_config::config(settings, key);
     let value = call(PRACTICE_CONFIGURE, json!({ "config": config })).await?;
     reads::practice_snapshot(value)
 }
@@ -355,33 +371,96 @@ async fn start_practice(settings: &AppSettings) -> Result<PracticeSnapshot, Core
     Ok(snapshot)
 }
 
-/// The page's key store, through `globalThis.onspotKeyStatus`/`onspotSaveKey`.
+/// A function the page puts on `globalThis` for the shell.
+fn page_function(name: &str) -> Result<Function, CoreError> {
+    Reflect::get(&js_sys::global(), &JsValue::from_str(name))
+        .ok()
+        .and_then(|value| value.dyn_into::<Function>().ok())
+        .ok_or_else(|| not_wired(name))
+}
+
+/// Tells the page about the core (`onspotCoreReady`, `onspotCoreEvent`), so the
+/// Svelte helpers it reuses follow this core. A page without the hook is fine.
+fn notify_page(name: &str, argument: Option<&JsValue>) {
+    let Ok(function) = page_function(name) else {
+        return;
+    };
+    let called = match argument {
+        Some(argument) => function.call1(&JsValue::UNDEFINED, argument),
+        None => function.call0(&JsValue::UNDEFINED),
+    };
+    if let Err(error) = called {
+        log_failure(name, &js_error(error));
+    }
+}
+
+/// Which key slots hold a key, from the page's secret store (`onspotKeyStatus`).
 fn key_status() -> Result<BTreeMap<String, bool>, CoreError> {
-    let function = Reflect::get(&js_sys::global(), &JsValue::from_str("onspotKeyStatus"))
-        .map_err(|_| not_wired("keys"))?;
-    let function: Function = function.dyn_into().map_err(|_| not_wired("keys"))?;
-    let value = function
+    let value = page_function("onspotKeyStatus")?
         .call0(&JsValue::UNDEFINED)
-        .map_err(|error| js_error(error))?;
+        .map_err(js_error)?;
+    serde_wasm_bindgen::from_value(value)
+        .map_err(|error| CoreError::new("web.keys", error.to_string()))
+}
+
+/// Each key slot's hash (`key_id`), from the page (`onspotKeyIds`); the keys
+/// themselves stay in the page.
+fn key_ids() -> Result<BTreeMap<String, String>, CoreError> {
+    let value = page_function("onspotKeyIds")?
+        .call0(&JsValue::UNDEFINED)
+        .map_err(js_error)?;
     serde_wasm_bindgen::from_value(value)
         .map_err(|error| CoreError::new("web.keys", error.to_string()))
 }
 
 fn save_key(slot: &str, key: &str) -> Result<BTreeMap<String, bool>, CoreError> {
-    let function = Reflect::get(&js_sys::global(), &JsValue::from_str("onspotSaveKey"))
-        .map_err(|_| not_wired("keys"))?;
-    let function: Function = function.dyn_into().map_err(|_| not_wired("keys"))?;
-    function
+    page_function("onspotSaveKey")?
         .call2(
             &JsValue::UNDEFINED,
             &JsValue::from_str(slot),
             &JsValue::from_str(key),
         )
-        .map_err(|error| js_error(error))?;
+        .map_err(js_error)?;
     key_status()
 }
 
+/// One account probe through the page (`onspotReadAccount`), which reads the
+/// provider's API with the stored key. A probe that cannot run becomes a
+/// failed reading, so the rest of the monitor still renders.
+async fn read_account<T: serde::de::DeserializeOwned>(
+    provider: &str,
+    key_id: &str,
+) -> AccountReading<T> {
+    let reading = call_js("onspotReadAccount", &[JsValue::from_str(provider)])
+        .await
+        .and_then(|value| {
+            serde_json::from_value(value)
+                .map_err(|error| CoreError::new("web.usage", error.to_string()))
+        });
+    reading.unwrap_or_else(|error| {
+        log_failure(&format!("account probe ({provider})"), &error);
+        AccountReading {
+            key_id: key_id.to_owned(),
+            data: None,
+            error: Some(error.message),
+            loading: false,
+            fetched_at: Some(js_sys::Date::now() as u64),
+        }
+    })
+}
+
+/// The usage monitor's snapshot (the native `core_host::usage::load`): the
+/// core prices the ledger; the page supplies key hashes and account readings.
 async fn usage(settings: &AppSettings) -> Result<UsageSnapshot, CoreError> {
+    let stored = key_status()?;
+    let ids = key_ids()?;
+    let id_of = |slot: &str| {
+        ids.get(slot)
+            .cloned()
+            .unwrap_or_else(|| String::from(NO_KEY))
+    };
+    let has_key = |slot: &str| stored.get(slot).copied().unwrap_or(false);
+
     let resolved = resolve_endpoint(&EndpointSettings {
         correction_mode: &settings.correction_mode,
         local_llm_url: &settings.local_llm_url,
@@ -394,17 +473,37 @@ async fn usage(settings: &AppSettings) -> Result<UsageSnapshot, CoreError> {
         instruction_language: &settings.instruction_language,
         api_key: "",
     });
-    let (tts_host, tts_model) = if settings.tts_cloud_provider == "elevenlabs" {
+    let (tts_host, tts_model, tts_slot) = if settings.tts_cloud_provider == "elevenlabs" {
         (
             String::from("api.elevenlabs.io"),
             settings.eleven_labs_model.clone(),
+            "elevenlabs",
         )
     } else {
         (
             host_of(&settings.tts_api_base_url),
             settings.tts_api_model.clone(),
+            "openai-tts",
         )
     };
+
+    let probe_elevenlabs = settings.tts_mode == "cloud"
+        && settings.tts_cloud_provider == "elevenlabs"
+        && has_key("elevenlabs");
+    let probe_deepseek = settings.correction_mode == "cloud"
+        && settings.llm_provider == "deepseek"
+        && has_key("deepseek");
+    let elevenlabs = if probe_elevenlabs {
+        Some(read_account::<ElevenLabsSubscription>("elevenlabs", &id_of("elevenlabs")).await)
+    } else {
+        None
+    };
+    let deepseek = if probe_deepseek {
+        Some(read_account::<DeepSeekAccount>("deepseek", &id_of("deepseek")).await)
+    } else {
+        None
+    };
+
     let input = UsageInput {
         stt_mode: settings.stt_mode.clone(),
         correction_mode: settings.correction_mode.clone(),
@@ -412,20 +511,20 @@ async fn usage(settings: &AppSettings) -> Result<UsageSnapshot, CoreError> {
         llm_host: host_of(&resolved.base_url),
         llm_model: resolved.model.clone(),
         llm_fallback_models: resolved.fallback_models.clone(),
-        llm_key_id: String::from("no-key"),
+        llm_key_id: id_of(practice_config::endpoint_slot(settings)),
         tts_mode: settings.tts_mode.clone(),
         tts_cloud_provider: settings.tts_cloud_provider.clone(),
         tts_host,
         tts_model,
-        tts_key_id: String::from("no-key"),
-        groq_key_id: String::from("no-key"),
-        deepseek_key_id: String::from("no-key"),
-        elevenlabs_key_id: String::from("no-key"),
+        tts_key_id: id_of(tts_slot),
+        groq_key_id: id_of("groq"),
+        deepseek_key_id: id_of("deepseek"),
+        elevenlabs_key_id: id_of("elevenlabs"),
         is_tauri: false,
         now: js_sys::Date::now() as u64,
         ledger: Default::default(),
-        elevenlabs: None,
-        deepseek: None,
+        elevenlabs,
+        deepseek,
         groq_models: Vec::new(),
         labels: BTreeMap::new(),
     };
@@ -458,14 +557,12 @@ async fn handle_host(_shared: Arc<WebShared>, id: u32, method: String, payload: 
 }
 
 async fn host_call(method: &str, payload: &str) -> Result<Value, CoreError> {
-    let handler = Reflect::get(&js_sys::global(), &JsValue::from_str("onspotHostHandle"))
-        .map_err(|_| not_wired("host"))?;
-    let handler: Function = handler.dyn_into().map_err(|_| not_wired("host"))?;
+    let handler = page_function("onspotHostHandle")?;
     let arguments = js_sys::JSON::parse(payload)
         .map_err(|error| CoreError::new("web.payload", format!("{error:?}")))?;
     let promise = handler
         .call2(&JsValue::UNDEFINED, &JsValue::from_str(method), &arguments)
-        .map_err(|error| js_error(error))?
+        .map_err(js_error)?
         .dyn_into::<js_sys::Promise>()
         .map_err(|_| not_wired("host"))?;
     let value = wasm_bindgen_futures::JsFuture::from(promise)
@@ -477,10 +574,7 @@ async fn host_call(method: &str, payload: &str) -> Result<Value, CoreError> {
 
 /// Calls a page function that may return a promise, and returns its value (or null).
 async fn call_js(name: &str, args: &[JsValue]) -> Result<Value, CoreError> {
-    let function =
-        Reflect::get(&js_sys::global(), &JsValue::from_str(name)).map_err(|_| not_wired(name))?;
-    let function: Function = function.dyn_into().map_err(|_| not_wired(name))?;
-    let result = function
+    let result = page_function(name)?
         .apply(&JsValue::UNDEFINED, &Array::from_iter(args.iter().cloned()))
         .map_err(js_error)?;
     let value = if let Ok(promise) = result.clone().dyn_into::<Promise>() {

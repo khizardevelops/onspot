@@ -96,6 +96,24 @@ export async function getCoreHost(): Promise<CoreHost> {
 	return host;
 }
 
+/**
+ * Makes `client` the page's core client when another shell boots the core
+ * (the Rune preview on /rune/). The Svelte helpers that page reuses
+ * (read-back, its speech cache, stored recordings, usage records, settings)
+ * then reach that core instead of booting a second one over the same
+ * database. Call it before those helpers load: some query the core as they
+ * load.
+ *
+ * @param client The other shell's client.
+ * @param coreHost The host that answers that core's host requests, once built.
+ */
+export function adoptCoreClient(client: CoreClient, coreHost: Promise<CoreHost>): void {
+	booting = coreHost.then((built) => {
+		host = built;
+		return client;
+	});
+}
+
 /** Drops the cached client. Tests and full reloads only. */
 export function resetCoreClient(): void {
 	booting = null;

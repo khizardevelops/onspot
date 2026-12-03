@@ -76,22 +76,33 @@ It finds Rune under `$CARGO_HOME/git/checkouts` and supplies the build-std shim.
   planning, and forwards core events. The shell builds; the app boots with the compiled catalog and
   the default settings, then updates from the core.
 - `drivers/mobile/app/routes/rune/+page.svelte` sets `globalThis.onspotSqlHost` from the
-  existing `createCoreSqlHost` and loads `/rune/app.js`. Build the static files with
-  `bun run rune:web` (dev) or `bun run rune:web:release`; then `bun run test:rune-web`
-  checks that Rune's canvas renders in headless Chrome.
-- `web.rs` answers the core's `HostRequest` events through `globalThis.onspotHostHandle`, which the
-  Svelte `createCoreHost` supplies: microphone capture, speech-to-text, HTTP, files, device values,
-  OAuth and language downloads reuse the existing TS glue. Key status/save use the Svelte secret
-  store; practice configure/start now build the same `PracticeConfig` as native.
-- Read-back uses the Svelte speech service (`speakText`, `playStoredAudio`, `stopAudio`) through the
-  same JS globals, so the browser's Supertonic/ElevenLabs path is reused.
-- The usage monitor now calls `usage.snapshot` with the resolved settings and keyless ids, so the
-  core's ledger meters render; the ElevenLabs/DeepSeek live account probes still need a JS bridge.
+  existing `createCoreSqlHost`, loads `/rune/app.js`, and calls `installRuneBindings`
+  (`lib/rune/bindings.ts`) before starting it. Build the static files with `bun run rune:web`
+  (dev) or `bun run rune:web:release`.
+- One core per page. `installRuneBindings` first adopts a `CoreClient` over the shell's
+  `rune_dispatch` as the page's core client (`adoptCoreClient`), and only then loads the Svelte
+  stores, so the helpers the page reuses (read-back and its speech cache, stored recordings, usage
+  records, settings) reach the shell's core instead of booting the Svelte core over the same
+  database. Their commands wait for `onspotCoreReady`; `web.rs` also hands every core event to
+  `onspotCoreEvent`, and the page reloads the Svelte settings store on `settings_changed` so capture
+  and read-back follow the learner's choices.
+- The shell reaches the page through `globalThis` functions:
+  - `onspotHostHandle` — the Svelte `createCoreHost`: microphone capture, speech-to-text, HTTP,
+    files, device values, OAuth and language downloads.
+  - `onspotKeyStatus`, `onspotKeyIds`, `onspotSaveKey` — the Svelte secret store. The shell learns
+    only whether a slot holds a key and its hash (`keyIdOf`, the core's `key_id`); practice
+    configure/start build the same `PracticeConfig` as native with that hash.
+  - `onspotSpeakText`, `onspotPlayRecording`, `onspotStopAudio` — the Svelte speech service, so
+    the browser's Supertonic/ElevenLabs read-back is reused.
+  - `onspotReadAccount` — the ElevenLabs subscription and DeepSeek balance probes, returned as the
+    core's `AccountReading`; with the key hashes they complete the usage monitor's input.
 - The `/rune/` route is served by the existing PWA; its large wasm shell is excluded from the
   precache so installing the app stays small. The Svelte web build at `/` remains the no-WebGPU
   fallback.
 - `bun run test:rune-web` uses a fresh Chrome profile, waits for the Rune canvas and the Practice
-  screen, and fails on page errors (headless Chrome falls back to the CPU renderer).
+  screen, and fails on page errors, on a failed shell command, and when a second core loads
+  (`/core-bridge/`). It then selects DeepSeek with a dummy key, answers the balance API itself, and
+  waits for the balance in Rune's Settings (headless Chrome falls back to the CPU renderer).
 
 ## Known blockers
 

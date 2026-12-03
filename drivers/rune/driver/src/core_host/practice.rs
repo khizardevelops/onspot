@@ -10,6 +10,7 @@
 use onspot_app::{AppSettings, PracticeConfig};
 
 use crate::host::keys::{KeySlot, KeyStore, key_id};
+use crate::practice_config::EndpointKey;
 
 /// The take limit, in seconds (the Svelte store's `MAX_RECORDING_SEC`).
 pub use crate::model::MAX_RECORDING_SECONDS;
@@ -17,16 +18,16 @@ pub use crate::model::MAX_RECORDING_SECONDS;
 /// The practice configuration for `settings`, with the key its endpoint uses.
 pub fn config(settings: &AppSettings, keys: &KeyStore) -> PracticeConfig {
     let api_key = endpoint_key(settings, keys);
-    crate::practice_config::config(settings, &api_key, &key_id(&api_key), false)
+    let key = EndpointKey {
+        stored: !api_key.trim().is_empty(),
+        key_id: &key_id(&api_key),
+    };
+    crate::practice_config::config(settings, key)
 }
 
-/// The slot whose key the current endpoint sends: the local server's, or the
-/// chosen cloud provider's (as `llmKeySlot` in the Svelte driver).
+/// The key slot the current endpoint sends.
 pub fn endpoint_slot(settings: &AppSettings) -> Option<KeySlot> {
-    if settings.correction_mode == "local" {
-        return KeySlot::new("local");
-    }
-    KeySlot::new(&settings.llm_provider)
+    KeySlot::new(crate::practice_config::endpoint_slot(settings))
 }
 
 fn endpoint_key(settings: &AppSettings, keys: &KeyStore) -> String {

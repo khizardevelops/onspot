@@ -4,10 +4,12 @@
 //! Manager on Windows, the Secret Service on Linux (`rune::credentials`).
 //!
 //! Keys never reach the core. A request names a provider (its key slot) and
-//! the host adds the key; the core only ever sees [`key_id`], a short hash the
-//! usage ledger counts by. Headless runs get an in-memory store from Rune, so
-//! tests and snapshots never read or write the learner's keys.
+//! the host adds the key; the core only ever sees [`key_id`] (the core's own),
+//! a short hash the usage ledger counts by. Headless runs get an in-memory
+//! store from Rune, so tests and snapshots never read or write the learner's
+//! keys.
 
+pub use onspot_app::key_id;
 use rune::credentials::Credentials;
 
 /// Prefix of every service name onspot stores a key under.
@@ -15,9 +17,6 @@ const SERVICE_PREFIX: &str = "app.onspot.desktop.key";
 
 /// The account name stored beside each key (the store wants one).
 const ACCOUNT: &str = "onspot";
-
-/// What `key_id` returns for no key, as the Svelte driver's `NO_KEY`.
-pub const NO_KEY: &str = "none";
 
 /// Where a key is kept: an LLM provider id (`groq`, `deepseek`, `custom`),
 /// `local` for a local server, or a speech provider (`elevenlabs`, `openai-tts`).
@@ -85,38 +84,6 @@ impl KeyStore {
     }
 }
 
-/// The short hash the usage ledger and pacing count a key by: FNV-1a over the
-/// key's UTF-16 units, then its length in base 36 (`hashText` in the Svelte
-/// driver), so both drivers name the same key the same way.
-pub fn key_id(key: &str) -> String {
-    let key = key.trim();
-    if key.is_empty() {
-        return String::from(NO_KEY);
-    }
-    let mut hash: u32 = 0x811c_9dc5;
-    let mut units = 0u32;
-    for unit in key.encode_utf16() {
-        hash ^= u32::from(unit);
-        hash = hash.wrapping_mul(0x0100_0193);
-        units += 1;
-    }
-    format!("{hash:08x}-{}", base36(units))
-}
-
-fn base36(mut value: u32) -> String {
-    const DIGITS: &[u8; 36] = b"0123456789abcdefghijklmnopqrstuvwxyz";
-    if value == 0 {
-        return String::from("0");
-    }
-    let mut digits = Vec::new();
-    while value > 0 {
-        digits.push(DIGITS[(value % 36) as usize]);
-        value /= 36;
-    }
-    digits.reverse();
-    String::from_utf8(digits).expect("ASCII digits")
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -146,6 +113,6 @@ mod tests {
         assert_eq!(key_id("abc"), "1a47e90b-3");
         assert_eq!(key_id(&format!("gsk_{}", "x".repeat(52))), "01389b99-1k");
         assert_eq!(key_id("é€"), "fdca1138-2");
-        assert_eq!(key_id("   "), NO_KEY);
+        assert_eq!(key_id("   "), "no-key");
     }
 }
