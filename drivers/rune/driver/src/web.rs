@@ -137,13 +137,19 @@ async fn boot(shared: Arc<WebShared>) {
 
     let host = Reflect::get(&js_sys::global(), &JsValue::from_str("onspotSqlHost"))
         .unwrap_or(JsValue::UNDEFINED);
-    let config = serde_wasm_bindgen::to_value(&json!({ "appVersion": APP_VERSION }))
-        .unwrap_or(JsValue::UNDEFINED);
+    let config = js_sys::Object::new();
+    let _ = Reflect::set(
+        &config,
+        &JsValue::from_str("appVersion"),
+        &JsValue::from_str(APP_VERSION),
+    );
+    let config: JsValue = config.into();
     let callback: Function = callback.into_js_value().unchecked_into();
     let result = onspot_bridge::wasm::init_core_wasm(config, callback, host).await;
 
     if let Err(error) = result {
         let error = js_error(error);
+        log_failure("core.init", &error);
         push(&shared, Reply::Boot(Err(error)));
         return;
     }
@@ -275,11 +281,36 @@ async fn answer(request: Request) -> Reply {
 }
 
 async fn call(command: &str, payload: Value) -> Result<Value, CoreError> {
-    let payload = serde_wasm_bindgen::to_value(&payload)
-        .map_err(|error| CoreError::new("web.payload", error.to_string()))?;
-    let value = dispatch_wasm(command, payload).await.map_err(js_error)?;
-    serde_wasm_bindgen::from_value(value)
-        .map_err(|error| CoreError::new("web.response", error.to_string()))
+    let payload = match serde_wasm_bindgen::to_value(&payload) {
+        Ok(payload) => payload,
+        Err(error) => {
+            let error = CoreError::new("web.payload", error.to_string());
+            log_failure(command, &error);
+            return Err(error);
+        }
+    };
+    let value = match dispatch_wasm(command, payload).await {
+        Ok(value) => value,
+        Err(error) => {
+            let error = js_error(error);
+            log_failure(command, &error);
+            return Err(error);
+        }
+    };
+    serde_wasm_bindgen::from_value(value).map_err(|error| {
+        let error = CoreError::new("web.response", error.to_string());
+        log_failure(command, &error);
+        error
+    })
+}
+
+/// Leaves a failed web command in the browser console (the canvas only shows its code).
+fn log_failure(command: &str, error: &CoreError) {
+    let text = format!(
+        "[onspot-rune web] {command} failed: {}: {}",
+        error.code, error.message
+    );
+    let _ = js_sys::eval(&format!("console.error({text:?})"));
 }
 
 fn js_error(value: JsValue) -> CoreError {
