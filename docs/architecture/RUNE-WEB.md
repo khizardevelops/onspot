@@ -105,8 +105,11 @@ It finds Rune under `$CARGO_HOME/git/checkouts` and supplies the build-std shim.
   waits for the balance in Rune's Settings. Last, a full take through Rune's controls: cloud
   speech-to-text, a tone from Chrome's fake microphone, Space to record and stop, Groq's endpoints
   answered by the check and every other outside request refused, until the corrected sentence shows
-  (headless Chrome falls back to the CPU renderer). On failure it prints Rune's on-screen text;
-  `RUNE_CHECK_SCREENSHOT=<png>` also saves a screenshot.
+  (and each Groq call must carry the saved key as its bearer token). Headless Chrome falls back to
+  the CPU renderer; `RUNE_CHECK_WEBGPU=1` runs the same check on the machine's GPU (WebGPU over
+  Vulkan) and fails on a CPU fallback — it passes on this Linux host's Intel GPU, which is the
+  plan's "practice loop over WebGPU" gate (CI runners have no GPU). On failure the check prints
+  Rune's on-screen text; `RUNE_CHECK_SCREENSHOT=<png>` also saves a screenshot.
 - The web shell starts from the default settings and the stored ones arrive as a reply; the app's
   `follow_settings` re-derives the language-data check, usage and offline badge from whatever
   changed, the same step a Settings edit takes.

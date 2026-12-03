@@ -16,6 +16,10 @@
  * every other outside request is refused, so the take only completes when the
  * page's capture and speech-to-text follow the settings chosen in Rune.
  *
+ * Headless Chrome draws on the CPU by default. `RUNE_CHECK_WEBGPU=1` runs the
+ * same check on this machine's GPU through Vulkan and fails if Rune falls back
+ * to the CPU (the plan's "practice loop over WebGPU" gate; CI has no GPU).
+ *
  * Prerequisites: `bun run rune:web` (the wasm output is gitignored).
  */
 
@@ -59,6 +63,13 @@ function waitForServer(timeoutMs = 60_000) {
 		void tick();
 	});
 }
+
+/** Run on the GPU (WebGPU over Vulkan) instead of Rune's CPU fallback. */
+const WEBGPU = process.env.RUNE_CHECK_WEBGPU === '1';
+const WEBGPU_ARGS = ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-angle=vulkan'];
+
+/** What Rune logs when it has no WebGPU adapter and draws on the CPU. */
+const CPU_FALLBACK = 'draws on the CPU';
 
 /** DeepSeek's balance endpoint, answered by the check. */
 const DEEPSEEK_BALANCE = 'https://api.deepseek.com/user/balance';
@@ -115,10 +126,17 @@ function toneWav(path, seconds) {
 	writeFileSync(path, buffer);
 }
 
-/** Answers Groq's speech-to-text and chat endpoints; counts each. */
+/** The dummy Groq key the take saves through Rune's key bindings. */
+const GROQ_KEY = 'gsk_rune_web_check';
+
+/** Answers Groq's speech-to-text and chat endpoints; counts each, and refuses a call without the key. */
 function answerGroq(calls) {
 	return (route) => {
 		const url = route.request().url();
+		if (route.request().headers().authorization !== `Bearer ${GROQ_KEY}`) {
+			calls.unauthorised += 1;
+			return route.fulfill({ status: 401, json: { error: { message: 'missing or wrong key' } } });
+		}
 		if (url.includes('/audio/transcriptions')) {
 			calls.transcriptions += 1;
 			return route.fulfill({ json: { text: HEARD } });
@@ -179,7 +197,8 @@ try {
 			'--ignore-gpu-blocklist',
 			'--use-fake-ui-for-media-stream',
 			'--use-fake-device-for-media-stream',
-			`--use-file-for-fake-audio-capture=${tone}`
+			`--use-file-for-fake-audio-capture=${tone}`,
+			...(WEBGPU ? WEBGPU_ARGS : [])
 		]
 	});
 	const page = await browser.newPage();
@@ -197,6 +216,9 @@ try {
 		if (errors.length > 0) throw new Error(errors.join('\n'));
 		if (shellFailures.length > 0) throw new Error(shellFailures.join('\n'));
 		if (secondCore.length > 0) throw new Error(`a second core booted: ${secondCore.join(', ')}`);
+		if (WEBGPU && consoleLogs.some((line) => line.includes(CPU_FALLBACK))) {
+			throw new Error('Rune fell back to the CPU although RUNE_CHECK_WEBGPU=1 asked for the GPU');
+		}
 	};
 	await page.goto(`${BASE}/rune/`, { waitUntil: 'domcontentloaded' });
 
@@ -211,7 +233,7 @@ try {
 		await page.waitForTimeout(1_000);
 
 		assertClean();
-		console.log('Rune web shell rendered Practice on one core.');
+		console.log(`Rune web shell rendered Practice on one core (${WEBGPU ? 'WebGPU' : 'CPU fallback allowed'}).`);
 
 		// The usage monitor: a DeepSeek balance read through the page reaches the core.
 		let balanceReads = 0;
@@ -238,10 +260,10 @@ try {
 
 		// A full take through Rune's controls. Outside requests are refused unless
 		// answered below (later routes take precedence).
-		const groq = { transcriptions: 0, chats: 0 };
+		const groq = { transcriptions: 0, chats: 0, unauthorised: 0 };
 		await browser.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.abort());
 		await browser.route('https://api.groq.com/**', answerGroq(groq));
-		await page.evaluate(async () => {
+		await page.evaluate(async (key) => {
 			const shell = await import('/rune/app.js?import');
 			await shell.rune_dispatch('settings.patch', {
 				patch: {
@@ -251,8 +273,8 @@ try {
 					ttsMode: '"cloud"'
 				}
 			});
-			globalThis.onspotSaveKey('groq', 'gsk_rune_web_check');
-		});
+			globalThis.onspotSaveKey('groq', key);
+		}, GROQ_KEY);
 		await page.reload({ waitUntil: 'domcontentloaded' });
 		await waitForPractice(page);
 		await page.waitForFunction(() => document.body.innerText.includes('Space starts and stops'), {
@@ -268,6 +290,7 @@ try {
 		await page.waitForFunction((corrected) => document.body.innerText.includes(corrected), CORRECTED, {
 			timeout: 120_000
 		});
+		if (groq.unauthorised > 0) throw new Error(`${groq.unauthorised} Groq call(s) came without the key`);
 		if (groq.transcriptions !== 1) throw new Error(`expected one cloud transcription, saw ${groq.transcriptions}`);
 		assertClean();
 		console.log(`Rune web take judged: heard "${HEARD}", ${groq.chats} chat call(s).`);
