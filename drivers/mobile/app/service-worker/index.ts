@@ -28,6 +28,8 @@ const PRECACHE = `onspot-${version}`;
 /** Assets that belong to the small app shell, not to optional local models. */
 const NOT_PRECACHED = [
 	/\/piper-wasm\//,
+	// The Rune preview's wasm shell is large and loads only from /rune/.
+	/\/rune\//,
 	/\/sherpa-onnx\//,
 	/\/pwa\/splash\//,
 	// The ORT runtimes are tens of megabytes each and load only when a local model is used.

@@ -11,13 +11,14 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, mpsc};
 
 use js_sys::{Array, Function, Promise, Reflect};
-use onspot_app::{AppSettings, PracticeSnapshot};
+use onspot_app::providers::{EndpointSettings, resolve_endpoint};
+use onspot_app::{AppSettings, PracticeSnapshot, UsageInput, UsageSnapshot};
 use onspot_bridge::language::{
     LANGUAGE_CANCEL_DOWNLOAD, LANGUAGE_DOWNLOAD, LANGUAGE_PLAN, LANGUAGE_READINESS,
 };
 use onspot_bridge::practice::{
     CORE_HOST_REPLY, INSIGHTS_BUILD, PRACTICE_CONFIGURE, PRACTICE_DELETE_SESSION,
-    PRACTICE_NEXT_PROMPT, PRACTICE_OPEN_SESSION, PRACTICE_RENAME_SESSION,
+    PRACTICE_NEXT_PROMPT, PRACTICE_OPEN_SESSION, PRACTICE_RENAME_SESSION, USAGE_SNAPSHOT,
 };
 use onspot_bridge::records::SESSIONS_LATEST_SETUP;
 use onspot_bridge::storage::{HISTORY_LIST, HISTORY_SEARCH, SETTINGS_LOAD, SETTINGS_PATCH};
@@ -235,7 +236,7 @@ async fn answer(request: Request) -> Reply {
         }
         Request::LoadKeyStatus => Reply::Keys(key_status()),
         Request::SaveKey { slot, key } => Reply::Keys(save_key(&slot, &key)),
-        Request::LoadUsage { .. } => Reply::Usage(Err(not_wired("usage"))),
+        Request::LoadUsage { settings } => Reply::Usage(usage(&settings).await),
         Request::ConfigurePractice(settings) => {
             Reply::Practice(configure(&settings).await.map(Box::new))
         }
@@ -300,7 +301,7 @@ fn not_wired(part: &str) -> CoreError {
 }
 
 async fn configure(settings: &AppSettings) -> Result<PracticeSnapshot, CoreError> {
-    let config = crate::practice_config::config(settings, "", "none", true);
+    let config = crate::practice_config::config(settings, "", "no-key", true);
     let value = call(PRACTICE_CONFIGURE, json!({ "config": config })).await?;
     reads::practice_snapshot(value)
 }
@@ -347,6 +348,68 @@ fn save_key(slot: &str, key: &str) -> Result<BTreeMap<String, bool>, CoreError> 
         )
         .map_err(|error| js_error(error))?;
     key_status()
+}
+
+async fn usage(settings: &AppSettings) -> Result<UsageSnapshot, CoreError> {
+    let resolved = resolve_endpoint(&EndpointSettings {
+        correction_mode: &settings.correction_mode,
+        local_llm_url: &settings.local_llm_url,
+        local_llm_model: &settings.local_llm_model,
+        llm_provider: &settings.llm_provider,
+        llm_model: &settings.llm_model,
+        custom_base_url: &settings.custom_base_url,
+        custom_model: &settings.custom_model,
+        target_language: &settings.target_language,
+        instruction_language: &settings.instruction_language,
+        api_key: "",
+    });
+    let (tts_host, tts_model) = if settings.tts_cloud_provider == "elevenlabs" {
+        (
+            String::from("api.elevenlabs.io"),
+            settings.eleven_labs_model.clone(),
+        )
+    } else {
+        (
+            host_of(&settings.tts_api_base_url),
+            settings.tts_api_model.clone(),
+        )
+    };
+    let input = UsageInput {
+        stt_mode: settings.stt_mode.clone(),
+        correction_mode: settings.correction_mode.clone(),
+        llm_provider: settings.llm_provider.clone(),
+        llm_host: host_of(&resolved.base_url),
+        llm_model: resolved.model.clone(),
+        llm_fallback_models: resolved.fallback_models.clone(),
+        llm_key_id: String::from("no-key"),
+        tts_mode: settings.tts_mode.clone(),
+        tts_cloud_provider: settings.tts_cloud_provider.clone(),
+        tts_host,
+        tts_model,
+        tts_key_id: String::from("no-key"),
+        groq_key_id: String::from("no-key"),
+        deepseek_key_id: String::from("no-key"),
+        elevenlabs_key_id: String::from("no-key"),
+        is_tauri: false,
+        now: js_sys::Date::now() as u64,
+        ledger: Default::default(),
+        elevenlabs: None,
+        deepseek: None,
+        groq_models: Vec::new(),
+        labels: BTreeMap::new(),
+    };
+    let value = call(USAGE_SNAPSHOT, json!({ "input": input })).await?;
+    serde_json::from_value(value).map_err(|error| CoreError::new("web.usage", error.to_string()))
+}
+
+fn host_of(url: &str) -> String {
+    url.split("://")
+        .nth(1)
+        .unwrap_or(url)
+        .split('/')
+        .next()
+        .unwrap_or(url)
+        .to_owned()
 }
 
 /// Answers one core host request through the page's `createCoreHost` handler.

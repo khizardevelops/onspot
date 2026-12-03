@@ -85,8 +85,11 @@ It finds Rune under `$CARGO_HOME/git/checkouts` and supplies the build-std shim.
   store; practice configure/start now build the same `PracticeConfig` as native.
 - Read-back uses the Svelte speech service (`speakText`, `playStoredAudio`, `stopAudio`) through the
   same JS globals, so the browser's Supertonic/ElevenLabs path is reused.
-- The usage monitor, the PWA shell and the no-WebGPU fallback still answer `web.not_wired` or use
-  the Svelte page.
+- The usage monitor now calls `usage.snapshot` with the resolved settings and keyless ids, so the
+  core's ledger meters render; the ElevenLabs/DeepSeek live account probes still need a JS bridge.
+- The `/rune/` route is served by the existing PWA; its large wasm shell is excluded from the
+  precache so installing the app stays small. The Svelte web build at `/` remains the no-WebGPU
+  fallback.
 
 ## Known blockers
 

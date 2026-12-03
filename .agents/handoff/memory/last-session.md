@@ -18,7 +18,9 @@
   answers the core's `HostRequest`s through the Svelte `createCoreHost` (capture, STT, HTTP, files,
   device, OAuth, downloads), and key status/save reuse the Svelte secret store. Practice configure
   and start now build the same `PracticeConfig`; read-back uses the Svelte `speakText`/
-  `playStoredAudio`/`stopAudio` path. Usage and the PWA shell are still not wired.
+  `playStoredAudio`/`stopAudio` path. Usage now calls `usage.snapshot` (ledger meters; account
+  probes not bridged); `/rune/` runs inside the existing PWA and is excluded from the precache.
+  Browser practice parity and live account probes remain.
 
 - **Ask.** "Commit slice, then usage monitor"; then "keep working on the plan ... no slacking off".
 - **How.** Branch `r4/downloads-and-voices` off `main` (`6c9f42d`). Committed the downloads/voice/

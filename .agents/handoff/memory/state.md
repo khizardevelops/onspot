@@ -22,7 +22,11 @@
 - **Web read-back.** `Request::Speak`, `StopSpeaking` and `PlayRecording` call the Svelte speech
   service through `onspotSpeakText`/`onspotStopAudio`/`onspotPlayRecording`, so the browser
   Supertonic/ElevenLabs path is reused.
-- **Not wired yet.** The usage monitor, the PWA shell and the no-WebGPU fallback.
+- **Web usage.** `LoadUsage` builds the core's `UsageInput` from the settings and calls
+  `usage.snapshot`, so calibration/counted meters render; live account probes are not bridged.
+- **PWA/fallback.** The `/rune/` route runs inside the existing PWA; the service worker excludes
+  `/rune/` from its precache so the large shell is not installed eagerly. The Svelte app at `/`
+  stays the no-WebGPU fallback.
 
 ## R4 practice loop on Rune, slice 2 (merged as `dad9342`, 2026-12-02)
 

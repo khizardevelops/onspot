@@ -46,7 +46,9 @@
 - [x] HTTP, capture/STT, key status/save and language downloads through the Svelte
       `createCoreHost`/secret store; practice configure/start.
 - [x] Read-back through the Svelte `speakText`/`playStoredAudio`/`stopAudio` path.
-- [ ] Usage monitor, PWA shell and no-WebGPU fallback.
+- [x] Usage monitor through `usage.snapshot`; `/rune/` runs inside the existing PWA and is kept
+      out of the precache; the Svelte `/` build remains the no-WebGPU fallback.
+- [ ] Live account probes and the browser practice-parity checklist.
 - [ ] Browser practice parity + staging deploy.
 
 ## R1 desktop speech ports (2026-12-01, branch `r1/desktop-speech-ports`)
