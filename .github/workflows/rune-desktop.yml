@@ -47,6 +47,14 @@ jobs:
 
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
+    env:
+      # A portable baseline for whisper.cpp's ggml (passed through by whisper-rs):
+      # without it ggml is tuned to the build machine's CPU and can crash on others.
+      GGML_NATIVE: 'OFF'
+      # The public Google OAuth client id (a repository variable, not a secret),
+      # compiled in so the installers offer Google Drive sync. Without it they
+      # still build and offer WebDAV only.
+      VITE_GOOGLE_CLIENT_ID_DESKTOP: ${{ vars.VITE_GOOGLE_CLIENT_ID_DESKTOP }}
 
     steps:
       - uses: actions/checkout@v4

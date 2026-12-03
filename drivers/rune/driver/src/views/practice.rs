@@ -42,7 +42,7 @@ pub fn view(state: &State, theme: &Theme) -> El {
     }
     body_parts.push(recorder(state, theme, practice));
     if let Some(error) = &practice.error {
-        let error = crate::core_host::CoreError::new(&error.code, error.message.clone());
+        let error = crate::model::CoreError::new(&error.code, error.message.clone());
         body_parts.push(failure::inline(theme, "practice-error", &error));
     }
     if !practice.attempts.is_empty() {
@@ -217,7 +217,7 @@ fn recorder(state: &State, theme: &Theme, practice: &PracticeSnapshot) -> El {
             let clock = format!(
                 "{} / {}",
                 format::clock(practice.elapsed_seconds),
-                format::clock(f64::from(crate::core_host::practice::MAX_RECORDING_SECONDS))
+                format::clock(f64::from(crate::model::MAX_RECORDING_SECONDS))
             );
             row()
                 .key("controls")

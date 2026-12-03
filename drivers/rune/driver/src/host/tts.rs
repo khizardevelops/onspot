@@ -58,15 +58,6 @@ fn characters(text: &str) -> u64 {
     text.encode_utf16().count() as u64
 }
 
-/// The ledger's key id, with the Svelte `NO_KEY` bucket for a keyless server.
-fn cloud_key_id(key: &str) -> String {
-    if key.trim().is_empty() {
-        String::from("no-key")
-    } else {
-        key_id(key.trim())
-    }
-}
-
 fn elevenlabs(
     piece: &SpeechPiece,
     settings: &AppSettings,
@@ -106,7 +97,7 @@ fn elevenlabs(
     host.record_cloud(CallReport {
         host: host_of(&url),
         model: model.to_owned(),
-        key_id: cloud_key_id(&key),
+        key_id: key_id(&key),
         characters: characters(&piece.text),
         headers: response_headers,
         ..CallReport::default()
@@ -161,7 +152,7 @@ fn openai(
         host.record_cloud(CallReport {
             host: host_of(&url),
             model: model.to_owned(),
-            key_id: cloud_key_id(key.as_deref().unwrap_or_default()),
+            key_id: key_id(key.as_deref().unwrap_or_default()),
             characters: characters(&piece.text),
             headers: response_headers,
             ..CallReport::default()
@@ -296,6 +287,6 @@ mod tests {
         assert_eq!(encode("a b/c"), "a%20b%2Fc");
         assert_eq!(host_of("https://api.openai.com/v1"), "api.openai.com");
         assert_eq!(host_of("http://localhost:1234/v1"), "localhost:1234");
-        assert_eq!(cloud_key_id(""), "no-key");
+        assert_eq!(key_id(""), "no-key");
     }
 }

@@ -75,6 +75,20 @@ jobs:
       - name: Build the core bridge
         run: bun run bridge:wasm
 
+      # The Rune web shell served at /rune/ (R5). Its nested workspace pins its
+      # own toolchain with the wasm32 target (drivers/rune/rust-toolchain.toml),
+      # its build script comes from the pinned Rune checkout, and it uses the
+      # same wasm-bindgen version as the bridge. The output is gitignored.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: drivers/rune -> target
+          key: rune-web-v1
+
+      - name: Build the Rune web shell
+        run: |
+          (cd drivers/rune && cargo fetch --locked)
+          bun run rune:web:release
+
       # The French G2P assets are gitignored and needed for on-device read-back.
       - name: Copy the eSpeak phonemizer into static/
         run: |

@@ -1,6 +1,82 @@
 # State
 
-## R4 practice loop on Rune, slice 2 (2026-12-02, branch `r4/downloads-and-voices`)
+## R5 data parity, interface scale, docs (2026-12-03, branch `r5/rune-web`)
+
+- **Your data.** `data/backup.rs`: the window asks for the file first (Rune's native dialog,
+  `native-file-dialog` feature on non-wasm only) and sends the path with the request; the host's
+  `ChosenFile` answers the core's `fs.save`/`fs.pick` (`host/files.rs`, written through a
+  `.partial` file). The web passes no path and the page's pickers answer. Restore is staged and
+  confirmed; success calls `reload_replaced_database()`.
+- **Cloud sync.** `data/sync.rs` + `views/sync.rs` follow `SyncSection.svelte`. The core's
+  `sync.account` treats a filled-in WebDAV folder + username as connected; `sync.connect` proves it.
+  Native: `http.sync` over ureq (`allow_non_standard_methods`, no 10 MB body cap), Google
+  installed-app loopback with PKCE (`host/google.rs`; refresh token + label in keychain slots
+  `google-drive`/`google-drive-account`), WebDAV login in `webdav-username`/`webdav-password`
+  (filled into the target by the worker). The client id is compile-time
+  (`ONSPOT_GOOGLE_CLIENT_ID_DESKTOP` or `VITE_GOOGLE_CLIENT_ID_DESKTOP`); no repo variable is set,
+  so Drive is not offered on desktop builds yet. Web: `onspotSyncLogin` adds the stored login; the
+  Svelte host answers `http.sync`/`oauth.*`.
+- **Interface scale.** `device.rs` (`DevicePrefs`, `PrefsHome::{Memory, File, Browser}`) and
+  `views/interface_scale.rs`; `view` calls `cx.zoom` every run. Rune's `--crop KEY` ignores the
+  zoom, so the `settings-scale` snapshot is the plain window.
+- **Checks.** 94 driver tests (two-device WebDAV sync over `FakeWebdav`, refused login, export →
+  restore, interface scale). `snapshots.sh` renders bottom-of-Settings scenes in a 960x4200 window
+  cropped to their section. `rune-checks.yml` runs on PRs. `test:rune-web` also checks the stored
+  scale reaches Rune and `/rune/` is not CSS-zoomed.
+
+## R5 Rune web driver (2026-12-02, branch `r5/rune-web`)
+
+- **Wasm shell builds.** `model.rs` now owns the portable `Request`/`Reply`/`CoreError`/`Snapshot`/
+  `HistoryEntry`/`OfflineBadge`/`LanguageDownloadOutcome` and the `CoreLink` trait; `core_host`
+  re-exports them and `CoreClient` implements it. `core_host`, `host` and `speech` are native-only,
+  and their crates are target-gated. `src/web.rs` exports the wasm `start`; `drivers/rune/web-build.sh`
+  drives Rune's `web-build.sh` with the build-std shim for this host.
+- **Web `CoreLink`.** `web.rs` boots `init_core_wasm`, calls `dispatch_wasm` for settings, history,
+  insights, readiness and language planning, and forwards core events into the same `Reply` queue.
+  The page supplies `globalThis.onspotSqlHost` (reusing the Svelte `sqlHost.ts`); without it the
+  core's storage answers `bridge.unavailable`.
+- **Web route and check.** `routes/rune/+page.svelte` supplies `globalThis.onspotSqlHost` from the
+  existing `createCoreSqlHost` and loads `/rune/app.js`; `bun run rune:web` copies the wasm shell
+  into `static/rune/`, and `bun run test:rune-web` proves Rune renders its canvas in headless
+  Chrome.
+- **Web host.** `web.rs` answers `HostRequest` events through `globalThis.onspotHostHandle`, which
+  the Svelte `createCoreHost` supplies (capture, STT, HTTP, files, device, OAuth, language
+  downloads). Key status/save use the Svelte secret store; practice configure/start and language
+  downloads now work through the same `PracticeConfig`.
+- **Web read-back.** `Request::Speak`, `StopSpeaking` and `PlayRecording` call the Svelte speech
+  service through `onspotSpeakText`/`onspotStopAudio`/`onspotPlayRecording`, so the browser
+  Supertonic/ElevenLabs path is reused.
+- **One core per page (2026-12-03).** `lib/rune/bindings.ts` (`installRuneBindings`) adopts a
+  `CoreClient` over the shell's `rune_dispatch` as the page's core client (`adoptCoreClient` in
+  `core-client/client.ts`) *before* any Svelte store loads, then installs the `onspot*` globals.
+  Before this, `/rune/` booted a second Svelte core over the same OPFS database (languageData's
+  import-time settings subscription, read-back's speech cache, stored recordings, usage records).
+  Commands wait for `onspotCoreReady`; `web.rs` forwards every core event to `onspotCoreEvent`, and
+  the Svelte settings store reloads on `settings_changed`, so web capture/STT and read-back follow
+  the learner's Rune settings (they used the defaults before).
+- **Keys and usage.** The page returns key hashes (`onspotKeyIds`, `keyIdOf`) and whether a slot
+  holds a key; web practice configure uses them (`practice_config::EndpointKey`), and
+  `onspotReadAccount` runs the ElevenLabs/DeepSeek probes, so the web usage monitor is complete.
+  Native now uses the core's `onspot_app::key_id` (its own copy filed keyless calls under `none`,
+  the core and Svelte under `no-key`).
+- **Settings follow-through.** `State::follow_settings(previous)` re-derives the language-data check
+  (the Svelte store's six choices), usage and the offline badge from whatever changed — for Settings
+  edits and for the core's stored copy arriving (the web shell boots on defaults). Native had the
+  same gap: switching STT/TTS mode never re-planned the data. A failing settings read is retried
+  once, not in a loop.
+- **PWA/fallback.** `/rune/` runs inside the existing PWA: shell files are kept out of the precache
+  but cached on first use, so it opens offline after one visit; the layout registers the worker on
+  `/rune/` too. `rune-web.sh` drops the shell's standalone `index.html` (it shadowed the SvelteKit
+  route on a static host). The Svelte app at `/` stays the no-WebGPU fallback; Rune itself also
+  draws on the CPU without WebGPU.
+- **Browser checks.** `bun run test:rune-web` (dev server, fresh profile): one core, no failed shell
+  command, a mocked DeepSeek balance in Settings, and a full take through Rune's controls (Space,
+  Chrome's fake mic, cloud STT, Groq mocked and key-checked, other outside requests refused).
+  `RUNE_CHECK_WEBGPU=1` runs it on the GPU (WebGPU over Vulkan) and passes on this host's Intel GPU.
+  `bun run test:rune-pwa` (production build via `vite preview`): worker registered on a first
+  `/rune/` visit, installable per Chrome, offline open with the prompt loaded.
+
+## R4 practice loop on Rune, slice 2 (merged as `dad9342`, 2026-12-02)
 
 - **Language data downloads.** The bridge's `language.plan` is wired through the worker
   (`LanguagePlanInput`); the host answers `language.download_stt`, `language.download_voice` and
@@ -55,6 +131,8 @@
   `dev:svelte:web`, `dev:svelte:desktop`, `dev:svelte:mobile`, `dev:rune:desktop`, plus the
   matching `build:*` commands. `dev`/`build` remain the Svelte web aliases; `rune:dev`/`rune:build`
   alias the Rune desktop. Rune web is R5 and deliberately has no command yet; mobile is Svelte only.
+- **Merged.** PR #13 squashed as `dad9342` after Architecture and all five installer jobs passed
+  (Linux x64/ARM, macOS ARM/Intel, Windows).
 - **Verified.** 62 driver tests, clippy `--all-targets` clean, fmt, snapshot trees stable, shared
   workspace fmt/clippy/bridge language tests green. The Linux release binary and the 34 MB AppImage
   each pass `packaging/smoke-test.sh` on a throwaway XDG profile (DB appears after 4 s). The .deb

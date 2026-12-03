@@ -13,11 +13,14 @@
 pub mod device;
 #[cfg(test)]
 pub mod fakes;
+mod files;
+mod google;
 pub mod http;
 pub mod keys;
 mod transcribe;
 mod tts;
 
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, mpsc};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -35,6 +38,8 @@ use onspot_ports::{
 use serde::Deserialize;
 use serde_json::{Value, json};
 
+use self::files::ChosenFile;
+use self::google::{GoogleAuth, GoogleContext};
 use self::keys::KeyStore;
 use crate::speech::language_data;
 
@@ -68,6 +73,12 @@ pub struct Host {
     last_frame: Mutex<Option<AudioFrame>>,
     /// The language download in flight; `language.cancel` marks it cancelled.
     stop_download: Mutex<Option<CancelToken>>,
+    /// The backup file the learner chose, for the core's `fs.save`/`fs.pick`.
+    chosen_file: ChosenFile,
+    /// Google Drive sign-in and its access token (`oauth.*`).
+    google: GoogleAuth,
+    /// Asks the window to open a page in the browser; set once it exists.
+    page_opener: Mutex<Option<PageOpener>>,
     /// Live reports (levels, recognizer progress) for the core, sent from a
     /// thread of their own: a sink may be called inside an engine's own
     /// `block_on`, and executors must not nest.
@@ -76,6 +87,9 @@ pub struct Host {
 
 /// One live report for the core: a `practice.*` command and its payload.
 type Report = (&'static str, Value);
+
+/// Hands a page to the window to open in the browser.
+pub type PageOpener = Box<dyn Fn(String) + Send>;
 
 impl Host {
     pub fn new(core: Arc<Core>, engines: HostEngines, settings: AppSettings) -> Arc<Self> {
@@ -97,6 +111,9 @@ impl Host {
             settings: Mutex::new(settings),
             last_frame: Mutex::new(None),
             stop_download: Mutex::new(None),
+            chosen_file: ChosenFile::default(),
+            google: GoogleAuth::new(crate::data::sync::google_client_id()),
+            page_opener: Mutex::new(None),
             reports: Mutex::new(reports),
         })
     }
@@ -164,6 +181,39 @@ impl Host {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .clone()
+    }
+
+    /// Lets the host open pages in the browser through the window (only a
+    /// frame can reach the system).
+    pub fn set_page_opener(&self, opener: PageOpener) {
+        *self
+            .page_opener
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = Some(opener);
+    }
+
+    fn open_page(&self, url: String) {
+        let opener = self
+            .page_opener
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        match opener.as_ref() {
+            Some(open) => open(url),
+            None => eprintln!("[onspot-rune] no window to open {url}"),
+        }
+    }
+
+    fn google_context(&self) -> GoogleContext<'_> {
+        GoogleContext {
+            keys: &self.engines.keys,
+            http: self.engines.http.as_ref(),
+        }
+    }
+
+    /// Hands the core's next `fs.save` or `fs.pick` the file the learner
+    /// chose (`None`: cancelled).
+    pub fn choose_file(&self, path: Option<PathBuf>) {
+        self.chosen_file.choose(path);
     }
 
     /// The learner's keys, for the Settings screen.
@@ -361,6 +411,25 @@ impl Host {
                 self.cancel_engine();
                 Ok(json!({}))
             }
+            "fs.save" => files::save(&self.chosen_file, &parse(method, arguments)?),
+            "fs.pick" => files::pick(&self.chosen_file),
+            "http.sync" => http::sync(self.engines.http.as_ref(), parse(method, arguments)?),
+            "oauth.connect" => self
+                .google
+                .connect(&self.google_context(), &|url| self.open_page(url)),
+            "oauth.access_token" => {
+                #[derive(Deserialize)]
+                #[serde(rename_all = "camelCase")]
+                struct Request {
+                    #[serde(default)]
+                    force_refresh: bool,
+                }
+                let request: Request = parse(method, arguments)?;
+                self.google
+                    .access_token(&self.google_context(), request.force_refresh)
+            }
+            "oauth.account" => self.google.account(&self.google_context()),
+            "oauth.disconnect" => self.google.disconnect(&self.google_context()),
             "http.request" => {
                 let request =
                     http::with_key(parse::<HttpRequest>(method, arguments)?, &self.engines.keys)?;

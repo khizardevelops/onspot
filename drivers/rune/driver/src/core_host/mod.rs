@@ -14,7 +14,6 @@
 
 mod database;
 pub mod practice;
-mod reads;
 mod usage;
 mod worker;
 
@@ -24,16 +23,14 @@ use futures::executor::block_on;
 use onspot_adapter_repo_sql::{
     RusqliteDriver, SqlHistoryStore, SqlRecordsStore, SqlSettingsStore, migrate,
 };
-use onspot_app::{AppSettings, Catalog};
 use onspot_bridge::practice::LANGUAGE_CATALOG;
 use onspot_bridge::storage::SETTINGS_LOAD;
-use onspot_bridge::{BridgeError, Core, CoreConfig, HostAdapters};
+use onspot_bridge::{Core, CoreConfig, HostAdapters};
 use onspot_ports::{DatabaseFile, DeviceStore, SqlDriver};
 use serde_json::Value;
 
 pub use database::{DATABASE_ENV, DatabaseLocation, desktop_database_path};
-pub use reads::{HistoryEntry, OfflineBadge};
-pub use worker::{CoreClient, KEY_SLOTS, LanguageDownloadOutcome, Reply, Request};
+pub use worker::{CoreClient, KEY_SLOTS};
 
 use crate::host::device::{FileDeviceStore, MemoryDeviceStore, device_file_path};
 use crate::host::http::NativeHttp;
@@ -41,57 +38,12 @@ use crate::host::keys::KeyStore;
 use crate::host::{Host, HostEngines};
 use crate::speech::{MicrophoneCapture, SpeakerPlayback, SupertonicTts, WhisperStt};
 
-/// onspot's product version, as the About screen and the core report it.
-pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
-
-/// A command that failed: a stable code the copy table words, and a
-/// diagnostic for logs (never shown to a learner).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CoreError {
-    pub code: String,
-    pub message: String,
-}
-
-impl CoreError {
-    pub fn new(code: &str, message: impl Into<String>) -> Self {
-        Self {
-            code: code.to_owned(),
-            message: message.into(),
-        }
-    }
-}
-
-impl From<BridgeError> for CoreError {
-    fn from(error: BridgeError) -> Self {
-        Self {
-            code: error.code,
-            message: error.message,
-        }
-    }
-}
-
-/// A port's failure (the host's engines) as the driver shows it.
-impl From<onspot_ports::CoreError> for CoreError {
-    fn from(error: onspot_ports::CoreError) -> Self {
-        Self {
-            code: error.code,
-            message: error.message,
-        }
-    }
-}
-
-impl std::fmt::Display for CoreError {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(formatter, "{}: {}", self.code, self.message)
-    }
-}
-
-/// What every screen needs, read while the app starts.
-#[derive(Debug, Clone)]
-pub struct Snapshot {
-    pub settings: AppSettings,
-    pub catalog: Catalog,
-}
+#[allow(unused_imports)]
+pub use crate::model::{
+    APP_VERSION, CoreError, HistoryEntry, LanguageDownloadOutcome, OfflineBadge, Reply, Request,
+    Snapshot,
+};
+use crate::reads;
 
 /// Opens the database at `location`, boots the core over it, reads the
 /// settings and the language list, and starts the core thread.
@@ -185,6 +137,8 @@ fn open_database(location: &DatabaseLocation) -> Result<RusqliteDriver, CoreErro
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeMap;
+
+    use onspot_app::AppSettings;
     use std::time::{Duration, Instant};
 
     use super::*;

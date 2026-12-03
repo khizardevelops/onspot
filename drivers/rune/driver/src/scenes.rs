@@ -10,13 +10,17 @@
 use std::collections::BTreeMap;
 
 use onspot_app::insights::InsightsTotals;
-use onspot_app::{InsightsData, Pattern, PracticePhase, PracticeSnapshot};
+use onspot_app::{
+    InsightsData, Pattern, PracticePhase, PracticeSnapshot, RemoteFile, SyncComparison,
+};
 use serde_json::json;
 
 use crate::app::{
     LanguageData, LanguageDataStatus, LanguageParts, Loaded, PendingBytes, Screen, State,
 };
-use crate::core_host::{CoreError, HistoryEntry, OfflineBadge};
+use crate::data::sync::{SyncPanel, WEBDAV, WEBDAV_PASSWORD_SLOT, WEBDAV_USERNAME_SLOT};
+use crate::data::{Outcome, RestoreStep};
+use crate::model::{CoreError, HistoryEntry, OfflineBadge};
 
 /// A named change to the booted state.
 pub type Scene = (&'static str, fn(&mut State));
@@ -34,6 +38,9 @@ pub const SCENES: &[Scene] = &[
     ("settings-downloads", settings_downloads),
     ("settings-picker-open", settings_picker_open),
     ("settings-notice", settings_notice),
+    ("settings-data", settings_data),
+    ("settings-sync", settings_sync),
+    ("settings-scale", settings_scale),
     ("history", history),
     ("history-empty", history_empty),
     ("insights", insights),
@@ -252,6 +259,59 @@ fn settings_cloud_openai(state: &mut State) {
     settings_cloud(state);
     state.settings.tts_cloud_provider = String::from("openai");
     state.sync_setting_drafts();
+}
+
+/// Your data mid-way: a backup just saved, a restore waiting for its answer.
+/// The section sits at the bottom; `snapshots.sh` renders this scene tall.
+fn settings_data(state: &mut State) {
+    settings(state);
+    state.data.backup.outcome = Some(Outcome::Done(String::from(
+        "Saved onspot-backup-2026-12-03.sqlite",
+    )));
+    state.data.restore.step = RestoreStep::Staged {
+        file_name: String::from("onspot-backup-2026-11-30.sqlite"),
+    };
+}
+
+/// Cloud sync to a WebDAV folder whose backup changed on both sides: the
+/// learner picks the copy to keep. Rendered tall, like `settings-data`.
+fn settings_sync(state: &mut State) {
+    settings(state);
+    state.settings.sync_provider = String::from(WEBDAV);
+    state.settings.webdav_url = String::from("https://cloud.example.com/remote.php/dav/files/ana");
+    state.settings.webdav_path = String::from("/onspot/onspot.sqlite");
+    state.sync_setting_drafts();
+    for slot in [WEBDAV_USERNAME_SLOT, WEBDAV_PASSWORD_SLOT] {
+        state.key_status.insert(slot.to_owned(), true);
+    }
+    state.data.sync = SyncPanel {
+        provider: String::from(WEBDAV),
+        account: Some(String::from("cloud.example.com")),
+        last_synced_at: Some(String::from("2026-11-28T18:20:00Z")),
+        conflict: Some(SyncComparison {
+            local_revision: 14,
+            synced_revision: Some(11),
+            local_size: Some(2_621_440),
+            remote: Some(RemoteFile {
+                id: String::from("/onspot/onspot.sqlite"),
+                name: String::from("onspot.sqlite"),
+                modified_at: String::from("2026-12-02T08:05:00Z"),
+                etag: String::from("v7"),
+                size: Some(3_145_728),
+            }),
+            last_synced_at: Some(String::from("2026-11-28T18:20:00Z")),
+            has_local_changes: true,
+            has_remote_changes: true,
+        }),
+        ..SyncPanel::default()
+    };
+}
+
+/// The whole app at 125%: the picture shows Settings reading larger, and
+/// the tree holds the scale's section (below the fold) with its Reset.
+fn settings_scale(state: &mut State) {
+    settings(state);
+    state.set_ui_zoom(1.25);
 }
 
 fn settings_picker_open(state: &mut State) {

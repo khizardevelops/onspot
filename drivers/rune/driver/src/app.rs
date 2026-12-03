@@ -27,11 +27,17 @@ use rune::{AppSpec, Cx, El, Key, KeyEvent, TextEdit, Tx, Waker, col, row, text};
 use rune_kit::shell::{Sidebar, SidebarRow};
 use serde_json::Value;
 
-use crate::core_host::{
-    self, CoreClient, CoreError, DatabaseLocation, HistoryEntry, LanguageDownloadOutcome,
-    OfflineBadge, Reply, Request,
-};
+#[cfg(not(target_arch = "wasm32"))]
+use crate::core_host::{self, DatabaseLocation};
+use crate::data::DataPanel;
+#[cfg(not(target_arch = "wasm32"))]
+use crate::device::PrefsHome;
+use crate::device::{DEFAULT_UI_ZOOM, DevicePrefs};
 use crate::languages::LanguageChoices;
+use crate::model::{
+    CoreError, CoreLink, HistoryEntry, LanguageDownloadOutcome, OfflineBadge, Reply, Request,
+    Snapshot,
+};
 use crate::theme::{self, Theme};
 use crate::{scenes, views};
 
@@ -115,7 +121,7 @@ impl<T> From<Result<T, CoreError>> for Loaded<T> {
 pub struct State {
     pub screen: Screen,
     /// The core thread; `None` when boot failed.
-    pub core: Option<CoreClient>,
+    pub core: Option<Box<dyn CoreLink>>,
     /// Why boot failed, shown in place of every screen.
     pub boot_error: Option<CoreError>,
     pub settings: AppSettings,
@@ -133,6 +139,13 @@ pub struct State {
     pub open_picker: Option<&'static str>,
     /// The last write that failed, until the learner dismisses it.
     pub notice: Option<CoreError>,
+    /// A settings reload is in flight after a failed settings reply, so a
+    /// failing read is not retried in a loop.
+    settings_reloading: bool,
+    /// Settings writes this window sent that have not answered yet. The core
+    /// reports every change; while one of ours is in flight, its reply
+    /// already carries the stored settings.
+    settings_writes_in_flight: usize,
     /// The practice loop as the core last described it; `None` until configured.
     pub practice: Option<PracticeSnapshot>,
     /// The live microphone level while a take records, 0–1.
@@ -155,6 +168,16 @@ pub struct State {
     pub language_data: LanguageData,
     /// What each step of the setup has used and what is left (R4).
     pub usage: Loaded<UsageSnapshot>,
+    /// Backups, restore and cloud sync (Settings → Your data, Cloud sync).
+    pub data: DataPanel,
+    /// A page the host asked to open in the browser (Google's sign-in),
+    /// opened on the next frame: only a frame can reach the system.
+    pub page_to_open: Option<String>,
+    /// What this device keeps for itself (the interface scale).
+    pub device: DevicePrefs,
+    /// The scale a slider drag has reached, applied when the drag ends: a
+    /// scale applied mid-drag would move the slider out from under the pointer.
+    pub ui_zoom_preview: Option<f32>,
 }
 
 /// The local speech data for the studied language: what the current
@@ -240,24 +263,37 @@ impl State {
     /// Boots the core over this run's database: the learner's own file in a
     /// window, a throwaway one in a headless run (snapshots, scripts).
     pub fn boot() -> Self {
-        let headless = rune::tooling::headless_run().is_some();
-        Self::boot_at(&DatabaseLocation::resolve(rune::extra_args(), headless))
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let headless = rune::tooling::headless_run().is_some();
+            Self::boot_at(&DatabaseLocation::resolve(rune::extra_args(), headless))
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            crate::web::boot_state()
+        }
     }
 
-    /// Boots the core over the database at `location`.
+    /// Boots the core over the database at `location`; this device's own
+    /// preferences sit beside it.
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn boot_at(location: &DatabaseLocation) -> Self {
-        match core_host::boot(location) {
+        let mut state = match core_host::boot(location) {
             Ok((client, snapshot)) => Self::booted(client, snapshot),
             Err(error) => {
                 eprintln!("[onspot-rune] boot failed ({location:?}): {error}");
                 Self::failed(error)
             }
+        };
+        if let Some(database) = location.file() {
+            state.device = DevicePrefs::load(PrefsHome::beside(database));
         }
+        state
     }
 
-    pub fn booted(client: CoreClient, snapshot: core_host::Snapshot) -> Self {
+    pub fn booted(client: impl CoreLink + 'static, snapshot: Snapshot) -> Self {
         let mut state = Self {
-            core: Some(client),
+            core: Some(Box::new(client)),
             languages: LanguageChoices::from_catalog(&snapshot.catalog),
             settings: snapshot.settings,
             ..Self::default()
@@ -284,6 +320,8 @@ impl State {
             ("ttsApiBaseUrl", settings.tts_api_base_url.as_str()),
             ("ttsApiModel", settings.tts_api_model.as_str()),
             ("ttsApiVoice", settings.tts_api_voice.as_str()),
+            ("webdavUrl", settings.webdav_url.as_str()),
+            ("webdavPath", settings.webdav_path.as_str()),
         ];
         for (field, value) in values {
             if !self.setting_dirty.contains(field) {
@@ -470,7 +508,10 @@ impl State {
         match screen {
             Screen::History => self.search_history(),
             Screen::Insights => self.send(Request::LoadInsights),
-            Screen::Settings => self.refresh_usage(),
+            Screen::Settings => {
+                self.refresh_usage();
+                self.refresh_sync();
+            }
             Screen::Practice | Screen::About => {}
         }
     }
@@ -537,44 +578,80 @@ impl State {
     /// `field` is the settings document's camelCase name. The core answers
     /// with the normalised document, which then replaces this optimistic one.
     pub fn change_setting(&mut self, field: &str, value: Value) {
-        if let Some(changed) = with_field(&self.settings, field, &value) {
+        let previous = match with_field(&self.settings, field, &value) {
             // Choosing what is already chosen writes nothing (and touches no
             // row's sync timestamp).
-            if changed == self.settings {
-                return;
-            }
-            self.settings = changed;
-        }
+            Some(changed) if changed == self.settings => return,
+            Some(changed) => Some(std::mem::replace(&mut self.settings, changed)),
+            None => None,
+        };
         let patch = BTreeMap::from([(field.to_owned(), value.to_string())]);
+        self.settings_writes_in_flight += 1;
         self.send(Request::PatchSettings(patch));
-        if usage_setting(field) {
-            self.refresh_usage();
+        if let Some(previous) = previous {
+            self.follow_settings(&previous);
         }
     }
 
-    /// Studies another language, and asks whether it works offline.
-    pub fn change_target_language(&mut self, language_id: &str) {
-        self.change_setting("targetLanguage", Value::from(language_id));
-        self.offline_badge = None;
-        self.send(Request::LoadOfflineBadge {
-            language_id: language_id.to_owned(),
-        });
+    /// Re-derives what depends on the settings after they change, whoever
+    /// changed them: this window, or the core's stored copy arriving (the web
+    /// shell starts from the defaults until it does).
+    fn follow_settings(&mut self, previous: &AppSettings) {
+        let settings = &self.settings;
+        let language_changed = previous.target_language != settings.target_language;
+        let data_changed = language_data_choices(previous) != language_data_choices(settings);
+        let usage_changed = usage_choices(previous) != usage_choices(settings);
+        let sync_changed = sync_choices(previous) != sync_choices(settings);
+
+        if language_changed {
+            self.offline_badge = None;
+            self.send(Request::LoadOfflineBadge {
+                language_id: self.settings.target_language.clone(),
+            });
+        }
+        if data_changed {
+            self.check_language_data();
+        }
+        if usage_changed {
+            self.refresh_usage();
+        }
+        if sync_changed {
+            self.refresh_sync();
+        }
     }
 
     /// Folds one core reply into the view.
     pub fn apply(&mut self, reply: Reply) {
         match reply {
             Reply::Settings(Ok(settings)) => {
-                self.settings = *settings;
+                self.settings_reloading = false;
+                self.settings_writes_in_flight = self.settings_writes_in_flight.saturating_sub(1);
+                let previous = std::mem::replace(&mut self.settings, *settings);
                 self.sync_setting_drafts();
+                self.follow_settings(&previous);
                 self.follow_languages();
             }
             Reply::Settings(Err(error)) => {
-                eprintln!("[onspot-rune] a settings write failed: {error}");
+                self.settings_writes_in_flight = self.settings_writes_in_flight.saturating_sub(1);
+                eprintln!("[onspot-rune] settings could not be read or written: {error}");
                 self.notice = Some(error);
-                // Show what is actually stored rather than the change that failed.
-                self.send(Request::LoadSettings);
+                // Show what is actually stored rather than the change that
+                // failed, once: if reading fails too, asking again would spin.
+                if !self.settings_reloading {
+                    self.settings_reloading = true;
+                    self.send(Request::LoadSettings);
+                }
             }
+            Reply::Boot(Ok(snapshot)) => {
+                self.settings = snapshot.settings;
+                self.languages = LanguageChoices::from_catalog(&snapshot.catalog);
+            }
+            Reply::Boot(Err(error)) => {
+                self.core = None;
+                self.boot_error = Some(error);
+            }
+            Reply::Failed(Ok(())) => {}
+            Reply::Failed(Err(error)) => self.notice = Some(error),
             Reply::History(result) => self.history = result.into(),
             Reply::Insights(result) => self.insights = result.into(),
             Reply::OfflineBadge { language_id, badge } => {
@@ -593,6 +670,8 @@ impl State {
                 self.key_status = status;
                 self.configure_practice();
                 self.refresh_usage();
+                // The WebDAV login is kept with the keys.
+                self.refresh_sync();
             }
             Reply::Spoken(Err(error)) => {
                 eprintln!("[onspot-rune] read-back failed: {error}");
@@ -623,6 +702,8 @@ impl State {
             }
             Reply::LanguageDownload(outcome) => self.take_download_outcome(outcome),
             Reply::Usage(result) => self.usage = result.into(),
+            Reply::Data(reply) => self.apply_data(reply),
+            Reply::OpenPage(url) => self.page_to_open = Some(url),
             Reply::Event(event) => self.apply_event(event),
         }
     }
@@ -640,12 +721,25 @@ impl State {
             return;
         }
         self.practice_languages = Some(languages);
-        self.check_language_data();
         if self.practice_languages_seen {
             self.practice_command(NEW_SESSION);
         }
         self.practice_languages_seen = true;
         self.send(Request::StartPractice(Box::new(self.settings.clone())));
+    }
+
+    /// Reads everything on screen again after the database was replaced
+    /// underneath it (a restore): the settings, then the practice loop opened
+    /// afresh on the restored data's latest session, History and Insights.
+    pub(crate) fn reload_replaced_database(&mut self) {
+        // The open session may not exist any more; start clean, and let the
+        // settings reply open the latest one (`follow_languages`).
+        self.practice_command(NEW_SESSION);
+        self.practice_languages = None;
+        self.practice_languages_seen = false;
+        self.send(Request::LoadSettings);
+        self.search_history();
+        self.send(Request::LoadInsights);
     }
 
     /// The local parts the processing choices need for a language.
@@ -879,6 +973,12 @@ impl State {
                 }
             }
             UiEvent::HistoryChanged { .. } => self.search_history(),
+            // A change this window did not make (a restore, a sync download):
+            // read the stored settings, and `follow_settings` does the rest.
+            UiEvent::SettingsChanged { .. } if self.settings_writes_in_flight == 0 => {
+                self.send(Request::LoadSettings);
+            }
+            UiEvent::SettingsChanged { .. } => {}
             UiEvent::UsageChanged => self.refresh_usage(),
             other => {
                 if cfg!(debug_assertions) {
@@ -917,26 +1017,47 @@ fn plan_input(
     }
 }
 
-/// Whether a settings field changes what the usage monitor prices.
-fn usage_setting(field: &str) -> bool {
-    matches!(
-        field,
-        "sttMode"
-            | "ttsMode"
-            | "ttsCloudProvider"
-            | "correctionMode"
-            | "llmProvider"
-            | "llmModel"
-            | "localLlmUrl"
-            | "localLlmModel"
-            | "customBaseUrl"
-            | "customModel"
-            | "ttsApiBaseUrl"
-            | "ttsApiModel"
-            | "elevenLabsModel"
-            | "targetLanguage"
-            | "instructionLanguage"
-    )
+/// The choices the language-data check depends on (the Svelte store's
+/// `refreshLanguageData` selection).
+fn language_data_choices(settings: &AppSettings) -> [&str; 6] {
+    [
+        &settings.target_language,
+        &settings.instruction_language,
+        &settings.tts_voice,
+        &settings.explanation_voice,
+        &settings.stt_mode,
+        &settings.tts_mode,
+    ]
+}
+
+/// The choices the usage monitor prices by.
+fn usage_choices(settings: &AppSettings) -> [&str; 15] {
+    [
+        &settings.stt_mode,
+        &settings.tts_mode,
+        &settings.tts_cloud_provider,
+        &settings.correction_mode,
+        &settings.llm_provider,
+        &settings.llm_model,
+        &settings.local_llm_url,
+        &settings.local_llm_model,
+        &settings.custom_base_url,
+        &settings.custom_model,
+        &settings.tts_api_base_url,
+        &settings.tts_api_model,
+        &settings.eleven_labs_model,
+        &settings.target_language,
+        &settings.instruction_language,
+    ]
+}
+
+/// The choices the Cloud sync section reads its account by.
+fn sync_choices(settings: &AppSettings) -> [&str; 3] {
+    [
+        &settings.sync_provider,
+        &settings.webdav_url,
+        &settings.webdav_path,
+    ]
 }
 
 /// `settings` with one field replaced, if the value fits the field.
@@ -976,6 +1097,12 @@ fn poll(state: &mut State, now: f64, tx: &mut Tx) -> bool {
     for reply in replies {
         state.apply(reply);
     }
+    if let Some(url) = state.page_to_open.take()
+        && let Err(error) = tx.open_url(&url)
+    {
+        eprintln!("[onspot-rune] the browser could not be opened: {error}");
+        state.notice = Some(CoreError::new("driver.browser_failed", error.to_string()));
+    }
     if state.recording() {
         let due = state
             .last_tick
@@ -992,8 +1119,47 @@ fn poll(state: &mut State, now: f64, tx: &mut Tx) -> bool {
     landed
 }
 
-/// Ctrl/Cmd + 1–5 opens a screen; Escape dismisses the notice; on Practice,
-/// Space starts a take and stops it for checking.
+/// The interface-scale keys, as a browser has them.
+enum ZoomKey {
+    Larger,
+    Smaller,
+    Reset,
+}
+
+impl ZoomKey {
+    /// `=` and `+` (with or without Shift), `-`, and `0`.
+    fn for_char(typed: char) -> Option<Self> {
+        match typed {
+            '=' | '+' => Some(Self::Larger),
+            '-' => Some(Self::Smaller),
+            '0' => Some(Self::Reset),
+            _ => None,
+        }
+    }
+}
+
+impl State {
+    /// Sets the interface scale on this device (snapped to 5% steps).
+    pub fn set_ui_zoom(&mut self, zoom: f32) {
+        self.ui_zoom_preview = None;
+        self.device.set_ui_zoom(zoom);
+    }
+
+    /// One 5% step larger (`1`) or smaller (`-1`).
+    pub fn step_ui_zoom(&mut self, direction: i8) {
+        self.ui_zoom_preview = None;
+        self.device.step_ui_zoom(direction);
+    }
+
+    /// Follows a slider drag without applying it yet.
+    pub fn preview_ui_zoom(&mut self, zoom: f32) {
+        self.ui_zoom_preview = Some(zoom);
+    }
+}
+
+/// Ctrl/Cmd + 1–5 opens a screen; Ctrl/Cmd + `=`, `-` and `0` scale the
+/// interface (on a desktop; a browser zooms the page itself); Escape dismisses
+/// the notice; on Practice, Space starts a take and stops it for checking.
 fn on_key(state: &mut State, event: &KeyEvent, tx: &mut Tx) -> bool {
     if state.screen == Screen::Practice
         && tx.focused().is_none()
@@ -1017,6 +1183,17 @@ fn on_key(state: &mut State, event: &KeyEvent, tx: &mut Tx) -> bool {
         state.show(screen);
         return true;
     }
+    if let Key::Command(typed) = event.key
+        && !cfg!(target_arch = "wasm32")
+        && let Some(zoom) = ZoomKey::for_char(typed)
+    {
+        match zoom {
+            ZoomKey::Larger => state.step_ui_zoom(1),
+            ZoomKey::Smaller => state.step_ui_zoom(-1),
+            ZoomKey::Reset => state.set_ui_zoom(DEFAULT_UI_ZOOM),
+        }
+        return true;
+    }
     if event.key == Key::Escape && state.notice.is_some() {
         state.notice = None;
         return true;
@@ -1025,6 +1202,8 @@ fn on_key(state: &mut State, event: &KeyEvent, tx: &mut Tx) -> bool {
 }
 
 pub fn view(state: &State, cx: &mut Cx<State>) -> El {
+    // Every run sets it; a run that doesn't is unzoomed.
+    cx.zoom(state.device.ui_zoom());
     let theme = theme::theme(cx.system_dark());
     let mut overlays = Vec::new();
 

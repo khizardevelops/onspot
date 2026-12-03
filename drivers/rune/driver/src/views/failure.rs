@@ -8,7 +8,7 @@ use rune_kit::{Button, ButtonVariant};
 use super::parts::{body, caption, page, sheet};
 use crate::app::State;
 use crate::copy::error_copy;
-use crate::core_host::CoreError;
+use crate::model::CoreError;
 use crate::theme::Theme;
 
 /// The whole window when the core could not start.

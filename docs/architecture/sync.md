@@ -63,6 +63,10 @@ Authorization differs by runtime:
 - **Desktop (Tauri):** OAuth 2.0 authorization-code flow with **PKCE** and a loopback redirect. A
   Rust command binds `127.0.0.1:0`, opens the system browser, captures `?code=…&state=…`, and the
   webview exchanges the code. The refresh token is kept in `localStorage`.
+- **Desktop (Rune):** the same loopback flow with PKCE, in the driver's Rust host
+  (`drivers/rune/driver/src/host/google.rs`); the refresh token is kept in the system keychain.
+  The client id is read at compile time from `ONSPOT_GOOGLE_CLIENT_ID_DESKTOP` or
+  `VITE_GOOGLE_CLIENT_ID_DESKTOP`; a build without one does not offer Google Drive.
 - **Web:** Google Identity Services token client (popup). Google's public web-client flow cannot
   exchange an authorization code without a client secret, so PKCE is not available there; the
   access token lasts about an hour and the learner reconnects when it expires. This is the one
@@ -86,6 +90,8 @@ collection URL, a path inside it, a username and a password (basic auth; app pas
 
 - **Browser:** uses the `webdav` package. The server must allow the app origin via **CORS**; most
   WebDAV servers do not by default. The UI says so.
+- **Desktop (Rune):** the driver answers `http.sync` with `ureq` (PROPFIND / MKCOL / PUT / GET,
+  no response size cap); the username and password are kept in the system keychain.
 - **Desktop / Android / iOS:** requests go through the Tauri HTTP plugin, so there is no browser
   origin policy. `webdav@5` hard-wires its own fetch, so the native path uses a small PROPFIND /
   MKCOL / PUT / GET transport over the same HTTP wrapper.

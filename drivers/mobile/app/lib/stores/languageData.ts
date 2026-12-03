@@ -22,7 +22,7 @@ import {
 	type LanguagePlanInput
 } from '#lib/core-client/language.js';
 import { isTauri } from '#lib/platform/runtime.js';
-import { appSettings } from './settings';
+import { appSettings, settingsReady } from './settings';
 import { toast } from './toast';
 
 export type LanguageDataStatus = 'checking' | 'missing' | 'downloading' | 'ready' | 'error';
@@ -450,11 +450,19 @@ export function cancelLanguageDownload(): void {
 /**
  * Re-checks the cache whenever the studied language, voice or processing choice
  * changes, so the installed/missing status follows Settings from anywhere.
+ *
+ * It waits for the saved settings: before they load the store holds defaults,
+ * and checking those would ask the core (and boot it) while the page is still
+ * importing modules, ahead of the page's own start-up.
  */
 let knownSelection = '';
-appSettings.subscribe((settings) => {
+function followSelection(): void {
+	if (!get(settingsReady)) return;
+	const settings = get(appSettings);
 	const selection = `${settings.targetLanguage}:${settings.instructionLanguage}:${settings.ttsVoice}:${settings.explanationVoice}:${settings.sttMode}:${settings.ttsMode}`;
 	if (selection === knownSelection) return;
 	knownSelection = selection;
 	if (settings.targetLanguage) void refreshLanguageData(settings.targetLanguage);
-});
+}
+appSettings.subscribe(followSelection);
+settingsReady.subscribe(followSelection);

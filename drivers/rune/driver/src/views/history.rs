@@ -11,7 +11,7 @@ use rune_kit::{Button, ButtonVariant, TextInput};
 use super::parts::{Tone, badge, caption, empty_state, page, sheet};
 use super::{failure, format};
 use crate::app::{Loaded, State};
-use crate::core_host::HistoryEntry;
+use crate::model::HistoryEntry;
 use crate::theme::{Theme, space};
 
 /// The most of a take's transcript a row previews, in characters.

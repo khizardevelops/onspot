@@ -44,6 +44,21 @@ pub fn duration(seconds: f64) -> String {
     }
 }
 
+/// A size the way the app words it (the Svelte `formatBytes`): "326 MB",
+/// "1.5 MB", "12 KB".
+pub fn bytes(bytes: u64) -> String {
+    const MB: f64 = 1_000_000.0;
+
+    let megabytes = bytes as f64 / MB;
+    if megabytes >= 100.0 {
+        format!("{megabytes:.0} MB")
+    } else if megabytes >= 1.0 {
+        format!("{megabytes:.1} MB")
+    } else {
+        format!("{} KB", bytes.div_ceil(1000))
+    }
+}
+
 /// "0:07", "1:00": a recording clock.
 pub fn clock(seconds: f64) -> String {
     let whole = seconds.max(0.0).floor() as u64;

@@ -13,7 +13,7 @@ use std::thread;
 
 use futures::executor::block_on;
 use onspot_app::language::LanguagePlanInput;
-use onspot_app::{AppSettings, InsightsData, PracticeSnapshot, UsageSnapshot};
+use onspot_app::{AppSettings, PracticeSnapshot};
 use onspot_bridge::language::{
     LANGUAGE_CANCEL_DOWNLOAD, LANGUAGE_DOWNLOAD, LANGUAGE_PLAN, LANGUAGE_READINESS,
 };
@@ -24,115 +24,33 @@ use onspot_bridge::practice::{
 use onspot_bridge::records::{AUDIO_GET, SESSIONS_LATEST_SETUP};
 use onspot_bridge::storage::{HISTORY_LIST, HISTORY_SEARCH, SETTINGS_LOAD, SETTINGS_PATCH};
 use onspot_bridge::{Core, EventSink, UiEvent};
-use onspot_ports::{SpeechPiece, SpeechTrack};
 use rune::Waker;
 use serde_json::{Value, json};
 
-use super::CoreError;
 use super::practice;
-use super::reads::{self, HistoryEntry, OfflineBadge};
 use super::usage;
+use super::{CoreError, LanguageDownloadOutcome, Reply, Request};
+use crate::data::sync::{WEBDAV_PASSWORD_SLOT, WEBDAV_USERNAME_SLOT};
+use crate::data::{DataReply, DataRequest};
 use crate::host::Host;
 use crate::host::keys::KeySlot;
+use crate::reads;
 
-/// Every key slot the Settings screen shows, in its order.
-pub const KEY_SLOTS: [&str; 6] = [
+/// Every credential slot the Settings screen shows: the API keys, then the
+/// WebDAV login.
+pub const KEY_SLOTS: [&str; 8] = [
     "groq",
     "deepseek",
     "custom",
     "local",
     "elevenlabs",
     "openai-tts",
+    WEBDAV_USERNAME_SLOT,
+    WEBDAV_PASSWORD_SLOT,
 ];
 
 /// The worker thread's name, as debuggers and crash reports show it.
 const WORKER_THREAD_NAME: &str = "onspot-core";
-
-/// What the UI asks of the core.
-#[derive(Debug, Clone, PartialEq)]
-pub enum Request {
-    /// Reads the stored settings again (after a write failed, to show what is kept).
-    LoadSettings,
-    /// Writes settings fields: camelCase field name → JSON-encoded value.
-    PatchSettings(BTreeMap<String, String>),
-    /// Reads the history list again.
-    LoadHistory,
-    /// Lists the sessions whose title or takes contain `query` (any case).
-    SearchHistory { query: String },
-    /// Builds the insights again.
-    LoadInsights,
-    /// Asks whether a language works fully offline.
-    LoadOfflineBadge { language_id: String },
-    /// (Re)configures the practice loop from the settings and the stored keys.
-    ConfigurePractice(Box<AppSettings>),
-    /// Configures the loop and opens where the learner left off: the latest
-    /// session when it was in the same languages, and a prompt if none is set
-    /// (the Svelte store's hydration, in order on the core thread).
-    StartPractice(Box<AppSettings>),
-    /// Runs one `practice.*` command; the snapshot comes back.
-    Practice {
-        command: &'static str,
-        payload: Value,
-    },
-    /// Stores (or, when blank, removes) one API key, then reports every slot.
-    SaveKey { slot: String, key: String },
-    /// Reports which key slots hold a key.
-    LoadKeyStatus,
-    /// Reads a take's text aloud (synthesized, then played natively).
-    Speak {
-        piece: Box<SpeechPiece>,
-        attempt_id: String,
-        track: SpeechTrack,
-    },
-    /// Stops the read-back.
-    StopSpeaking,
-    /// Replays one take's stored recording (`audio.get` → the shared player).
-    PlayRecording { attempt_id: String },
-    /// Renames one stored session.
-    RenameSession { session_id: String, title: String },
-    /// Deletes one stored session and its takes.
-    DeleteSession { session_id: String },
-    /// Prices the current choices against this device's cache.
-    PlanLanguageData { input: Box<LanguagePlanInput> },
-    /// Fetches the missing parts priced from the driver's cache and the
-    /// processing choices; `download_progress` events carry the combined
-    /// figure while this runs.
-    DownloadLanguageData { input: Box<LanguagePlanInput> },
-    /// Stops the download in flight, here and in whichever worker is fetching.
-    CancelLanguageDownload,
-    /// Prices every step's usage for the current settings; the account probes
-    /// (ElevenLabs, DeepSeek) happen here, before the core sees the readings.
-    LoadUsage { settings: Box<AppSettings> },
-}
-
-/// What the core answers, in request order, and the events it emits.
-#[derive(Debug, Clone)]
-pub enum Reply {
-    /// Boxed: the settings document dwarfs every other reply.
-    Settings(Result<Box<AppSettings>, CoreError>),
-    History(Result<Vec<HistoryEntry>, CoreError>),
-    Insights(Result<InsightsData, CoreError>),
-    OfflineBadge {
-        language_id: String,
-        badge: Result<OfflineBadge, CoreError>,
-    },
-    /// Boxed: a snapshot carries every take of the session.
-    Practice(Result<Box<PracticeSnapshot>, CoreError>),
-    /// Which key slots hold a key.
-    Keys(Result<BTreeMap<String, bool>, CoreError>),
-    /// Whether a read-back started.
-    Spoken(Result<(), CoreError>),
-    /// Whether a stored recording started playing.
-    Played(Result<(), CoreError>),
-    /// Whether a session was renamed or deleted (History reloads on the event).
-    SessionChanged(Result<(), CoreError>),
-    /// The core planner's missing bytes and readiness.
-    LanguagePlan(Result<onspot_app::LanguagePlan, CoreError>),
-    LanguageDownload(LanguageDownloadOutcome),
-    /// What each step has used and what is left.
-    Usage(Result<UsageSnapshot, CoreError>),
-    Event(UiEvent),
-}
 
 /// The UI's end of the core thread.
 pub struct CoreClient {
@@ -148,6 +66,19 @@ impl CoreClient {
         let (request_sender, request_receiver) = mpsc::channel::<Request>();
         let (reply_sender, reply_receiver) = mpsc::channel::<Reply>();
         let waker = WindowWaker::default();
+
+        // Google's sign-in page opens through the window (`Reply::OpenPage`).
+        let page_replies = Mutex::new(reply_sender.clone());
+        let page_waker = waker.clone();
+        host.set_page_opener(Box::new(move |url| {
+            let sent = page_replies
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .send(Reply::OpenPage(url));
+            if sent.is_ok() {
+                page_waker.wake();
+            }
+        }));
 
         core.add_sink(Arc::new(ReplySink {
             replies: Mutex::new(reply_sender.clone()),
@@ -191,6 +122,20 @@ impl CoreClient {
     /// Every reply that landed since the last drain, oldest first.
     pub fn drain(&self) -> Vec<Reply> {
         self.replies.try_iter().collect()
+    }
+}
+
+impl crate::model::CoreLink for CoreClient {
+    fn send(&self, request: Request) {
+        CoreClient::send(self, request);
+    }
+
+    fn drain(&self) -> Vec<Reply> {
+        CoreClient::drain(self)
+    }
+
+    fn set_waker(&self, waker: Waker) {
+        CoreClient::set_waker(self, waker);
     }
 }
 
@@ -284,6 +229,7 @@ fn answer(core: &Core, host: &Host, request: Request) -> Reply {
                 PRACTICE_RENAME_SESSION,
                 json!({ "sessionId": session_id, "title": title }),
             )
+            .and_then(reads::changed)
             .map(|_| ()),
         ),
         Request::DeleteSession { session_id } => Reply::SessionChanged(
@@ -292,6 +238,7 @@ fn answer(core: &Core, host: &Host, request: Request) -> Reply {
                 PRACTICE_DELETE_SESSION,
                 json!({ "sessionId": session_id }),
             )
+            .and_then(reads::changed)
             .map(|_| ()),
         ),
         Request::PlanLanguageData { mut input } => {
@@ -319,37 +266,26 @@ fn answer(core: &Core, host: &Host, request: Request) -> Reply {
             host.remember_settings(&settings);
             Reply::Usage(usage::load(core, host, &settings))
         }
+        Request::Data(request) => Reply::Data(run_data(core, host, request)),
     }
 }
 
-/// How `language.download` ended for the screen.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum LanguageDownloadOutcome {
-    /// The core's final snapshot: `status` is `ready`, or `cancelled` when the
-    /// learner stopped it (the session still finishes its bookkeeping).
-    Ended { status: String, label: String },
-    /// The learner asked the core to stop a download.
-    Cancelled(Result<(), CoreError>),
-    /// A part failed; the core's session is done.
-    Failed(CoreError),
-}
-
-impl LanguageDownloadOutcome {
-    /// Reads the end fields of a `language.download` response.
-    fn ended(value: Value) -> Self {
-        let text = |field: &str| {
-            value
-                .get(field)
-                .and_then(Value::as_str)
+/// Runs one backup, restore or sync step. What only this device has goes
+/// with it: the file the learner chose reaches the host first (the core asks
+/// for it mid-command with `fs.save`/`fs.pick`), and a WebDAV destination
+/// gets the login from the credential store.
+fn run_data(core: &Core, host: &Host, mut request: DataRequest) -> DataReply {
+    host.choose_file(request.chosen_path());
+    if let Some(target) = request.sync_target_mut() {
+        let read = |slot: &str| {
+            KeySlot::new(slot)
+                .and_then(|slot| host.keys().read(&slot).ok().flatten())
                 .unwrap_or_default()
-                .to_owned()
         };
-
-        Self::Ended {
-            status: text("status"),
-            label: text("label"),
-        }
+        target.add_login(&read(WEBDAV_USERNAME_SLOT), &read(WEBDAV_PASSWORD_SLOT));
     }
+    let (name, payload) = request.command();
+    DataReply::from_response(&request, command(core, name, payload))
 }
 
 /// Fills the plan input's `installed` flags and `cached_assets` from the model

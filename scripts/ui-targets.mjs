@@ -19,7 +19,7 @@ const groups = [
 		title: 'Rune UI',
 		rows: [
 			['desktop', 'bun run dev:rune:desktop', 'native window (Rust driver, preview)'],
-			['web', 'not available yet', 'R5 web driver']
+			['web', 'bun run dev:rune:web', 'http://localhost:5173/rune/ (preview; desktop browsers)']
 		]
 	}
 ];
@@ -28,7 +28,8 @@ const builds = [
 	['Svelte web', 'bun run build:svelte:web', 'static build in build/'],
 	['Svelte desktop', 'bun run build:svelte:desktop', 'Tauri installer'],
 	['Svelte mobile', 'bun run build:svelte:mobile', 'signed arm64 APK'],
-	['Rune desktop', 'bun run build:rune:desktop', 'drivers/rune/target/release/onspot-rune']
+	['Rune desktop', 'bun run build:rune:desktop', 'drivers/rune/target/release/onspot-rune'],
+	['Rune web', 'bun run rune:web:release', 'static/rune/, served at /rune/ by the web build']
 ];
 
 function table(heading, rows) {

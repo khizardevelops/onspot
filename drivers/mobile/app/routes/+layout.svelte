@@ -44,6 +44,8 @@
 	const initialTheme = theme.current;
 	/* The desktop app draws its own title bar; the browser and the phone apps have none. */
 	const hasWindowBar = currentRuntime() === 'desktop';
+	/* The Rune preview owns its own core on /rune/; do not boot the Svelte one beside it. */
+	const runePreview = page.url.pathname.replace(/\/+$/, '').endsWith('/rune');
 	/* Back (the header's and Android's) returns to the previous onspot page, or to Practice when there is none. */
 	trackPageHistory();
 	/* How tall the overlay dock's cards stand, so toasts can rise above them. */
@@ -118,6 +120,10 @@
 
 	onMount(() => {
 		applyTheme(initialTheme);
+		// Production web builds only; the module skips dev and the Tauri apps. The
+		// Rune preview registers it too, so a first visit there installs the app.
+		void registerPwa();
+		if (runePreview) return;
 		// The Tauri shell always has its Rust core. Boot it at startup so the
 		// driver host (sync, export, language downloads, OAuth) is answering
 		// before the learner opens the screen that needs it. The browser build
@@ -127,8 +133,6 @@
 				console.error('[startup] the core bridge could not start', error);
 			});
 		}
-		// Production web builds only; the module skips dev and the Tauri apps.
-		void registerPwa();
 		void initSettings()
 			.then(() => {
 				// Reminders follow the saved preference; start them before Practice so
@@ -155,6 +159,10 @@
 	});
 </script>
 
+{#if runePreview}
+	<!-- The Rune shell draws its own canvas and owns the page. -->
+	{@render children()}
+{:else}
 <PaperTexture class="paper-page" params={PAGE[theme.current]} preloadParams={PAGE_PAPERS} publishAs="--paper-page" />
 <PaperTexture class="paper-key" params={KEY[theme.current]} preloadParams={[KEY.light, KEY.dark]} publishAs="--paper-key" />
 
@@ -190,6 +198,7 @@
 {#if $settingsReady && page.url.pathname === '/'}
 	<!-- Only where it is needed: Practice records. History, Insights and Settings never ask. -->
 	<PermissionsPrompt />
+{/if}
 {/if}
 
 <style>

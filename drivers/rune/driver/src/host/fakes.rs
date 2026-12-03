@@ -10,8 +10,8 @@ use std::sync::{Arc, Mutex};
 use async_trait::async_trait;
 use onspot_ports::{
     AudioCapture, AudioClip, AudioFrame, AudioLevelSink, BlobHandle, CancelToken, CaptureOptions,
-    CoreError, HttpClient, HttpRequest, HttpResponse, SpeechPiece, SttEngine, SttOptions,
-    SttProgressSink, Transcript, TtsEngine,
+    CoreError, HttpBytesRequest, HttpBytesResponse, HttpClient, HttpRequest, HttpResponse,
+    SpeechPiece, SttEngine, SttOptions, SttProgressSink, Transcript, TtsEngine,
 };
 use serde_json::json;
 
@@ -137,6 +137,110 @@ impl HttpClient for FakeLlm {
     }
 }
 
+/// A WebDAV folder in memory holding one backup file behind a login; the
+/// LLM's requests still reach the fake LLM. Devices sharing one folder sync
+/// with each other.
+pub struct FakeWebdav {
+    llm: Arc<FakeLlm>,
+    /// The `Authorization` header the folder accepts.
+    accepted_login: String,
+    backup: Mutex<Option<StoredBackup>>,
+}
+
+struct StoredBackup {
+    bytes: Vec<u8>,
+    /// Bumped on every upload; the file's ETag.
+    version: u32,
+}
+
+/// The login [`fake_engines_with_webdav`] stores.
+pub const WEBDAV_USERNAME: &str = "learner";
+pub const WEBDAV_PASSWORD: &str = "app-password";
+
+impl FakeWebdav {
+    pub fn new(llm: Arc<FakeLlm>) -> Self {
+        use base64::Engine as _;
+        let login = format!("{WEBDAV_USERNAME}:{WEBDAV_PASSWORD}");
+        Self {
+            llm,
+            accepted_login: format!(
+                "Basic {}",
+                base64::engine::general_purpose::STANDARD.encode(login)
+            ),
+            backup: Mutex::new(None),
+        }
+    }
+
+    /// The backup's bytes, once a device uploaded one.
+    pub fn backup(&self) -> Option<Vec<u8>> {
+        self.backup
+            .lock()
+            .unwrap()
+            .as_ref()
+            .map(|backup| backup.bytes.clone())
+    }
+
+    fn answer(&self, request: &HttpBytesRequest) -> HttpBytesResponse {
+        let answer = |status: u16, body: Vec<u8>| HttpBytesResponse {
+            status,
+            headers: BTreeMap::new(),
+            body,
+        };
+        if request.headers.get("Authorization") != Some(&self.accepted_login) {
+            return answer(401, b"wrong login".to_vec());
+        }
+
+        let mut backup = self.backup.lock().unwrap();
+        match (request.method.as_str(), backup.as_mut()) {
+            ("PROPFIND", None) | ("GET", None) => answer(404, Vec::new()),
+            ("PROPFIND", Some(stored)) => answer(207, propfind_answer(stored).into_bytes()),
+            ("GET", Some(stored)) => answer(200, stored.bytes.clone()),
+            // Every folder on the way already exists.
+            ("MKCOL", _) => answer(405, Vec::new()),
+            ("PUT", stored) => {
+                let version = stored.map_or(1, |stored| stored.version + 1);
+                *backup = Some(StoredBackup {
+                    bytes: request.body.clone(),
+                    version,
+                });
+                answer(201, Vec::new())
+            }
+            (method, _) => answer(405, format!("{method} is not allowed").into_bytes()),
+        }
+    }
+}
+
+fn propfind_answer(stored: &StoredBackup) -> String {
+    format!(
+        "<?xml version=\"1.0\"?><d:multistatus xmlns:d=\"DAV:\"><d:response><d:propstat><d:prop>\
+         <d:getetag>&quot;v{}&quot;</d:getetag>\
+         <d:getlastmodified>Thu, 03 Dec 2026 10:00:00 GMT</d:getlastmodified>\
+         <d:getcontentlength>{}</d:getcontentlength>\
+         </d:prop></d:propstat></d:response></d:multistatus>",
+        stored.version,
+        stored.bytes.len()
+    )
+}
+
+#[async_trait]
+impl HttpClient for FakeWebdav {
+    async fn send(
+        &self,
+        request: &HttpRequest,
+        token: &CancelToken,
+    ) -> Result<HttpResponse, CoreError> {
+        self.llm.send(request, token).await
+    }
+
+    async fn send_bytes(
+        &self,
+        request: &HttpBytesRequest,
+        _: &CancelToken,
+    ) -> Result<HttpBytesResponse, CoreError> {
+        Ok(self.answer(request))
+    }
+}
+
 /// A device whose language data is always installed (nothing to download).
 struct FakeCache;
 
@@ -197,6 +301,21 @@ pub fn fake_engines(llm: Arc<FakeLlm>, key: Option<&str>) -> HostEngines {
         cache: Arc::new(FakeCache),
         fetcher: Arc::new(InstantFetch),
     }
+}
+
+/// Engines whose HTTP reaches `folder`, with its WebDAV login stored.
+pub fn fake_engines_with_webdav(folder: Arc<FakeWebdav>) -> HostEngines {
+    let mut engines = fake_engines(folder.llm.clone(), Some("gsk_test"));
+    let store = |slot: &str, value: &str| {
+        engines
+            .keys
+            .write(&KeySlot::new(slot).unwrap(), value)
+            .unwrap();
+    };
+    store(crate::data::sync::WEBDAV_USERNAME_SLOT, WEBDAV_USERNAME);
+    store(crate::data::sync::WEBDAV_PASSWORD_SLOT, WEBDAV_PASSWORD);
+    engines.http = folder;
+    engines
 }
 
 /// Engines whose language data is missing; a download then "succeeds" at once.

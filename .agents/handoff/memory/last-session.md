@@ -1,6 +1,69 @@
 # Last Session
 
+## 2026-12-03: R5 — data parity (backup, restore, sync), interface scale, CI, docs
+
+- **Ask.** "Go ahead polish it all out" (finish R5 parity, R3 leftovers, R6 docs, handoff).
+- **Done.** Export/Restore and Cloud sync (Google Drive loopback + PKCE, WebDAV) on desktop and
+  web; copy for every sync/network code; interface scale with device-local storage shared with
+  the Svelte web app; `rune-checks.yml`; DRIVER-GUIDE Rune section and doc updates;
+  `dev:rune:web`.
+- **Found and fixed.** `/rune/` inherited the root layout's CSS zoom (a Svelte-stored scale would
+  have scaled Rune's canvas too). `rune-desktop.yml` lacked `GGML_NATIVE=OFF` (whisper.cpp tuned
+  to the CI CPU) and the Google client id. Two elements shared the key `sync-now`. Credential
+  hints said "keychain" on the web. ubuntu-22.04's Python 3.10 has no `tomllib` (pin check).
+- **Not done.** Text size (needs Rune practice parity first: translation note, word list,
+  Feedback cards), narrow-window layout, Insights pattern detail, motion tokens; staging deploy,
+  `/` swap, release tagging and retiring the Svelte desktop installers still need the maintainer.
+- **Learned.** Rune's `runtime.find` returns the first element with a key in tree order, so keep
+  keys unique within a screen. `--crop` measures in unzoomed points. A global `npx prettier`
+  ignores this repo's style (no config here): never run it on project files.
+
+## 2026-12-03: R5 — one core per web page, settings follow-through, web take, PWA
+
+- **Ask.** "Continue where you left off" (R5 on `r5/rune-web`).
+- **Found by testing, fixed.** (1) `/rune/` booted a second Svelte core over the same database —
+  languageData's import-time `appSettings` subscription and every `getCoreClient()` helper; the
+  page now adopts the shell's client first and languageData waits for `settingsReady`. (2) The web
+  Svelte settings store was never loaded, so web STT/read-back used default settings. (3) Web
+  practice used `no-key`/assumed keys; now real hashes. (4) Native keyless ledger bucket was `none`
+  (core: `no-key`); now the core's `key_id`. (5) The web shell boots on defaults and the stored
+  settings arrive later, but the data check/usage/badge never re-derived → Record held for
+  "missing data" with cloud STT; native Settings STT/TTS switches had the same gap →
+  `follow_settings`. (6) Production build: the shell's `index.html` shadowed the `/rune/` route;
+  settings read failure looped forever; `/rune/` never registered the PWA; shell script/fonts never
+  cached offline.
+- **Verified.** 67 driver tests, clippy native + wasm, fmt, snapshots `--check`, svelte-check,
+  boundaries, `test:practice` (Svelte), `test:rune-web` (also with `RUNE_CHECK_WEBGPU=1`),
+  `test:rune-pwa`; native debug app run on a DB copy with a clean log.
+- **Learned.** Headless Chrome gets a real WebGPU adapter here with `--enable-unsafe-webgpu
+  --enable-features=Vulkan --use-angle=vulkan`. In dev, Vite serves a dynamic import of a static
+  file as `…?import`, so a test must import the same URL to reach the started module. The Rune
+  accessibility mirror always shows the sidebar's "Practice"; wait for "New prompt" instead.
+- **Next.** Ask before the staging deploy and the `/` swap; browser matrix by hand.
+
 ## 2026-12-02: R4 slice 2 — downloads, usage, cloud read-back, installers
+
+- **Merged.** After the Linux/macOS/Windows installer preview went green, PR #13 was squashed as
+  `dad9342`. The branch `r5/rune-web` starts from that `main`.
+- **R5 started.** Extracted the portable model (`Request`, `Reply`, `CoreError`, `Snapshot`,
+  `HistoryEntry`, `OfflineBadge`, `LanguageDownloadOutcome`, `MAX_RECORDING_SECONDS`) into `model.rs`
+  with a `CoreLink` trait implemented by the native `CoreClient`. Gated `core_host`, `host` and
+  `speech` and their crates to non-wasm, added the wasm `start` entry and
+  `drivers/rune/web-build.sh` (build-std shim). The wasm shell builds, and `web.rs` now has a
+  `WebCore` `CoreLink` that boots `init_core_wasm` and calls `dispatch_wasm` for the read paths
+  (settings, history, insights, readiness, language planning), forwarding events. The page's
+  `globalThis.onspotSqlHost` (the Svelte `sqlHost.ts`) is required for storage; practice
+  configure/speech, downloads, usage and keys still answer `web.not_wired`. Added a `/rune/`
+  route that supplies the SQL host and loads the shell, `bun run rune:web` to build/copy it, and
+  `bun run test:rune-web`, which now renders Rune's canvas in headless Chrome. The web host also
+  answers the core's `HostRequest`s through the Svelte `createCoreHost` (capture, STT, HTTP, files,
+  device, OAuth, downloads), and key status/save reuse the Svelte secret store. Practice configure
+  and start now build the same `PracticeConfig`; read-back uses the Svelte `speakText`/
+  `playStoredAudio`/`stopAudio` path. Usage now calls `usage.snapshot` (ledger meters; account
+  probes not bridged); `/rune/` runs inside the existing PWA and is excluded from the precache.
+  `bun run test:rune-web` now opens a fresh profile, waits for the Rune canvas and Practice
+  screen, and fails on page errors; headless Chrome exercises Rune's CPU fallback. A recorded full
+  take and live account probes remain.
 
 - **Ask.** "Commit slice, then usage monitor"; then "keep working on the plan ... no slacking off".
 - **How.** Branch `r4/downloads-and-voices` off `main` (`6c9f42d`). Committed the downloads/voice/

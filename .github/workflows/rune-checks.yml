@@ -1,0 +1,101 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Checks the Rune driver (drivers/rune: its own workspace and pinned
+# toolchain) on every pull request that touches it or the core it embeds:
+# Rune's pins, formatting, clippy for the desktop and the web shell, and the
+# tests, which drive the app headlessly and build every snapshot scene.
+#
+# The snapshot trees (`snapshots.sh --check`) stay a local check: Rune lays
+# text out with the system font, so a runner with other fonts moves every
+# element (SPIKE-VERDICT D4).
+name: Rune checks
+
+on:
+  pull_request:
+    paths:
+      - 'drivers/rune/**'
+      - 'bindings/onspot-bridge/**'
+      - 'crates/**'
+      - '.github/workflows/rune-checks.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'drivers/rune/**'
+      - 'bindings/onspot-bridge/**'
+      - 'crates/**'
+      - '.github/workflows/rune-checks.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rune-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: drivers/rune
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The same libraries the Linux installers build with (rune-desktop.yml).
+      - name: Install Linux build libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            clang \
+            cmake \
+            libasound2-dev \
+            libclang-dev \
+            libfontconfig1-dev \
+            libfreetype6-dev \
+            libvulkan-dev \
+            libwayland-dev \
+            libx11-dev \
+            libxcb1-dev \
+            libxkbcommon-dev \
+            libxkbcommon-x11-0 \
+            libxcb-xkb1 \
+            pkg-config
+
+      # rustup installs the toolchain rust-toolchain.toml pins (with clippy,
+      # rustfmt and the wasm32 target) on the first cargo call in this folder.
+      - name: Show the pinned toolchain
+        run: cargo --version
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: drivers/rune -> target
+          key: rune-checks-v1
+
+      - name: Fetch dependencies
+        run: cargo fetch --locked
+
+      # The pin checker reads TOML with tomllib (Python 3.11 or newer).
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check Rune's pins
+        run: |
+          rev="$(sed -n 's/^rune = .*rev = "\([0-9a-f]*\)".*/\1/p' Cargo.toml | head -1)"
+          manifest="$(find "${CARGO_HOME:-$HOME/.cargo}/git/checkouts" -maxdepth 3 -path "*/${rev:0:7}/Cargo.toml" | head -1)"
+          python3 check_rune_pins.py --rune-manifest "$manifest"
+
+      - name: Formatting
+        run: cargo fmt -p onspot-rune-driver --check
+
+      - name: Clippy (desktop)
+        run: cargo clippy --locked -p onspot-rune-driver --all-targets -- -D warnings
+
+      - name: Clippy (web shell)
+        run: cargo clippy --locked -p onspot-rune-driver --lib --target wasm32-unknown-unknown -- -D warnings
+
+      - name: Tests
+        run: cargo test --locked -p onspot-rune-driver
