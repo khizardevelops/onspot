@@ -27,355 +27,1280 @@
                 "bounds": [
                   0.0,
                   0.0,
-                  200.0,
+                  960.0,
                   680.0
                 ],
-                "children": [
-                  {
-                    "bounds": [
-                      0.0,
-                      0.0,
-                      200.0,
-                      52.0
-                    ],
-                    "key": "wordmark",
-                    "name": "onspot",
-                    "role": "label"
-                  },
-                  {
-                    "bounds": [
-                      0.0,
-                      52.0,
-                      200.0,
-                      680.0
-                    ],
-                    "children": [
-                      {
-                        "actions": [
-                          "scroll-up",
-                          "scroll-down",
-                          "set-scroll-offset"
-                        ],
-                        "bounds": [
-                          0.0,
-                          52.0,
-                          200.0,
-                          680.0
-                        ],
-                        "children": [
-                          {
-                            "actions": [
-                              "scroll-into-view"
-                            ],
-                            "bounds": [
-                              0.0,
-                              52.0,
-                              200.0,
-                              148.0
-                            ],
-                            "children": [
-                              {
-                                "actions": [
-                                  "click",
-                                  "focus",
-                                  "scroll-into-view"
-                                ],
-                                "bounds": [
-                                  8.0,
-                                  52.0,
-                                  184.0,
-                                  28.0
-                                ],
-                                "key": "screen-practice",
-                                "name": "Practice",
-                                "role": "list-item",
-                                "states": [
-                                  "selected"
-                                ]
-                              },
-                              {
-                                "actions": [
-                                  "click",
-                                  "focus",
-                                  "scroll-into-view"
-                                ],
-                                "bounds": [
-                                  8.0,
-                                  80.0,
-                                  184.0,
-                                  28.0
-                                ],
-                                "key": "screen-settings",
-                                "name": "Settings",
-                                "role": "list-item",
-                                "states": [
-                                  "unselected"
-                                ]
-                              },
-                              {
-                                "actions": [
-                                  "click",
-                                  "focus",
-                                  "scroll-into-view"
-                                ],
-                                "bounds": [
-                                  8.0,
-                                  108.0,
-                                  184.0,
-                                  28.0
-                                ],
-                                "key": "screen-history",
-                                "name": "History",
-                                "role": "list-item",
-                                "states": [
-                                  "unselected"
-                                ]
-                              },
-                              {
-                                "actions": [
-                                  "click",
-                                  "focus",
-                                  "scroll-into-view"
-                                ],
-                                "bounds": [
-                                  8.0,
-                                  136.0,
-                                  184.0,
-                                  28.0
-                                ],
-                                "key": "screen-insights",
-                                "name": "Insights",
-                                "role": "list-item",
-                                "states": [
-                                  "unselected"
-                                ]
-                              },
-                              {
-                                "actions": [
-                                  "click",
-                                  "focus",
-                                  "scroll-into-view"
-                                ],
-                                "bounds": [
-                                  8.0,
-                                  164.0,
-                                  184.0,
-                                  28.0
-                                ],
-                                "key": "screen-about",
-                                "name": "About",
-                                "role": "list-item",
-                                "states": [
-                                  "unselected"
-                                ]
-                              }
-                            ],
-                            "key": "sidebar-list",
-                            "name": "Screens",
-                            "role": "list"
-                          }
-                        ],
-                        "key": "sidebar-scroll",
-                        "role": "scroll-view",
-                        "scroll": [
-                          0.0,
-                          0.0,
-                          0.0
-                        ],
-                        "states": [
-                          "clips"
-                        ]
-                      }
-                    ],
-                    "key": "sidebar",
-                    "role": "group"
-                  }
-                ],
-                "key": "sidebar",
-                "role": "group"
+                "key": "paper-page",
+                "role": "image"
               },
               {
                 "bounds": [
-                  200.0,
                   0.0,
-                  760.0,
+                  0.0,
+                  960.0,
                   680.0
                 ],
                 "children": [
                   {
-                    "actions": [
-                      "scroll-up",
-                      "scroll-down",
-                      "set-scroll-offset"
-                    ],
                     "bounds": [
-                      200.0,
                       0.0,
-                      760.0,
+                      0.0,
+                      960.0,
                       680.0
                     ],
                     "children": [
                       {
-                        "actions": [
-                          "scroll-into-view"
-                        ],
                         "bounds": [
-                          228.0,
-                          28.0,
-                          704.0,
-                          227.0
+                          0.0,
+                          0.0,
+                          960.0,
+                          65.0
                         ],
                         "children": [
                           {
-                            "actions": [
-                              "scroll-into-view"
-                            ],
                             "bounds": [
-                              228.0,
                               28.0,
-                              704.0,
-                              32.0
-                            ],
-                            "key": "title",
-                            "name": "Practice",
-                            "role": "heading"
-                          },
-                          {
-                            "actions": [
-                              "scroll-into-view"
-                            ],
-                            "bounds": [
-                              228.0,
-                              92.0,
-                              704.0,
-                              83.0
-                            ],
-                            "children": [
-                              {
-                                "actions": [
-                                  "scroll-into-view"
-                                ],
-                                "bounds": [
-                                  244.0,
-                                  108.0,
-                                  672.0,
-                                  24.0
-                                ],
-                                "children": [
-                                  {
-                                    "actions": [
-                                      "scroll-into-view"
-                                    ],
-                                    "bounds": [
-                                      244.0,
-                                      109.5,
-                                      559.8,
-                                      21.0
-                                    ],
-                                    "key": "title",
-                                    "name": "Le week-end",
-                                    "role": "label"
-                                  },
-                                  {
-                                    "actions": [
-                                      "click",
-                                      "focus",
-                                      "scroll-into-view"
-                                    ],
-                                    "bounds": [
-                                      815.8,
-                                      108.0,
-                                      100.2,
-                                      24.0
-                                    ],
-                                    "key": "new-prompt",
-                                    "name": "New prompt",
-                                    "role": "button"
-                                  }
-                                ],
-                                "key": "heading",
-                                "role": "group"
-                              },
-                              {
-                                "actions": [
-                                  "scroll-into-view"
-                                ],
-                                "bounds": [
-                                  244.0,
-                                  138.0,
-                                  672.0,
-                                  21.0
-                                ],
-                                "key": "text",
-                                "name": "Racontez votre dernier week-end : où êtes-vous allé, avec qui, et qu'avez-vous fait ?",
-                                "role": "label"
-                              }
-                            ],
-                            "key": "prompt",
-                            "role": "group"
-                          },
-                          {
-                            "actions": [
-                              "scroll-into-view"
-                            ],
-                            "bounds": [
-                              228.0,
-                              207.0,
-                              704.0,
+                              8.0,
+                              904.0,
                               48.0
                             ],
                             "children": [
                               {
-                                "actions": [
-                                  "scroll-into-view"
-                                ],
                                 "bounds": [
-                                  244.0,
-                                  223.0,
-                                  672.0,
-                                  16.0
+                                  28.0,
+                                  8.0,
+                                  305.0,
+                                  48.0
                                 ],
                                 "children": [
                                   {
-                                    "actions": [
-                                      "scroll-into-view"
-                                    ],
                                     "bounds": [
-                                      244.0,
-                                      223.0,
-                                      672.0,
-                                      16.0
+                                      28.0,
+                                      16.0,
+                                      32.0,
+                                      32.0
                                     ],
-                                    "key": "status",
-                                    "name": "Checking what you said…",
-                                    "role": "label"
+                                    "key": "app-logo",
+                                    "name": "onspot",
+                                    "role": "image"
+                                  },
+                                  {
+                                    "bounds": [
+                                      85.0,
+                                      16.0,
+                                      32.0,
+                                      32.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "bounds": [
+                                          85.0,
+                                          16.0,
+                                          32.0,
+                                          32.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "bounds": [
+                                              86.0,
+                                              17.0,
+                                              30.0,
+                                              30.0
+                                            ],
+                                            "key": "fill",
+                                            "role": "group"
+                                          }
+                                        ],
+                                        "key": "face-hover",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          86.0,
+                                          17.0,
+                                          30.0,
+                                          30.0
+                                        ],
+                                        "key": "inset-hover",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "actions": [
+                                          "click"
+                                        ],
+                                        "bounds": [
+                                          86.0,
+                                          17.0,
+                                          30.0,
+                                          30.0
+                                        ],
+                                        "key": "cap",
+                                        "name": "New session",
+                                        "role": "button"
+                                      }
+                                    ],
+                                    "key": "new-session",
+                                    "role": "group"
+                                  },
+                                  {
+                                    "bounds": [
+                                      121.0,
+                                      16.0,
+                                      32.0,
+                                      32.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "bounds": [
+                                          121.0,
+                                          16.0,
+                                          32.0,
+                                          32.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "bounds": [
+                                              122.0,
+                                              17.0,
+                                              30.0,
+                                              30.0
+                                            ],
+                                            "key": "fill",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "bounds": [
+                                              122.0,
+                                              17.0,
+                                              30.0,
+                                              30.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "bounds": [
+                                                  122.0,
+                                                  17.0,
+                                                  960.0,
+                                                  680.0
+                                                ],
+                                                "key": "paper-grain-sheet",
+                                                "role": "image"
+                                              }
+                                            ],
+                                            "key": "paper-grain",
+                                            "role": "group"
+                                          }
+                                        ],
+                                        "key": "face",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          121.0,
+                                          16.0,
+                                          32.0,
+                                          32.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "bounds": [
+                                              122.0,
+                                              17.0,
+                                              30.0,
+                                              30.0
+                                            ],
+                                            "key": "fill",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "bounds": [
+                                              122.0,
+                                              17.0,
+                                              30.0,
+                                              30.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "bounds": [
+                                                  122.0,
+                                                  17.0,
+                                                  960.0,
+                                                  680.0
+                                                ],
+                                                "key": "paper-grain-sheet",
+                                                "role": "image"
+                                              }
+                                            ],
+                                            "key": "paper-grain",
+                                            "role": "group"
+                                          }
+                                        ],
+                                        "key": "face-hover",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          122.0,
+                                          17.0,
+                                          30.0,
+                                          30.0
+                                        ],
+                                        "key": "inset-shared",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "actions": [
+                                          "click"
+                                        ],
+                                        "bounds": [
+                                          123.5,
+                                          18.5,
+                                          27.0,
+                                          27.0
+                                        ],
+                                        "key": "cap",
+                                        "name": "Practice",
+                                        "role": "button"
+                                      }
+                                    ],
+                                    "key": "screen-practice",
+                                    "role": "group"
+                                  },
+                                  {
+                                    "bounds": [
+                                      157.0,
+                                      16.0,
+                                      32.0,
+                                      32.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "bounds": [
+                                          157.0,
+                                          16.0,
+                                          32.0,
+                                          32.0
+                                        ],
+                                        "key": "drop-shared",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          157.0,
+                                          16.0,
+                                          32.0,
+                                          32.0
+                                        ],
+                                        "key": "drop-rest",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          157.0,
+                                          16.0,
+                                          32.0,
+                                          32.0
+                                        ],
+                                        "key": "drop-hover",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          157.0,
+                                          16.0,
+                                          32.0,
+                                          32.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "bounds": [
+                                              158.0,
+                                              17.0,
+                                              30.0,
+                                              30.0
+                                            ],
+                                            "key": "fill",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "bounds": [
+                                              158.0,
+                                              17.0,
+                                              30.0,
+                                              30.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "bounds": [
+                                                  158.0,
+                                                  17.0,
+                                                  960.0,
+                                                  680.0
+                                                ],
+                                                "key": "paper-grain-sheet",
+                                                "role": "image"
+                                              }
+                                            ],
+                                            "key": "paper-grain",
+                                            "role": "group"
+                                          }
+                                        ],
+                                        "key": "face",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          157.0,
+                                          16.0,
+                                          32.0,
+                                          32.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "bounds": [
+                                              158.0,
+                                              17.0,
+                                              30.0,
+                                              30.0
+                                            ],
+                                            "key": "fill",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "bounds": [
+                                              158.0,
+                                              17.0,
+                                              30.0,
+                                              30.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "bounds": [
+                                                  158.0,
+                                                  17.0,
+                                                  960.0,
+                                                  680.0
+                                                ],
+                                                "key": "paper-grain-sheet",
+                                                "role": "image"
+                                              }
+                                            ],
+                                            "key": "paper-grain",
+                                            "role": "group"
+                                          }
+                                        ],
+                                        "key": "face-hover",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          158.0,
+                                          17.0,
+                                          30.0,
+                                          30.0
+                                        ],
+                                        "key": "inset-shared",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "actions": [
+                                          "click"
+                                        ],
+                                        "bounds": [
+                                          158.0,
+                                          17.0,
+                                          30.0,
+                                          30.0
+                                        ],
+                                        "key": "cap",
+                                        "name": "History",
+                                        "role": "button"
+                                      }
+                                    ],
+                                    "key": "screen-history",
+                                    "role": "group"
+                                  },
+                                  {
+                                    "bounds": [
+                                      193.0,
+                                      16.0,
+                                      32.0,
+                                      32.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "bounds": [
+                                          193.0,
+                                          16.0,
+                                          32.0,
+                                          32.0
+                                        ],
+                                        "key": "drop-shared",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          193.0,
+                                          16.0,
+                                          32.0,
+                                          32.0
+                                        ],
+                                        "key": "drop-rest",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          193.0,
+                                          16.0,
+                                          32.0,
+                                          32.0
+                                        ],
+                                        "key": "drop-hover",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          193.0,
+                                          16.0,
+                                          32.0,
+                                          32.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "bounds": [
+                                              194.0,
+                                              17.0,
+                                              30.0,
+                                              30.0
+                                            ],
+                                            "key": "fill",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "bounds": [
+                                              194.0,
+                                              17.0,
+                                              30.0,
+                                              30.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "bounds": [
+                                                  194.0,
+                                                  17.0,
+                                                  960.0,
+                                                  680.0
+                                                ],
+                                                "key": "paper-grain-sheet",
+                                                "role": "image"
+                                              }
+                                            ],
+                                            "key": "paper-grain",
+                                            "role": "group"
+                                          }
+                                        ],
+                                        "key": "face",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          193.0,
+                                          16.0,
+                                          32.0,
+                                          32.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "bounds": [
+                                              194.0,
+                                              17.0,
+                                              30.0,
+                                              30.0
+                                            ],
+                                            "key": "fill",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "bounds": [
+                                              194.0,
+                                              17.0,
+                                              30.0,
+                                              30.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "bounds": [
+                                                  194.0,
+                                                  17.0,
+                                                  960.0,
+                                                  680.0
+                                                ],
+                                                "key": "paper-grain-sheet",
+                                                "role": "image"
+                                              }
+                                            ],
+                                            "key": "paper-grain",
+                                            "role": "group"
+                                          }
+                                        ],
+                                        "key": "face-hover",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          194.0,
+                                          17.0,
+                                          30.0,
+                                          30.0
+                                        ],
+                                        "key": "inset-shared",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "actions": [
+                                          "click"
+                                        ],
+                                        "bounds": [
+                                          194.0,
+                                          17.0,
+                                          30.0,
+                                          30.0
+                                        ],
+                                        "key": "cap",
+                                        "name": "Insights",
+                                        "role": "button"
+                                      }
+                                    ],
+                                    "key": "screen-insights",
+                                    "role": "group"
+                                  },
+                                  {
+                                    "bounds": [
+                                      229.0,
+                                      16.0,
+                                      32.0,
+                                      32.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "bounds": [
+                                          229.0,
+                                          16.0,
+                                          32.0,
+                                          32.0
+                                        ],
+                                        "key": "drop-shared",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          229.0,
+                                          16.0,
+                                          32.0,
+                                          32.0
+                                        ],
+                                        "key": "drop-rest",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          229.0,
+                                          16.0,
+                                          32.0,
+                                          32.0
+                                        ],
+                                        "key": "drop-hover",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          229.0,
+                                          16.0,
+                                          32.0,
+                                          32.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "bounds": [
+                                              230.0,
+                                              17.0,
+                                              30.0,
+                                              30.0
+                                            ],
+                                            "key": "fill",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "bounds": [
+                                              230.0,
+                                              17.0,
+                                              30.0,
+                                              30.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "bounds": [
+                                                  230.0,
+                                                  17.0,
+                                                  960.0,
+                                                  680.0
+                                                ],
+                                                "key": "paper-grain-sheet",
+                                                "role": "image"
+                                              }
+                                            ],
+                                            "key": "paper-grain",
+                                            "role": "group"
+                                          }
+                                        ],
+                                        "key": "face",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          229.0,
+                                          16.0,
+                                          32.0,
+                                          32.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "bounds": [
+                                              230.0,
+                                              17.0,
+                                              30.0,
+                                              30.0
+                                            ],
+                                            "key": "fill",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "bounds": [
+                                              230.0,
+                                              17.0,
+                                              30.0,
+                                              30.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "bounds": [
+                                                  230.0,
+                                                  17.0,
+                                                  960.0,
+                                                  680.0
+                                                ],
+                                                "key": "paper-grain-sheet",
+                                                "role": "image"
+                                              }
+                                            ],
+                                            "key": "paper-grain",
+                                            "role": "group"
+                                          }
+                                        ],
+                                        "key": "face-hover",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          230.0,
+                                          17.0,
+                                          30.0,
+                                          30.0
+                                        ],
+                                        "key": "inset-shared",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "actions": [
+                                          "click"
+                                        ],
+                                        "bounds": [
+                                          230.0,
+                                          17.0,
+                                          30.0,
+                                          30.0
+                                        ],
+                                        "key": "cap",
+                                        "name": "Settings",
+                                        "role": "button"
+                                      }
+                                    ],
+                                    "key": "screen-settings",
+                                    "role": "group"
+                                  },
+                                  {
+                                    "bounds": [
+                                      265.0,
+                                      16.0,
+                                      32.0,
+                                      32.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "bounds": [
+                                          265.0,
+                                          16.0,
+                                          32.0,
+                                          32.0
+                                        ],
+                                        "key": "drop-shared",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          265.0,
+                                          16.0,
+                                          32.0,
+                                          32.0
+                                        ],
+                                        "key": "drop-rest",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          265.0,
+                                          16.0,
+                                          32.0,
+                                          32.0
+                                        ],
+                                        "key": "drop-hover",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          265.0,
+                                          16.0,
+                                          32.0,
+                                          32.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "bounds": [
+                                              266.0,
+                                              17.0,
+                                              30.0,
+                                              30.0
+                                            ],
+                                            "key": "fill",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "bounds": [
+                                              266.0,
+                                              17.0,
+                                              30.0,
+                                              30.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "bounds": [
+                                                  266.0,
+                                                  17.0,
+                                                  960.0,
+                                                  680.0
+                                                ],
+                                                "key": "paper-grain-sheet",
+                                                "role": "image"
+                                              }
+                                            ],
+                                            "key": "paper-grain",
+                                            "role": "group"
+                                          }
+                                        ],
+                                        "key": "face",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          265.0,
+                                          16.0,
+                                          32.0,
+                                          32.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "bounds": [
+                                              266.0,
+                                              17.0,
+                                              30.0,
+                                              30.0
+                                            ],
+                                            "key": "fill",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "bounds": [
+                                              266.0,
+                                              17.0,
+                                              30.0,
+                                              30.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "bounds": [
+                                                  266.0,
+                                                  17.0,
+                                                  960.0,
+                                                  680.0
+                                                ],
+                                                "key": "paper-grain-sheet",
+                                                "role": "image"
+                                              }
+                                            ],
+                                            "key": "paper-grain",
+                                            "role": "group"
+                                          }
+                                        ],
+                                        "key": "face-hover",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          266.0,
+                                          17.0,
+                                          30.0,
+                                          30.0
+                                        ],
+                                        "key": "inset-shared",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "actions": [
+                                          "click"
+                                        ],
+                                        "bounds": [
+                                          266.0,
+                                          17.0,
+                                          30.0,
+                                          30.0
+                                        ],
+                                        "key": "cap",
+                                        "name": "About",
+                                        "role": "button"
+                                      }
+                                    ],
+                                    "key": "screen-about",
+                                    "role": "group"
+                                  },
+                                  {
+                                    "bounds": [
+                                      301.0,
+                                      16.0,
+                                      32.0,
+                                      32.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "bounds": [
+                                          301.0,
+                                          16.0,
+                                          32.0,
+                                          32.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "bounds": [
+                                              302.0,
+                                              17.0,
+                                              30.0,
+                                              30.0
+                                            ],
+                                            "key": "fill",
+                                            "role": "group"
+                                          }
+                                        ],
+                                        "key": "face-hover",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "bounds": [
+                                          302.0,
+                                          17.0,
+                                          30.0,
+                                          30.0
+                                        ],
+                                        "key": "inset-hover",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "actions": [
+                                          "click"
+                                        ],
+                                        "bounds": [
+                                          302.0,
+                                          17.0,
+                                          30.0,
+                                          30.0
+                                        ],
+                                        "description": "Dark appearance",
+                                        "key": "cap",
+                                        "name": "Switch to dark appearance",
+                                        "role": "button"
+                                      }
+                                    ],
+                                    "key": "appearance",
+                                    "role": "group"
                                   }
                                 ],
-                                "key": "controls",
+                                "key": "app-nav",
+                                "name": "Primary navigation",
+                                "role": "navigation"
+                              },
+                              {
+                                "bounds": [
+                                  358.0,
+                                  8.0,
+                                  289.5,
+                                  48.0
+                                ],
+                                "children": [
+                                  {
+                                    "bounds": [
+                                      358.0,
+                                      8.0,
+                                      289.5,
+                                      48.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "bounds": [
+                                          358.0,
+                                          8.0,
+                                          289.5,
+                                          36.0
+                                        ],
+                                        "key": "prompt",
+                                        "name": "Racontez votre dernier week-end : où êtes-vous allé, avec qui, et qu'avez-vous fait ?",
+                                        "role": "heading"
+                                      },
+                                      {
+                                        "bounds": [
+                                          358.0,
+                                          44.0,
+                                          289.5,
+                                          12.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "bounds": [
+                                              358.0,
+                                              44.0,
+                                              73.8,
+                                              12.0
+                                            ],
+                                            "key": "session-title",
+                                            "name": "Le week-end",
+                                            "role": "label"
+                                          },
+                                          {
+                                            "bounds": [
+                                              447.2,
+                                              44.0,
+                                              39.1,
+                                              12.0
+                                            ],
+                                            "key": "language",
+                                            "name": "French",
+                                            "role": "label"
+                                          },
+                                          {
+                                            "bounds": [
+                                              501.8,
+                                              44.0,
+                                              12.8,
+                                              12.0
+                                            ],
+                                            "key": "level",
+                                            "name": "B1",
+                                            "role": "label"
+                                          },
+                                          {
+                                            "bounds": [
+                                              530.0,
+                                              44.0,
+                                              31.0,
+                                              12.0
+                                            ],
+                                            "description": "The mode is fixed once a session has takes. Start a new session to switch.",
+                                            "key": "mode",
+                                            "name": "Exam",
+                                            "role": "label"
+                                          }
+                                        ],
+                                        "key": "session-line",
+                                        "role": "group"
+                                      }
+                                    ],
+                                    "key": "bar-prompt",
+                                    "role": "group"
+                                  }
+                                ],
+                                "key": "app-heading",
+                                "role": "group"
+                              },
+                              {
+                                "bounds": [
+                                  659.5,
+                                  8.0,
+                                  272.5,
+                                  48.0
+                                ],
+                                "children": [
+                                  {
+                                    "bounds": [
+                                      659.5,
+                                      16.0,
+                                      272.5,
+                                      32.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "bounds": [
+                                          659.5,
+                                          20.0,
+                                          192.0,
+                                          24.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "bounds": [
+                                              659.5,
+                                              24.0,
+                                              16.0,
+                                              16.0
+                                            ],
+                                            "key": "spinner",
+                                            "role": "image"
+                                          },
+                                          {
+                                            "bounds": [
+                                              683.5,
+                                              20.0,
+                                              168.0,
+                                              24.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "bounds": [
+                                                  683.5,
+                                                  20.0,
+                                                  168.0,
+                                                  16.0
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "bounds": [
+                                                      683.5,
+                                                      20.0,
+                                                      147.8,
+                                                      16.0
+                                                    ],
+                                                    "key": "status",
+                                                    "name": "Checking what you said…",
+                                                    "role": "label"
+                                                  }
+                                                ],
+                                                "key": "status-row",
+                                                "role": "group"
+                                              },
+                                              {
+                                                "bounds": [
+                                                  683.5,
+                                                  40.0,
+                                                  168.0,
+                                                  4.0
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "bounds": [
+                                                      683.5,
+                                                      40.0,
+                                                      154.6,
+                                                      4.0
+                                                    ],
+                                                    "key": "range",
+                                                    "role": "group"
+                                                  }
+                                                ],
+                                                "key": "track",
+                                                "name": "Progress of this take",
+                                                "role": "progress-indicator"
+                                              }
+                                            ],
+                                            "key": "work",
+                                            "role": "group"
+                                          }
+                                        ],
+                                        "key": "bar-busy",
+                                        "name": "Checking what you said… Progress of this take",
+                                        "role": "status",
+                                        "states": [
+                                          "live-polite"
+                                        ]
+                                      },
+                                      {
+                                        "bounds": [
+                                          859.5,
+                                          16.0,
+                                          72.5,
+                                          32.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "bounds": [
+                                              859.5,
+                                              16.0,
+                                              72.5,
+                                              32.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "bounds": [
+                                                  860.5,
+                                                  17.0,
+                                                  70.5,
+                                                  30.0
+                                                ],
+                                                "key": "fill",
+                                                "role": "group"
+                                              }
+                                            ],
+                                            "key": "face-hover",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "bounds": [
+                                              860.5,
+                                              17.0,
+                                              70.5,
+                                              30.0
+                                            ],
+                                            "key": "inset-hover",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "actions": [
+                                              "click"
+                                            ],
+                                            "bounds": [
+                                              860.5,
+                                              17.0,
+                                              70.5,
+                                              30.0
+                                            ],
+                                            "key": "cap",
+                                            "name": "Cancel",
+                                            "role": "button"
+                                          }
+                                        ],
+                                        "key": "cancel-take",
+                                        "role": "group"
+                                      }
+                                    ],
+                                    "key": "bar-actions",
+                                    "role": "group"
+                                  }
+                                ],
+                                "key": "actions",
                                 "role": "group"
                               }
                             ],
-                            "key": "recorder",
+                            "key": "app-header-row",
                             "role": "group"
                           }
                         ],
-                        "key": "column",
+                        "key": "app-header",
+                        "role": "group"
+                      },
+                      {
+                        "bounds": [
+                          0.0,
+                          65.0,
+                          960.0,
+                          615.0
+                        ],
+                        "children": [
+                          {
+                            "bounds": [
+                              0.0,
+                              65.0,
+                              960.0,
+                              615.0
+                            ],
+                            "key": "attempt-stage",
+                            "role": "group"
+                          },
+                          {
+                            "bounds": [
+                              0.0,
+                              65.0,
+                              960.0,
+                              615.0
+                            ],
+                            "children": [
+                              {
+                                "bounds": [
+                                  292.9,
+                                  315.7,
+                                  374.2,
+                                  65.6
+                                ],
+                                "children": [
+                                  {
+                                    "bounds": [
+                                      380.3,
+                                      315.7,
+                                      199.4,
+                                      21.0
+                                    ],
+                                    "key": "empty-title",
+                                    "name": "Answer the prompt out loud",
+                                    "role": "label"
+                                  },
+                                  {
+                                    "bounds": [
+                                      292.9,
+                                      340.7,
+                                      374.2,
+                                      40.6
+                                    ],
+                                    "key": "empty-line",
+                                    "name": "Each take lands here, with its corrections marked in your words.",
+                                    "role": "label"
+                                  }
+                                ],
+                                "key": "words",
+                                "role": "group"
+                              }
+                            ],
+                            "key": "empty-stage",
+                            "role": "group"
+                          }
+                        ],
+                        "key": "takes",
                         "role": "group"
                       }
                     ],
-                    "key": "practice",
-                    "role": "scroll-view",
-                    "scroll": [
-                      0.0,
-                      0.0,
-                      0.0
+                    "key": "practice-stage",
+                    "role": "group"
+                  },
+                  {
+                    "actions": [
+                      "click"
                     ],
-                    "states": [
-                      "clips"
-                    ]
+                    "bounds": [
+                      928.0,
+                      68.0,
+                      32.0,
+                      50.0
+                    ],
+                    "description": "Open feedback",
+                    "key": "feedback-bookmark",
+                    "name": "Open feedback: 0 errors",
+                    "role": "button"
                   }
                 ],
-                "key": "content",
+                "key": "practice-grid",
                 "role": "group"
               }
             ],
@@ -403,7 +1328,7 @@
     "role": "window"
   },
   "anim_t": 0.0,
-  "animating": false,
+  "animating": true,
   "dark_system": false,
   "elements": [
     {
@@ -455,77 +1380,21 @@
     {
       "backdropBlur": 0.0,
       "blur": 0.0,
-      "fill": "#e9e3d6ff",
-      "focusVisible": false,
-      "focusable": false,
-      "focused": false,
-      "inert": false,
-      "key": "sidebar",
-      "layerOpacity": 1.0,
-      "loopPhase": null,
-      "opacity": 1.0,
-      "path": "kit-root/frame/sidebar",
-      "radius": 0.0,
-      "rect": [
-        0.0,
-        0.0,
-        200.0,
-        680.0
-      ],
-      "role": "group",
-      "scale": 1.0
-    },
-    {
-      "backdropBlur": 0.0,
-      "blur": 0.0,
-      "color": "#221f1aff",
       "fill": "#00000000",
       "focusVisible": false,
       "focusable": false,
       "focused": false,
       "inert": false,
-      "key": "wordmark",
+      "key": "paper-page",
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "kit-root/frame/sidebar/wordmark",
+      "path": "kit-root/frame/paper-page",
       "radius": 0.0,
       "rect": [
         0.0,
         0.0,
-        200.0,
-        52.0
-      ],
-      "role": "text",
-      "scale": 1.0,
-      "text": "onspot",
-      "textStyle": {
-        "family": "Inter",
-        "italic": false,
-        "lineHeight": 20.0,
-        "size": 17.0,
-        "tracking": 0.0,
-        "weight": 500.0
-      }
-    },
-    {
-      "backdropBlur": 0.0,
-      "blur": 0.0,
-      "fill": "#00000000",
-      "focusVisible": false,
-      "focusable": false,
-      "focused": false,
-      "inert": false,
-      "key": "sidebar",
-      "layerOpacity": 1.0,
-      "loopPhase": null,
-      "opacity": 1.0,
-      "path": "kit-root/frame/sidebar/sidebar",
-      "radius": 0.0,
-      "rect": [
-        0.0,
-        52.0,
-        200.0,
+        960.0,
         680.0
       ],
       "role": "group",
@@ -539,16 +1408,16 @@
       "focusable": false,
       "focused": false,
       "inert": false,
-      "key": "sidebar-scroll",
+      "key": "practice-grid",
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll",
+      "path": "kit-root/frame/practice-grid",
       "radius": 0.0,
       "rect": [
         0.0,
-        52.0,
-        200.0,
+        0.0,
+        960.0,
         680.0
       ],
       "role": "group",
@@ -562,326 +1431,16 @@
       "focusable": false,
       "focused": false,
       "inert": false,
-      "key": "sidebar-list",
-      "label": "Screens",
+      "key": "practice-stage",
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list",
+      "path": "kit-root/frame/practice-grid/practice-stage",
       "radius": 0.0,
       "rect": [
         0.0,
-        52.0,
-        200.0,
-        148.0
-      ],
-      "role": "list",
-      "scale": 1.0
-    },
-    {
-      "backdropBlur": 0.0,
-      "blur": 0.0,
-      "fill": "#221f1a14",
-      "focusVisible": false,
-      "focusable": true,
-      "focused": false,
-      "inert": false,
-      "itemSelected": true,
-      "key": "screen-practice",
-      "label": "Practice",
-      "layerOpacity": 1.0,
-      "loopPhase": null,
-      "opacity": 1.0,
-      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-practice",
-      "radius": 6.0,
-      "rect": [
-        8.0,
-        52.0,
-        184.0,
-        28.0
-      ],
-      "role": "listitem",
-      "scale": 1.0
-    },
-    {
-      "backdropBlur": 0.0,
-      "blur": 0.0,
-      "color": "#221f1aff",
-      "fill": "#00000000",
-      "focusVisible": false,
-      "focusable": false,
-      "focused": false,
-      "inert": false,
-      "key": "label",
-      "layerOpacity": 1.0,
-      "loopPhase": null,
-      "opacity": 1.0,
-      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-practice/label",
-      "radius": 0.0,
-      "rect": [
-        16.0,
-        56.0,
-        168.0,
-        20.0
-      ],
-      "role": "text",
-      "scale": 1.0,
-      "text": "Practice",
-      "textStyle": {
-        "family": "Inter",
-        "italic": false,
-        "lineHeight": 20.0,
-        "size": 13.0,
-        "tracking": 0.0,
-        "weight": 400.0
-      }
-    },
-    {
-      "backdropBlur": 0.0,
-      "blur": 0.0,
-      "fill": "#00000000",
-      "focusVisible": false,
-      "focusable": true,
-      "focused": false,
-      "inert": false,
-      "key": "screen-settings",
-      "label": "Settings",
-      "layerOpacity": 1.0,
-      "loopPhase": null,
-      "opacity": 1.0,
-      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-settings",
-      "radius": 6.0,
-      "rect": [
-        8.0,
-        80.0,
-        184.0,
-        28.0
-      ],
-      "role": "listitem",
-      "scale": 1.0
-    },
-    {
-      "backdropBlur": 0.0,
-      "blur": 0.0,
-      "color": "#6b6459ff",
-      "fill": "#00000000",
-      "focusVisible": false,
-      "focusable": false,
-      "focused": false,
-      "inert": false,
-      "key": "label",
-      "layerOpacity": 1.0,
-      "loopPhase": null,
-      "opacity": 1.0,
-      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-settings/label",
-      "radius": 0.0,
-      "rect": [
-        16.0,
-        84.0,
-        168.0,
-        20.0
-      ],
-      "role": "text",
-      "scale": 1.0,
-      "text": "Settings",
-      "textStyle": {
-        "family": "Inter",
-        "italic": false,
-        "lineHeight": 20.0,
-        "size": 13.0,
-        "tracking": 0.0,
-        "weight": 400.0
-      }
-    },
-    {
-      "backdropBlur": 0.0,
-      "blur": 0.0,
-      "fill": "#00000000",
-      "focusVisible": false,
-      "focusable": true,
-      "focused": false,
-      "inert": false,
-      "key": "screen-history",
-      "label": "History",
-      "layerOpacity": 1.0,
-      "loopPhase": null,
-      "opacity": 1.0,
-      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-history",
-      "radius": 6.0,
-      "rect": [
-        8.0,
-        108.0,
-        184.0,
-        28.0
-      ],
-      "role": "listitem",
-      "scale": 1.0
-    },
-    {
-      "backdropBlur": 0.0,
-      "blur": 0.0,
-      "color": "#6b6459ff",
-      "fill": "#00000000",
-      "focusVisible": false,
-      "focusable": false,
-      "focused": false,
-      "inert": false,
-      "key": "label",
-      "layerOpacity": 1.0,
-      "loopPhase": null,
-      "opacity": 1.0,
-      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-history/label",
-      "radius": 0.0,
-      "rect": [
-        16.0,
-        112.0,
-        168.0,
-        20.0
-      ],
-      "role": "text",
-      "scale": 1.0,
-      "text": "History",
-      "textStyle": {
-        "family": "Inter",
-        "italic": false,
-        "lineHeight": 20.0,
-        "size": 13.0,
-        "tracking": 0.0,
-        "weight": 400.0
-      }
-    },
-    {
-      "backdropBlur": 0.0,
-      "blur": 0.0,
-      "fill": "#00000000",
-      "focusVisible": false,
-      "focusable": true,
-      "focused": false,
-      "inert": false,
-      "key": "screen-insights",
-      "label": "Insights",
-      "layerOpacity": 1.0,
-      "loopPhase": null,
-      "opacity": 1.0,
-      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-insights",
-      "radius": 6.0,
-      "rect": [
-        8.0,
-        136.0,
-        184.0,
-        28.0
-      ],
-      "role": "listitem",
-      "scale": 1.0
-    },
-    {
-      "backdropBlur": 0.0,
-      "blur": 0.0,
-      "color": "#6b6459ff",
-      "fill": "#00000000",
-      "focusVisible": false,
-      "focusable": false,
-      "focused": false,
-      "inert": false,
-      "key": "label",
-      "layerOpacity": 1.0,
-      "loopPhase": null,
-      "opacity": 1.0,
-      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-insights/label",
-      "radius": 0.0,
-      "rect": [
-        16.0,
-        140.0,
-        168.0,
-        20.0
-      ],
-      "role": "text",
-      "scale": 1.0,
-      "text": "Insights",
-      "textStyle": {
-        "family": "Inter",
-        "italic": false,
-        "lineHeight": 20.0,
-        "size": 13.0,
-        "tracking": 0.0,
-        "weight": 400.0
-      }
-    },
-    {
-      "backdropBlur": 0.0,
-      "blur": 0.0,
-      "fill": "#00000000",
-      "focusVisible": false,
-      "focusable": true,
-      "focused": false,
-      "inert": false,
-      "key": "screen-about",
-      "label": "About",
-      "layerOpacity": 1.0,
-      "loopPhase": null,
-      "opacity": 1.0,
-      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-about",
-      "radius": 6.0,
-      "rect": [
-        8.0,
-        164.0,
-        184.0,
-        28.0
-      ],
-      "role": "listitem",
-      "scale": 1.0
-    },
-    {
-      "backdropBlur": 0.0,
-      "blur": 0.0,
-      "color": "#6b6459ff",
-      "fill": "#00000000",
-      "focusVisible": false,
-      "focusable": false,
-      "focused": false,
-      "inert": false,
-      "key": "label",
-      "layerOpacity": 1.0,
-      "loopPhase": null,
-      "opacity": 1.0,
-      "path": "kit-root/frame/sidebar/sidebar/sidebar-scroll/sidebar-list/screen-about/label",
-      "radius": 0.0,
-      "rect": [
-        16.0,
-        168.0,
-        168.0,
-        20.0
-      ],
-      "role": "text",
-      "scale": 1.0,
-      "text": "About",
-      "textStyle": {
-        "family": "Inter",
-        "italic": false,
-        "lineHeight": 20.0,
-        "size": 13.0,
-        "tracking": 0.0,
-        "weight": 400.0
-      }
-    },
-    {
-      "backdropBlur": 0.0,
-      "blur": 0.0,
-      "fill": "#00000000",
-      "focusVisible": false,
-      "focusable": false,
-      "focused": false,
-      "inert": false,
-      "key": "content",
-      "layerOpacity": 1.0,
-      "loopPhase": null,
-      "opacity": 1.0,
-      "path": "kit-root/frame/content",
-      "radius": 0.0,
-      "rect": [
-        200.0,
         0.0,
-        760.0,
+        960.0,
         680.0
       ],
       "role": "group",
@@ -895,16 +1454,16 @@
       "focusable": false,
       "focused": false,
       "inert": false,
-      "key": "practice",
+      "key": "ambience",
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "kit-root/frame/content/practice",
+      "path": "kit-root/frame/practice-grid/practice-stage/ambience",
       "radius": 0.0,
       "rect": [
-        200.0,
         0.0,
-        760.0,
+        0.0,
+        960.0,
         680.0
       ],
       "role": "group",
@@ -918,19 +1477,147 @@
       "focusable": false,
       "focused": false,
       "inert": false,
-      "key": "column",
+      "key": "ambient-one",
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "kit-root/frame/content/practice/column",
+      "path": "kit-root/frame/practice-grid/practice-stage/ambience/ambient-one",
       "radius": 0.0,
       "rect": [
-        228.0,
+        518.41,
+        282.41,
+        384.0,
+        384.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "ambient-two",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/ambience/ambient-two",
+      "radius": 0.0,
+      "rect": [
+        41.59,
+        249.59,
+        302.72,
+        302.72
+      ],
+      "role": "group",
+      "scale": 0.9459999799728394,
+      "target": [
+        19.2,
+        251.2,
+        320.0,
+        320.0
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "ambient-three",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/ambience/ambient-three",
+      "radius": 0.0,
+      "rect": [
+        239.95,
+        185.97,
+        453.03,
+        453.03
+      ],
+      "role": "group",
+      "scale": 1.0889999866485596,
+      "target": [
+        288.0,
+        223.2,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "app-header",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        0.0,
+        960.0,
+        65.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "app-header-row",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row",
+      "radius": 0.0,
+      "rect": [
         28.0,
-        704.0,
-        227.0
+        8.0,
+        904.0,
+        48.0
       ],
       "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "app-nav",
+      "label": "Primary navigation",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav",
+      "radius": 0.0,
+      "rect": [
+        28.0,
+        8.0,
+        305.0,
+        48.0
+      ],
+      "role": "navigation",
       "scale": 1.0
     },
     {
@@ -942,57 +1629,432 @@
       "focusable": false,
       "focused": false,
       "inert": false,
-      "key": "title",
+      "key": "app-logo",
+      "label": "onspot",
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "kit-root/frame/content/practice/column/title",
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/app-logo",
       "radius": 0.0,
       "rect": [
-        228.0,
         28.0,
-        704.0,
+        16.0,
+        32.0,
         32.0
       ],
-      "role": "heading",
-      "scale": 1.0,
-      "text": "Practice",
-      "textStyle": {
-        "family": "Inter",
-        "italic": false,
-        "lineHeight": 32.0,
-        "size": 26.0,
-        "tracking": 0.0,
-        "weight": 600.0
-      }
+      "role": "img",
+      "scale": 1.0
     },
     {
       "backdropBlur": 0.0,
       "blur": 0.0,
-      "borderColor": "#7864462b",
-      "fill": "#fffcf7ff",
+      "fill": "#ddd4c4ff",
       "focusVisible": false,
       "focusable": false,
       "focused": false,
       "inert": false,
-      "key": "prompt",
+      "key": "logo-divider",
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "kit-root/frame/content/practice/column/prompt",
-      "radius": 8.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/logo-divider",
+      "radius": 0.0,
       "rect": [
-        228.0,
-        92.0,
-        704.0,
-        83.0
+        72.0,
+        22.0,
+        1.0,
+        20.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "new-session",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/new-session",
+      "radius": 0.0,
+      "rect": [
+        85.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "face-hover",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/new-session/face-hover",
+      "radius": 6.0,
+      "rect": [
+        85.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ece7ddff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "fill",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/new-session/face-hover/fill",
+      "radius": 5.0,
+      "rect": [
+        86.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "inset-hover",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/new-session/inset-hover",
+      "radius": 5.0,
+      "rect": [
+        86.0,
+        17.0,
+        30.0,
+        30.0
       ],
       "role": "group",
       "scale": 1.0,
       "shadows": [
         {
-          "blur": 0.0,
-          "color": "#ffffffb3",
+          "blur": 1.0,
+          "color": "#46371e29",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#00000000",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "help": "New session",
+      "inert": false,
+      "key": "cap",
+      "label": "New session",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/new-session/cap",
+      "radius": 5.0,
+      "rect": [
+        86.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/new-session/cap/icon",
+      "radius": 0.0,
+      "rect": [
+        93.0,
+        24.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "screen-practice",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-practice",
+      "radius": 0.0,
+      "rect": [
+        121.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#c2412dff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "face",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-practice/face",
+      "radius": 6.0,
+      "rect": [
+        121.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#faf6efff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "fill",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-practice/face/fill",
+      "radius": 5.0,
+      "rect": [
+        122.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "paper-grain",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-practice/face/paper-grain",
+      "radius": 0.0,
+      "rect": [
+        122.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "paper-grain-sheet",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-practice/face/paper-grain/paper-grain-sheet",
+      "radius": 0.0,
+      "rect": [
+        122.0,
+        17.0,
+        960.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#c2412dff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "face-hover",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-practice/face-hover",
+      "radius": 6.0,
+      "rect": [
+        121.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#f1ebe0ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "fill",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-practice/face-hover/fill",
+      "radius": 5.0,
+      "rect": [
+        122.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "paper-grain",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-practice/face-hover/paper-grain",
+      "radius": 0.0,
+      "rect": [
+        122.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "paper-grain-sheet",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-practice/face-hover/paper-grain/paper-grain-sheet",
+      "radius": 0.0,
+      "rect": [
+        122.0,
+        17.0,
+        960.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "inset-shared",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-practice/inset-shared",
+      "radius": 5.0,
+      "rect": [
+        122.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 2.0,
+          "color": "#46371e29",
           "inset": true,
           "spread": 0.0,
           "x": 0.0,
@@ -1000,19 +2062,129 @@
         },
         {
           "blur": 0.0,
+          "color": "#78644624",
+          "inset": true,
+          "spread": 1.0,
+          "x": 0.0,
+          "y": 0.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#00000000",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "help": "Practice",
+      "inert": false,
+      "key": "cap",
+      "label": "Practice",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-practice/cap",
+      "radius": 5.0,
+      "rect": [
+        123.5,
+        18.5,
+        27.0,
+        27.0
+      ],
+      "role": "button",
+      "scale": 0.8999999761581421,
+      "target": [
+        122.0,
+        17.0,
+        30.0,
+        30.0
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#c2412dff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-practice/cap/icon",
+      "radius": 0.0,
+      "rect": [
+        129.8,
+        24.8,
+        14.41,
+        14.41
+      ],
+      "role": "icon",
+      "scale": 0.8999999761581421,
+      "target": [
+        129.0,
+        24.0,
+        16.0,
+        16.0
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "screen-history",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-history",
+      "radius": 0.0,
+      "rect": [
+        157.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "drop-shared",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-history/drop-shared",
+      "radius": 6.0,
+      "rect": [
+        157.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
           "color": "#46371e29",
           "inset": false,
           "spread": 0.0,
           "x": 0.0,
           "y": 1.0
-        },
-        {
-          "blur": 4.0,
-          "color": "#46371e24",
-          "inset": false,
-          "spread": -2.0,
-          "x": 0.0,
-          "y": 2.0
         }
       ]
     },
@@ -1024,17 +2196,2153 @@
       "focusable": false,
       "focused": false,
       "inert": false,
-      "key": "heading",
+      "key": "drop-rest",
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "kit-root/frame/content/practice/column/prompt/heading",
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-history/drop-rest",
+      "radius": 6.0,
+      "rect": [
+        157.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 6.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -3.0,
+          "x": 0.0,
+          "y": 3.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "drop-hover",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-history/drop-hover",
+      "radius": 6.0,
+      "rect": [
+        157.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 3.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -1.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#78644624",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "face",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-history/face",
+      "radius": 6.0,
+      "rect": [
+        157.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#faf6efff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "fill",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-history/face/fill",
+      "radius": 5.0,
+      "rect": [
+        158.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "paper-grain",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-history/face/paper-grain",
       "radius": 0.0,
       "rect": [
-        244.0,
-        108.0,
-        672.0,
+        158.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "paper-grain-sheet",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-history/face/paper-grain/paper-grain-sheet",
+      "radius": 0.0,
+      "rect": [
+        158.0,
+        17.0,
+        960.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#78644624",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "face-hover",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-history/face-hover",
+      "radius": 6.0,
+      "rect": [
+        157.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#f1ebe0ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "fill",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-history/face-hover/fill",
+      "radius": 5.0,
+      "rect": [
+        158.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "paper-grain",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-history/face-hover/paper-grain",
+      "radius": 0.0,
+      "rect": [
+        158.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "paper-grain-sheet",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-history/face-hover/paper-grain/paper-grain-sheet",
+      "radius": 0.0,
+      "rect": [
+        158.0,
+        17.0,
+        960.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "inset-shared",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-history/inset-shared",
+      "radius": 5.0,
+      "rect": [
+        158.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#ffffffb3",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#00000000",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "help": "History",
+      "inert": false,
+      "key": "cap",
+      "label": "History",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-history/cap",
+      "radius": 5.0,
+      "rect": [
+        158.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-history/cap/icon",
+      "radius": 0.0,
+      "rect": [
+        165.0,
+        24.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "screen-insights",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-insights",
+      "radius": 0.0,
+      "rect": [
+        193.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "drop-shared",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-insights/drop-shared",
+      "radius": 6.0,
+      "rect": [
+        193.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#46371e29",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "drop-rest",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-insights/drop-rest",
+      "radius": 6.0,
+      "rect": [
+        193.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 6.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -3.0,
+          "x": 0.0,
+          "y": 3.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "drop-hover",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-insights/drop-hover",
+      "radius": 6.0,
+      "rect": [
+        193.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 3.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -1.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#78644624",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "face",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-insights/face",
+      "radius": 6.0,
+      "rect": [
+        193.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#faf6efff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "fill",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-insights/face/fill",
+      "radius": 5.0,
+      "rect": [
+        194.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "paper-grain",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-insights/face/paper-grain",
+      "radius": 0.0,
+      "rect": [
+        194.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "paper-grain-sheet",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-insights/face/paper-grain/paper-grain-sheet",
+      "radius": 0.0,
+      "rect": [
+        194.0,
+        17.0,
+        960.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#78644624",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "face-hover",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-insights/face-hover",
+      "radius": 6.0,
+      "rect": [
+        193.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#f1ebe0ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "fill",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-insights/face-hover/fill",
+      "radius": 5.0,
+      "rect": [
+        194.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "paper-grain",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-insights/face-hover/paper-grain",
+      "radius": 0.0,
+      "rect": [
+        194.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "paper-grain-sheet",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-insights/face-hover/paper-grain/paper-grain-sheet",
+      "radius": 0.0,
+      "rect": [
+        194.0,
+        17.0,
+        960.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "inset-shared",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-insights/inset-shared",
+      "radius": 5.0,
+      "rect": [
+        194.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#ffffffb3",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#00000000",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "help": "Insights",
+      "inert": false,
+      "key": "cap",
+      "label": "Insights",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-insights/cap",
+      "radius": 5.0,
+      "rect": [
+        194.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-insights/cap/icon",
+      "radius": 0.0,
+      "rect": [
+        201.0,
+        24.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "screen-settings",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-settings",
+      "radius": 0.0,
+      "rect": [
+        229.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "drop-shared",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-settings/drop-shared",
+      "radius": 6.0,
+      "rect": [
+        229.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#46371e29",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "drop-rest",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-settings/drop-rest",
+      "radius": 6.0,
+      "rect": [
+        229.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 6.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -3.0,
+          "x": 0.0,
+          "y": 3.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "drop-hover",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-settings/drop-hover",
+      "radius": 6.0,
+      "rect": [
+        229.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 3.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -1.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#78644624",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "face",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-settings/face",
+      "radius": 6.0,
+      "rect": [
+        229.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#faf6efff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "fill",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-settings/face/fill",
+      "radius": 5.0,
+      "rect": [
+        230.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "paper-grain",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-settings/face/paper-grain",
+      "radius": 0.0,
+      "rect": [
+        230.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "paper-grain-sheet",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-settings/face/paper-grain/paper-grain-sheet",
+      "radius": 0.0,
+      "rect": [
+        230.0,
+        17.0,
+        960.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#78644624",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "face-hover",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-settings/face-hover",
+      "radius": 6.0,
+      "rect": [
+        229.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#f1ebe0ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "fill",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-settings/face-hover/fill",
+      "radius": 5.0,
+      "rect": [
+        230.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "paper-grain",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-settings/face-hover/paper-grain",
+      "radius": 0.0,
+      "rect": [
+        230.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "paper-grain-sheet",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-settings/face-hover/paper-grain/paper-grain-sheet",
+      "radius": 0.0,
+      "rect": [
+        230.0,
+        17.0,
+        960.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "inset-shared",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-settings/inset-shared",
+      "radius": 5.0,
+      "rect": [
+        230.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#ffffffb3",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#00000000",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "help": "Settings",
+      "inert": false,
+      "key": "cap",
+      "label": "Settings",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-settings/cap",
+      "radius": 5.0,
+      "rect": [
+        230.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-settings/cap/icon",
+      "radius": 0.0,
+      "rect": [
+        237.0,
+        24.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "screen-about",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-about",
+      "radius": 0.0,
+      "rect": [
+        265.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "drop-shared",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-about/drop-shared",
+      "radius": 6.0,
+      "rect": [
+        265.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#46371e29",
+          "inset": false,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "drop-rest",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-about/drop-rest",
+      "radius": 6.0,
+      "rect": [
+        265.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 6.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -3.0,
+          "x": 0.0,
+          "y": 3.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "drop-hover",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-about/drop-hover",
+      "radius": 6.0,
+      "rect": [
+        265.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 3.0,
+          "color": "#46371e24",
+          "inset": false,
+          "spread": -1.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#78644624",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "face",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-about/face",
+      "radius": 6.0,
+      "rect": [
+        265.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#faf6efff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "fill",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-about/face/fill",
+      "radius": 5.0,
+      "rect": [
+        266.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "paper-grain",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-about/face/paper-grain",
+      "radius": 0.0,
+      "rect": [
+        266.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "paper-grain-sheet",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-about/face/paper-grain/paper-grain-sheet",
+      "radius": 0.0,
+      "rect": [
+        266.0,
+        17.0,
+        960.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#78644624",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "face-hover",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-about/face-hover",
+      "radius": 6.0,
+      "rect": [
+        265.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#f1ebe0ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "fill",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-about/face-hover/fill",
+      "radius": 5.0,
+      "rect": [
+        266.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "paper-grain",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-about/face-hover/paper-grain",
+      "radius": 0.0,
+      "rect": [
+        266.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "paper-grain-sheet",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-about/face-hover/paper-grain/paper-grain-sheet",
+      "radius": 0.0,
+      "rect": [
+        266.0,
+        17.0,
+        960.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "inset-shared",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-about/inset-shared",
+      "radius": 5.0,
+      "rect": [
+        266.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 0.0,
+          "color": "#ffffffb3",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#00000000",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "help": "About",
+      "inert": false,
+      "key": "cap",
+      "label": "About",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-about/cap",
+      "radius": 5.0,
+      "rect": [
+        266.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/screen-about/cap/icon",
+      "radius": 0.0,
+      "rect": [
+        273.0,
+        24.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "appearance",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/appearance",
+      "radius": 0.0,
+      "rect": [
+        301.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "face-hover",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/appearance/face-hover",
+      "radius": 6.0,
+      "rect": [
+        301.0,
+        16.0,
+        32.0,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ece7ddff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "fill",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/appearance/face-hover/fill",
+      "radius": 5.0,
+      "rect": [
+        302.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "inset-hover",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/appearance/inset-hover",
+      "radius": 5.0,
+      "rect": [
+        302.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 1.0,
+          "color": "#46371e29",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#00000000",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "help": "Dark appearance",
+      "inert": false,
+      "key": "cap",
+      "label": "Switch to dark appearance",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/appearance/cap",
+      "radius": 5.0,
+      "rect": [
+        302.0,
+        17.0,
+        30.0,
+        30.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-nav/appearance/cap/icon",
+      "radius": 0.0,
+      "rect": [
+        309.0,
+        24.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ddd4c4ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "nav-divider",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/nav-divider",
+      "radius": 0.0,
+      "rect": [
+        345.0,
+        22.0,
+        1.0,
+        20.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "app-heading",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-heading",
+      "radius": 0.0,
+      "rect": [
+        358.0,
+        8.0,
+        289.52,
+        48.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "bar-prompt",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-heading/bar-prompt",
+      "radius": 0.0,
+      "rect": [
+        358.0,
+        8.0,
+        289.52,
+        48.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#221f1aff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "help": "Racontez votre dernier week-end : où êtes-vous allé, avec qui, et qu'avez-vous fait ?",
+      "inert": false,
+      "key": "prompt",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-heading/bar-prompt/prompt",
+      "radius": 0.0,
+      "rect": [
+        358.0,
+        8.0,
+        289.52,
+        36.0
+      ],
+      "role": "heading",
+      "scale": 1.0,
+      "text": "Racontez votre dernier week-end : où êtes-vous allé, avec qui, et qu'avez-vous fait ?",
+      "textStyle": {
+        "family": "Source Serif 4",
+        "italic": false,
+        "lineHeight": 18.0,
+        "size": 15.0,
+        "tracking": 0.0,
+        "weight": 600.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "session-line",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-heading/bar-prompt/session-line",
+      "radius": 0.0,
+      "rect": [
+        358.0,
+        44.0,
+        289.52,
+        12.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "help": "Le week-end",
+      "inert": false,
+      "key": "session-title",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-heading/bar-prompt/session-line/session-title",
+      "radius": 0.0,
+      "rect": [
+        358.0,
+        44.0,
+        73.75,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Le week-end",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 12.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6f675bff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "dot-language",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-heading/bar-prompt/session-line/dot-language",
+      "radius": 0.0,
+      "rect": [
+        437.75,
+        44.0,
+        3.47,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "·",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 12.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "language",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-heading/bar-prompt/session-line/language",
+      "radius": 0.0,
+      "rect": [
+        447.22,
+        44.0,
+        39.09,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "French",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 12.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6f675bff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "dot-level",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-heading/bar-prompt/session-line/dot-level",
+      "radius": 0.0,
+      "rect": [
+        492.31,
+        44.0,
+        3.47,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "·",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 12.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "level",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-heading/bar-prompt/session-line/level",
+      "radius": 0.0,
+      "rect": [
+        501.78,
+        44.0,
+        12.73,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "B1",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 12.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6f675bff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "dot-mode",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-heading/bar-prompt/session-line/dot-mode",
+      "radius": 0.0,
+      "rect": [
+        520.52,
+        44.0,
+        3.47,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "·",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 12.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "help": "The mode is fixed once a session has takes. Start a new session to switch.",
+      "inert": false,
+      "key": "mode",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/app-heading/bar-prompt/session-line/mode",
+      "radius": 0.0,
+      "rect": [
+        529.98,
+        44.0,
+        31.02,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Exam",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 12.0,
+        "size": 12.0,
+        "tracking": 0.0,
+        "weight": 400.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "actions",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/actions",
+      "radius": 0.0,
+      "rect": [
+        659.52,
+        8.0,
+        272.48,
+        48.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "bar-actions",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/actions/bar-actions",
+      "radius": 0.0,
+      "rect": [
+        659.52,
+        16.0,
+        272.48,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "bar-busy",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/actions/bar-actions/bar-busy",
+      "radius": 0.0,
+      "rect": [
+        659.52,
+        20.0,
+        192.0,
         24.0
+      ],
+      "role": "status",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "spinner",
+      "layerOpacity": 1.0,
+      "loopPhase": 0.0,
+      "moving": true,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/actions/bar-actions/bar-busy/spinner",
+      "radius": 0.0,
+      "rect": [
+        659.52,
+        24.0,
+        16.0,
+        16.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "work",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/actions/bar-actions/bar-busy/work",
+      "radius": 0.0,
+      "rect": [
+        683.52,
+        20.0,
+        168.0,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "status-row",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/actions/bar-actions/bar-busy/work/status-row",
+      "radius": 0.0,
+      "rect": [
+        683.52,
+        20.0,
+        168.0,
+        16.0
       ],
       "role": "group",
       "scale": 1.0
@@ -1048,26 +4356,26 @@
       "focusable": false,
       "focused": false,
       "inert": false,
-      "key": "title",
+      "key": "status",
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "kit-root/frame/content/practice/column/prompt/heading/title",
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/actions/bar-actions/bar-busy/work/status-row/status",
       "radius": 0.0,
       "rect": [
-        244.0,
-        109.5,
-        559.83,
-        21.0
+        683.52,
+        20.0,
+        147.83,
+        16.0
       ],
       "role": "text",
       "scale": 1.0,
-      "text": "Le week-end",
+      "text": "Checking what you said…",
       "textStyle": {
         "family": "Inter",
         "italic": false,
-        "lineHeight": 21.0,
-        "size": 14.0,
+        "lineHeight": 16.0,
+        "size": 12.0,
         "tracking": 0.0,
         "weight": 500.0
       }
@@ -1075,23 +4383,183 @@
     {
       "backdropBlur": 0.0,
       "blur": 0.0,
-      "fill": "#00000000",
+      "fill": "#e9e3d6ff",
       "focusVisible": false,
-      "focusable": true,
+      "focusable": false,
       "focused": false,
       "inert": false,
-      "key": "new-prompt",
-      "label": "New prompt",
+      "key": "track",
+      "label": "Progress of this take",
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "kit-root/frame/content/practice/column/prompt/heading/new-prompt",
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/actions/bar-actions/bar-busy/work/track",
+      "radius": 999.0,
+      "rect": [
+        683.52,
+        40.0,
+        168.0,
+        4.0
+      ],
+      "role": "progressbar",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 1.0,
+          "color": "#46371e29",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#221f1aff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "range",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/actions/bar-actions/bar-busy/work/track/range",
+      "radius": 999.0,
+      "rect": [
+        683.52,
+        40.0,
+        154.56,
+        4.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "cancel-take",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/actions/bar-actions/cancel-take",
+      "radius": 0.0,
+      "rect": [
+        859.52,
+        16.0,
+        72.48,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "face-hover",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/actions/bar-actions/cancel-take/face-hover",
       "radius": 6.0,
       "rect": [
-        815.83,
-        108.0,
-        100.17,
-        24.0
+        859.52,
+        16.0,
+        72.48,
+        32.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ece7ddff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "fill",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/actions/bar-actions/cancel-take/face-hover/fill",
+      "radius": 5.0,
+      "rect": [
+        860.52,
+        17.0,
+        70.48,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "inset-hover",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/actions/bar-actions/cancel-take/inset-hover",
+      "radius": 5.0,
+      "rect": [
+        860.52,
+        17.0,
+        70.48,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "shadows": [
+        {
+          "blur": 1.0,
+          "color": "#46371e29",
+          "inset": true,
+          "spread": 0.0,
+          "x": 0.0,
+          "y": 1.0
+        }
+      ]
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "borderColor": "#00000000",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "cap",
+      "label": "Cancel",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/actions/bar-actions/cancel-take/cap",
+      "radius": 5.0,
+      "rect": [
+        860.52,
+        17.0,
+        70.48,
+        30.0
       ],
       "role": "button",
       "scale": 1.0
@@ -1109,25 +4577,163 @@
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "kit-root/frame/content/practice/column/prompt/heading/new-prompt/label",
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/app-header-row/actions/bar-actions/cancel-take/cap/label",
       "radius": 0.0,
       "rect": [
-        827.83,
-        110.0,
-        76.17,
-        20.0
+        872.52,
+        21.5,
+        46.48,
+        21.0
       ],
       "role": "text",
       "scale": 1.0,
-      "text": "New prompt",
+      "text": "Cancel",
       "textStyle": {
         "family": "Inter",
         "italic": false,
-        "lineHeight": 20.0,
-        "size": 13.0,
+        "lineHeight": 21.0,
+        "size": 14.0,
         "tracking": 0.0,
         "weight": 500.0
       }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ddd4c4ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "seam",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/seam",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        64.0,
+        960.0,
+        1.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#ffffff66",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "highlight",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/app-header/highlight",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        65.0,
+        960.0,
+        1.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "takes",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/takes",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        65.0,
+        960.0,
+        615.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "attempt-stage",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/takes/attempt-stage",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        65.0,
+        960.0,
+        615.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "empty-stage",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/takes/empty-stage",
+      "radius": 0.0,
+      "rect": [
+        0.0,
+        65.0,
+        960.0,
+        615.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "words",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/takes/empty-stage/words",
+      "radius": 0.0,
+      "rect": [
+        292.92,
+        315.7,
+        374.16,
+        65.59
+      ],
+      "role": "group",
+      "scale": 1.0
     },
     {
       "backdropBlur": 0.0,
@@ -1138,25 +4744,58 @@
       "focusable": false,
       "focused": false,
       "inert": false,
-      "key": "text",
+      "key": "empty-title",
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "kit-root/frame/content/practice/column/prompt/text",
+      "path": "kit-root/frame/practice-grid/practice-stage/takes/empty-stage/words/empty-title",
       "radius": 0.0,
       "rect": [
-        244.0,
-        138.0,
-        672.0,
+        380.33,
+        315.7,
+        199.36,
         21.0
       ],
       "role": "text",
       "scale": 1.0,
-      "text": "Racontez votre dernier week-end : où êtes-vous allé, avec qui, et qu'avez-vous fait ?",
+      "text": "Answer the prompt out loud",
       "textStyle": {
         "family": "Inter",
         "italic": false,
         "lineHeight": 21.0,
+        "size": 15.0,
+        "tracking": 0.0,
+        "weight": 500.0
+      }
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#6b6459ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "empty-line",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/practice-stage/takes/empty-stage/words/empty-line",
+      "radius": 0.0,
+      "rect": [
+        292.92,
+        340.7,
+        374.16,
+        40.59
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Each take lands here, with its corrections marked in your words.",
+      "textStyle": {
+        "family": "Inter",
+        "italic": false,
+        "lineHeight": 20.3,
         "size": 14.0,
         "tracking": 0.0,
         "weight": 400.0
@@ -1165,50 +4804,43 @@
     {
       "backdropBlur": 0.0,
       "blur": 0.0,
-      "borderColor": "#7864462b",
-      "fill": "#fffcf7ff",
+      "fill": "#00000000",
       "focusVisible": false,
       "focusable": false,
       "focused": false,
+      "help": "Open feedback",
       "inert": false,
-      "key": "recorder",
+      "key": "feedback-bookmark",
+      "label": "Open feedback: 0 errors",
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "kit-root/frame/content/practice/column/recorder",
-      "radius": 8.0,
+      "path": "kit-root/frame/practice-grid/feedback-bookmark",
+      "radius": 0.0,
       "rect": [
-        228.0,
-        207.0,
-        704.0,
-        48.0
+        928.0,
+        68.0,
+        32.0,
+        50.0
       ],
-      "role": "group",
+      "role": "button",
       "scale": 1.0,
       "shadows": [
         {
-          "blur": 0.0,
-          "color": "#ffffffb3",
-          "inset": true,
+          "blur": 2.0,
+          "color": "#3c280f59",
+          "inset": false,
           "spread": 0.0,
-          "x": 0.0,
+          "x": -1.0,
           "y": 1.0
         },
         {
-          "blur": 0.0,
-          "color": "#46371e29",
+          "blur": 12.0,
+          "color": "#3c280f33",
           "inset": false,
           "spread": 0.0,
-          "x": 0.0,
-          "y": 1.0
-        },
-        {
-          "blur": 4.0,
-          "color": "#46371e24",
-          "inset": false,
-          "spread": -2.0,
-          "x": 0.0,
-          "y": 2.0
+          "x": -3.0,
+          "y": 5.0
         }
       ]
     },
@@ -1220,17 +4852,40 @@
       "focusable": false,
       "focused": false,
       "inert": false,
-      "key": "controls",
+      "key": "deckle",
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "kit-root/frame/content/practice/column/recorder/controls",
+      "path": "kit-root/frame/practice-grid/feedback-bookmark/deckle",
       "radius": 0.0,
       "rect": [
-        244.0,
-        223.0,
-        672.0,
-        16.0
+        928.0,
+        68.0,
+        4.0,
+        50.0
+      ],
+      "role": "image",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#e8d4a4ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "stock",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/feedback-bookmark/stock",
+      "radius": 0.0,
+      "rect": [
+        932.0,
+        68.0,
+        28.0,
+        50.0
       ],
       "role": "group",
       "scale": 1.0
@@ -1238,34 +4893,173 @@
     {
       "backdropBlur": 0.0,
       "blur": 0.0,
-      "color": "#6b6459ff",
       "fill": "#00000000",
       "focusVisible": false,
       "focusable": false,
       "focused": false,
       "inert": false,
-      "key": "status",
+      "key": "glow",
       "layerOpacity": 1.0,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "kit-root/frame/content/practice/column/recorder/controls/status",
+      "path": "kit-root/frame/practice-grid/feedback-bookmark/stock/glow",
       "radius": 0.0,
       "rect": [
-        244.0,
-        223.0,
-        672.0,
-        16.0
+        932.0,
+        68.0,
+        28.0,
+        50.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "shade",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/feedback-bookmark/stock/shade",
+      "radius": 0.0,
+      "rect": [
+        932.0,
+        68.0,
+        28.0,
+        50.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "crease",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/feedback-bookmark/stock/crease",
+      "radius": 0.0,
+      "rect": [
+        932.0,
+        68.0,
+        28.0,
+        50.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "fold",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/feedback-bookmark/stock/fold",
+      "radius": 0.0,
+      "rect": [
+        932.0,
+        68.0,
+        28.0,
+        50.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "tab-writing",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/feedback-bookmark/tab-writing",
+      "radius": 0.0,
+      "rect": [
+        928.0,
+        68.0,
+        32.0,
+        50.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#2f5f57ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "icon",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 0.75,
+      "path": "kit-root/frame/practice-grid/feedback-bookmark/tab-writing/icon",
+      "radius": 0.0,
+      "rect": [
+        936.5,
+        80.5,
+        12.0,
+        12.0
+      ],
+      "role": "icon",
+      "scale": 1.0
+    },
+    {
+      "backdropBlur": 0.0,
+      "blur": 0.0,
+      "color": "#2f5f57ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "count",
+      "layerOpacity": 1.0,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "kit-root/frame/practice-grid/feedback-bookmark/tab-writing/count",
+      "radius": 0.0,
+      "rect": [
+        938.91,
+        93.5,
+        7.2,
+        12.0
       ],
       "role": "text",
       "scale": 1.0,
-      "text": "Checking what you said…",
+      "text": "0",
       "textStyle": {
-        "family": "Inter",
+        "family": "JetBrains Mono",
         "italic": false,
-        "lineHeight": 16.0,
-        "size": 11.0,
+        "lineHeight": 12.0,
+        "size": 12.0,
         "tracking": 0.0,
-        "weight": 400.0
+        "weight": 600.0
       }
     }
   ],

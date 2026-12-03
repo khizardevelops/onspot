@@ -14,13 +14,28 @@ use rune::color::hex;
 use rune::{Color, Shadow};
 use rune_kit::{Kit, PaletteFocus, PaletteSeed, Radius};
 
-/// onspot's tokens for both appearances.
+use crate::desk::{Accent, Appearance, Palette, Relief};
+
+/// onspot's tokens for one appearance and session mode.
 #[derive(Clone, Debug)]
 pub struct Theme {
+    pub appearance: Appearance,
+    pub accent: Accent,
+    /// Every app.css colour, under its CSS name.
+    pub palette: Palette,
+    /// The relief scale in this palette's inks.
+    pub relief: Relief,
     /// What rune-kit components read.
     pub kit: Kit,
-    /// What the driver's own surfaces read.
+    /// The first port's surfaces, read by the screens not yet rebuilt on
+    /// `palette` and `relief`.
     pub desk: Desk,
+}
+
+impl Theme {
+    pub fn is_dark(&self) -> bool {
+        self.appearance.is_dark()
+    }
 }
 
 /// The study desk's surfaces and inks (`app.css` names in brackets).
@@ -78,15 +93,16 @@ pub mod space {
     pub const HINT: f32 = 2.0;
 }
 
-/// The theme for one appearance, built once per process.
-pub fn theme(dark: bool) -> &'static Theme {
-    static LIGHT: OnceLock<Theme> = OnceLock::new();
-    static DARK: OnceLock<Theme> = OnceLock::new();
-    if dark {
-        DARK.get_or_init(|| build(&DARK_TOKENS))
-    } else {
-        LIGHT.get_or_init(|| build(&LIGHT_TOKENS))
-    }
+/// The theme for one appearance and session mode, built once per process.
+pub fn theme(appearance: Appearance, accent: Accent) -> &'static Theme {
+    static THEMES: [OnceLock<Theme>; 4] = [const { OnceLock::new() }; 4];
+    let slot = match (appearance, accent) {
+        (Appearance::Light, Accent::Casual) => 0,
+        (Appearance::Light, Accent::Exam) => 1,
+        (Appearance::Dark, Accent::Casual) => 2,
+        (Appearance::Dark, Accent::Exam) => 3,
+    };
+    THEMES[slot].get_or_init(|| build(appearance, accent))
 }
 
 /// A switch knob's paper (`--key` in the light theme).
@@ -155,7 +171,13 @@ const DARK_TOKENS: Tokens = Tokens {
     key_line: ("#fff0d7", 0.12),
 };
 
-fn build(tokens: &Tokens) -> Theme {
+fn build(appearance: Appearance, accent: Accent) -> Theme {
+    let tokens = match appearance {
+        Appearance::Light => &LIGHT_TOKENS,
+        Appearance::Dark => &DARK_TOKENS,
+    };
+    let palette = Palette::new(appearance, accent);
+    let relief = Relief::new(&palette, appearance);
     let ink = color(tokens.foreground);
     let page = color(tokens.background);
     let brand = color(tokens.brand);
@@ -227,7 +249,14 @@ fn build(tokens: &Tokens) -> Theme {
     kit.elevation.button_neutral = desk.key_relief.clone();
     kit.elevation.raised = desk.key_relief.clone();
 
-    Theme { kit, desk }
+    Theme {
+        appearance,
+        accent,
+        palette,
+        relief,
+        kit,
+        desk,
+    }
 }
 
 /// A colour from a `#rrggbb` token (the tokens above are all valid).
@@ -263,8 +292,8 @@ mod tests {
 
     #[test]
     fn both_appearances_build_and_differ() {
-        let light = theme(false);
-        let dark = theme(true);
+        let light = theme(Appearance::Light, Accent::Casual);
+        let dark = theme(Appearance::Dark, Accent::Casual);
 
         assert!(!light.kit.dark);
         assert!(dark.kit.dark);

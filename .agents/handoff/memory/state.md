@@ -1,5 +1,24 @@
 # State
 
+## R7 Rune looks like the Svelte UI: the session tab (2026-12-03, branch `r7/rune-svelte-look`)
+
+- **Desk kit.** `desk/`: palette (every app.css token, exam accent), relief.css shadows, embedded
+  fonts (Inter, Source Serif 4, Caveat, Courier Prime, JetBrains Mono, Noto Naskh), Lucide icons
+  at stroke 1.75 (`lucide-icons.mjs`), washi tape, controls (`Key` = Svelte `Button`). Paper is
+  baked from the Svelte Paper Shaders params, now shared in `drivers/mobile/app/lib/paper/`
+  (`paperParams.ts`, `paperRender.ts`); `desk-assets.sh` → `paper-textures.mjs` regenerates
+  `driver/assets/paper/*.webp`. `paper::install` + `set_window` let any view lay the window-sized
+  card-stock grain (`key_grain`) under a surface, as `--paper-key-size` does.
+- **Session screen.** `views/session/`: `card_stack.rs` (cardStack.ts port: sticky tilted deck on
+  `Live` values, snap after a 120 ms settle, timed glides, `jump_to`, drop-in for a new take,
+  first-take arrival; resting picks the active attempt through `practice.set_active_attempt`),
+  `attempt_card.rs` + `attempt/`, `feedback/`, `timeline.rs`, `bar*`, `stage.rs`. Phones
+  (≤640 px) get flat full-width cards, the bar at the bottom, Feedback as a sheet.
+- **Scenes.** `practice-session` renders the Rust port of `sampleSession.ts`; snapshot scenes set
+  `state.still` so setup waits for the paper. `host/fakes.rs` `SPOKEN` holds a real mistake.
+- **Not yet in the Svelte look.** History, Insights, Settings, About, Welcome (they sit under the
+  new header in the old Rune style). Gaps listed in tasks.md R7.
+
 ## R5 data parity, interface scale, docs (2026-12-03, branch `r5/rune-web`)
 
 - **Your data.** `data/backup.rs`: the window asks for the file first (Rune's native dialog,

@@ -1,5 +1,37 @@
 # Tasks
 
+## R7 Rune looks exactly like the Svelte UI (2026-12-03, branch `r7/rune-svelte-look`)
+Maintainer: "treat the Svelte UI as the north star; the Rune UI should be exactly like it" —
+layout, paper, tape, cards, blur, motion, hand-tuned dark mode; the session tab first.
+- [x] Foundations: `desk/` (palette = every app.css token, relief.css levels, fonts = Inter /
+      Source Serif 4 / Caveat / Courier Prime / JetBrains Mono / Noto Naskh embedded, paper
+      textures baked from the Svelte Paper Shaders params, washi tape, 70 Lucide icons at 1.75).
+      Regenerate assets with `drivers/rune/desk-assets.sh`, icons with `lucide-icons.mjs`.
+- [x] Light/dark preference stored on the device (`onspot.theme` on the web, shared with Svelte).
+- [x] Card stack (`views/session/card_stack.rs`, port of cardStack.ts): sticky deck, poses on
+      live values, tilt, tape, shadow crossfade; snap after scroll (120 ms settle), timed glides,
+      jump requests (`state.session.stack.jump_to`), new-take drop, first-take arrival.
+- [x] Attempt card content (`views/session/attempt_card.rs`, `attempt/`): index card, header
+      pills, You said / Did you mean / Explanation / Follow-up / translation note, marks with
+      text links into Feedback, menus, pencil, read-back keys (`hear-said`, `hear-corrected`, …).
+- [x] Feedback notebook + paper timeline (`views/session/feedback/`, `timeline.rs`): sidebar
+      (≥1024 or wide-but-short), below (>640), sheet (phone); filter, stats, inks, bookmark;
+      the timeline's playhead rides the stack's live position.
+- [x] AppHeader nav replacing the sidebar (folds to ☰ under 900 px, bottom bar on phones),
+      session bar, notices, ambient glare, empty state, menus/confirm/segmented,
+      `Key` hover/press relief (`views/header.rs`, `session/bar*`, `stage.rs`, `desk/controls.rs`).
+- [x] Checks: 135 driver tests, clippy native + wasm (build-std), fmt, svelte-check,
+      boundaries, `test:rune-web` (bar words + a word-changing fixture: the core drops
+      punctuation-only corrections), snapshots regenerated (+ `practice-session`).
+- [ ] Session follow-ups: glare drift needs a periodic wake; `practice-new` scene (mode switch);
+      AudioBar under the active card; text-size settings; core requests for regenerate
+      translations / single sentence / play states; Back always goes to Practice; bookmark
+      grain; sidebar 397 vs 383 px; swipe gestures; timeline scrolls to the current take;
+      dotted/wavy underlines and per-span fonts (Rune limits).
+- [ ] Then History, Insights, Settings (tabs), About (handcrafted — port, never redesign),
+      Welcome; toasts in the Svelte look.
+- [ ] PR (stacked on #14); PR #14 (R5) still waits on the maintainer to merge (it deploys `/rune/`).
+
 ## R4 practice loop on Rune (2026-12-01/02, branch `r4/downloads-and-voices`)
 - [x] Host requests (capture, STT local/cloud, TTS, HTTP with keys), keychain keys, device store.
 - [x] Practice screen, Space shortcut, recording tick, read-back, explanation highlights, keys UI.

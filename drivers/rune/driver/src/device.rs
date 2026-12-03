@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! What this device keeps for itself: the interface scale.
+//! What this device keeps for itself: the interface scale and light or dark.
 //!
-//! Like the Svelte app's theme and zoom, it belongs to the device, not to the
-//! practice data, so a restore or a sync download leaves it alone. A desktop
-//! keeps it in a small file beside the database; a browser keeps it in the
-//! page's storage under the Svelte app's own key, so both UIs share it.
+//! Like the Svelte app's theme and zoom, they belong to the device, not to
+//! the practice data, so a restore or a sync download leaves them alone. A
+//! desktop keeps them in a small file beside the database; a browser keeps
+//! them in the page's storage under the Svelte app's own keys, so both UIs
+//! share them.
+
+use crate::desk::Appearance;
 
 /// The interface scale's range and step (the Svelte `ZoomSettings` slider).
 pub const UI_ZOOM_MIN: f32 = 0.8;
@@ -44,6 +47,8 @@ impl PrefsHome {
 pub struct DevicePrefs {
     home: PrefsHome,
     ui_zoom: f32,
+    /// Light or dark as the learner chose it; `None` follows the system.
+    appearance: Option<Appearance>,
 }
 
 impl Default for DevicePrefs {
@@ -51,6 +56,7 @@ impl Default for DevicePrefs {
         Self {
             home: PrefsHome::Memory,
             ui_zoom: DEFAULT_UI_ZOOM,
+            appearance: None,
         }
     }
 }
@@ -61,7 +67,25 @@ impl DevicePrefs {
         let ui_zoom = read_zoom(&home)
             .filter(|zoom| zoom.is_finite() && *zoom > 0.0)
             .map_or(DEFAULT_UI_ZOOM, snap_zoom);
-        Self { home, ui_zoom }
+        let appearance = read_theme(&home).as_deref().and_then(appearance_named);
+        Self {
+            home,
+            ui_zoom,
+            appearance,
+        }
+    }
+
+    /// Light or dark as the learner chose it; `None` follows the system.
+    pub fn appearance(&self) -> Option<Appearance> {
+        self.appearance
+    }
+
+    /// Keeps light or dark (the header's moon and sun key).
+    pub fn set_appearance(&mut self, appearance: Appearance) {
+        self.appearance = Some(appearance);
+        if let Err(error) = write_theme(&self.home, theme_name(appearance)) {
+            eprintln!("[onspot-rune] light or dark could not be kept: {error}");
+        }
     }
 
     /// The interface scale, 1 at 100%.
@@ -107,6 +131,46 @@ pub fn zoom_percent(zoom: f32) -> String {
     format!("{}%", (zoom * 100.0).round())
 }
 
+/// The Svelte theme store's values (`'light' | 'dark'`).
+fn theme_name(appearance: Appearance) -> &'static str {
+    match appearance {
+        Appearance::Light => "light",
+        Appearance::Dark => "dark",
+    }
+}
+
+fn appearance_named(name: &str) -> Option<Appearance> {
+    match name {
+        "light" => Some(Appearance::Light),
+        "dark" => Some(Appearance::Dark),
+        _ => None,
+    }
+}
+
+fn read_theme(home: &PrefsHome) -> Option<String> {
+    match home {
+        PrefsHome::Memory => None,
+        #[cfg(not(target_arch = "wasm32"))]
+        PrefsHome::File(path) => desktop::read(path).theme,
+        #[cfg(target_arch = "wasm32")]
+        PrefsHome::Browser => browser::read_theme(),
+    }
+}
+
+fn write_theme(home: &PrefsHome, theme: &str) -> Result<(), String> {
+    match home {
+        PrefsHome::Memory => Ok(()),
+        #[cfg(not(target_arch = "wasm32"))]
+        PrefsHome::File(path) => {
+            let mut stored = desktop::read(path);
+            stored.theme = Some(theme.to_owned());
+            desktop::write(path, &stored)
+        }
+        #[cfg(target_arch = "wasm32")]
+        PrefsHome::Browser => browser::write_theme(theme),
+    }
+}
+
 fn read_zoom(home: &PrefsHome) -> Option<f32> {
     match home {
         PrefsHome::Memory => None,
@@ -145,6 +209,8 @@ mod desktop {
     pub struct Stored {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         pub ui_zoom: Option<f32>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub theme: Option<String>,
     }
 
     /// The file's preferences; a missing or unreadable file holds none.
@@ -176,6 +242,18 @@ mod browser {
 
     /// `stores/zoom.svelte.ts`'s `STORAGE_KEY`.
     const ZOOM_KEY: &str = "onspot.ui-zoom.v1";
+    /// `stores/theme.svelte.ts`'s `STORAGE_KEY`.
+    const THEME_KEY: &str = "onspot.theme";
+
+    pub fn read_theme() -> Option<String> {
+        call("getItem", &[THEME_KEY]).ok()?.as_string()
+    }
+
+    pub fn write_theme(theme: &str) -> Result<(), String> {
+        call("setItem", &[THEME_KEY, theme])
+            .map(drop)
+            .map_err(|error| format!("{error:?}"))
+    }
 
     pub fn read_zoom() -> Option<f32> {
         let stored = call("getItem", &[ZOOM_KEY]).ok()?.as_string()?;
@@ -242,6 +320,10 @@ mod tests {
         let mut prefs = DevicePrefs::load(home.clone());
         prefs.set_ui_zoom(1.25);
         assert_eq!(DevicePrefs::load(home.clone()).ui_zoom(), 1.25);
+        prefs.set_appearance(Appearance::Dark);
+        let reloaded = DevicePrefs::load(home.clone());
+        assert_eq!(reloaded.appearance(), Some(Appearance::Dark));
+        assert_eq!(reloaded.ui_zoom(), 1.25, "the theme keeps the scale");
 
         // A damaged file is the default, not a failure.
         let PrefsHome::File(path) = &home else {

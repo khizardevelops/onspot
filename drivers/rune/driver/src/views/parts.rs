@@ -191,57 +191,6 @@ pub fn red_pen(theme: &Theme, key: &str, said: &str, fix: &str, style: TextStyle
         .strike(0, said.len(), Some(desk.error))
 }
 
-/// An explanation as its markup asks: what was said wrongly struck through on
-/// a red wash, the right form in bold on a green one, key words in bold on
-/// teal (`ExplanationText.svelte`). A legacy `<ask>` question is left out.
-pub fn explanation(theme: &Theme, key: &str, markup: &str) -> El {
-    use onspot_adapter_llm_openai::explanation::{Highlight, separate_follow_up};
-
-    let (parts, _asked) = separate_follow_up(markup);
-    let desk = &theme.desk;
-    let mut words = String::new();
-    let mut spans = Vec::new();
-    let mut strikes = Vec::new();
-    for part in parts
-        .iter()
-        .filter(|part| part.highlight != Some(Highlight::Ask))
-    {
-        let start = words.len();
-        words.push_str(&part.text);
-        let end = words.len();
-        match part.highlight {
-            Some(Highlight::Wrong) => {
-                spans.push(Span {
-                    bg: Some(desk.error_soft),
-                    ..Span::new(start, end).color(desk.ink)
-                });
-                strikes.push((start, end, Some(desk.error)));
-            }
-            Some(Highlight::Right) => {
-                spans.push(Span {
-                    bg: Some(desk.good_soft),
-                    ..Span::new(start, end).weight(600.0).color(desk.ink)
-                });
-            }
-            Some(Highlight::Key) => {
-                spans.push(Span {
-                    bg: Some(desk.brand_soft),
-                    ..Span::new(start, end).weight(600.0).color(desk.ink)
-                });
-            }
-            Some(Highlight::Ask) | None => {}
-        }
-    }
-    text(words.trim().to_owned())
-        .key(key)
-        .w_full()
-        .wrap()
-        .font(theme.kit.ty.body)
-        .color(desk.ink)
-        .spans(spans)
-        .strikes(strikes)
-}
-
 /// The tone of a badge.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Tone {

@@ -20,8 +20,10 @@ use super::keys::{KeySlot, KeyStore};
 use crate::speech::language_data::{Fetcher, LanguageCache};
 use crate::speech::pcm::{WAV_MIME, WHISPER_RATE};
 
-/// What the fake recognizer hears.
-pub const SPOKEN: &str = "Le week-end dernier je suis allé à la montagne";
+/// What the fake recognizer hears. It has one real mistake ("à le"), so
+/// the card shows the correct version (a correction that only adds
+/// punctuation shows none).
+pub const SPOKEN: &str = "Le week-end dernier je suis allé à le montagne";
 
 struct FakeMicrophone;
 

@@ -38,6 +38,12 @@ interface Response {
 	 */
 	bytes?: Uint8Array;
 	error?: string;
+	/**
+	 * The failure's error name (`NoModificationAllowedError`, `UnknownError`, …).
+	 * Firefox's OPFS messages are bare ("Unknown failure"), so only the name
+	 * says what kind of failure it was.
+	 */
+	errorName?: string;
 	/** `import` only: the failure was a storage write (quota/disk), not a bad file. */
 	storage?: boolean;
 	/** `import` only: the previous database is back in place after a failure. */
@@ -182,7 +188,12 @@ self.onmessage = async (event: MessageEvent<Request>) => {
 		db.exec({ sql, bind: params ?? [] });
 		post({ id, ok: true });
 	} catch (error) {
-		post({ id, ok: false, error: error instanceof Error ? error.message : String(error) });
+		post({
+			id,
+			ok: false,
+			error: error instanceof Error ? error.message : String(error),
+			errorName: error instanceof Error ? error.name : undefined
+		});
 	}
 };
 

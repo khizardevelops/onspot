@@ -328,6 +328,22 @@ Cross-Origin-Embedder-Policy: credentialless
 - `cargo test -p onspot-cli` — 7 integration tests (settings, empty store, Markdown,
   request shape, empty transcript, stub-HTTP evaluate, Ctrl-C).
 
+## Rune driver (`drivers/rune`, its own workspace)
+- `cargo build` then `./target/debug/onspot-rune --scene practice-session --theme light|dark
+  --scale 1 --size 1280x800 --settle --snap OUT.png` — render a scene headlessly (`--size
+  390x844` for a phone; `--list-scenes` lists them). It never opens the learner's database.
+- `cargo test -p onspot-rune-driver`, `cargo clippy -p onspot-rune-driver --all-targets -- -D
+  warnings`, `cargo fmt -p onspot-rune-driver --check` — what `rune-checks.yml` runs.
+- Web clippy on the distro Rust (no wasm target, no rustup): `RUSTC_BOOTSTRAP=1 cargo clippy
+  --locked -p onspot-rune-driver --lib --target wasm32-unknown-unknown -Z build-std=std,panic_abort
+  -- -D warnings`.
+- `bash snapshots.sh` rewrites `driver/snapshots/`; `--check` compares the element trees.
+- `bun run rune:web` then `bun run test:rune-web` (repo root) — the web shell in headless Chrome,
+  ending with a full take.
+- `bash desk-assets.sh` regenerates `driver/assets/`: the app.css fonts as TTF and the paper
+  baked from the Svelte Paper Shaders params (`drivers/mobile/app/lib/paper/`);
+  `node lucide-icons.mjs` regenerates `desk/lucide.rs`.
+
 ## After a fresh clone or `bun install --frozen-lockfile`
 The French phonemizer assets are gitignored (18 MB). Restore them into `static/` (not `public/`):
 
