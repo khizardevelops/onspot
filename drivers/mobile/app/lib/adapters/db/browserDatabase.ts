@@ -143,6 +143,20 @@ const QUICK_RETRIES = 2;
 
 let opening: Promise<BrowserDatabase> | null = null;
 
+/** What a page says when another tab has the database. */
+const OPEN_ELSEWHERE = 'onspot is already open in another tab or window. Close it, then reload this page.';
+
+/**
+ * The Web Lock a page holds for as long as it may use the database. OPFS
+ * access handles are exclusive too, but browsers word that clash differently
+ * (Chrome and Firefox name it; Zen has said only "Unknown failure"), so the
+ * lock is what tells a page that another tab has the database.
+ */
+const DATABASE_LOCK = 'onspot-database';
+
+/** Whether this page holds `DATABASE_LOCK` (it keeps it until it unloads). */
+let claimed = false;
+
 /**
  * Opens the page's one database, shared by every caller. A failed open is not
  * kept, so a transient OPFS hand-off error can be retried without a reload.
@@ -175,9 +189,36 @@ function isUnexplainedStorageFailure(error: unknown): boolean {
 	return error instanceof Error && error.name === 'UnknownError';
 }
 
+/**
+ * Takes `DATABASE_LOCK` for this page, waiting a little for a page that is
+ * still unloading to let go of it. False when another tab keeps it. Browsers
+ * without Web Locks rely on the OPFS lock alone.
+ */
+async function claimDatabase(): Promise<boolean> {
+	if (claimed || !navigator.locks) return true;
+
+	for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
+		claimed = await new Promise<boolean>((resolve) => {
+			void navigator.locks.request(DATABASE_LOCK, { ifAvailable: true }, (lock) => {
+				resolve(lock !== null);
+				// A lock is held until its callback settles: never, so until the page unloads.
+				return lock ? new Promise<never>(() => undefined) : undefined;
+			});
+		});
+		if (claimed) return true;
+		if (attempt < RETRY_DELAYS_MS.length) await sleep(RETRY_DELAYS_MS[attempt]);
+	}
+	return false;
+}
+
+function sleep(milliseconds: number): Promise<void> {
+	return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
 async function openWithRetries(): Promise<BrowserDatabase> {
 	if (typeof Worker === 'undefined') throw new Error('Web Workers are unavailable in this environment.');
 	if (!('storage' in navigator) || !navigator.storage?.getDirectory) throw new Error('OPFS is unavailable in this browser.');
+	if (!(await claimDatabase())) throw new Error(OPEN_ELSEWHERE);
 
 	let lastError: unknown;
 	for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt++) {
@@ -193,13 +234,11 @@ async function openWithRetries(): Promise<BrowserDatabase> {
 			const retryable =
 				isLockedElsewhere(error) || isUnexplainedStorageFailure(error) || attempt < QUICK_RETRIES;
 			if (attempt === RETRY_DELAYS_MS.length || !retryable) break;
-			await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[attempt]));
+			await sleep(RETRY_DELAYS_MS[attempt]);
 		}
 	}
 
-	if (isLockedElsewhere(lastError)) {
-		throw new Error('onspot is already open in another tab or window. Close it, then reload this page.');
-	}
+	if (isLockedElsewhere(lastError)) throw new Error(OPEN_ELSEWHERE);
 	if (isUnexplainedStorageFailure(lastError)) {
 		throw new Error(
 			'The browser would not open the local database (it said only "Unknown failure"). ' +
