@@ -120,6 +120,9 @@
 
 	onMount(() => {
 		applyTheme(initialTheme);
+		// Production web builds only; the module skips dev and the Tauri apps. The
+		// Rune preview registers it too, so a first visit there installs the app.
+		void registerPwa();
 		if (runePreview) return;
 		// The Tauri shell always has its Rust core. Boot it at startup so the
 		// driver host (sync, export, language downloads, OAuth) is answering
@@ -130,8 +133,6 @@
 				console.error('[startup] the core bridge could not start', error);
 			});
 		}
-		// Production web builds only; the module skips dev and the Tauri apps.
-		void registerPwa();
 		void initSettings()
 			.then(() => {
 				// Reminders follow the saved preference; start them before Practice so

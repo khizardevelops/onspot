@@ -156,10 +156,14 @@ function answerGroq(calls) {
 	};
 }
 
-/** Waits for Rune's canvas and its Practice screen. */
+/**
+ * Waits for Rune's canvas and a Practice screen with its prompt loaded from
+ * the core ("New prompt" sits on the prompt sheet; the sidebar's "Practice"
+ * shows even when the core failed).
+ */
 async function waitForPractice(page) {
 	await page.waitForSelector('canvas[data-rune-canvas]', { timeout: 120_000 });
-	await page.waitForFunction(() => document.body.innerText.includes('Practice'), {
+	await page.waitForFunction(() => document.body.innerText.includes('New prompt'), {
 		timeout: 120_000
 	});
 }

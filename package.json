@@ -20,6 +20,7 @@
 		"rune:web": "scripts/rune-web.sh --dev",
 		"rune:web:release": "scripts/rune-web.sh",
 		"test:rune-web": "bun scripts/rune-web-check.mjs",
+		"test:rune-pwa": "bun scripts/rune-pwa-check.mjs",
 		"preview": "vite preview",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",

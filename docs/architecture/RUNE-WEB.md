@@ -96,9 +96,16 @@ It finds Rune under `$CARGO_HOME/git/checkouts` and supplies the build-std shim.
     the browser's Supertonic/ElevenLabs read-back is reused.
   - `onspotReadAccount` — the ElevenLabs subscription and DeepSeek balance probes, returned as the
     core's `AccountReading`; with the key hashes they complete the usage monitor's input.
-- The `/rune/` route is served by the existing PWA; its large wasm shell is excluded from the
-  precache so installing the app stays small. The Svelte web build at `/` remains the no-WebGPU
-  fallback.
+- The `/rune/` route is served by the existing PWA. Its shell files (script, fonts, wasm) are kept
+  out of the precache, so installing the app stays small, and the service worker keeps each one
+  after its first use, so `/rune/` opens offline after one visit. The layout registers the worker on
+  `/rune/` too, so a first visit there installs the app. `rune-web.sh` drops the shell's own
+  `index.html`: on a static host it would shadow the SvelteKit route (no SQL host, no manifest).
+  The Svelte web build at `/` remains the no-WebGPU fallback.
+- `bun run test:rune-pwa` checks a production build (`bun run rune:web:release`, then
+  `bun run build`) with `vite preview`: the first visit to `/rune/` registers the worker, Chrome
+  reports the app installable (no installability errors), and after one controlled visit `/rune/`
+  opens offline with its prompt loaded from the core.
 - `bun run test:rune-web` uses a fresh Chrome profile, waits for the Rune canvas and the Practice
   screen, and fails on page errors, on a failed shell command, and when a second core loads
   (`/core-bridge/`). It then selects DeepSeek with a dummy key, answers the balance API itself, and

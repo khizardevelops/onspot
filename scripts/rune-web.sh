@@ -11,4 +11,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 "$root/drivers/rune/web-build.sh" "$@"
 rm -rf "$root/static/rune"
 cp -R "$root/drivers/rune/target/web" "$root/static/rune"
+# /rune/ is the SvelteKit route that supplies the SQL host and the page
+# bindings; the shell's standalone page would shadow it on a static host.
+rm -f "$root/static/rune/index.html"
 echo "Rune shell copied to static/rune/"

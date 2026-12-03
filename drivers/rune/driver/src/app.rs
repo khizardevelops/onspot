@@ -135,6 +135,9 @@ pub struct State {
     pub open_picker: Option<&'static str>,
     /// The last write that failed, until the learner dismisses it.
     pub notice: Option<CoreError>,
+    /// A settings reload is in flight after a failed settings reply, so a
+    /// failing read is not retried in a loop.
+    settings_reloading: bool,
     /// The practice loop as the core last described it; `None` until configured.
     pub practice: Option<PracticeSnapshot>,
     /// The live microphone level while a take records, 0–1.
@@ -588,16 +591,21 @@ impl State {
     pub fn apply(&mut self, reply: Reply) {
         match reply {
             Reply::Settings(Ok(settings)) => {
+                self.settings_reloading = false;
                 let previous = std::mem::replace(&mut self.settings, *settings);
                 self.sync_setting_drafts();
                 self.follow_settings(&previous);
                 self.follow_languages();
             }
             Reply::Settings(Err(error)) => {
-                eprintln!("[onspot-rune] a settings write failed: {error}");
+                eprintln!("[onspot-rune] settings could not be read or written: {error}");
                 self.notice = Some(error);
-                // Show what is actually stored rather than the change that failed.
-                self.send(Request::LoadSettings);
+                // Show what is actually stored rather than the change that
+                // failed, once: if reading fails too, asking again would spin.
+                if !self.settings_reloading {
+                    self.settings_reloading = true;
+                    self.send(Request::LoadSettings);
+                }
             }
             Reply::Boot(Ok(snapshot)) => {
                 self.settings = snapshot.settings;

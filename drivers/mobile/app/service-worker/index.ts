@@ -25,11 +25,13 @@ import { resolve } from '$app/paths';
 /** One cache per build, so a new version can be cleaned up as a whole. */
 const PRECACHE = `onspot-${version}`;
 
+/** The Rune preview's shell files (R5): large, loaded only from /rune/, cached on first use. */
+const RUNE_SHELL = /\/rune\//;
+
 /** Assets that belong to the small app shell, not to optional local models. */
 const NOT_PRECACHED = [
 	/\/piper-wasm\//,
-	// The Rune preview's wasm shell is large and loads only from /rune/.
-	/\/rune\//,
+	RUNE_SHELL,
 	/\/sherpa-onnx\//,
 	/\/pwa\/splash\//,
 	// The ORT runtimes are tens of megabytes each and load only when a local model is used.
@@ -193,7 +195,9 @@ self.addEventListener('fetch', (event) => {
 	}
 
 	if (!APP_PATHS.has(url.pathname)) {
-		if (/\.wasm$/.test(url.pathname)) {
+		// The Rune shell's script, fonts and wasm are kept like the runtimes, so
+		// /rune/ opens offline after its first visit.
+		if (/\.wasm$/.test(url.pathname) || RUNE_SHELL.test(url.pathname)) {
 			event.respondWith(runtimeCached(request));
 		}
 		return;

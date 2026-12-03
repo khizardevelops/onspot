@@ -509,3 +509,53 @@ fn the_usage_monitor_prices_every_step() {
     assert!(capabilities.contains(&"LLM"));
     assert!(capabilities.contains(&"Text-to-speech"));
 }
+
+/// A core link that only records what the view asks for.
+#[derive(Clone, Default)]
+struct RecordingLink {
+    sent: Arc<std::sync::Mutex<Vec<crate::model::Request>>>,
+}
+
+impl crate::model::CoreLink for RecordingLink {
+    fn send(&self, request: crate::model::Request) {
+        self.sent.lock().unwrap().push(request);
+    }
+
+    fn drain(&self) -> Vec<crate::model::Reply> {
+        Vec::new()
+    }
+
+    fn set_waker(&self, _: rune::Waker) {}
+}
+
+#[test]
+fn a_settings_read_that_keeps_failing_is_asked_again_only_once() {
+    let link = RecordingLink::default();
+    let mut state = State {
+        core: Some(Box::new(link.clone())),
+        ..State::default()
+    };
+    let failed = || {
+        crate::model::Reply::Settings(Err(crate::model::CoreError::new(
+            "bridge.unavailable",
+            "no settings adapter",
+        )))
+    };
+    let reloads = |link: &RecordingLink| {
+        link.sent
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|request| matches!(request, crate::model::Request::LoadSettings))
+            .count()
+    };
+
+    // A failed write shows what is stored: one reload…
+    state.apply(failed());
+    assert_eq!(reloads(&link), 1);
+    // …and if that read fails as well, the view stops asking.
+    state.apply(failed());
+    state.apply(failed());
+    assert_eq!(reloads(&link), 1);
+    assert!(state.notice.is_some());
+}
