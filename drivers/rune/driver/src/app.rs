@@ -30,6 +30,9 @@ use serde_json::Value;
 #[cfg(not(target_arch = "wasm32"))]
 use crate::core_host::{self, DatabaseLocation};
 use crate::data::DataPanel;
+#[cfg(not(target_arch = "wasm32"))]
+use crate::device::PrefsHome;
+use crate::device::{DEFAULT_UI_ZOOM, DevicePrefs};
 use crate::languages::LanguageChoices;
 use crate::model::{
     CoreError, CoreLink, HistoryEntry, LanguageDownloadOutcome, OfflineBadge, Reply, Request,
@@ -170,6 +173,11 @@ pub struct State {
     /// A page the host asked to open in the browser (Google's sign-in),
     /// opened on the next frame: only a frame can reach the system.
     pub page_to_open: Option<String>,
+    /// What this device keeps for itself (the interface scale).
+    pub device: DevicePrefs,
+    /// The scale a slider drag has reached, applied when the drag ends: a
+    /// scale applied mid-drag would move the slider out from under the pointer.
+    pub ui_zoom_preview: Option<f32>,
 }
 
 /// The local speech data for the studied language: what the current
@@ -266,16 +274,21 @@ impl State {
         }
     }
 
-    /// Boots the core over the database at `location`.
+    /// Boots the core over the database at `location`; this device's own
+    /// preferences sit beside it.
     #[cfg(not(target_arch = "wasm32"))]
     pub fn boot_at(location: &DatabaseLocation) -> Self {
-        match core_host::boot(location) {
+        let mut state = match core_host::boot(location) {
             Ok((client, snapshot)) => Self::booted(client, snapshot),
             Err(error) => {
                 eprintln!("[onspot-rune] boot failed ({location:?}): {error}");
                 Self::failed(error)
             }
+        };
+        if let Some(database) = location.file() {
+            state.device = DevicePrefs::load(PrefsHome::beside(database));
         }
+        state
     }
 
     pub fn booted(client: impl CoreLink + 'static, snapshot: Snapshot) -> Self {
@@ -1106,8 +1119,47 @@ fn poll(state: &mut State, now: f64, tx: &mut Tx) -> bool {
     landed
 }
 
-/// Ctrl/Cmd + 1–5 opens a screen; Escape dismisses the notice; on Practice,
-/// Space starts a take and stops it for checking.
+/// The interface-scale keys, as a browser has them.
+enum ZoomKey {
+    Larger,
+    Smaller,
+    Reset,
+}
+
+impl ZoomKey {
+    /// `=` and `+` (with or without Shift), `-`, and `0`.
+    fn for_char(typed: char) -> Option<Self> {
+        match typed {
+            '=' | '+' => Some(Self::Larger),
+            '-' => Some(Self::Smaller),
+            '0' => Some(Self::Reset),
+            _ => None,
+        }
+    }
+}
+
+impl State {
+    /// Sets the interface scale on this device (snapped to 5% steps).
+    pub fn set_ui_zoom(&mut self, zoom: f32) {
+        self.ui_zoom_preview = None;
+        self.device.set_ui_zoom(zoom);
+    }
+
+    /// One 5% step larger (`1`) or smaller (`-1`).
+    pub fn step_ui_zoom(&mut self, direction: i8) {
+        self.ui_zoom_preview = None;
+        self.device.step_ui_zoom(direction);
+    }
+
+    /// Follows a slider drag without applying it yet.
+    pub fn preview_ui_zoom(&mut self, zoom: f32) {
+        self.ui_zoom_preview = Some(zoom);
+    }
+}
+
+/// Ctrl/Cmd + 1–5 opens a screen; Ctrl/Cmd + `=`, `-` and `0` scale the
+/// interface (on a desktop; a browser zooms the page itself); Escape dismisses
+/// the notice; on Practice, Space starts a take and stops it for checking.
 fn on_key(state: &mut State, event: &KeyEvent, tx: &mut Tx) -> bool {
     if state.screen == Screen::Practice
         && tx.focused().is_none()
@@ -1131,6 +1183,17 @@ fn on_key(state: &mut State, event: &KeyEvent, tx: &mut Tx) -> bool {
         state.show(screen);
         return true;
     }
+    if let Key::Command(typed) = event.key
+        && !cfg!(target_arch = "wasm32")
+        && let Some(zoom) = ZoomKey::for_char(typed)
+    {
+        match zoom {
+            ZoomKey::Larger => state.step_ui_zoom(1),
+            ZoomKey::Smaller => state.step_ui_zoom(-1),
+            ZoomKey::Reset => state.set_ui_zoom(DEFAULT_UI_ZOOM),
+        }
+        return true;
+    }
     if event.key == Key::Escape && state.notice.is_some() {
         state.notice = None;
         return true;
@@ -1139,6 +1202,8 @@ fn on_key(state: &mut State, event: &KeyEvent, tx: &mut Tx) -> bool {
 }
 
 pub fn view(state: &State, cx: &mut Cx<State>) -> El {
+    // Every run sets it; a run that doesn't is unzoomed.
+    cx.zoom(state.device.ui_zoom());
     let theme = theme::theme(cx.system_dark());
     let mut overlays = Vec::new();
 

@@ -9,6 +9,8 @@
  * Svelte core loads from `/core-bridge/`). It then switches to DeepSeek with a
  * dummy key, reloads, and checks the usage monitor reads the account through
  * the page: the balance API is answered here, so nothing leaves the machine.
+ * On that Settings screen, an interface scale the Svelte app stored shows as
+ * Rune's own, and the page itself is not CSS-zoomed on top.
  *
  * Last, a full take through Rune's own controls: cloud speech-to-text with a
  * dummy Groq key, a tone from Chrome's fake microphone, Space to record and
@@ -253,6 +255,8 @@ try {
 				patch: { correctionMode: '"cloud"', llmProvider: '"deepseek"' }
 			});
 			globalThis.onspotSaveKey('deepseek', 'sk-rune-web-check');
+			// The interface scale the Svelte app stored: Rune applies it itself.
+			localStorage.setItem('onspot.ui-zoom.v1', '1.2');
 		});
 		await page.reload({ waitUntil: 'domcontentloaded' });
 		await waitForPractice(page);
@@ -261,6 +265,14 @@ try {
 		if (balanceReads === 0) throw new Error('the DeepSeek balance was never read');
 		assertClean();
 		console.log(`Rune web usage monitor read the DeepSeek balance (${balanceReads} reads).`);
+
+		// The stored scale reaches Rune's Settings, and the page does not also
+		// CSS-zoom the canvas (the root layout's zoom).
+		await page.waitForFunction(() => document.body.innerText.includes('120%'), { timeout: 30_000 });
+		const rootZoom = await page.evaluate(() => getComputedStyle(document.documentElement).zoom);
+		if (rootZoom !== '1') throw new Error(`the Rune page is CSS-zoomed (${rootZoom}) on top of Rune's own scale`);
+		await page.evaluate(() => localStorage.removeItem('onspot.ui-zoom.v1'));
+		console.log('Rune web follows the stored interface scale (120%) without zooming the page.');
 
 		// A full take through Rune's controls. Outside requests are refused unless
 		// answered below (later routes take precedence).

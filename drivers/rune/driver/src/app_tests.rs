@@ -896,3 +896,44 @@ fn a_refused_webdav_login_asks_for_a_new_one_before_syncing() {
     );
     assert_eq!(folder.backup(), None);
 }
+
+#[test]
+fn the_interface_scale_follows_the_keys_and_settings_and_zooms_the_view() {
+    let mut runtime = runtime();
+    let command = |typed: char| KeyEvent {
+        key: Key::Command(typed),
+        mods: Mods::default(),
+    };
+
+    // Ctrl/Cmd + = and - step by 5%; the view lays out at that zoom.
+    runtime.key(command('='));
+    runtime.key(command('='));
+    runtime.key(command('-'));
+    runtime.frame(0.0);
+    assert!((runtime.state.device.ui_zoom() - 1.05).abs() < 1e-6);
+    assert!((runtime.zoom() - 1.05).abs() < 1e-6);
+
+    // A drag only previews; its end applies.
+    runtime.update(|state, _| state.preview_ui_zoom(1.3));
+    runtime.frame(0.0);
+    assert!((runtime.zoom() - 1.05).abs() < 1e-6, "not while dragging");
+    runtime.update(|state, _| state.set_ui_zoom(1.3));
+    runtime.frame(0.0);
+    assert_eq!(runtime.state.ui_zoom_preview, None);
+    assert!((runtime.zoom() - 1.3).abs() < 1e-6);
+
+    // Settings shows Reset while the scale is not 100%; it brings it back.
+    press_key(&mut runtime, Screen::Settings.key());
+    press_revealed(&mut runtime, "ui-zoom-reset");
+    assert!(runtime.state.device.ui_zoom_is_default());
+    assert!(
+        runtime.find("ui-zoom-reset").is_none(),
+        "Reset goes at 100%"
+    );
+
+    // Ctrl/Cmd + 0 resets from anywhere too.
+    runtime.key(command('='));
+    runtime.key(command('0'));
+    runtime.frame(0.0);
+    assert!(runtime.state.device.ui_zoom_is_default());
+}

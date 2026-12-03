@@ -636,7 +636,8 @@ pub fn boot_state() -> State {
         settings: onspot_app::AppSettings::default(),
         catalog: onspot_app::language::catalog().clone(),
     };
-    let state = State::booted(WebCore::new(), snapshot);
+    let mut state = State::booted(WebCore::new(), snapshot);
+    state.device = crate::device::DevicePrefs::load(crate::device::PrefsHome::Browser);
     state.send(Request::LoadSettings);
     state
 }

@@ -51,6 +51,15 @@
 </div>
 
 <style>
+	/*
+	 * Rune applies the interface scale itself, from the same stored value
+	 * (`drivers/rune/driver/src/device.rs`); the root layout's CSS zoom would
+	 * scale its canvas a second time.
+	 */
+	:global(:root:has(.rune-preview)) {
+		zoom: 1;
+	}
+
 	.rune-preview {
 		min-height: 100dvh;
 	}

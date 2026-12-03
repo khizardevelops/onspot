@@ -40,6 +40,7 @@ pub const SCENES: &[Scene] = &[
     ("settings-notice", settings_notice),
     ("settings-data", settings_data),
     ("settings-sync", settings_sync),
+    ("settings-scale", settings_scale),
     ("history", history),
     ("history-empty", history_empty),
     ("insights", insights),
@@ -304,6 +305,13 @@ fn settings_sync(state: &mut State) {
         }),
         ..SyncPanel::default()
     };
+}
+
+/// The whole app at 125%: the picture shows Settings reading larger, and
+/// the tree holds the scale's section (below the fold) with its Reset.
+fn settings_scale(state: &mut State) {
+    settings(state);
+    state.set_ui_zoom(1.25);
 }
 
 fn settings_picker_open(state: &mut State) {
