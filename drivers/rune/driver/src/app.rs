@@ -547,36 +547,50 @@ impl State {
     /// `field` is the settings document's camelCase name. The core answers
     /// with the normalised document, which then replaces this optimistic one.
     pub fn change_setting(&mut self, field: &str, value: Value) {
-        if let Some(changed) = with_field(&self.settings, field, &value) {
+        let previous = match with_field(&self.settings, field, &value) {
             // Choosing what is already chosen writes nothing (and touches no
             // row's sync timestamp).
-            if changed == self.settings {
-                return;
-            }
-            self.settings = changed;
-        }
+            Some(changed) if changed == self.settings => return,
+            Some(changed) => Some(std::mem::replace(&mut self.settings, changed)),
+            None => None,
+        };
         let patch = BTreeMap::from([(field.to_owned(), value.to_string())]);
         self.send(Request::PatchSettings(patch));
-        if usage_setting(field) {
-            self.refresh_usage();
+        if let Some(previous) = previous {
+            self.follow_settings(&previous);
         }
     }
 
-    /// Studies another language, and asks whether it works offline.
-    pub fn change_target_language(&mut self, language_id: &str) {
-        self.change_setting("targetLanguage", Value::from(language_id));
-        self.offline_badge = None;
-        self.send(Request::LoadOfflineBadge {
-            language_id: language_id.to_owned(),
-        });
+    /// Re-derives what depends on the settings after they change, whoever
+    /// changed them: this window, or the core's stored copy arriving (the web
+    /// shell starts from the defaults until it does).
+    fn follow_settings(&mut self, previous: &AppSettings) {
+        let settings = &self.settings;
+        let language_changed = previous.target_language != settings.target_language;
+        let data_changed = language_data_choices(previous) != language_data_choices(settings);
+        let usage_changed = usage_choices(previous) != usage_choices(settings);
+
+        if language_changed {
+            self.offline_badge = None;
+            self.send(Request::LoadOfflineBadge {
+                language_id: self.settings.target_language.clone(),
+            });
+        }
+        if data_changed {
+            self.check_language_data();
+        }
+        if usage_changed {
+            self.refresh_usage();
+        }
     }
 
     /// Folds one core reply into the view.
     pub fn apply(&mut self, reply: Reply) {
         match reply {
             Reply::Settings(Ok(settings)) => {
-                self.settings = *settings;
+                let previous = std::mem::replace(&mut self.settings, *settings);
                 self.sync_setting_drafts();
+                self.follow_settings(&previous);
                 self.follow_languages();
             }
             Reply::Settings(Err(error)) => {
@@ -660,7 +674,6 @@ impl State {
             return;
         }
         self.practice_languages = Some(languages);
-        self.check_language_data();
         if self.practice_languages_seen {
             self.practice_command(NEW_SESSION);
         }
@@ -937,26 +950,38 @@ fn plan_input(
     }
 }
 
-/// Whether a settings field changes what the usage monitor prices.
-fn usage_setting(field: &str) -> bool {
-    matches!(
-        field,
-        "sttMode"
-            | "ttsMode"
-            | "ttsCloudProvider"
-            | "correctionMode"
-            | "llmProvider"
-            | "llmModel"
-            | "localLlmUrl"
-            | "localLlmModel"
-            | "customBaseUrl"
-            | "customModel"
-            | "ttsApiBaseUrl"
-            | "ttsApiModel"
-            | "elevenLabsModel"
-            | "targetLanguage"
-            | "instructionLanguage"
-    )
+/// The choices the language-data check depends on (the Svelte store's
+/// `refreshLanguageData` selection).
+fn language_data_choices(settings: &AppSettings) -> [&str; 6] {
+    [
+        &settings.target_language,
+        &settings.instruction_language,
+        &settings.tts_voice,
+        &settings.explanation_voice,
+        &settings.stt_mode,
+        &settings.tts_mode,
+    ]
+}
+
+/// The choices the usage monitor prices by.
+fn usage_choices(settings: &AppSettings) -> [&str; 15] {
+    [
+        &settings.stt_mode,
+        &settings.tts_mode,
+        &settings.tts_cloud_provider,
+        &settings.correction_mode,
+        &settings.llm_provider,
+        &settings.llm_model,
+        &settings.local_llm_url,
+        &settings.local_llm_model,
+        &settings.custom_base_url,
+        &settings.custom_model,
+        &settings.tts_api_base_url,
+        &settings.tts_api_model,
+        &settings.eleven_labs_model,
+        &settings.target_language,
+        &settings.instruction_language,
+    ]
 }
 
 /// `settings` with one field replaced, if the value fits the field.

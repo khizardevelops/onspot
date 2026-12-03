@@ -102,7 +102,14 @@ It finds Rune under `$CARGO_HOME/git/checkouts` and supplies the build-std shim.
 - `bun run test:rune-web` uses a fresh Chrome profile, waits for the Rune canvas and the Practice
   screen, and fails on page errors, on a failed shell command, and when a second core loads
   (`/core-bridge/`). It then selects DeepSeek with a dummy key, answers the balance API itself, and
-  waits for the balance in Rune's Settings (headless Chrome falls back to the CPU renderer).
+  waits for the balance in Rune's Settings. Last, a full take through Rune's controls: cloud
+  speech-to-text, a tone from Chrome's fake microphone, Space to record and stop, Groq's endpoints
+  answered by the check and every other outside request refused, until the corrected sentence shows
+  (headless Chrome falls back to the CPU renderer). On failure it prints Rune's on-screen text;
+  `RUNE_CHECK_SCREENSHOT=<png>` also saves a screenshot.
+- The web shell starts from the default settings and the stored ones arrive as a reply; the app's
+  `follow_settings` re-derives the language-data check, usage and offline badge from whatever
+  changed, the same step a Settings edit takes.
 
 ## Known blockers
 

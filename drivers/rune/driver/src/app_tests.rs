@@ -364,6 +364,50 @@ fn missing_language_data_holds_the_record_button_until_it_is_downloaded() {
 }
 
 #[test]
+fn switching_speech_to_the_cloud_lifts_the_data_hold() {
+    let mut runtime = missing_data_runtime();
+    frame_until(&mut runtime, |state| {
+        state.practice.is_some()
+            && matches!(state.language_data.status, LanguageDataStatus::Missing)
+    });
+    assert!(!runtime.state.speech_data_ready());
+
+    // Nothing runs on the device any more, so nothing needs downloading: the
+    // change itself re-plans the data, as the Svelte store's selection does.
+    runtime.update(|state, _| {
+        state.change_setting("sttMode", serde_json::Value::from("cloud"));
+        state.change_setting("ttsMode", serde_json::Value::from("cloud"));
+    });
+    frame_until(&mut runtime, |state| {
+        matches!(state.language_data.status, LanguageDataStatus::Ready)
+    });
+    assert!(runtime.state.speech_data_ready());
+}
+
+#[test]
+fn stored_settings_arriving_after_boot_re_plan_the_data() {
+    // The web shell boots on the defaults; the stored settings come later as a
+    // reply, and everything derived from them must follow.
+    let mut runtime = missing_data_runtime();
+    frame_until(&mut runtime, |state| {
+        matches!(state.language_data.status, LanguageDataStatus::Missing)
+    });
+
+    let stored = onspot_app::AppSettings {
+        stt_mode: String::from("cloud"),
+        tts_mode: String::from("cloud"),
+        ..runtime.state.settings.clone()
+    };
+    runtime.update(|state, _| {
+        state.apply(crate::model::Reply::Settings(Ok(Box::new(stored.clone()))));
+    });
+    frame_until(&mut runtime, |state| {
+        matches!(state.language_data.status, LanguageDataStatus::Ready)
+    });
+    assert!(runtime.state.speech_data_ready());
+}
+
+#[test]
 fn changing_the_read_back_voice_writes_it_and_rechecks_the_data() {
     let mut runtime = practice_runtime();
     frame_until(&mut runtime, |state| {
@@ -380,11 +424,10 @@ fn changing_the_read_back_voice_writes_it_and_rechecks_the_data() {
     assert!(voices.len() > 1, "the language offers more than one voice");
     let chosen = voices[1].id.clone();
 
-    // The Settings picker's `on_choose` does exactly this: write the id, then
-    // re-plan the required files (the chosen voice's assets differ).
+    // The Settings picker's `on_choose` does exactly this; the change re-plans
+    // the required files (the chosen voice's assets differ).
     runtime.update(|state, _| {
         state.change_setting("ttsVoice", serde_json::Value::from(chosen.clone()));
-        state.check_language_data();
     });
     frame_until(&mut runtime, |state| {
         state.settings.tts_voice == chosen

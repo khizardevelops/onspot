@@ -102,7 +102,7 @@ fn language_section(state: &State, theme: &Theme, overlays: &mut Vec<El>) -> El 
     .menu_width(320.0)
     .on_choose(|state: &mut State, label: &str, _: &mut Tx| {
         if let Some(id) = state.languages.study_id(label).map(str::to_owned) {
-            state.change_target_language(&id);
+            state.change_setting("targetLanguage", Value::from(id));
         }
         state.open_picker = None;
     })
@@ -468,9 +468,9 @@ fn voice_row(state: &State, theme: &Theme, overlays: &mut Vec<El>) -> El {
                 .find(|voice| voice.name == label)
                 .map(|voice| voice.id.clone());
             if let Some(id) = chosen {
+                // The chosen voice's files decide what the download needs;
+                // changing it re-plans them.
                 state.change_setting("ttsVoice", Value::from(id));
-                // The chosen voice's files decide what the download needs.
-                state.check_language_data();
             }
             state.open_picker = None;
         })

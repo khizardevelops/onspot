@@ -9,12 +9,17 @@
  * Svelte core loads from `/core-bridge/`). It then switches to DeepSeek with a
  * dummy key, reloads, and checks the usage monitor reads the account through
  * the page: the balance API is answered here, so nothing leaves the machine.
- * The practice parity check is a later R5 gate.
+ *
+ * Last, a full take through Rune's own controls: cloud speech-to-text with a
+ * dummy Groq key, a tone from Chrome's fake microphone, Space to record and
+ * Space to stop. Groq's transcription and chat endpoints are answered here and
+ * every other outside request is refused, so the take only completes when the
+ * page's capture and speech-to-text follow the settings chosen in Rune.
  *
  * Prerequisites: `bun run rune:web` (the wasm output is gitignored).
  */
 
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
@@ -64,6 +69,75 @@ const DEEPSEEK_REPLY = {
 	]
 };
 
+/** What Groq "hears" in the take, and the feedback its model "gives". */
+const HEARD = 'Bonjour je vais au marché ce matin';
+const CORRECTED = 'Bonjour, je vais au marché ce matin.';
+const EVALUATION = {
+	correctedText: CORRECTED,
+	spokenLanguage: 'French',
+	explanation: 'Très bien. Attention à la virgule.',
+	followUp: { question: 'Et ensuite ?', translation: 'And then?' },
+	corrections: [
+		{
+			category: 'grammar',
+			severity: 'error',
+			label: 'Ponctuation',
+			original: 'Bonjour je',
+			replacement: 'Bonjour, je',
+			explanation: 'A comma after the greeting.',
+			formalAlternatives: []
+		}
+	],
+	vocabulary: [],
+	connectors: []
+};
+
+/** A 16 kHz mono 220 Hz tone, so the take is not rejected as silent. */
+function toneWav(path, seconds) {
+	const rate = 16_000;
+	const samples = rate * seconds;
+	const buffer = Buffer.alloc(44 + samples * 2);
+	buffer.write('RIFF', 0);
+	buffer.writeUInt32LE(36 + samples * 2, 4);
+	buffer.write('WAVEfmt ', 8);
+	buffer.writeUInt32LE(16, 16);
+	buffer.writeUInt16LE(1, 20);
+	buffer.writeUInt16LE(1, 22);
+	buffer.writeUInt32LE(rate, 24);
+	buffer.writeUInt32LE(rate * 2, 28);
+	buffer.writeUInt16LE(2, 32);
+	buffer.writeUInt16LE(16, 34);
+	buffer.write('data', 36);
+	buffer.writeUInt32LE(samples * 2, 40);
+	for (let i = 0; i < samples; i += 1) {
+		buffer.writeInt16LE(Math.round(12_000 * Math.sin((2 * Math.PI * 220 * i) / rate)), 44 + i * 2);
+	}
+	writeFileSync(path, buffer);
+}
+
+/** Answers Groq's speech-to-text and chat endpoints; counts each. */
+function answerGroq(calls) {
+	return (route) => {
+		const url = route.request().url();
+		if (url.includes('/audio/transcriptions')) {
+			calls.transcriptions += 1;
+			return route.fulfill({ json: { text: HEARD } });
+		}
+		if (url.includes('/chat/completions')) {
+			calls.chats += 1;
+			return route.fulfill({
+				json: {
+					id: 'stub',
+					model: 'stub',
+					choices: [{ message: { content: JSON.stringify(EVALUATION) }, finish_reason: 'stop' }],
+					usage: { prompt_tokens: 10, completion_tokens: 10, total_tokens: 20 }
+				}
+			});
+		}
+		return route.fulfill({ status: 404, body: 'not found' });
+	};
+}
+
 /** Waits for Rune's canvas and its Practice screen. */
 async function waitForPractice(page) {
 	await page.waitForSelector('canvas[data-rune-canvas]', { timeout: 120_000 });
@@ -90,13 +164,23 @@ server.stdout.on('data', (chunk) => (serverLog += chunk));
 server.stderr.on('data', (chunk) => (serverLog += chunk));
 
 const profile = mkdtempSync(join(tmpdir(), 'onspot-rune-web-check-'));
+const tone = join(profile, 'tone.wav');
+toneWav(tone, 4);
 let browser;
 try {
 	await waitForServer();
 	browser = await chromium.launchPersistentContext(profile, {
 		executablePath: chromePath(),
 		headless: true,
-		args: ['--mute-audio', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+		permissions: ['microphone'],
+		args: [
+			'--mute-audio',
+			'--enable-unsafe-swiftshader',
+			'--ignore-gpu-blocklist',
+			'--use-fake-ui-for-media-stream',
+			'--use-fake-device-for-media-stream',
+			`--use-file-for-fake-audio-capture=${tone}`
+		]
 	});
 	const page = await browser.newPage();
 	const errors = [];
@@ -151,10 +235,52 @@ try {
 		if (balanceReads === 0) throw new Error('the DeepSeek balance was never read');
 		assertClean();
 		console.log(`Rune web usage monitor read the DeepSeek balance (${balanceReads} reads).`);
+
+		// A full take through Rune's controls. Outside requests are refused unless
+		// answered below (later routes take precedence).
+		const groq = { transcriptions: 0, chats: 0 };
+		await browser.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => route.abort());
+		await browser.route('https://api.groq.com/**', answerGroq(groq));
+		await page.evaluate(async () => {
+			const shell = await import('/rune/app.js?import');
+			await shell.rune_dispatch('settings.patch', {
+				patch: {
+					correctionMode: '"cloud"',
+					llmProvider: '"groq"',
+					sttMode: '"cloud"',
+					ttsMode: '"cloud"'
+				}
+			});
+			globalThis.onspotSaveKey('groq', 'gsk_rune_web_check');
+		});
+		await page.reload({ waitUntil: 'domcontentloaded' });
+		await waitForPractice(page);
+		await page.waitForFunction(() => document.body.innerText.includes('Space starts and stops'), {
+			timeout: 60_000
+		});
+		await page.waitForTimeout(1_000);
+		await page.keyboard.press('Space');
+		await page.waitForFunction(() => document.body.innerText.includes('Stop and check'), {
+			timeout: 30_000
+		});
+		await page.waitForTimeout(2_500);
+		await page.keyboard.press('Space');
+		await page.waitForFunction((corrected) => document.body.innerText.includes(corrected), CORRECTED, {
+			timeout: 120_000
+		});
+		if (groq.transcriptions !== 1) throw new Error(`expected one cloud transcription, saw ${groq.transcriptions}`);
+		assertClean();
+		console.log(`Rune web take judged: heard "${HEARD}", ${groq.chats} chat call(s).`);
 	} catch (error) {
+		// What Rune shows (its accessibility mirror), and a picture when asked for.
+		const screen = await page.innerText('body').catch(() => '(unreadable)');
+		if (process.env.RUNE_CHECK_SCREENSHOT) {
+			await page.screenshot({ path: process.env.RUNE_CHECK_SCREENSHOT }).catch(() => undefined);
+		}
 		console.error(
-			`Rune web shell did not render: ${error instanceof Error ? error.message : error}` +
+			`Rune web check failed: ${error instanceof Error ? error.message : error}` +
 				(errors.length ? `\npage errors:\n${errors.join('\n')}` : '') +
+				`\nscreen:\n${screen.slice(0, 2_000)}` +
 				`\nconsole:\n${consoleLogs.join('\n') || '(none)'}` +
 				`\n\n--- dev server log ---\n${serverLog}`
 		);
