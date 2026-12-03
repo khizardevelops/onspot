@@ -15,21 +15,41 @@
 	/** Where `bun run rune:web` puts the wasm shell. */
 	const SHELL_PATH = '/rune/app.js';
 
-	let error = $state('');
+	/** The steps of starting the shell, so a failure says where it happened. */
+	const OPENING_DATABASE = 'opening the local database';
+	const LOADING_SHELL = 'loading the Rune shell';
+	const CONNECTING_SHELL = 'connecting the shell to the page';
+	const STARTING_SHELL = 'starting the shell';
+
+	/** Why the shell did not start, and during which step. */
+	let failure = $state<{ step: string; reason: string } | null>(null);
+
+	/** An error as "Name: message", the name being the useful part of a browser's bare messages. */
+	function describe(cause: unknown): string {
+		if (!(cause instanceof Error)) return String(cause);
+		const named = cause.name && cause.name !== 'Error';
+		return named ? `${cause.name}: ${cause.message}` : cause.message;
+	}
 
 	onMount(() => {
 		let active = true;
+		let step = OPENING_DATABASE;
 		void (async () => {
 			try {
 				const { createCoreSqlHost } = await import('#lib/core-client/sqlHost.js');
 				(globalThis as { onspotSqlHost?: unknown }).onspotSqlHost = await createCoreSqlHost();
 
+				step = LOADING_SHELL;
 				const shell = (await import(/* @vite-ignore */ SHELL_PATH)) as RuneShell;
 				if (!active) return;
+
+				step = CONNECTING_SHELL;
 				await installRuneBindings(shell);
+
+				step = STARTING_SHELL;
 				await shell.default();
 			} catch (cause) {
-				error = cause instanceof Error ? cause.message : String(cause);
+				failure = { step, reason: describe(cause) };
 			}
 		})();
 		return () => {
@@ -43,10 +63,14 @@
 </svelte:head>
 
 <div class="rune-preview">
-	{#if error}
-		<p>
-			The Rune shell could not start: {error}. Build it with <code>bun run rune:web</code>.
-		</p>
+	{#if failure}
+		<div class="start-failure" role="alert">
+			<p>The Rune shell could not start while {failure.step}.</p>
+			<p>{failure.reason}</p>
+			{#if failure.step === LOADING_SHELL}
+				<p>Build it with <code>bun run rune:web</code>.</p>
+			{/if}
+		</div>
 	{/if}
 </div>
 
@@ -64,10 +88,14 @@
 		min-height: 100dvh;
 	}
 
-	.rune-preview p {
+	.start-failure {
 		margin: 2rem auto;
 		max-width: 36rem;
 		padding: 1rem;
 		color: var(--foreground);
+	}
+
+	.start-failure p + p {
+		margin-top: 0.75rem;
 	}
 </style>

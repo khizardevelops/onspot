@@ -19,7 +19,13 @@
   `RUSTC_BOOTSTRAP=1 cargo clippy … --target wasm32-unknown-unknown -Z build-std=std,panic_abort`.
   Wheel tests must aim off the card's own scroll (it scrolls its text first); negative dy is down.
 - **Next.** Port History, Insights, Settings, About (faithfully), Welcome; the session follow-ups
-  in tasks.md; PR stacked on #14; #14's merge still needs the maintainer.
+  in tasks.md; PR #15 is stacked on #14; #14's merge still needs the maintainer.
+- **Then: `/rune/` "Unknown failure" in Zen** (after a reboot). Not reproduced in headless Zen with
+  copies of the real storage; quota ruled out (10 GiB allowance). Made it diagnosable and retried
+  (references/bugs.md). Headless Zen can be driven over WebDriver BiDi:
+  `zen --headless --no-remote --profile DIR --remote-debugging-port=PORT`, then
+  `ws://127.0.0.1:PORT/session`. Playwright's own Firefox needs `playwright-core install firefox`
+  at the project's version (it removes unreferenced older browser builds).
 
 ## 2026-12-03: R5 — data parity (backup, restore, sync), interface scale, CI, docs
 

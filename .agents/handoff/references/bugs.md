@@ -4,6 +4,18 @@ Active defects that can be fixed within the current foundational technology.
 
 ## Active
 
+### `/rune/` in Zen: "Unknown failure" once, after a reboot (2026-12-03, not reproduced)
+- **Seen**: "The Rune shell could not start: Unknown failure" in Zen 1.25b, right after the machine
+  rebooted (Zen restored its tabs at 17:26 and the dev server restarted at 17:28). Gecko rejects any
+  OPFS request it has no named error for with `UnknownError: Unknown failure`.
+- **Ruled out** (headless Zen over WebDriver BiDi, copies of the real origin storage): the data
+  itself, a second tab holding the database, racing tabs, fast reloads, and quota (the localhost
+  group's allowance is 10 GiB; it uses about 1.45 GB).
+- **Done**: the worker keeps the error's name; `openBrowserDatabase` retries `UnknownError` on the
+  long schedule and then says to close other tabs or restart the browser; `/rune/` names the
+  failing step and suggests `bun run rune:web` only when the shell itself fails to load. If it
+  happens again, the page's step and error name say where to look.
+
 ### Rune driver (R3): follow-ups (2026-12-01)
 - **Support-group logic lives in two drivers**: `drivers/rune/driver/src/languages.rs` mirrors the
   Svelte `languageSupportTier`. Move it into `onspot-language` and have both drivers read it.

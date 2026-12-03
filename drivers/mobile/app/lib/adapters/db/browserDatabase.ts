@@ -20,6 +20,7 @@ interface WorkerResponse {
 	rows?: Record<string, unknown>[];
 	bytes?: Uint8Array;
 	error?: string;
+	errorName?: string;
 	storage?: boolean;
 	rolledBack?: boolean;
 	invalid?: boolean;
@@ -84,7 +85,7 @@ class WorkerDatabase implements BrowserDatabase {
 						response.bytes,
 						Boolean(response.invalid)
 					)
-				: new Error(response.error ?? 'SQLite worker error')
+				: workerError(response)
 		);
 	}
 
@@ -127,6 +128,13 @@ class WorkerDatabase implements BrowserDatabase {
 	}
 }
 
+/** A failed request's error, keeping the name the worker saw (`UnknownError`, …). */
+function workerError(response: WorkerResponse): Error {
+	const error = new Error(response.error ?? 'SQLite worker error');
+	if (response.errorName) error.name = response.errorName;
+	return error;
+}
+
 /** Waits between attempts: short for ordinary hiccups, longer while a previous page lets go of the file. */
 const RETRY_DELAYS_MS = [150, 300, 600, 1000, 1500];
 
@@ -158,6 +166,15 @@ function isLockedElsewhere(error: unknown): boolean {
 	return /NoModificationAllowed|No modification allowed|another open Access Handle/i.test(message);
 }
 
+/**
+ * Firefox rejects an OPFS request it has no specific error for with a bare
+ * `UnknownError: Unknown failure`. It is not a lock (that one is named), but it
+ * can pass, so it gets the same patient retries.
+ */
+function isUnexplainedStorageFailure(error: unknown): boolean {
+	return error instanceof Error && error.name === 'UnknownError';
+}
+
 async function openWithRetries(): Promise<BrowserDatabase> {
 	if (typeof Worker === 'undefined') throw new Error('Web Workers are unavailable in this environment.');
 	if (!('storage' in navigator) || !navigator.storage?.getDirectory) throw new Error('OPFS is unavailable in this browser.');
@@ -173,7 +190,8 @@ async function openWithRetries(): Promise<BrowserDatabase> {
 		} catch (error) {
 			lastError = error;
 			await database.close().catch(() => undefined);
-			const retryable = isLockedElsewhere(error) || attempt < QUICK_RETRIES;
+			const retryable =
+				isLockedElsewhere(error) || isUnexplainedStorageFailure(error) || attempt < QUICK_RETRIES;
 			if (attempt === RETRY_DELAYS_MS.length || !retryable) break;
 			await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[attempt]));
 		}
@@ -181,6 +199,12 @@ async function openWithRetries(): Promise<BrowserDatabase> {
 
 	if (isLockedElsewhere(lastError)) {
 		throw new Error('onspot is already open in another tab or window. Close it, then reload this page.');
+	}
+	if (isUnexplainedStorageFailure(lastError)) {
+		throw new Error(
+			'The browser would not open the local database (it said only "Unknown failure"). ' +
+				'Close other onspot tabs and reload this page; if that does not help, restart the browser.'
+		);
 	}
 	throw lastError instanceof Error ? lastError : new Error('Unable to open the local database.');
 }
