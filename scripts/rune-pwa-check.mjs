@@ -14,6 +14,9 @@
  *
  * Prerequisites: `bun run rune:web:release` (or `rune:web`) and then
  * `bun run build`, so `build/rune/` holds the shell.
+ *
+ * `RUNE_PWA_BASE=https://…` checks a deployed copy instead (e.g. the
+ * `onspot-staging` Worker); no local build or server is needed then.
  */
 
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
@@ -24,7 +27,9 @@ import { spawn } from 'node:child_process';
 import { chromium } from 'playwright-core';
 
 const PORT = 4329;
-const BASE = `http://127.0.0.1:${PORT}`;
+/** A deployed copy to check, or none for the local production build. */
+const DEPLOYED = process.env.RUNE_PWA_BASE?.replace(/\/+$/, '') ?? '';
+const BASE = DEPLOYED || `http://127.0.0.1:${PORT}`;
 
 function chromePath() {
 	const candidates = [
@@ -69,18 +74,37 @@ async function waitForPractice(page) {
 	});
 }
 
-if (!existsSync('build/rune/app.js') || !existsSync('build/service-worker.js')) {
+/**
+ * Waits until the page's service worker has activated. A deployed copy can take
+ * a while: the worker precaches the app shell over the network first.
+ */
+async function waitForActiveWorker(page, timeoutMs = 120_000) {
+	const deadline = Date.now() + timeoutMs;
+	while (Date.now() < deadline) {
+		const state = await page.evaluate(async () => {
+			const registration = await navigator.serviceWorker.getRegistration();
+			return registration?.active?.state ?? null;
+		});
+		if (state === 'activated') return;
+		await page.waitForTimeout(500);
+	}
+	throw new Error('the service worker never activated');
+}
+
+if (!DEPLOYED && (!existsSync('build/rune/app.js') || !existsSync('build/service-worker.js'))) {
 	console.error('Missing build/rune/ or the service worker — run `bun run rune:web:release` and `bun run build`.');
 	process.exit(1);
 }
 
-const server = spawn('bun', ['run', 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
-	env: { ...process.env, ONSPOT_VITE_CACHE_DIR: 'node_modules/.vite-checks' },
-	stdio: ['ignore', 'pipe', 'pipe']
-});
-let serverLog = '';
-server.stdout.on('data', (chunk) => (serverLog += chunk));
-server.stderr.on('data', (chunk) => (serverLog += chunk));
+const server = DEPLOYED
+	? null
+	: spawn('bun', ['run', 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
+			env: { ...process.env, ONSPOT_VITE_CACHE_DIR: 'node_modules/.vite-checks' },
+			stdio: ['ignore', 'pipe', 'pipe']
+		});
+let serverLog = DEPLOYED ? `(checking the deployed copy at ${DEPLOYED})` : '';
+server?.stdout.on('data', (chunk) => (serverLog += chunk));
+server?.stderr.on('data', (chunk) => (serverLog += chunk));
 
 const profile = mkdtempSync(join(tmpdir(), 'onspot-rune-pwa-check-'));
 let browser;
@@ -101,11 +125,7 @@ try {
 		// 1. A first visit to /rune/ registers the worker.
 		await page.goto(`${BASE}/rune/`, { waitUntil: 'domcontentloaded' });
 		await waitForPractice(page);
-		await page.waitForFunction(
-			async () => Boolean(await navigator.serviceWorker.getRegistration()?.then((r) => r?.active)),
-			undefined,
-			{ timeout: 60_000, polling: 500 }
-		);
+		await waitForActiveWorker(page);
 		console.log('The first visit to /rune/ registered the service worker.');
 
 		// 2. Installable: Chrome reports no installability errors.
@@ -144,6 +164,6 @@ try {
 	}
 } finally {
 	if (browser) await browser.close();
-	server.kill('SIGTERM');
+	server?.kill('SIGTERM');
 	rmSync(profile, { recursive: true, force: true });
 }
