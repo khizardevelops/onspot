@@ -28,17 +28,27 @@ export interface RuneShell {
 	rune_dispatch(command: string, payload: unknown): Promise<unknown>;
 }
 
-/** The Rune Settings key rows. */
-type KeySlot = 'groq' | 'deepseek' | 'custom' | 'local' | 'elevenlabs' | 'openai-tts';
+/** The Rune Settings credential rows: the API keys, then the WebDAV login. */
+type KeySlot =
+	| 'groq'
+	| 'deepseek'
+	| 'custom'
+	| 'local'
+	| 'elevenlabs'
+	| 'openai-tts'
+	| 'webdav-username'
+	| 'webdav-password';
 
-/** The browser secret each key row reads and writes. */
+/** The browser secret each credential row reads and writes. */
 const KEY_SECRETS: Record<KeySlot, SecretName> = {
 	groq: 'llm.groq',
 	deepseek: 'llm.deepseek',
 	custom: 'llm.custom',
 	local: 'llm.local',
 	elevenlabs: 'tts.elevenlabs',
-	'openai-tts': 'llm.openai'
+	'openai-tts': 'llm.openai',
+	'webdav-username': 'webdav.username',
+	'webdav-password': 'webdav.password'
 };
 
 const KEY_SLOTS = Object.keys(KEY_SECRETS) as KeySlot[];
@@ -59,7 +69,7 @@ function storedKey(slot: KeySlot): string {
 	return readSecret(KEY_SECRETS[slot]).trim();
 }
 
-/** Which slots hold a key. A local server usually has none and works either way. */
+/** Which slots hold a value. A local server usually has no key and works either way. */
 function keyStatus(): Record<KeySlot, boolean> {
 	const status = Object.fromEntries(KEY_SLOTS.map((slot) => [slot, Boolean(storedKey(slot))]));
 	return { ...status, local: true } as Record<KeySlot, boolean>;
@@ -68,6 +78,11 @@ function keyStatus(): Record<KeySlot, boolean> {
 /** Each slot's key hash, `no-key` when empty. */
 function keyIds(): Record<KeySlot, string> {
 	return Object.fromEntries(KEY_SLOTS.map((slot) => [slot, keyIdOf(storedKey(slot))])) as Record<KeySlot, string>;
+}
+
+/** The stored WebDAV login, which the shell adds to its sync requests. */
+function syncLogin(): { username: string; password: string } {
+	return { username: storedKey('webdav-username'), password: readSecret(KEY_SECRETS['webdav-password']) };
 }
 
 function saveKey(slot: string, key: string): Record<KeySlot, boolean> {
@@ -168,6 +183,7 @@ export async function installRuneBindings(shell: RuneShell): Promise<void> {
 		onspotKeyStatus: keyStatus,
 		onspotKeyIds: keyIds,
 		onspotSaveKey: saveKey,
+		onspotSyncLogin: syncLogin,
 		onspotReadAccount: readAccount,
 		onspotSpeakText: (text: string) => speakText(text),
 		onspotPlayRecording: (attemptId: string) => playStoredAudio(attemptId),

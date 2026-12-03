@@ -32,6 +32,7 @@ use wasm_bindgen::prelude::*;
 use wasm_bindgen_futures::spawn_local;
 
 use crate::app::State;
+use crate::data::DataReply;
 use crate::model::{
     APP_VERSION, CoreError, CoreLink, LanguageDownloadOutcome, Reply, Request, Snapshot,
 };
@@ -286,6 +287,19 @@ async fn answer(request: Request) -> Reply {
                 .map(|_| ());
             Reply::LanguageDownload(LanguageDownloadOutcome::Cancelled(cancelled))
         }
+        // The page's host answers the core's `fs.save`/`fs.pick` with the
+        // browser's own pickers, and `oauth.*` with Google's web sign-in.
+        Request::Data(mut request) => {
+            if let Some(target) = request.sync_target_mut() {
+                let login = sync_login();
+                target.add_login(&login.username, &login.password);
+            }
+            let (name, payload) = request.command();
+            Reply::Data(DataReply::from_response(
+                &request,
+                call(name, payload).await,
+            ))
+        }
     }
 }
 
@@ -411,6 +425,28 @@ fn key_ids() -> Result<BTreeMap<String, String>, CoreError> {
         .map_err(js_error)?;
     serde_wasm_bindgen::from_value(value)
         .map_err(|error| CoreError::new("web.keys", error.to_string()))
+}
+
+/// The WebDAV login in the page's secret store (`onspotSyncLogin`).
+#[derive(Default, serde::Deserialize)]
+struct SyncLogin {
+    username: String,
+    password: String,
+}
+
+/// The stored WebDAV login; blank when the page has none (the core then says
+/// what is missing).
+fn sync_login() -> SyncLogin {
+    let login = page_function("onspotSyncLogin")
+        .and_then(|function| function.call0(&JsValue::UNDEFINED).map_err(js_error))
+        .and_then(|value| {
+            serde_wasm_bindgen::from_value(value)
+                .map_err(|error| CoreError::new("web.keys", error.to_string()))
+        });
+    login.unwrap_or_else(|error| {
+        log_failure("onspotSyncLogin", &error);
+        SyncLogin::default()
+    })
 }
 
 fn save_key(slot: &str, key: &str) -> Result<BTreeMap<String, bool>, CoreError> {

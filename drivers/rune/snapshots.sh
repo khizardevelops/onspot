@@ -11,6 +11,10 @@
 #
 # Pixels differ slightly between hosts (system fonts, GPU), so --check compares
 # the element trees: what is on screen, where, and with which words.
+#
+# A scene about a section at the bottom of Settings renders in a window tall
+# enough to lay the whole screen out, and its picture is cropped to that
+# section.
 
 set -euo pipefail
 
@@ -24,10 +28,30 @@ cargo build --quiet -p onspot-rune-driver
 app="$here/target/debug/onspot-rune"
 scenes=$("$app" --list-scenes | tr -s ' ' '\n' | grep -v '^$' | grep -v '^default$')
 
+# Tall enough for the whole Settings screen.
+tall_window="960x4200"
+
+# The section a bottom-of-Settings scene is about; nothing for other scenes.
+section_of() {
+	case "$1" in
+		settings-data) echo your-data ;;
+		settings-sync) echo cloud-sync ;;
+		*) echo "" ;;
+	esac
+}
+
 render() {
 	local scene="$1" theme="$2" name="$3" dir="$4"
-	"$app" --scene "$scene" --theme "$theme" --scale 1 --settle --snap "$dir/$name.png" >/dev/null 2>&1
-	"$app" --scene "$scene" --theme "$theme" --scale 1 --settle --tree "$dir/$name.json" >/dev/null 2>&1
+	local section window=() crop=()
+	section="$(section_of "$scene")"
+	if [[ -n "$section" ]]; then
+		window=(--size "$tall_window")
+		crop=(--crop "$section")
+	fi
+	"$app" --scene "$scene" --theme "$theme" --scale 1 --settle "${window[@]}" "${crop[@]}" \
+		--snap "$dir/$name.png" >/dev/null 2>&1
+	"$app" --scene "$scene" --theme "$theme" --scale 1 --settle "${window[@]}" \
+		--tree "$dir/$name.json" >/dev/null 2>&1
 }
 
 if $check; then

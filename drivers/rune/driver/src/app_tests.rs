@@ -10,7 +10,10 @@ use std::time::{Duration, Instant};
 use rune::{App, Env, Ime, Key, KeyEvent, Mods, Runtime};
 
 use super::*;
-use crate::host::fakes::{CORRECTED, FakeLlm, fake_engines, fake_engines_missing_data};
+use crate::host::fakes::{
+    CORRECTED, FakeLlm, FakeWebdav, fake_engines, fake_engines_missing_data,
+    fake_engines_with_webdav,
+};
 
 /// How long a test waits for the core thread before failing.
 const REPLY_TIMEOUT: Duration = Duration::from_secs(10);
@@ -48,6 +51,23 @@ fn press_text(runtime: &mut Runtime<State>, words: &str) {
     runtime.pointer_down(centre_x, centre_y);
     runtime.pointer_up(centre_x, centre_y);
     runtime.frame(0.0);
+}
+
+/// Scrolls the element keyed `key` into the window, then presses it.
+fn press_revealed(runtime: &mut Runtime<State>, key: &str) {
+    let owned = key.to_owned();
+    runtime.update(move |_, tx| tx.scroll_into_view(owned));
+    let height = WINDOW_SIZE.1;
+    for _ in 0..240 {
+        runtime.frame(1.0 / 60.0);
+        let (_, y) = runtime
+            .find(key)
+            .unwrap_or_else(|| panic!("no element keyed {key:?}"));
+        if (0.0..height).contains(&y) {
+            return press_key(runtime, key);
+        }
+    }
+    panic!("{key:?} never scrolled into the window");
 }
 
 fn press_key(runtime: &mut Runtime<State>, key: &str) {
@@ -587,4 +607,292 @@ fn a_settings_change_made_elsewhere_is_read_back_and_our_own_is_not() {
     // A change from elsewhere (a restore, a sync download) is read back.
     state.apply(changed());
     assert_eq!(loads(&link), 1);
+}
+
+/// Records one take, so the database holds a session to back up.
+fn record_one_take(runtime: &mut Runtime<State>) {
+    frame_until(runtime, |state| {
+        state.llm_ready()
+            && state
+                .practice
+                .as_ref()
+                .is_some_and(|practice| !practice.prompt.id.is_empty())
+    });
+    press_space(runtime);
+    frame_until(runtime, State::recording);
+    press_space(runtime);
+    frame_until(runtime, |state| {
+        state.practice.as_ref().is_some_and(|practice| {
+            practice.phase == PracticePhase::Idle && practice.attempts.len() == 1
+        })
+    });
+}
+
+#[test]
+fn a_backup_exported_in_settings_restores_on_another_device() {
+    use crate::data::{Outcome, RestoreStep};
+    use rune::FileDialogKind;
+
+    let folder = std::env::temp_dir().join(format!("onspot-rune-backup-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).expect("scratch folder");
+    let backup = folder.join("backup.sqlite");
+
+    // One device: a take and a changed setting, then Export.
+    let mut first = practice_runtime();
+    record_one_take(&mut first);
+    first.update(|state, _| state.change_setting("level", serde_json::Value::from("C1")));
+    press_key(&mut first, Screen::Settings.key());
+    press_revealed(&mut first, "export-database");
+    let (kind, options) = first.file_dialog().expect("a Save dialog");
+    assert_eq!(kind, FileDialogKind::Save);
+    assert!(
+        options
+            .file_name
+            .as_deref()
+            .is_some_and(|name| name.starts_with("onspot-backup-") && name.ends_with(".sqlite")),
+        "the dialog suggests the core's backup name: {:?}",
+        options.file_name
+    );
+    first.resolve_file_dialog(Some(backup.clone())).unwrap();
+    frame_until(&mut first, |state| state.data.backup.outcome.is_some());
+    assert!(
+        matches!(&first.state.data.backup.outcome, Some(Outcome::Done(words)) if words.starts_with("Saved ")),
+        "{:?}",
+        first.state.data.backup.outcome
+    );
+    let written = std::fs::read(&backup).expect("the backup file");
+    assert!(written.starts_with(b"SQLite format 3\0"));
+
+    // Another device: Restore asks first, then replaces everything.
+    let mut second = runtime();
+    press_key(&mut second, Screen::Settings.key());
+    press_revealed(&mut second, "restore-database");
+    assert_eq!(
+        second.file_dialog().map(|(kind, _)| kind),
+        Some(FileDialogKind::Open)
+    );
+    second.resolve_file_dialog(Some(backup)).unwrap();
+    frame_until(
+        &mut second,
+        |state| matches!(&state.data.restore.step, RestoreStep::Staged { file_name } if file_name == "backup.sqlite"),
+    );
+    assert_eq!(
+        second.state.settings.level, "B1",
+        "nothing changes before confirming"
+    );
+
+    press_revealed(&mut second, "restore-confirm");
+    frame_until(&mut second, |state| state.data.restore.outcome.is_some());
+    let _ = std::fs::remove_dir_all(&folder);
+    assert_eq!(
+        second.state.data.restore.outcome,
+        Some(Outcome::Done(String::from("Restored 1 session and 1 take")))
+    );
+
+    // Everything on screen is read again from the restored data.
+    frame_until(&mut second, |state| state.settings.level == "C1");
+    frame_until(&mut second, |state| {
+        state
+            .practice
+            .as_ref()
+            .is_some_and(|practice| practice.attempts.len() == 1)
+    });
+    frame_until(
+        &mut second,
+        |state| matches!(&state.history, Loaded::Ready(entries) if entries.len() == 1),
+    );
+}
+
+#[test]
+fn a_cancelled_dialog_or_a_wrong_file_leaves_the_data_alone() {
+    use crate::data::{BackupStep, Outcome, RestoreStep};
+
+    let folder =
+        std::env::temp_dir().join(format!("onspot-rune-not-backup-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).expect("scratch folder");
+    let not_a_backup = folder.join("notes.sqlite");
+    std::fs::write(&not_a_backup, b"plain text, not SQLite").unwrap();
+
+    let mut runtime = runtime();
+    press_key(&mut runtime, Screen::Settings.key());
+
+    press_revealed(&mut runtime, "export-database");
+    runtime.resolve_file_dialog(None).unwrap();
+    runtime.frame(0.0);
+    assert_eq!(runtime.state.data.backup.step, BackupStep::Idle);
+    assert_eq!(runtime.state.data.backup.outcome, None);
+
+    press_revealed(&mut runtime, "restore-database");
+    runtime.resolve_file_dialog(Some(not_a_backup)).unwrap();
+    frame_until(&mut runtime, |state| state.data.restore.outcome.is_some());
+    let _ = std::fs::remove_dir_all(&folder);
+
+    assert_eq!(runtime.state.data.restore.step, RestoreStep::Idle);
+    let Some(Outcome::Failed(error)) = &runtime.state.data.restore.outcome else {
+        panic!(
+            "expected a failure: {:?}",
+            runtime.state.data.restore.outcome
+        );
+    };
+    assert_eq!(error.code, "restore.not_sqlite");
+}
+
+std::thread_local! {
+    /// The WebDAV folder the next [`webdav_runtime`] boots against (`init`
+    /// is a plain `fn`, so it cannot capture one).
+    static NEXT_WEBDAV_FOLDER: std::cell::RefCell<Option<Arc<FakeWebdav>>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// A device over fake hardware whose HTTP reaches `folder`, with the
+/// folder's login stored. Devices booted on one folder sync with each other.
+fn webdav_runtime(folder: &Arc<FakeWebdav>) -> Runtime<State> {
+    NEXT_WEBDAV_FOLDER.with(|next| *next.borrow_mut() = Some(folder.clone()));
+    let mut spec = spec();
+    spec.init = || {
+        let folder = NEXT_WEBDAV_FOLDER
+            .with(|next| next.borrow_mut().take())
+            .expect("a folder for this device");
+        let (client, snapshot) = core_host::boot_with(
+            &DatabaseLocation::InMemory,
+            fake_engines_with_webdav(folder),
+        )
+        .expect("boot");
+        State::booted(client, snapshot)
+    };
+    let mut runtime = App::new(spec).headless_runtime(WINDOW_SIZE, Env::new(false, 1.0));
+    runtime.frame(0.0);
+    runtime
+}
+
+/// Points Settings → Cloud sync at the WebDAV folder and tests the login.
+fn connect_webdav(runtime: &mut Runtime<State>) {
+    use crate::data::sync::WEBDAV;
+
+    press_key(runtime, Screen::Settings.key());
+    runtime.update(|state, _| {
+        state.change_setting("webdavUrl", Value::from("https://dav.example.com/files"));
+        state.change_setting("webdavPath", Value::from("/onspot/onspot.sqlite"));
+        state.choose_sync_provider(WEBDAV);
+    });
+    frame_until(runtime, |state| {
+        state.settings.sync_provider == WEBDAV && state.settings_writes_in_flight == 0
+    });
+    // A filled-in folder and login count as connected (as in the Svelte
+    // app); Test connection proves them.
+    frame_until(runtime, |state| state.data.sync.account.is_some());
+
+    press_revealed(runtime, "test-connection");
+    frame_until(runtime, |state| !state.data.sync.busy());
+    assert_eq!(
+        runtime.state.data.sync.account.as_deref(),
+        Some("dav.example.com"),
+        "{:?}",
+        runtime
+            .state
+            .data
+            .sync
+            .feedback_at(crate::data::sync::FeedbackPlace::Account)
+    );
+    assert!(runtime.state.data.sync.can_sync());
+}
+
+/// What the Sync now row said last.
+fn sync_feedback(state: &State) -> Option<crate::data::Outcome> {
+    state
+        .data
+        .sync
+        .feedback_at(crate::data::sync::FeedbackPlace::Sync)
+        .cloned()
+}
+
+#[test]
+fn a_device_uploads_to_webdav_and_another_takes_the_cloud_copy_only_when_asked() {
+    use crate::data::Outcome;
+
+    let folder = Arc::new(FakeWebdav::new(Arc::new(FakeLlm::default())));
+
+    // One device: a take and a changed setting, then the first Sync now
+    // uploads (the folder is empty, so nothing is at risk).
+    let mut first = webdav_runtime(&folder);
+    record_one_take(&mut first);
+    first.update(|state, _| state.change_setting("level", Value::from("C1")));
+    connect_webdav(&mut first);
+    press_revealed(&mut first, "sync-now");
+    frame_until(&mut first, |state| sync_feedback(state).is_some());
+    assert_eq!(
+        sync_feedback(&first.state),
+        Some(Outcome::Done(String::from("Backup uploaded to the cloud")))
+    );
+    frame_until(&mut first, |state| state.data.sync.last_synced_at.is_some());
+    let uploaded = folder.backup().expect("the folder holds a backup");
+    assert!(uploaded.starts_with(b"SQLite format 3\0"));
+
+    // Another device with its own data: the cloud copy is never taken
+    // without asking. Cancel leaves both copies alone.
+    let mut second = webdav_runtime(&folder);
+    connect_webdav(&mut second);
+    press_revealed(&mut second, "sync-now");
+    frame_until(&mut second, |state| state.data.sync.conflict.is_some());
+    assert_eq!(second.state.settings.level, "B1");
+    press_revealed(&mut second, "keep-both");
+    assert_eq!(second.state.data.sync.conflict, None);
+    assert_eq!(folder.backup(), Some(uploaded.clone()));
+
+    // Asked again, the learner takes the cloud copy: everything is read again.
+    press_revealed(&mut second, "sync-now");
+    frame_until(&mut second, |state| state.data.sync.conflict.is_some());
+    press_revealed(&mut second, "use-cloud-copy");
+    frame_until(&mut second, |state| sync_feedback(state).is_some());
+    assert_eq!(
+        sync_feedback(&second.state),
+        Some(Outcome::Done(String::from("Cloud backup restored")))
+    );
+    frame_until(&mut second, |state| state.settings.level == "C1");
+    frame_until(
+        &mut second,
+        |state| matches!(&state.history, Loaded::Ready(entries) if entries.len() == 1),
+    );
+    assert_eq!(folder.backup(), Some(uploaded), "a download writes nothing");
+}
+
+#[test]
+fn a_refused_webdav_login_asks_for_a_new_one_before_syncing() {
+    use crate::data::Outcome;
+    use crate::data::sync::{WEBDAV, WEBDAV_PASSWORD_SLOT};
+
+    let folder = Arc::new(FakeWebdav::new(Arc::new(FakeLlm::default())));
+    let mut runtime = webdav_runtime(&folder);
+    press_key(&mut runtime, Screen::Settings.key());
+    runtime.update(|state, _| {
+        state.change_setting("webdavUrl", Value::from("https://dav.example.com/files"));
+        state.choose_sync_provider(WEBDAV);
+        state
+            .key_drafts
+            .entry(WEBDAV_PASSWORD_SLOT)
+            .or_default()
+            .text = String::from("not-the-password");
+        state.save_key(WEBDAV_PASSWORD_SLOT);
+    });
+    frame_until(&mut runtime, |state| {
+        state.settings.sync_provider == WEBDAV && state.settings_writes_in_flight == 0
+    });
+
+    press_revealed(&mut runtime, "test-connection");
+    frame_until(&mut runtime, |state| !state.data.sync.busy());
+    let feedback = runtime
+        .state
+        .data
+        .sync
+        .feedback_at(crate::data::sync::FeedbackPlace::Account)
+        .cloned();
+    assert!(
+        matches!(&feedback, Some(Outcome::Failed(error)) if error.code == "sync.unauthorized"),
+        "{feedback:?}"
+    );
+    assert_eq!(
+        runtime.state.data.sync.sync_blocker(),
+        Some("Test the connection first")
+    );
+    assert_eq!(folder.backup(), None);
 }

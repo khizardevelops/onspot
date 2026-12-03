@@ -30,18 +30,23 @@ use serde_json::{Value, json};
 use super::practice;
 use super::usage;
 use super::{CoreError, LanguageDownloadOutcome, Reply, Request};
+use crate::data::sync::{WEBDAV_PASSWORD_SLOT, WEBDAV_USERNAME_SLOT};
+use crate::data::{DataReply, DataRequest};
 use crate::host::Host;
 use crate::host::keys::KeySlot;
 use crate::reads;
 
-/// Every key slot the Settings screen shows, in its order.
-pub const KEY_SLOTS: [&str; 6] = [
+/// Every credential slot the Settings screen shows: the API keys, then the
+/// WebDAV login.
+pub const KEY_SLOTS: [&str; 8] = [
     "groq",
     "deepseek",
     "custom",
     "local",
     "elevenlabs",
     "openai-tts",
+    WEBDAV_USERNAME_SLOT,
+    WEBDAV_PASSWORD_SLOT,
 ];
 
 /// The worker thread's name, as debuggers and crash reports show it.
@@ -61,6 +66,19 @@ impl CoreClient {
         let (request_sender, request_receiver) = mpsc::channel::<Request>();
         let (reply_sender, reply_receiver) = mpsc::channel::<Reply>();
         let waker = WindowWaker::default();
+
+        // Google's sign-in page opens through the window (`Reply::OpenPage`).
+        let page_replies = Mutex::new(reply_sender.clone());
+        let page_waker = waker.clone();
+        host.set_page_opener(Box::new(move |url| {
+            let sent = page_replies
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .send(Reply::OpenPage(url));
+            if sent.is_ok() {
+                page_waker.wake();
+            }
+        }));
 
         core.add_sink(Arc::new(ReplySink {
             replies: Mutex::new(reply_sender.clone()),
@@ -248,7 +266,26 @@ fn answer(core: &Core, host: &Host, request: Request) -> Reply {
             host.remember_settings(&settings);
             Reply::Usage(usage::load(core, host, &settings))
         }
+        Request::Data(request) => Reply::Data(run_data(core, host, request)),
     }
+}
+
+/// Runs one backup, restore or sync step. What only this device has goes
+/// with it: the file the learner chose reaches the host first (the core asks
+/// for it mid-command with `fs.save`/`fs.pick`), and a WebDAV destination
+/// gets the login from the credential store.
+fn run_data(core: &Core, host: &Host, mut request: DataRequest) -> DataReply {
+    host.choose_file(request.chosen_path());
+    if let Some(target) = request.sync_target_mut() {
+        let read = |slot: &str| {
+            KeySlot::new(slot)
+                .and_then(|slot| host.keys().read(&slot).ok().flatten())
+                .unwrap_or_default()
+        };
+        target.add_login(&read(WEBDAV_USERNAME_SLOT), &read(WEBDAV_PASSWORD_SLOT));
+    }
+    let (name, payload) = request.command();
+    DataReply::from_response(&request, command(core, name, payload))
 }
 
 /// Fills the plan input's `installed` flags and `cached_assets` from the model

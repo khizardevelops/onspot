@@ -46,6 +46,9 @@ async-trait = "0.1"
 # (`free(): invalid pointer` in onnxruntime's std::regex at start-up). The
 # shared libraries are copied beside the executable and found by rpath.
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# Native Save and Open dialogs for backups (rfd on macOS and Windows, the XDG
+# desktop portal on Linux). The web shell uses the page's pickers instead.
+rune = { workspace = true, features = ["native-file-dialog"] }
 onspot-bridge = { path = "../../../bindings/onspot-bridge" }
 onspot-adapter-repo-sql = { path = "../../../crates/adapters/repo-sql" }
 dirs = "7"
@@ -56,6 +59,10 @@ hound = "3.5"
 rubato = "0.16"
 ureq = "3"
 sha2 = "0.11"
+# Google Drive sign-in (the loopback flow): the PKCE verifier and state,
+# and the form-encoded token requests and redirect query.
+getrandom = "0.4"
+form_urlencoded = "1"
 
 # The web build talks to the page's existing wasm core bridge.
 [target.'cfg(target_arch = "wasm32")'.dependencies]

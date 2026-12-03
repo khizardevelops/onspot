@@ -29,6 +29,7 @@ use serde_json::Value;
 
 #[cfg(not(target_arch = "wasm32"))]
 use crate::core_host::{self, DatabaseLocation};
+use crate::data::DataPanel;
 use crate::languages::LanguageChoices;
 use crate::model::{
     CoreError, CoreLink, HistoryEntry, LanguageDownloadOutcome, OfflineBadge, Reply, Request,
@@ -164,6 +165,11 @@ pub struct State {
     pub language_data: LanguageData,
     /// What each step of the setup has used and what is left (R4).
     pub usage: Loaded<UsageSnapshot>,
+    /// Backups, restore and cloud sync (Settings → Your data, Cloud sync).
+    pub data: DataPanel,
+    /// A page the host asked to open in the browser (Google's sign-in),
+    /// opened on the next frame: only a frame can reach the system.
+    pub page_to_open: Option<String>,
 }
 
 /// The local speech data for the studied language: what the current
@@ -301,6 +307,8 @@ impl State {
             ("ttsApiBaseUrl", settings.tts_api_base_url.as_str()),
             ("ttsApiModel", settings.tts_api_model.as_str()),
             ("ttsApiVoice", settings.tts_api_voice.as_str()),
+            ("webdavUrl", settings.webdav_url.as_str()),
+            ("webdavPath", settings.webdav_path.as_str()),
         ];
         for (field, value) in values {
             if !self.setting_dirty.contains(field) {
@@ -487,7 +495,10 @@ impl State {
         match screen {
             Screen::History => self.search_history(),
             Screen::Insights => self.send(Request::LoadInsights),
-            Screen::Settings => self.refresh_usage(),
+            Screen::Settings => {
+                self.refresh_usage();
+                self.refresh_sync();
+            }
             Screen::Practice | Screen::About => {}
         }
     }
@@ -577,6 +588,7 @@ impl State {
         let language_changed = previous.target_language != settings.target_language;
         let data_changed = language_data_choices(previous) != language_data_choices(settings);
         let usage_changed = usage_choices(previous) != usage_choices(settings);
+        let sync_changed = sync_choices(previous) != sync_choices(settings);
 
         if language_changed {
             self.offline_badge = None;
@@ -589,6 +601,9 @@ impl State {
         }
         if usage_changed {
             self.refresh_usage();
+        }
+        if sync_changed {
+            self.refresh_sync();
         }
     }
 
@@ -642,6 +657,8 @@ impl State {
                 self.key_status = status;
                 self.configure_practice();
                 self.refresh_usage();
+                // The WebDAV login is kept with the keys.
+                self.refresh_sync();
             }
             Reply::Spoken(Err(error)) => {
                 eprintln!("[onspot-rune] read-back failed: {error}");
@@ -672,6 +689,8 @@ impl State {
             }
             Reply::LanguageDownload(outcome) => self.take_download_outcome(outcome),
             Reply::Usage(result) => self.usage = result.into(),
+            Reply::Data(reply) => self.apply_data(reply),
+            Reply::OpenPage(url) => self.page_to_open = Some(url),
             Reply::Event(event) => self.apply_event(event),
         }
     }
@@ -694,6 +713,20 @@ impl State {
         }
         self.practice_languages_seen = true;
         self.send(Request::StartPractice(Box::new(self.settings.clone())));
+    }
+
+    /// Reads everything on screen again after the database was replaced
+    /// underneath it (a restore): the settings, then the practice loop opened
+    /// afresh on the restored data's latest session, History and Insights.
+    pub(crate) fn reload_replaced_database(&mut self) {
+        // The open session may not exist any more; start clean, and let the
+        // settings reply open the latest one (`follow_languages`).
+        self.practice_command(NEW_SESSION);
+        self.practice_languages = None;
+        self.practice_languages_seen = false;
+        self.send(Request::LoadSettings);
+        self.search_history();
+        self.send(Request::LoadInsights);
     }
 
     /// The local parts the processing choices need for a language.
@@ -1005,6 +1038,15 @@ fn usage_choices(settings: &AppSettings) -> [&str; 15] {
     ]
 }
 
+/// The choices the Cloud sync section reads its account by.
+fn sync_choices(settings: &AppSettings) -> [&str; 3] {
+    [
+        &settings.sync_provider,
+        &settings.webdav_url,
+        &settings.webdav_path,
+    ]
+}
+
 /// `settings` with one field replaced, if the value fits the field.
 fn with_field(settings: &AppSettings, field: &str, value: &Value) -> Option<AppSettings> {
     let mut document = serde_json::to_value(settings).ok()?;
@@ -1041,6 +1083,12 @@ fn poll(state: &mut State, now: f64, tx: &mut Tx) -> bool {
     let landed = !replies.is_empty();
     for reply in replies {
         state.apply(reply);
+    }
+    if let Some(url) = state.page_to_open.take()
+        && let Err(error) = tx.open_url(&url)
+    {
+        eprintln!("[onspot-rune] the browser could not be opened: {error}");
+        state.notice = Some(CoreError::new("driver.browser_failed", error.to_string()));
     }
     if state.recording() {
         let due = state

@@ -5,32 +5,18 @@
 //! into the same `onspot.db` the Svelte app reads.
 //!
 //! API keys, the voice picker, the language-data download and the usage
-//! monitor are here (R4).
+//! monitor are here (R4); backups and restore are in [`super::data`].
 
 use rune::{El, TextEdit, Tx, row};
 use rune_kit::{Button, ButtonVariant, SegmentedControl, Select, Switch, TextInput};
 use serde_json::Value;
 
 use super::parts::{Tone, badge, caption, page, section, setting_row};
-use super::usage;
+use super::{data, format, sync, usage};
 use crate::app::{LanguageDataStatus, State};
 use crate::languages::OnDevice;
 use crate::model::OfflineBadge;
 use crate::theme::Theme;
-
-/// A download size the way Settings words it (the Svelte `formatBytes`).
-fn format_bytes(bytes: u32) -> String {
-    const MB: f64 = 1_000_000.0;
-
-    let megabytes = f64::from(bytes) / MB;
-    if megabytes >= 100.0 {
-        format!("{megabytes:.0} MB")
-    } else if megabytes >= 1.0 {
-        format!("{megabytes:.1} MB")
-    } else {
-        format!("{} KB", bytes.div_ceil(1000))
-    }
-}
 
 /// The CEFR levels the core's prompts and corrections are written for.
 const LEVELS: [&str; 4] = ["A2", "B1", "B2", "C1"];
@@ -79,6 +65,8 @@ pub fn view(state: &State, theme: &Theme, overlays: &mut Vec<El>) -> El {
             keys_section(state, theme),
             usage::settings_section(state, theme),
             reminders_section(state, theme, overlays),
+            data::section_view(state, theme),
+            sync::section_view(state, theme, overlays),
         ],
     )
 }
@@ -420,7 +408,7 @@ fn cloud_rows(state: &State, theme: &Theme) -> Vec<El> {
 
 /// One Settings text field: typed into a draft, stored when it loses focus or
 /// Enter is pressed (the Svelte `SettingTextField`).
-fn setting_text_row(
+pub(super) fn setting_text_row(
     state: &State,
     theme: &Theme,
     field: &'static str,
@@ -509,7 +497,10 @@ fn language_data_section(state: &State, theme: &Theme) -> El {
         | LanguageDataStatus::Failed
         | LanguageDataStatus::Cancelled => {
             let words = if data.pending.storage > 0 {
-                format!("Download · {}", format_bytes(data.pending.storage))
+                format!(
+                    "Download · {}",
+                    format::bytes(u64::from(data.pending.storage))
+                )
             } else {
                 String::from("Download")
             };
@@ -626,7 +617,7 @@ fn reminders_section(state: &State, theme: &Theme, overlays: &mut Vec<El>) -> El
 
 /// A select that opens and closes through `State::open_picker`, so only one
 /// list is open at a time.
-fn picker(select: Select, state: &State, key: &'static str) -> Select {
+pub(super) fn picker(select: Select, state: &State, key: &'static str) -> Select {
     select
         .open(state.open_picker == Some(key))
         .on_toggle(move |state: &mut State| {
@@ -650,22 +641,23 @@ const KEY_ROWS: [(&str, &str, &str); 2] = [
     ("deepseek", "DeepSeek API key", "DeepSeek's LLM"),
 ];
 
+/// Where typed keys and logins are kept: the system's credential store on a
+/// computer, the page's own storage in a browser.
+pub(super) const CREDENTIALS_HOME: &str = if cfg!(target_arch = "wasm32") {
+    "Kept in this browser"
+} else {
+    "Kept in this computer's keychain"
+};
+
 /// API keys: typed here, kept in the system's credential store, never in the
 /// database and never sent to the core (the host adds them to requests).
 fn keys_section(state: &State, theme: &Theme) -> El {
+    let hint = format!("{CREDENTIALS_HOME}. Keys never sync and never enter your practice data.");
     let rows = KEY_ROWS
         .iter()
         .map(|&(slot, label, hint)| key_row(state, theme, slot, label, hint))
         .collect();
-    section(
-        theme,
-        "keys",
-        "API keys",
-        Some(
-            "Kept in this computer's keychain. Keys never sync and never enter your practice data.",
-        ),
-        rows,
-    )
+    section(theme, "keys", "API keys", Some(hint.as_str()), rows)
 }
 
 fn key_row(state: &State, theme: &Theme, slot: &'static str, label: &str, hint: &str) -> El {

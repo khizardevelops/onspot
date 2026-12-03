@@ -18,6 +18,8 @@ use onspot_ports::{SpeechPiece, SpeechTrack};
 use rune::Waker;
 use serde_json::Value;
 
+use crate::data::{DataReply, DataRequest};
+
 /// onspot's product version, as the About screen and the core report it.
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -154,6 +156,8 @@ pub enum Request {
     /// Prices every step's usage for the current settings; the account probes
     /// (ElevenLabs, DeepSeek) happen here, before the core sees the readings.
     LoadUsage { settings: Box<AppSettings> },
+    /// Backs up, restores or syncs the learner's data (Settings → Your data).
+    Data(DataRequest),
 }
 
 /// What the core answers, in request order, and the events it emits.
@@ -186,6 +190,11 @@ pub enum Reply {
     LanguageDownload(LanguageDownloadOutcome),
     /// What each step has used and what is left.
     Usage(Result<UsageSnapshot, CoreError>),
+    /// How a backup, restore or sync step ended.
+    Data(DataReply),
+    /// The host asks the window to open a page in the browser (Google's
+    /// sign-in, which answers on a loopback address the host listens on).
+    OpenPage(String),
     Event(UiEvent),
 }
 

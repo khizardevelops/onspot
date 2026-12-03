@@ -10,6 +10,7 @@
 
 pub mod app;
 pub mod copy;
+pub mod data;
 pub mod languages;
 pub mod model;
 pub mod practice_config;

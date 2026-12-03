@@ -93,6 +93,221 @@ const TABLE: &[(&str, ErrorCopy)] = &[
         },
     ),
     (
+        "export.failed",
+        ErrorCopy {
+            title: "Could not save the backup",
+            detail: "onspot could not write the file where you chose. Check that the disk has \
+                     space and that you can save to that folder, then try again.",
+        },
+    ),
+    (
+        "export.not_sqlite",
+        ErrorCopy {
+            title: "Could not make a backup",
+            detail: "Your database could not be read as an onspot backup, so nothing was \
+                     saved. Report it with the code below.",
+        },
+    ),
+    (
+        "export.not_onspot",
+        ErrorCopy {
+            title: "Could not make a backup",
+            detail: "Your database could not be read as an onspot backup, so nothing was \
+                     saved. Report it with the code below.",
+        },
+    ),
+    (
+        "storage.snapshot_failed",
+        ErrorCopy {
+            title: "Could not copy your data",
+            detail: "onspot could not copy its database. Nothing was replaced; check that the \
+                     disk has space and try again.",
+        },
+    ),
+    (
+        "restore.failed",
+        ErrorCopy {
+            title: "Could not open that file",
+            detail: "onspot could not read the file you chose. Check that it is still there and \
+                     try again.",
+        },
+    ),
+    (
+        "restore.not_sqlite",
+        ErrorCopy {
+            title: "Not a database file",
+            detail: "That file is not an SQLite database. Choose a .sqlite backup that onspot \
+                     exported. Your data is unchanged.",
+        },
+    ),
+    (
+        "restore.not_onspot",
+        ErrorCopy {
+            title: "Not an onspot backup",
+            detail: "That database was not made by onspot. Your data is unchanged.",
+        },
+    ),
+    (
+        "restore.not_staged",
+        ErrorCopy {
+            title: "Choose the backup again",
+            detail: "The backup waiting for your answer was dropped. Choose the file again.",
+        },
+    ),
+    (
+        "driver.file_dialog_failed",
+        ErrorCopy {
+            title: "Could not open a file chooser",
+            detail: "This desktop did not show a file chooser. On Linux onspot asks the desktop \
+                     portal (xdg-desktop-portal); check that it is installed and running.",
+        },
+    ),
+    (
+        "sync.unauthorized",
+        ErrorCopy {
+            title: "The server refused the login",
+            detail: "The WebDAV server did not accept the username or password. Check them (many \
+                     servers want an app password) and test the connection again.",
+        },
+    ),
+    (
+        "sync.reconnect_required",
+        ErrorCopy {
+            title: "Connect to Google Drive again",
+            detail: "Google no longer accepts onspot's sign-in. Press Connect again and sign in; \
+                     your cloud backup is still there.",
+        },
+    ),
+    (
+        "sync.request_failed",
+        ErrorCopy {
+            title: "Could not reach the cloud",
+            detail: "The sync server did not answer as expected. Check your connection and the \
+                     server address, then try again. Your data is unchanged.",
+        },
+    ),
+    (
+        "sync.no_remote",
+        ErrorCopy {
+            title: "No cloud backup yet",
+            detail: "There is nothing in the cloud to use yet. Keep this device's data to make \
+                     the first backup.",
+        },
+    ),
+    (
+        "sync.invalid_backup",
+        ErrorCopy {
+            title: "The cloud copy is not usable",
+            detail: "The backup in the cloud is not an onspot database, so onspot did not use \
+                     it. Keep this device's data to replace it.",
+        },
+    ),
+    (
+        "sync.metadata_failed",
+        ErrorCopy {
+            title: "Could not read the sync record",
+            detail: "onspot could not read when this device last synced. Try again; report it \
+                     with the code below if it keeps happening.",
+        },
+    ),
+    (
+        "sync.webdav_url_missing",
+        ErrorCopy {
+            title: "Add the server address",
+            detail: "Type the WebDAV server URL in Settings first.",
+        },
+    ),
+    (
+        "sync.webdav_username_missing",
+        ErrorCopy {
+            title: "Add the username",
+            detail: "Type the WebDAV username in Settings first.",
+        },
+    ),
+    (
+        "sync.webdav_unreadable",
+        ErrorCopy {
+            title: "The server's answer was unreadable",
+            detail: "The WebDAV server answered with something onspot could not read. Check that \
+                     the URL points at a WebDAV folder.",
+        },
+    ),
+    (
+        "sync.webdav_upload_missing",
+        ErrorCopy {
+            title: "The upload did not arrive",
+            detail: "The WebDAV server accepted the backup but did not show it afterwards. Try \
+                     again; your data is unchanged.",
+        },
+    ),
+    (
+        "sync.drive_unreadable",
+        ErrorCopy {
+            title: "Google Drive's answer was unreadable",
+            detail: "Google Drive answered with something onspot could not read. Try again in a \
+                     moment.",
+        },
+    ),
+    (
+        "sync.drive_upload_missing",
+        ErrorCopy {
+            title: "The upload did not finish",
+            detail: "Google Drive did not confirm the backup. Try again; your data is unchanged.",
+        },
+    ),
+    (
+        "sync.drive_session_missing",
+        ErrorCopy {
+            title: "The upload did not start",
+            detail: "Google Drive did not open an upload. Try again in a moment.",
+        },
+    ),
+    (
+        "sync.unknown_provider",
+        ErrorCopy {
+            title: "Choose where to sync",
+            detail: "Pick Google Drive or WebDAV in Settings first.",
+        },
+    ),
+    (
+        "sync.google_not_configured",
+        ErrorCopy {
+            title: "Google Drive is not set up in this build",
+            detail: "This copy of onspot was built without a Google sign-in. Use WebDAV, or an \
+                     official build.",
+        },
+    ),
+    (
+        "sync.google_sign_in_failed",
+        ErrorCopy {
+            title: "Google sign-in did not finish",
+            detail: "The browser did not come back to onspot with a sign-in. Press Connect to \
+                     try again.",
+        },
+    ),
+    (
+        "http.request_failed",
+        ErrorCopy {
+            title: "Could not reach the server",
+            detail: "onspot could not connect. Check your internet connection and try again.",
+        },
+    ),
+    (
+        "http.keys_unavailable",
+        ErrorCopy {
+            title: "Could not read your saved logins",
+            detail: "The system keyring did not answer. Unlock it (or start it) and try again.",
+        },
+    ),
+    (
+        "driver.browser_failed",
+        ErrorCopy {
+            title: "Could not open your browser",
+            detail: "onspot could not open a browser for sign-in. Check that a default browser \
+                     is set and try again.",
+        },
+    ),
+    (
         "driver.thread_failed",
         ErrorCopy {
             title: "Could not start onspot",
